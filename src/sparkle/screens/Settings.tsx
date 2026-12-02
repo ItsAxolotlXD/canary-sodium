@@ -52,6 +52,7 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   winUIDropdownMenus: "WinUIDropdownMenus",
   updatedFluentIcons: "UpdatedFluentIcons",
   radiusCornerTest: "RadiusCornerTest",
+  webViewWidgetsExperience: "WebViewWidgetsExperience",
   developerMode: "Developer mode",
   animatedBootScreen: "Animated boot screen",
   triangleExperiment: "Loading experiment",
@@ -991,6 +992,79 @@ export const Settings: React.FC<SettingsProps> = ({
                         triggerVelocityFeatureToggle(
                           "radiusCornerTest",
                           !draftSettings.radiusCornerTest,
+                        );
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1i. WebViewWidgetsExperience (Vive Feature) */}
+                {matchesSearch([
+                  "WebViewWidgetsExperience",
+                  "WebView Widgets",
+                  "Widgets Dashboard",
+                  "widgets",
+                  "blur",
+                  "translucent",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("webViewWidgetsExperience"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-webview-widgets-experience"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle(
+                        "webViewWidgetsExperience",
+                        !draftSettings.webViewWidgetsExperience,
+                      )
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="webview-widgets-experience-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>WebViewWidgetsExperience</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("webViewWidgetsExperience")}
+                        </span>
+                      </div>
+                      <p
+                        id="webview-widgets-experience-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Enables the refreshed 20% frosted-white blur Widgets Dashboard layout with
+                        top navigation tabs, weather radar map, Outlook Calendar, To Do, Phone Link,
+                        and Watchlist movers.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-webview-widgets-experience"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="webview-widgets-experience-label"
+                      aria-describedby="webview-widgets-experience-description"
+                      aria-checked={draftSettings.webViewWidgetsExperience}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle(
+                          "webViewWidgetsExperience",
+                          !draftSettings.webViewWidgetsExperience,
                         );
                       }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"

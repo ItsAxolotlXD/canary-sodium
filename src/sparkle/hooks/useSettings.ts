@@ -77,6 +77,8 @@ export interface SystemSettings {
   updatedFluentIconsVersion?: number;
   radiusCornerTest: boolean;
   radiusCornerTestVersion?: number;
+  webViewWidgetsExperience: boolean;
+  webViewWidgetsExperienceVersion?: number;
   windowsWallpaper: string;
   wallpaperVersion?: number;
   spotlightInterval: SpotlightInterval;
@@ -167,6 +169,8 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   updatedFluentIconsVersion: 1,
   radiusCornerTest: true,
   radiusCornerTestVersion: 1,
+  webViewWidgetsExperience: true,
+  webViewWidgetsExperienceVersion: 1,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 2,
   spotlightInterval: "1m",
@@ -406,6 +410,13 @@ export const getStoredSettings = (): SystemSettings => {
               : true
             : true,
         radiusCornerTestVersion: 1,
+        webViewWidgetsExperience:
+          parsed.webViewWidgetsExperienceVersion === 1
+            ? typeof parsed.webViewWidgetsExperience === "boolean"
+              ? parsed.webViewWidgetsExperience
+              : true
+            : true,
+        webViewWidgetsExperienceVersion: 1,
         windowsWallpaper:
           parsed.wallpaperVersion === 2 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -524,6 +535,14 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("radius-corner-test", isRadiusCornerTest);
   document.body?.classList.toggle("radius-corner-test", isRadiusCornerTest);
   document.documentElement.dataset.radiusCornerTest = String(isRadiusCornerTest);
+
+  const isWebViewWidgetsExperience = settings.webViewWidgetsExperience !== false;
+  document.documentElement.classList.toggle(
+    "webview-widgets-experience",
+    isWebViewWidgetsExperience,
+  );
+  document.body?.classList.toggle("webview-widgets-experience", isWebViewWidgetsExperience);
+  document.documentElement.dataset.webViewWidgetsExperience = String(isWebViewWidgetsExperience);
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
   document.documentElement.style.setProperty(
@@ -786,6 +805,7 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     winUIDropdownMenusVersion: 1,
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
+    webViewWidgetsExperienceVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };
@@ -827,6 +847,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     winUIDropdownMenusVersion: 1,
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
+    webViewWidgetsExperienceVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };

@@ -78,6 +78,12 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Applies prominent rounded corners and refined acrylic styling to all context menus across Sodium OS.",
   },
+  {
+    key: "webViewWidgetsExperience",
+    name: "WebViewWidgetsExperience",
+    description:
+      "Enables the refreshed translucent frosted-white Widgets Dashboard layout with top navigation tabs, weather radar map, Outlook Calendar, To Do, Phone Link, and Watchlist movers.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -95,6 +101,7 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   winUIDropdownMenus: "83719264",
   updatedFluentIcons: "91426853",
   radiusCornerTest: "49281735",
+  webViewWidgetsExperience: "58392041",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {

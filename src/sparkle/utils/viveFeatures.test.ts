@@ -66,3 +66,15 @@ describe("RadiusCornerTest Vive feature", () => {
     expect(DEFAULT_SETTINGS.radiusCornerTest).toBe(true);
   });
 });
+
+describe("WebViewWidgetsExperience Vive feature", () => {
+  it("is registered with an 8-digit ID", () => {
+    const id = getViveFeatureId("webViewWidgetsExperience");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("WebViewWidgetsExperience");
+  });
+
+  it("is enabled by default", () => {
+    expect(DEFAULT_SETTINGS.webViewWidgetsExperience).toBe(true);
+  });
+});

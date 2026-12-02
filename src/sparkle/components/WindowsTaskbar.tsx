@@ -1745,6 +1745,16 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
         onSelect: () => onLaunchRoute("/project-odion"),
       },
       {
+        id: "flag-webview-widgets-experience",
+        title: "WebViewWidgetsExperience (Vive)",
+        subtitle: "Vive Feature",
+        keywords:
+          "webviewwidgetsexperience webview widgets experience dashboard blur acrylic vive velocity",
+        type: "setting-toggle",
+        settingKey: "webViewWidgetsExperience",
+        onSelect: () => onLaunchRoute("/project-odion"),
+      },
+      {
         id: "tool-direct-command",
         title: "Direct Command",
         subtitle: "Command Prompt UI",
