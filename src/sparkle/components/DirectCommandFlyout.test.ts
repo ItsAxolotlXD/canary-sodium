@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { resolveLegacyLaunchTarget } from "./DirectCommandFlyout";
+
+describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
+  it("resolves photos variants to /gallery (Photos (Legacy))", () => {
+    expect(resolveLegacyLaunchTarget("photos")).toEqual({
+      kind: "route",
+      route: "/gallery",
+      label: "Photos (Legacy)",
+    });
+    expect(resolveLegacyLaunchTarget("/photos")).toEqual({
+      kind: "route",
+      route: "/gallery",
+      label: "Photos (Legacy)",
+    });
+    expect(resolveLegacyLaunchTarget("Photos (Legacy)")).toEqual({
+      kind: "route",
+      route: "/gallery",
+      label: "Photos (Legacy)",
+    });
+  });
+
+  it("resolves settings-1 variants to /settings (Settings (Legacy))", () => {
+    expect(resolveLegacyLaunchTarget("settings-1")).toEqual({
+      kind: "route",
+      route: "/settings",
+      label: "Settings (Legacy)",
+    });
+    expect(resolveLegacyLaunchTarget("settings")).toEqual({
+      kind: "route",
+      route: "/settings",
+      label: "Settings (Legacy)",
+    });
+    expect(resolveLegacyLaunchTarget("/settings-legacy")).toEqual({
+      kind: "route",
+      route: "/settings",
+      label: "Settings (Legacy)",
+    });
+  });
+
+  it("resolves settings-2 and seitings-2 variants to /pc-settings (Settings (Legacy 2))", () => {
+    expect(resolveLegacyLaunchTarget("settings-2")).toEqual({
+      kind: "route",
+      route: "/pc-settings",
+      label: "Settings (Legacy 2)",
+    });
+    expect(resolveLegacyLaunchTarget("seitings-2")).toEqual({
+      kind: "route",
+      route: "/pc-settings",
+      label: "Settings (Legacy 2)",
+    });
+  });
+
+  it("resolves spotlight variants to /search (Spotlight Search)", () => {
+    expect(resolveLegacyLaunchTarget("spotlight")).toEqual({
+      kind: "route",
+      route: "/search",
+      label: "Spotlight Search",
+    });
+    expect(resolveLegacyLaunchTarget("Spotlight Search")).toEqual({
+      kind: "route",
+      route: "/search",
+      label: "Spotlight Search",
+    });
+  });
+
+  it("resolves discord to external Discord invite URL", () => {
+    expect(resolveLegacyLaunchTarget("discord")).toEqual({
+      kind: "external",
+      url: "https://discord.gg/wcdjaDDayK",
+      label: "Discord",
+    });
+  });
+
+  it("returns null for empty or unrecognized targets", () => {
+    expect(resolveLegacyLaunchTarget("")).toBeNull();
+    expect(resolveLegacyLaunchTarget("unknown-app")).toBeNull();
+  });
+});

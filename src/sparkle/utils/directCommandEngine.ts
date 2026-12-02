@@ -1,0 +1,689 @@
+import { findViveFeatureById, getViveFeatures } from "./viveFeatures";
+import type { SystemSettings } from "../hooks/useSettings";
+import { showAppToast } from "./toast";
+
+export interface DirectCommandLine {
+  text: string;
+  tone?: "default" | "muted" | "success" | "error" | "accent";
+  prefillCommand?: string;
+}
+
+export interface DirectCommandEntry {
+  id: string;
+  command?: string;
+  lines: DirectCommandLine[];
+}
+
+export interface DirectCommandSuggestion {
+  syntax: string;
+  insertText: string;
+  description: string;
+}
+
+export type LegacyLaunchTarget =
+  | { kind: "route"; route: string; label: string }
+  | { kind: "external"; url: string; label: string };
+
+export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
+  { syntax: "/help", insertText: "/help", description: "Get help of all commands available" },
+  {
+    syntax: "/task-run element.exe",
+    insertText: "/task-run element.exe",
+    description: "Start or restore Sodium Desktop Shell (element.exe)",
+  },
+  {
+    syntax: "/task-run <target>",
+    insertText: "/task-run ",
+    description: "Launch a system process or app by executable or route",
+  },
+  {
+    syntax: "/ui /si /small|default|large",
+    insertText: "/ui /si /",
+    description: "Modifies the UI scale of SodiumOS Mode",
+  },
+  { syntax: "/theme /light|dark", insertText: "/theme /", description: "Change the overall theme" },
+  {
+    syntax: "/search /appearance /box|button",
+    insertText: "/search /appearance /",
+    description: "Change the search style on taskbar",
+  },
+  {
+    syntax: "/taskbar /si /small|default|large",
+    insertText: "/taskbar /si /",
+    description: "Modifies the taskbar scale",
+  },
+  {
+    syntax: "/taskbar /alignment /center|left",
+    insertText: "/taskbar /alignment /",
+    description: "Adjust taskbar alignment",
+  },
+  {
+    syntax: "/taskbar /location /bottom|top|left|right",
+    insertText: "/taskbar /location /",
+    description: "Change taskbar screen location",
+  },
+  {
+    syntax: "/vivetool /list",
+    insertText: "/vivetool /list",
+    description: "Shows list of available Vive features",
+  },
+  {
+    syntax: "/vivetool /enable /id:<ID>",
+    insertText: "/vivetool /enable /id:",
+    description: "Force enable a Vive feature by 8-digit ID",
+  },
+  {
+    syntax: "/vivetool /disable /id:<ID>",
+    insertText: "/vivetool /disable /id:",
+    description: "Force disable a Vive feature by 8-digit ID",
+  },
+  { syntax: "/sodver", insertText: "/sodver", description: "Open About Sodium window" },
+  {
+    syntax: "/files-new",
+    insertText: "/files-new",
+    description: "Open Files (new) cloud explorer",
+  },
+  {
+    syntax: "/task-manager",
+    insertText: "/task-manager",
+    description: "Open Task Manager",
+  },
+  {
+    syntax: "/text-detector",
+    insertText: "/text-detector",
+    description: "Launch Text Detector floating toolbar",
+  },
+  {
+    syntax: "/direct-command",
+    insertText: "/direct-command",
+    description: "Open Direct Command WinUI 3 app",
+  },
+  {
+    syntax: "/launch-legacy photos",
+    insertText: "/launch-legacy photos",
+    description: "Launch Photos (Legacy)",
+  },
+  {
+    syntax: "/launch-legacy settings-1",
+    insertText: "/launch-legacy settings-1",
+    description: "Launch Settings (Legacy)",
+  },
+  {
+    syntax: "/launch-legacy settings-2",
+    insertText: "/launch-legacy settings-2",
+    description: "Launch Settings (Legacy 2)",
+  },
+  {
+    syntax: "/launch-legacy spotlight",
+    insertText: "/launch-legacy spotlight",
+    description: "Launch Spotlight Search",
+  },
+  {
+    syntax: "/launch-legacy discord",
+    insertText: "/launch-legacy discord",
+    description: "Launch Discord community",
+  },
+];
+
+export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget | null => {
+  const normalized = rawTarget.trim().toLowerCase().replace(/^\/+/, "");
+  if (!normalized) return null;
+  if (
+    normalized === "photos" ||
+    normalized === "photos-legacy" ||
+    normalized === "photos (legacy)" ||
+    normalized === "gallery"
+  ) {
+    return { kind: "route", route: "/gallery", label: "Photos (Legacy)" };
+  }
+  if (
+    normalized === "settings-1" ||
+    normalized === "settings" ||
+    normalized === "settings-legacy" ||
+    normalized === "settings (legacy)" ||
+    normalized === "settings-legacy-1" ||
+    normalized === "settings (legacy 1)"
+  ) {
+    return { kind: "route", route: "/settings", label: "Settings (Legacy)" };
+  }
+  if (
+    normalized === "settings-2" ||
+    normalized === "seitings-2" ||
+    normalized === "settings-legacy-2" ||
+    normalized === "settings (legacy 2)" ||
+    normalized === "pc-settings" ||
+    normalized === "pcsettings"
+  ) {
+    return { kind: "route", route: "/pc-settings", label: "Settings (Legacy 2)" };
+  }
+  if (
+    normalized === "spotlight" ||
+    normalized === "spotlight-search" ||
+    normalized === "spotlight search" ||
+    normalized === "search"
+  ) {
+    return { kind: "route", route: "/search", label: "Spotlight Search" };
+  }
+  if (normalized === "discord") {
+    return {
+      kind: "external",
+      url: "https://discord.gg/wcdjaDDayK",
+      label: "Discord",
+    };
+  }
+  return null;
+};
+
+const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
+  "files-new": { route: "/files-new", label: "Files (new)" },
+  "files-new.exe": { route: "/files-new", label: "Files (new)" },
+  explorer: { route: "/file-explorer", label: "File Explorer" },
+  "explorer.exe": { route: "/file-explorer", label: "File Explorer" },
+  "file-explorer": { route: "/file-explorer", label: "File Explorer" },
+  taskmgr: { route: "/task-manager", label: "Task Manager" },
+  "taskmgr.exe": { route: "/task-manager", label: "Task Manager" },
+  "task-manager": { route: "/task-manager", label: "Task Manager" },
+  notepad: { route: "/notepad", label: "Notepad" },
+  "notepad.exe": { route: "/notepad", label: "Notepad" },
+  calc: { route: "/calculator", label: "Calculator" },
+  "calc.exe": { route: "/calculator", label: "Calculator" },
+  calculator: { route: "/calculator", label: "Calculator" },
+  "ms-settings:": { route: "/project-odion", label: "Project Odion" },
+  "project-odion": { route: "/project-odion", label: "Project Odion" },
+  photos: { route: "/photos", label: "Photos" },
+  weather: { route: "/weather", label: "Weather" },
+  clock: { route: "/clock", label: "Clock" },
+  camera: { route: "/camera", label: "Camera" },
+  notes: { route: "/notes", label: "Notes" },
+  "html-writer": { route: "/html-writer", label: "HTML Writer" },
+  "direct-command": { route: "/direct-command", label: "Direct Command" },
+  cmd: { route: "/direct-command", label: "Direct Command" },
+  "cmd.exe": { route: "/direct-command", label: "Direct Command" },
+};
+
+export interface DirectCommandExecContext {
+  settings: SystemSettings;
+  updateSetting: <K extends keyof SystemSettings>(key: K, value: SystemSettings[K]) => void;
+  onLaunchRoute?: (route: string) => void;
+  onCloseAfterLaunch?: () => void;
+}
+
+export interface DirectCommandExecResult {
+  clear?: boolean;
+  lines: DirectCommandLine[];
+}
+
+export function executeDirectCommand(
+  rawCommand: string,
+  ctx: DirectCommandExecContext,
+): DirectCommandExecResult {
+  const { settings, updateSetting, onLaunchRoute, onCloseAfterLaunch } = ctx;
+  const trimmed = rawCommand.trim();
+  const normalized = trimmed.replace(/\s+/g, " ");
+  const tokens = normalized.split(" ");
+  const lowerTokens = tokens.map((t) => t.toLowerCase());
+  const cmd = lowerTokens[0];
+
+  const dispatchRoute = (route: string) => {
+    if (onLaunchRoute) {
+      onLaunchRoute(route);
+    } else {
+      window.dispatchEvent(new CustomEvent("vplay:launch-legacy-route", { detail: { route } }));
+    }
+  };
+
+  // Clear screen aliases
+  if (cmd === "cls" || cmd === "/clear" || cmd === "clear") {
+    return { clear: true, lines: [] };
+  }
+
+  // /help
+  if (cmd === "/help" || cmd === "help" || cmd === "/?") {
+    return {
+      lines: [
+        { text: "Available Sodium Direct Commands:", tone: "accent" },
+        {
+          text: "  /help                                  Get help of all commands available",
+          prefillCommand: "/help",
+        },
+        {
+          text: "  /task-run element.exe                  Start or restore Sodium Desktop Shell",
+          prefillCommand: "/task-run element.exe",
+        },
+        {
+          text: "  /task-run <app>                        Run an app or process (taskmgr, notepad, calc...)",
+          prefillCommand: "/task-run ",
+        },
+        {
+          text: "  /ui /si /small|default|large           Modifies UI scale of SodiumOS Mode",
+          prefillCommand: "/ui /si /",
+        },
+        {
+          text: "  /theme /light|dark                     Change the overall theme",
+          prefillCommand: "/theme /",
+        },
+        {
+          text: "  /search /appearance /box|button        Change taskbar search style",
+          prefillCommand: "/search /appearance /",
+        },
+        {
+          text: "  /taskbar /si /small|default|large      Modifies the taskbar scale",
+          prefillCommand: "/taskbar /si /",
+        },
+        {
+          text: "  /taskbar /alignment /center|left       Adjust taskbar alignment",
+          prefillCommand: "/taskbar /alignment /",
+        },
+        {
+          text: "  /taskbar /location /bottom|top|left|right Change taskbar location",
+          prefillCommand: "/taskbar /location /",
+        },
+        {
+          text: "  /vivetool /enable|disable /id:<ID>     Force enable or disable Vive features",
+          prefillCommand: "/vivetool /enable /id:",
+        },
+        {
+          text: "  /vivetool /list                        Shows list of available Vive features",
+          prefillCommand: "/vivetool /list",
+        },
+        {
+          text: "  /launch-legacy <app>                   Launch Legacy apps, Spotlight, or Discord",
+          prefillCommand: "/launch-legacy ",
+        },
+        {
+          text: "  sodver                                 Open About Sodium window",
+          prefillCommand: "sodver",
+        },
+        {
+          text: "  /files-new                             Open Files (new)",
+          prefillCommand: "/files-new",
+        },
+        {
+          text: "  taskmgr                                Open Task Manager",
+          prefillCommand: "taskmgr",
+        },
+        {
+          text: "  /text-detector                         Launch Text Detector floating toolbar",
+          prefillCommand: "/text-detector",
+        },
+        {
+          text: "  /direct-command                        Open Direct Command WinUI 3 app",
+          prefillCommand: "/direct-command",
+        },
+        { text: "  cls                                    Clear command output", tone: "muted" },
+      ],
+    };
+  }
+
+  // /task-run <target>
+  if (cmd === "/task-run" || cmd === "task-run") {
+    const rawTarget = tokens.slice(1).join(" ").trim();
+    const targetLower = rawTarget.toLowerCase();
+    if (!targetLower) {
+      return {
+        lines: [
+          { text: "Error: Missing executable or target name.", tone: "error" },
+          {
+            text: "Usage: /task-run element.exe  |  /task-run taskmgr  |  /task-run notepad",
+            tone: "muted",
+            prefillCommand: "/task-run element.exe",
+          },
+        ],
+      };
+    }
+
+    if (
+      targetLower === "element.exe" ||
+      targetLower === "element" ||
+      targetLower === "shell" ||
+      (targetLower === "explorer.exe" && rawTarget.toLowerCase() === "element.exe")
+    ) {
+      window.dispatchEvent(new CustomEvent("sodium:restore-element-shell"));
+      showAppToast("element.exe started — Sodium Desktop Shell restored", {
+        appName: "Direct Command",
+      });
+      return {
+        lines: [
+          { text: "Starting Sodium Desktop Shell (element.exe)...", tone: "accent" },
+          { text: "element.exe (PID 1024) initialized and running.", tone: "success" },
+        ],
+      };
+    }
+
+    if (targetLower === "text-detector" || targetLower === "textdetector") {
+      window.dispatchEvent(new CustomEvent("sodium:open-text-detector"));
+      onCloseAfterLaunch?.();
+      return {
+        lines: [{ text: "Started Text Detector host.", tone: "success" }],
+      };
+    }
+
+    if (targetLower === "sodver" || targetLower === "winver") {
+      window.dispatchEvent(new CustomEvent("vplay:open-sodver"));
+      onCloseAfterLaunch?.();
+      return {
+        lines: [{ text: "Started About Sodium (sodver).", tone: "success" }],
+      };
+    }
+
+    const mapped = TASK_RUN_ALIASES[targetLower];
+    if (mapped) {
+      dispatchRoute(mapped.route);
+      showAppToast(`Started ${mapped.label}`, { appName: "Direct Command" });
+      onCloseAfterLaunch?.();
+      return {
+        lines: [{ text: `Started ${mapped.label} (${mapped.route}).`, tone: "success" }],
+      };
+    }
+
+    if (targetLower.startsWith("/")) {
+      dispatchRoute(targetLower);
+      onCloseAfterLaunch?.();
+      return {
+        lines: [{ text: `Navigated to route ${targetLower}.`, tone: "success" }],
+      };
+    }
+
+    return {
+      lines: [
+        {
+          text: `Cannot find '${rawTarget}'. Make sure the name is typed correctly.`,
+          tone: "error",
+        },
+        {
+          text: "Try: /task-run element.exe, /task-run taskmgr, /task-run files-new, /task-run notepad",
+          tone: "muted",
+          prefillCommand: "/task-run element.exe",
+        },
+      ],
+    };
+  }
+
+  // /launch-legacy <photos|settings-1|settings-2|spotlight|discord>
+  if (cmd === "/launch-legacy") {
+    const targetArg = tokens.slice(1).join(" ");
+    const resolved = resolveLegacyLaunchTarget(targetArg);
+    if (!resolved) {
+      return {
+        lines: [
+          {
+            text: targetArg ? `Unknown legacy app "${targetArg}".` : "Missing legacy app target.",
+            tone: "error",
+          },
+          {
+            text: "Usage: /launch-legacy photos | settings-1 | settings-2 | spotlight | discord",
+            tone: "muted",
+            prefillCommand: "/launch-legacy settings-1",
+          },
+        ],
+      };
+    }
+    if (resolved.kind === "external") {
+      window.open(resolved.url, "_blank", "noopener,noreferrer");
+      showAppToast(`Launched ${resolved.label}`, { source: "settings" });
+      onCloseAfterLaunch?.();
+      return { lines: [{ text: `Launched ${resolved.label}.`, tone: "success" }] };
+    }
+    dispatchRoute(resolved.route);
+    showAppToast(`Launched ${resolved.label}`, { source: "settings" });
+    onCloseAfterLaunch?.();
+    return {
+      lines: [{ text: `Launched ${resolved.label} (${resolved.route}).`, tone: "success" }],
+    };
+  }
+
+  // sodver / /sodver / winver
+  if (cmd === "sodver" || cmd === "/sodver" || cmd === "winver" || cmd === "/winver") {
+    window.dispatchEvent(new CustomEvent("vplay:open-sodver"));
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened About Sodium (Version 27M1).", tone: "success" }] };
+  }
+
+  // /text-detector / text-detector
+  if (cmd === "/text-detector" || cmd === "text-detector") {
+    window.dispatchEvent(new CustomEvent("sodium:open-text-detector"));
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Launched Text Detector floating toolbar.", tone: "success" }] };
+  }
+
+  // /direct-command / cmd
+  if (cmd === "/direct-command" || cmd === "direct-command" || cmd === "cmd" || cmd === "/cmd") {
+    dispatchRoute("/direct-command");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened Direct Command WinUI 3 app.", tone: "success" }] };
+  }
+
+  // /files-new
+  if (cmd === "/files-new" || cmd === "files-new") {
+    dispatchRoute("/files-new");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened Files (new).", tone: "success" }] };
+  }
+
+  // taskmgr / /taskmgr / /task-manager / task-manager
+  if (
+    cmd === "taskmgr" ||
+    cmd === "/taskmgr" ||
+    cmd === "/task-manager" ||
+    cmd === "task-manager"
+  ) {
+    dispatchRoute("/task-manager");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened Task Manager.", tone: "success" }] };
+  }
+
+  // /ui /si /small|default|large
+  if (cmd === "/ui") {
+    const sub = lowerTokens[1];
+    const val = lowerTokens[2];
+    if (sub === "/si" && (val === "/small" || val === "/default" || val === "/large")) {
+      const scale = val.slice(1) as "small" | "default" | "large";
+      updateSetting("windowsUiScale", scale);
+      showAppToast(`SodiumOS Mode UI scale set to ${scale}`, { source: "settings" });
+      return {
+        lines: [{ text: `SodiumOS Mode UI scale updated to "${scale}".`, tone: "success" }],
+      };
+    }
+    return {
+      lines: [
+        { text: "Invalid syntax for /ui.", tone: "error" },
+        { text: "Usage: /ui /si /small|default|large", tone: "muted" },
+      ],
+    };
+  }
+
+  // /theme /light|dark
+  if (cmd === "/theme") {
+    const val = lowerTokens[1];
+    if (val === "/light" || val === "/dark") {
+      const nextTheme = val.slice(1) as "light" | "dark";
+      updateSetting("theme", nextTheme);
+      showAppToast(`Theme switched to ${nextTheme === "light" ? "Light" : "Dark"} mode`, {
+        source: "settings",
+      });
+      return {
+        lines: [{ text: `Overall theme changed to "${nextTheme}".`, tone: "success" }],
+      };
+    }
+    return {
+      lines: [
+        { text: "Invalid syntax for /theme.", tone: "error" },
+        { text: "Usage: /theme /light|dark", tone: "muted" },
+      ],
+    };
+  }
+
+  // /search /appearance /box|button
+  if (cmd === "/search") {
+    const sub = lowerTokens[1];
+    const val = lowerTokens[2];
+    if (sub === "/appearance" && (val === "/box" || val === "/button")) {
+      const style = val.slice(1) as "box" | "button";
+      updateSetting("taskbarSearchStyle", style);
+      showAppToast(`Taskbar search style set to ${style}`, { source: "settings" });
+      return {
+        lines: [{ text: `Taskbar search appearance changed to "${style}".`, tone: "success" }],
+      };
+    }
+    return {
+      lines: [
+        { text: "Invalid syntax for /search.", tone: "error" },
+        { text: "Usage: /search /appearance /box|button", tone: "muted" },
+      ],
+    };
+  }
+
+  // /taskbar
+  if (cmd === "/taskbar") {
+    const sub = lowerTokens[1];
+    const val = lowerTokens[2];
+    if (sub === "/si" && (val === "/small" || val === "/default" || val === "/large")) {
+      const scale = val.slice(1) as "small" | "default" | "large";
+      updateSetting("taskbarScale", scale);
+      showAppToast(`Taskbar scale set to ${scale}`, { source: "settings" });
+      return { lines: [{ text: `Taskbar scale updated to "${scale}".`, tone: "success" }] };
+    }
+    if (sub === "/alignment" && (val === "/center" || val === "/left")) {
+      const alignment = val.slice(1) as "center" | "left";
+      updateSetting("taskbarAlignment", alignment);
+      showAppToast(`Taskbar alignment set to ${alignment}`, { source: "settings" });
+      return {
+        lines: [{ text: `Taskbar alignment adjusted to "${alignment}".`, tone: "success" }],
+      };
+    }
+    if (
+      sub === "/location" &&
+      (val === "/bottom" || val === "/top" || val === "/left" || val === "/right")
+    ) {
+      const location = val.slice(1) as "bottom" | "top" | "left" | "right";
+      updateSetting("taskbarLocation", location);
+      showAppToast(`Taskbar location set to ${location}`, { source: "settings" });
+      return {
+        lines: [{ text: `Taskbar location changed to "${location}".`, tone: "success" }],
+      };
+    }
+    return {
+      lines: [
+        { text: "Invalid syntax for /taskbar.", tone: "error" },
+        {
+          text: "Usage: /taskbar /si /small|default|large  |  /taskbar /alignment /center|left  |  /taskbar /location /bottom|top|left|right",
+          tone: "muted",
+        },
+      ],
+    };
+  }
+
+  // /vivetool
+  if (cmd === "/vivetool") {
+    const sub = lowerTokens[1];
+    if (sub === "/list") {
+      const features = getViveFeatures();
+      return {
+        lines: [
+          { text: "ViVeTool v0.3.3 — Available Vive Features:", tone: "accent" },
+          { text: "  ID         State      Feature Name", tone: "muted" },
+          { text: "  --------   --------   ------------------------", tone: "muted" },
+          ...features.map((f) => {
+            const isEnabled = Boolean(settings[f.key]);
+            const stateLabel = isEnabled ? "Enabled " : "Disabled";
+            const nextAction = isEnabled ? "disable" : "enable";
+            return {
+              text: `  ${f.id}   ${stateLabel}   ${f.name}`,
+              tone: (isEnabled ? "success" : "default") as DirectCommandLine["tone"],
+              prefillCommand: `/vivetool /${nextAction} /id:${f.id}`,
+            };
+          }),
+          { text: "Tip: Click any row above to prefill its toggle command.", tone: "muted" },
+        ],
+      };
+    }
+
+    if (sub === "/enable" || sub === "/disable") {
+      const shouldEnable = sub === "/enable";
+      const idArg = lowerTokens[2] || "";
+      let extractedId = "";
+      if (idArg.startsWith("/id:")) {
+        extractedId = idArg.slice(4);
+      } else if (idArg.startsWith("/id=")) {
+        extractedId = idArg.slice(4);
+      } else if (idArg === "/id" && lowerTokens[3]) {
+        extractedId = lowerTokens[3];
+      }
+
+      if (!/^\d{8}$/.test(extractedId)) {
+        return {
+          lines: [
+            { text: "Error: Missing or invalid 8-digit feature ID.", tone: "error" },
+            {
+              text: "Usage: /vivetool /enable|disable /id:<8-digit ID>  (Run /vivetool /list to view IDs)",
+              tone: "muted",
+              prefillCommand: "/vivetool /list",
+            },
+          ],
+        };
+      }
+
+      const feature = findViveFeatureById(extractedId);
+      if (!feature) {
+        return {
+          lines: [
+            { text: `Error: Vive feature with ID "${extractedId}" was not found.`, tone: "error" },
+            {
+              text: "Run /vivetool /list to see valid 8-digit feature IDs.",
+              tone: "muted",
+              prefillCommand: "/vivetool /list",
+            },
+          ],
+        };
+      }
+
+      updateSetting(feature.key as keyof SystemSettings, shouldEnable as never);
+      showAppToast(
+        `${shouldEnable ? "Enabled" : "Disabled"} Vive feature: ${feature.name} (${feature.id})`,
+        { source: "settings" },
+      );
+      return {
+        lines: [
+          { text: "Successfully set feature configuration(s).", tone: "success" },
+          {
+            text: `  [${feature.id}] ${feature.name} -> ${shouldEnable ? "Enabled" : "Disabled"}`,
+            tone: "default",
+          },
+        ],
+      };
+    }
+
+    return {
+      lines: [
+        { text: "Invalid syntax for /vivetool.", tone: "error" },
+        {
+          text: "Usage: /vivetool /list  |  /vivetool /enable|disable /id:<ID number>",
+          tone: "muted",
+        },
+      ],
+    };
+  }
+
+  // /session
+  if (cmd === "/session") {
+    return {
+      lines: [
+        {
+          text: "App experience has been removed. SodiumOS is now the primary experience.",
+          tone: "muted",
+        },
+      ],
+    };
+  }
+
+  // Unrecognized command
+  return {
+    lines: [
+      {
+        text: `'${tokens[0]}' is not recognized as an internal or external command.`,
+        tone: "error",
+      },
+      { text: "Type /help to see all supported commands.", tone: "muted", prefillCommand: "/help" },
+    ],
+  };
+}
