@@ -1,0 +1,193 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SodiumStore } from "./SodiumStore";
+import { WindowAppSidebar } from "../components/WindowAppSidebar";
+import { START_APPS } from "../data/startApps";
+import {
+  NOT_PREINSTALLED_APP_IDS,
+  PROTECTED_APP_IDS,
+  getUninstalledAppIds,
+  isAppUninstalled,
+  isAppUninstallable,
+  resetToDefaultApps,
+  uninstallApp,
+} from "../services/appInstallStore";
+import { getAppGroup, getAppLaunchRoute, isSingleInstanceApp } from "../utils/windowInstances";
+import { getStartAppIdForRoute } from "../components/StartAppIcons";
+
+describe("SodiumStore", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetToDefaultApps();
+    if (typeof globalThis.ResizeObserver === "undefined") {
+      globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      };
+    }
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("registers Sodium Store as a protected system app and applies the 4 app renames", () => {
+    const storeEntry = START_APPS.find((a) => a.id === "app-store");
+    expect(storeEntry?.label).toBe("Sodium Store");
+    expect(storeEntry?.route).toBe("/store");
+    expect(PROTECTED_APP_IDS.has("app-store")).toBe(true);
+    expect(storeEntry && isAppUninstallable(storeEntry)).toBe(false);
+
+    expect(getStartAppIdForRoute("/store")).toBe("app-store");
+    expect(getAppGroup("/store")).toBe("store");
+    expect(getAppLaunchRoute("/store")).toBe("/store");
+    expect(isSingleInstanceApp("/store")).toBe(true);
+
+    // Protected system apps ignore uninstall calls
+    uninstallApp("app-store");
+    expect(isAppUninstalled("app-store")).toBe(false);
+
+    // 4 renamed apps
+    expect(START_APPS.find((a) => a.id === "app-file-explorer")?.label).toBe("Flow Explorer");
+    expect(START_APPS.find((a) => a.id === "app-files-new")?.label).toBe("Flow");
+    expect(START_APPS.find((a) => a.id === "app-notepad")?.label).toBe("Stateboard");
+    expect(START_APPS.find((a) => a.id === "app-text-detector")?.label).toBe("Screensight");
+  });
+
+  it("marks all 16 optional apps as not pre-installed by default while keeping core system apps installed", () => {
+    const expectedNotPreinstalled = [
+      "app-calculator",
+      "app-camera",
+      "app-clock",
+      "app-craftmine",
+      "app-files-new",
+      "app-html-writer",
+      "app-draws",
+      "app-notes",
+      "app-notepad",
+      "app-photopea",
+      "app-photos",
+      "app-screenbox",
+      "app-text-detector",
+      "app-watch",
+      "app-weather",
+      "app-winui3",
+    ];
+    expect(NOT_PREINSTALLED_APP_IDS).toEqual(expectedNotPreinstalled);
+
+    const uninstalled = getUninstalledAppIds();
+    for (const id of expectedNotPreinstalled) {
+      expect(uninstalled).toContain(id);
+      expect(isAppUninstalled(id)).toBe(true);
+    }
+
+    expect(isAppUninstalled("app-store")).toBe(false);
+    expect(isAppUninstalled("app-file-explorer")).toBe(false);
+    expect(isAppUninstalled("app-project-odion")).toBe(false);
+    expect(isAppUninstalled("app-task-manager")).toBe(false);
+    expect(isAppUninstalled("app-direct-command")).toBe(false);
+  });
+
+  it("renders the exact WinUI 3 Store sidebar layout and search bar", () => {
+    const navigate = vi.fn();
+    render(
+      <WindowAppSidebar
+        currentRoute="/store"
+        routeState={{ appSection: "home" }}
+        appTitle="Sodium Store"
+        navigate={navigate}
+        channels={[]}
+        searchQuery=""
+        searchPlaceholder="Search on store"
+        onSearchChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText("Search on store")).toBeTruthy();
+
+    const sidebarButtons = screen
+      .getAllByRole("button")
+      .map((btn) => btn.textContent?.trim())
+      .filter(Boolean);
+
+    expect(sidebarButtons).toEqual([
+      "Home",
+      "Games",
+      "Essentials",
+      "Productivity",
+      "Entertainment",
+      "Get app updates",
+      "Settings",
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Games" }));
+    expect(navigate).toHaveBeenCalledWith(
+      "/store",
+      expect.objectContaining({ appSection: "games" }),
+    );
+  });
+
+  it("supports installing uninstalled apps and keeps Sodium Store non-uninstallable in updates view", async () => {
+    vi.useFakeTimers();
+    const navigate = vi.fn();
+
+    const { rerender } = render(<SodiumStore navigate={navigate} searchQuery="" />);
+
+    // Stateboard starts uninstalled and can be installed via Get button
+    const getStateboardBtn = screen.getByRole("button", { name: "Get Stateboard" });
+    fireEvent.click(getStateboardBtn);
+
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(isAppUninstalled("app-notepad")).toBe(false);
+
+    vi.useRealTimers();
+
+    // Switch to Get app updates view and verify Sodium Store uninstall button is disabled
+    rerender(
+      <SodiumStore
+        navigate={navigate}
+        routeState={{ appSection: "updates", sectionNonce: 1 }}
+        searchQuery=""
+      />,
+    );
+
+    const uninstallStoreBtn = (await screen.findByRole("button", {
+      name: "Uninstall Sodium Store",
+    })) as HTMLButtonElement;
+    expect(uninstallStoreBtn.disabled).toBe(true);
+
+    // Search filters catalog
+    rerender(<SodiumStore navigate={navigate} searchQuery="Screensight" />);
+    expect(await screen.findByRole("button", { name: "Get Screensight" })).toBeTruthy();
+  });
+
+  it("renders Feedback-style Settings layout with General theme radios, Advanced options checkboxes, and collapsible About card", async () => {
+    const navigate = vi.fn();
+    const { container } = render(
+      <SodiumStore
+        navigate={navigate}
+        routeState={{ appSection: "settings", sectionNonce: 1 }}
+        searchQuery=""
+      />,
+    );
+
+    expect(container.querySelector('[data-store-tab-panel="store-tab-settings"]')).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "General theme" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Light" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Dark" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Advanced options" })).toBeTruthy();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "App library & data" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "About" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Sodium Store/i }));
+    expect(
+      await screen.findByRole("button", { name: /Manage apps in Project Odion/i }),
+    ).toBeTruthy();
+  });
+});

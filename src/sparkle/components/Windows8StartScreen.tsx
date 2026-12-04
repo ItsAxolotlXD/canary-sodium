@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  Activity,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Calendar,
   Check,
   Cloud,
   CloudRain,
+  Download,
   ExternalLink,
+  FileText,
+  Image as ImageIcon,
   LayoutGrid,
   Lock,
   Maximize2,
@@ -23,6 +25,7 @@ import {
   RotateCcw,
   Search,
   Settings as SettingsIcon,
+  ShoppingBag,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -33,39 +36,59 @@ import {
 } from "lucide-react";
 import { NEWS_DATA } from "../data/news";
 import { useCityWeather } from "../hooks/useCityWeather";
+import { resolveDesktopWallpaper, useSettings } from "../hooks/useSettings";
+import { isAppUninstalled, useUninstalledAppIds } from "../services/appInstallStore";
 import {
   DEFAULT_GALLERY_ITEMS,
   galleryDB,
   type GalleryMediaItem,
 } from "../services/galleryStorage";
+import {
+  DEFAULT_WIN8_PERSONALIZE_STATE,
+  WIN8_BG_COLORS,
+  WIN8_PATTERNS,
+  WIN8_PERSONALIZE_STORAGE_KEY,
+  WIN8_TILES_RESET_EVENT,
+  WIN8_TILES_STORAGE_KEY,
+  isTileLiveModeEnabled,
+  resetWin8TileLayoutStorage,
+  setAllTilesLiveMode,
+  toggleTileLiveMode,
+  updateWin8PersonalizeState,
+  useWin8PersonalizeState,
+  type Win8PatternId,
+} from "../services/win8PersonalizeStore";
 import { pinActions, isRoutePinnedToTaskbar, usePinState } from "../services/pinStore";
 import type { Channel } from "../types";
 import { setSodiumDragData } from "../utils/sodiumDragData";
+import {
+  FLIP_LAUNCH_DURATION_MS,
+  MetroFlipLaunchOverlay,
+  TILE_BLOCK_COLOR_PRESETS,
+  getMetroTileColor,
+  markStartScreenFlipHandled,
+  setCustomTileColor,
+  useCustomTileColors,
+  type LaunchTransitionState,
+} from "./MetroFlipLaunchOverlay";
 import { WindowsContextMenu, type WindowsContextMenuItem } from "./WindowsContextMenu";
 import type { StartMenuAppItem } from "./WindowsStartMenu";
 
-export type Win8TileSize = "small" | "medium" | "wide" | "large";
+export { WIN8_PERSONALIZE_STORAGE_KEY, WIN8_TILES_STORAGE_KEY };
+export type { Win8PatternId };
 
-export type Win8PatternId = "floral" | "rings" | "chevrons" | "circuits" | "waves" | "solid";
+export type Win8TileSize = "small" | "medium" | "wide" | "large";
 
 export interface Win8TileConfig {
   id: string;
   size: Win8TileSize;
+  group?: 1 | 2;
 }
 
-interface Win8PersonalizeState {
-  backgroundColor: string;
-  pattern: Win8PatternId;
-}
-
-interface LaunchTransitionState {
-  flipKey: string;
-  rect: { left: number; top: number; width: number; height: number };
-  bg: string;
-  label: string;
-  app: StartMenuAppItem | undefined;
-  isDesktop: boolean;
-  channel: Channel | undefined;
+interface LatestNoteSummary {
+  title: string;
+  snippet: string;
+  count: number;
 }
 
 interface Windows8StartScreenProps {
@@ -88,87 +111,45 @@ interface Windows8StartScreenProps {
   onOpenDirectCommand?: () => void;
 }
 
-const WIN8_TILES_STORAGE_KEY = "sparkle_win8_start_tiles_v1";
-const WIN8_PERSONALIZE_STORAGE_KEY = "sparkle_win8_start_personalize_v1";
 const DESKTOP_TILE_ID = "tile-desktop";
 
-const METRO_TILE_COLORS: Record<string, string> = {
-  "tile-desktop": "#1b1f24",
-  "app-home": "#0086d1",
-  "app-watch": "#d24726",
-  "app-files-new": "#141414",
-  "app-file-explorer": "#0072c6",
-  "app-clock": "#5133ab",
-  "app-feed": "#d9277a",
-  "app-direct-command": "#0072c6",
-  "app-notes": "#00a0d1",
-  "app-project-odion": "#5133ab",
-  "app-weather": "#0b3d70",
-  "app-task-manager": "#008a00",
-  "app-photos": "#008299",
-  "app-notepad": "#0072c6",
-  "app-html-writer": "#d24726",
-  "app-calculator": "#217346",
-  "app-text-detector": "#2b579a",
-  "app-screenbox": "#ac193d",
-  "app-camera": "#8c0095",
-  "app-craftmine": "#008a00",
-  "app-draws": "#5133ab",
-  "app-winui3": "#0078d4",
-  "app-photopea": "#0f766e",
-  "app-discord": "#4f46e5",
-  "app-feedback": "#0284c7",
-  "app-sodver": "#1e3a8a",
-  "app-insider": "#7c3aed",
-};
+export const DEFAULT_TILE_LAYOUT: Win8TileConfig[] = [
+  // Group 1 (12x6 Windows 8.1 primary block matching reference screenshot)
+  { id: "app-notes", size: "wide", group: 1 },
+  { id: "app-home", size: "wide", group: 1 },
+  { id: "app-files-new", size: "medium", group: 1 },
+  { id: "app-calculator", size: "small", group: 1 },
+  { id: "app-html-writer", size: "small", group: 1 },
+  { id: "app-notepad", size: "small", group: 1 },
+  { id: "app-draws", size: "small", group: 1 },
+  { id: "app-clock", size: "wide", group: 1 },
+  { id: "app-weather", size: "large", group: 1 },
+  { id: "app-photos", size: "medium", group: 1 },
+  { id: "app-file-explorer", size: "medium", group: 1 },
+  { id: "app-store", size: "wide", group: 1 },
+  { id: "app-screenbox", size: "small", group: 1 },
+  { id: "app-craftmine", size: "small", group: 1 },
+  { id: "app-feedback", size: "medium", group: 1 },
+  { id: "app-watch", size: "small", group: 1 },
+  { id: "app-camera", size: "small", group: 1 },
 
-const DEFAULT_TILE_LAYOUT: Win8TileConfig[] = [
-  { id: "app-home", size: "wide" },
-  { id: "app-clock", size: "wide" },
-  { id: "app-direct-command", size: "medium" },
-  { id: "app-screenbox", size: "small" },
-  { id: "app-camera", size: "small" },
-  { id: "app-craftmine", size: "small" },
-  { id: "app-draws", size: "small" },
-  { id: "app-weather", size: "large" },
-  { id: "app-watch", size: "medium" },
-  { id: "app-files-new", size: "medium" },
-  { id: "app-feed", size: "large" },
-  { id: "app-notes", size: "medium" },
-  { id: "app-project-odion", size: "medium" },
-  { id: "app-file-explorer", size: "medium" },
-  { id: "app-notepad", size: "small" },
-  { id: "app-html-writer", size: "small" },
-  { id: "app-calculator", size: "small" },
-  { id: "app-text-detector", size: "small" },
-  { id: DESKTOP_TILE_ID, size: "wide" },
-  { id: "app-photos", size: "wide" },
-  { id: "app-task-manager", size: "wide" },
+  // Group 2 (secondary horizontal group)
+  { id: "app-feed", size: "wide", group: 2 },
+  { id: DESKTOP_TILE_ID, size: "wide", group: 2 },
+  { id: "app-project-odion", size: "medium", group: 2 },
+  { id: "app-direct-command", size: "medium", group: 2 },
+  { id: "app-task-manager", size: "wide", group: 2 },
+  { id: "app-winui3", size: "wide", group: 2 },
+  { id: "app-sodver", size: "medium", group: 2 },
+  { id: "app-photopea", size: "medium", group: 2 },
+  { id: "app-text-detector", size: "medium", group: 2 },
+  { id: "app-discord", size: "medium", group: 2 },
+  { id: "app-insider", size: "medium", group: 2 },
 ];
 
-const WIN8_BG_COLORS: Array<{ id: string; label: string; hex: string }> = [
-  { id: "crimson", label: "Crimson", hex: "#7e0404" },
-  { id: "ruby", label: "Ruby", hex: "#9b111e" },
-  { id: "cobalt", label: "Cobalt", hex: "#004b8b" },
-  { id: "teal", label: "Teal", hex: "#005f6b" },
-  { id: "emerald", label: "Emerald", hex: "#005a2b" },
-  { id: "olive", label: "Olive", hex: "#3d6300" },
-  { id: "purple", label: "Royal Purple", hex: "#3b1e6d" },
-  { id: "indigo", label: "Indigo", hex: "#251c5a" },
-  { id: "magenta", label: "Magenta", hex: "#7b124d" },
-  { id: "amber", label: "Burnt Orange", hex: "#8f3b00" },
-  { id: "slate", label: "Midnight Blue", hex: "#1f3347" },
-  { id: "charcoal", label: "Charcoal", hex: "#1a1d21" },
-];
-
-const WIN8_PATTERNS: Array<{ id: Win8PatternId; label: string }> = [
-  { id: "floral", label: "Botanical" },
-  { id: "rings", label: "Rings" },
-  { id: "chevrons", label: "Chevrons" },
-  { id: "circuits", label: "Circuits" },
-  { id: "waves", label: "Waves" },
-  { id: "solid", label: "Solid" },
-];
+const DEFAULT_GROUP_BY_ID = new Map<string, 1 | 2>(
+  DEFAULT_TILE_LAYOUT.map((item) => [item.id, item.group ?? 2]),
+);
 
 const TILE_SIZE_CYCLE: Win8TileSize[] = ["small", "medium", "wide", "large"];
 
@@ -183,26 +164,51 @@ function isValidTileSize(val: unknown): val is Win8TileSize {
   return val === "small" || val === "medium" || val === "wide" || val === "large";
 }
 
-function loadPersonalizeState(): Win8PersonalizeState {
+function loadLatestNoteSummary(): LatestNoteSummary {
   if (typeof window === "undefined") {
-    return { backgroundColor: "#7e0404", pattern: "floral" };
+    return {
+      title: "Sodium Notes",
+      snippet: "Capture ideas, checklists & pinned notes",
+      count: 0,
+    };
   }
   try {
-    const raw = localStorage.getItem(WIN8_PERSONALIZE_STORAGE_KEY);
+    const raw = localStorage.getItem("vone_notes_multi_v1");
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Win8PersonalizeState>;
-      const color =
-        typeof parsed.backgroundColor === "string" &&
-        /^#[0-9a-fA-F]{6}$/.test(parsed.backgroundColor)
-          ? parsed.backgroundColor
-          : "#7e0404";
-      const pattern: Win8PatternId = WIN8_PATTERNS.some((p) => p.id === parsed.pattern)
-        ? (parsed.pattern as Win8PatternId)
-        : "floral";
-      return { backgroundColor: color, pattern };
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const sorted = [...parsed]
+          .filter((n): n is { title?: unknown; content?: unknown; updatedAt?: unknown } =>
+            Boolean(n && typeof n === "object"),
+          )
+          .sort(
+            (a, b) =>
+              (typeof b.updatedAt === "number" ? b.updatedAt : 0) -
+              (typeof a.updatedAt === "number" ? a.updatedAt : 0),
+          );
+        const top = sorted[0];
+        if (top) {
+          const rawTitle = typeof top.title === "string" ? top.title.trim() : "";
+          const rawContent = typeof top.content === "string" ? top.content : "";
+          const plain = rawContent
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          return {
+            title: rawTitle || "Untitled note",
+            snippet: plain || "Quick thoughts & rich text notes",
+            count: sorted.length,
+          };
+        }
+      }
     }
   } catch {}
-  return { backgroundColor: "#7e0404", pattern: "floral" };
+  return {
+    title: "Sodium Notes",
+    snippet: "Capture ideas, checklists & pinned notes",
+    count: 3,
+  };
 }
 
 function loadSavedTileLayout(): Win8TileConfig[] | null {
@@ -218,9 +224,16 @@ function loadSavedTileLayout(): Win8TileConfig[] | null {
       if (!item || typeof item !== "object") continue;
       const id = (item as { id?: unknown }).id;
       const size = (item as { size?: unknown }).size;
+      const groupRaw = (item as { group?: unknown }).group;
+      const group: 1 | 2 =
+        groupRaw === 1 || groupRaw === 2
+          ? groupRaw
+          : typeof id === "string"
+            ? (DEFAULT_GROUP_BY_ID.get(id) ?? 2)
+            : 2;
       if (typeof id === "string" && !seen.has(id) && isValidTileSize(size)) {
         seen.add(id);
-        clean.push({ id, size });
+        clean.push({ id, size, group });
       }
     }
     return clean;
@@ -245,14 +258,18 @@ function reconcileTiles(
   for (const item of seed) {
     if (validIds.has(item.id) && !seen.has(item.id)) {
       seen.add(item.id);
-      result.push({ id: item.id, size: item.size });
+      result.push({
+        id: item.id,
+        size: item.size,
+        group: item.group ?? DEFAULT_GROUP_BY_ID.get(item.id) ?? 2,
+      });
     }
   }
 
   for (const def of DEFAULT_TILE_LAYOUT) {
     if (validIds.has(def.id) && !seen.has(def.id)) {
       seen.add(def.id);
-      result.push({ id: def.id, size: def.size });
+      result.push({ id: def.id, size: def.size, group: def.group ?? 2 });
     }
   }
 
@@ -262,6 +279,7 @@ function reconcileTiles(
       result.push({
         id: app.id,
         size: defaultSizeById.get(app.id) ?? "medium",
+        group: DEFAULT_GROUP_BY_ID.get(app.id) ?? 2,
       });
     }
   }
@@ -271,21 +289,51 @@ function reconcileTiles(
 
 function getWeatherGlyph(condition?: "cloudy" | "sunny" | "rain", isDay?: boolean) {
   if (condition === "rain") {
-    return <CloudRain className="w-9 h-9 text-white" strokeWidth={1.6} />;
+    return <CloudRain className="w-9 h-9 text-white shrink-0" strokeWidth={1.6} />;
   }
   if (condition === "sunny") {
     return isDay === false ? (
-      <Moon className="w-9 h-9 text-white" strokeWidth={1.5} />
+      <Moon className="w-9 h-9 text-white shrink-0" strokeWidth={1.5} />
     ) : (
-      <Sun className="w-9 h-9 text-white" strokeWidth={1.6} />
+      <Sun className="w-9 h-9 text-white shrink-0" strokeWidth={1.6} />
     );
   }
   return isDay === false ? (
-    <Moon className="w-9 h-9 text-white" strokeWidth={1.5} />
+    <Moon className="w-9 h-9 text-white shrink-0" strokeWidth={1.5} />
   ) : (
-    <Cloud className="w-9 h-9 text-white" strokeWidth={1.6} />
+    <Cloud className="w-9 h-9 text-white shrink-0" strokeWidth={1.6} />
   );
 }
+
+interface MetroLiveSwapProps {
+  swapKey: string | number;
+  reduceAllMotion: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+const MetroLiveSwap: React.FC<MetroLiveSwapProps> = ({
+  swapKey,
+  reduceAllMotion,
+  className = "",
+  children,
+}) => (
+  <div className="relative w-full h-full min-w-0 min-h-0 overflow-hidden">
+    <AnimatePresence initial={false}>
+      <motion.div
+        key={swapKey}
+        data-live-swap-key={String(swapKey)}
+        initial={reduceAllMotion ? false : { y: "100%", opacity: 0.25 }}
+        animate={{ y: 0, opacity: 1 }}
+        {...(reduceAllMotion ? {} : { exit: { y: "-100%", opacity: 0.25 } })}
+        transition={reduceAllMotion ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className={`absolute inset-0 w-full h-full min-w-0 min-h-0 overflow-hidden ${className}`}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  </div>
+);
 
 const Win8PatternBackdrop: React.FC<{ pattern: Win8PatternId; compact?: boolean }> = ({
   pattern,
@@ -435,6 +483,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   onOpenDirectCommand,
 }) => {
   const { startUnpinned, taskbarPins } = usePinState();
+  const { settings } = useSettings();
+  const uninstalledAppIds = useUninstalledAppIds();
+  const customTileColors = useCustomTileColors();
 
   const [viewMode, setViewMode] = useState<"tiles" | "all-apps">("tiles");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -446,8 +497,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const [customizeMode, setCustomizeMode] = useState(false);
   const [charmsBarOpen, setCharmsBarOpen] = useState(false);
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
+  const [editingColorTileId, setEditingColorTileId] = useState<string | null>(null);
 
-  const [personalize, setPersonalize] = useState<Win8PersonalizeState>(loadPersonalizeState);
+  const personalize = useWin8PersonalizeState();
   const [savedTileLayout, setSavedTileLayout] = useState<Win8TileConfig[] | null>(
     loadSavedTileLayout,
   );
@@ -462,6 +514,8 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const [bgContextMenu, setBgContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   const [now, setNow] = useState(() => new Date());
+  const [liveTick, setLiveTick] = useState(0);
+  const [noteSummary, setNoteSummary] = useState<LatestNoteSummary>(loadLatestNoteSummary);
   const [galleryItems, setGalleryItems] = useState<GalleryMediaItem[]>(DEFAULT_GALLERY_ITEMS);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -469,10 +523,28 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const launchTimerRef = useRef<number | null>(null);
 
   const { data: weather } = useCityWeather("hanoi");
+  const desktopWallpaperUrl = resolveDesktopWallpaper(settings).image;
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30000);
     return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setLiveTick((prev) => prev + 1), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const syncNotes = () => setNoteSummary(loadLatestNoteSummary());
+    window.addEventListener("storage", syncNotes);
+    return () => window.removeEventListener("storage", syncNotes);
+  }, []);
+
+  useEffect(() => {
+    const onTilesReset = () => setSavedTileLayout(null);
+    window.addEventListener(WIN8_TILES_RESET_EVENT, onTilesReset);
+    return () => window.removeEventListener(WIN8_TILES_RESET_EVENT, onTilesReset);
   }, []);
 
   useEffect(() => {
@@ -530,6 +602,11 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         if (bgContextMenu) {
           e.stopPropagation();
           setBgContextMenu(null);
+          return;
+        }
+        if (editingColorTileId) {
+          e.stopPropagation();
+          setEditingColorTileId(null);
           return;
         }
         if (personalizeOpen) {
@@ -596,6 +673,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     bgContextMenu,
     charmsBarOpen,
     customizeMode,
+    editingColorTileId,
     isAccountMenuOpen,
     isPowerMenuOpen,
     personalizeOpen,
@@ -605,14 +683,8 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     viewMode,
   ]);
 
-  const updatePersonalize = (patch: Partial<Win8PersonalizeState>) => {
-    setPersonalize((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        localStorage.setItem(WIN8_PERSONALIZE_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+  const updatePersonalize = (patch: Partial<typeof DEFAULT_WIN8_PERSONALIZE_STATE>) => {
+    updateWin8PersonalizeState(patch);
   };
 
   const commitTileLayout = (nextTiles: Win8TileConfig[]) => {
@@ -626,6 +698,12 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     () => reconcileTiles(savedTileLayout, startPinnedApps),
     [savedTileLayout, startPinnedApps],
   );
+
+  const groupedTileSections = useMemo(() => {
+    const g1 = tiles.filter((t) => (t.group ?? 2) === 1);
+    const g2 = tiles.filter((t) => (t.group ?? 2) === 2);
+    return { g1, g2 };
+  }, [tiles]);
 
   const handleResizeTile = (tileId: string, nextSize: Win8TileSize) => {
     const updated = tiles.map((t) => (t.id === tileId ? { ...t, size: nextSize } : t));
@@ -646,9 +724,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     const fromIdx = current.findIndex((t) => t.id === sourceId);
     const toIdx = current.findIndex((t) => t.id === targetId);
     if (fromIdx === -1 || toIdx === -1) return;
+    const targetTile = current[toIdx];
     const [moved] = current.splice(fromIdx, 1);
     if (!moved) return;
-    current.splice(toIdx, 0, moved);
+    const relocated: Win8TileConfig = targetTile?.group
+      ? { ...moved, group: targetTile.group }
+      : moved;
+    current.splice(toIdx, 0, relocated);
     commitTileLayout(current);
   };
 
@@ -658,17 +740,19 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     if (idx === -1) return;
     const targetIdx = idx + delta;
     if (targetIdx < 0 || targetIdx >= current.length) return;
+    const targetTile = current[targetIdx];
     const [moved] = current.splice(idx, 1);
     if (!moved) return;
-    current.splice(targetIdx, 0, moved);
+    const relocated: Win8TileConfig = targetTile?.group
+      ? { ...moved, group: targetTile.group }
+      : moved;
+    current.splice(targetIdx, 0, relocated);
     commitTileLayout(current);
   };
 
   const handleResetTiles = () => {
     setSavedTileLayout(null);
-    try {
-      localStorage.removeItem(WIN8_TILES_STORAGE_KEY);
-    } catch {}
+    resetWin8TileLayoutStorage();
   };
 
   const appById = useMemo(() => {
@@ -768,15 +852,16 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       bg: string;
       label: string;
       app?: StartMenuAppItem | undefined;
-      isDesktop?: boolean;
+      isDesktop?: boolean | undefined;
       channel?: Channel | undefined;
-      sourceEl?: HTMLElement | null;
-      tileIdHint?: string;
+      sourceEl?: HTMLElement | null | undefined;
+      tileIdHint?: string | undefined;
     },
     action: () => void,
   ) => {
     if (launchingKey) return;
     if (reduceAllMotion) {
+      markStartScreenFlipHandled();
       action();
       return;
     }
@@ -796,8 +881,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       launchTimerRef.current = null;
       setLaunchingKey(null);
       setLaunchTransition(null);
+      markStartScreenFlipHandled();
       action();
-    }, 400);
+    }, FLIP_LAUNCH_DURATION_MS);
   };
 
   const launchTile = (tileId: string) => {
@@ -820,7 +906,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     triggerFlipLaunch(
       flipKey,
       {
-        bg: METRO_TILE_COLORS[tileId] ?? "#0072c6",
+        bg: getMetroTileColor(tileId, customTileColors),
         label: getTileLaunchLabel(tileId, found),
         app: found,
         isDesktop: tileId === DESKTOP_TILE_ID,
@@ -839,7 +925,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     triggerFlipLaunch(
       flipKey,
       {
-        bg: METRO_TILE_COLORS[app.id] ?? "#0072c6",
+        bg: getMetroTileColor(app.id, customTileColors),
         label: app.label,
         app,
         sourceEl,
@@ -850,8 +936,19 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   };
 
   const featuredNews = NEWS_DATA.slice(0, 3);
-  const heroArticle = NEWS_DATA[0];
-  const latestPhoto = galleryItems[0];
+  const heroArticle = featuredNews[liveTick % featuredNews.length] ?? NEWS_DATA[0];
+  const latestPhoto =
+    galleryItems.length > 0 ? galleryItems[liveTick % galleryItems.length] : undefined;
+  const uninstalledAppsOnStart = allApps.filter((a) => isAppUninstalled(a.id, uninstalledAppIds));
+  const storeSpotlightPool = uninstalledAppsOnStart.length > 0 ? uninstalledAppsOnStart : allApps;
+  const storeSpotlightApp =
+    storeSpotlightPool.length > 0
+      ? storeSpotlightPool[liveTick % storeSpotlightPool.length]
+      : undefined;
+  const liveChannel = channels.length > 0 ? channels[liveTick % channels.length] : undefined;
+  const cpuLoadPct = 14 + ((liveTick * 7) % 19);
+  const memLoadPct = 38 + ((liveTick * 3) % 9);
+  const activeProcessesCount = 42 + ((liveTick * 2) % 7);
 
   const todayForecast = weather?.daily?.[0];
   const tomorrowForecast = weather?.daily?.[1];
@@ -898,7 +995,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     }
   };
 
-  const renderTileCard = (tile: Win8TileConfig) => {
+  const renderTileCard = (tile: Win8TileConfig, staggerIndex = 0) => {
     const app = appById.get(tile.id);
     const isDesktopTile = tile.id === DESKTOP_TILE_ID;
     const label = isDesktopTile
@@ -909,32 +1006,61 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           ? "PC settings"
           : (app?.label ?? tile.id.replace(/^app-/, ""));
 
-    const solidBg = METRO_TILE_COLORS[tile.id] ?? "#0072c6";
+    const solidBg = getMetroTileColor(tile.id, customTileColors);
+    const isUninstalled = !isDesktopTile && isAppUninstalled(tile.id, uninstalledAppIds);
     const isDragged = draggedTileId === tile.id;
     const isDropTarget = dropTargetTileId === tile.id && draggedTileId !== tile.id;
     const spanClass = getTileSpanClass(tile.size);
     const flipKey = `tile:${tile.id}`;
     const isLaunching = launchingKey === flipKey;
-    const ringClass = `${
-      isDragged ? "opacity-45 scale-95" : ""
-    } ${isDropTarget ? "ring-2 ring-white scale-[1.02]" : ""}`;
+    const tileLive = isTileLiveModeEnabled(tile.id, personalize);
+    const dragFeedbackClass = `${isDragged ? "opacity-45 scale-95" : ""} ${
+      isDropTarget ? "scale-[1.02] brightness-125" : ""
+    }`;
 
     const wrapWithMetroFlip = (frontNode: React.ReactNode) => (
-      <div
+      <motion.div
         key={tile.id}
         data-win8-tile-id={tile.id}
-        className={`${spanClass} ${ringClass} relative transition-opacity duration-75 ${
+        data-tile-size={tile.size}
+        data-tile-color={solidBg}
+        data-tile-group={tile.group ?? 2}
+        data-tile-stagger-index={staggerIndex}
+        data-live-active={tileLive ? "true" : "false"}
+        data-borderless-tile="true"
+        initial={reduceAllMotion ? false : { opacity: 0, x: 72 }}
+        animate={{ opacity: isLaunching ? 0 : 1, x: 0 }}
+        transition={
+          reduceAllMotion
+            ? { duration: 0 }
+            : {
+                duration: 0.34,
+                delay: Math.min(staggerIndex * 0.02, 0.46),
+                ease: [0.16, 1, 0.3, 1],
+              }
+        }
+        className={`${spanClass} ${dragFeedbackClass} relative w-full h-full min-w-0 min-h-0 overflow-hidden border-0 outline-none ${
           isLaunching ? "opacity-0" : ""
         }`}
       >
         {frontNode}
-      </div>
+      </motion.div>
+    );
+
+    const uninstalledCornerBadge = isUninstalled && !customizeMode && (
+      <span
+        data-uninstalled-badge="true"
+        title="Available in Sodium Store"
+        className="absolute top-1.5 right-1.5 z-20 w-4 h-4 bg-black/50 flex items-center justify-center pointer-events-none"
+      >
+        <Download className="w-2.5 h-2.5 text-white" />
+      </span>
     );
 
     const customizeOverlay = customizeMode && (
       <div
         onClick={(e) => e.stopPropagation()}
-        className="absolute top-1 right-1 z-30 flex items-center gap-0.5 bg-black/80 border border-white/40 px-1 py-0.5"
+        className="absolute top-1 right-1 z-30 flex items-center gap-0.5 bg-black/80 px-1 py-0.5"
       >
         {tile.size !== "small" && (
           <button
@@ -959,6 +1085,18 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           className="px-1 h-4 text-[10px] font-semibold uppercase tracking-wide text-white hover:bg-white/20 bg-transparent border-none cursor-pointer"
         >
           {TILE_SIZE_LABELS[tile.size]}
+        </button>
+        <button
+          type="button"
+          title="Change block color"
+          aria-label="Change block color"
+          onClick={(e) => {
+            e.stopPropagation();
+            setEditingColorTileId(tile.id);
+          }}
+          className="w-4 h-4 flex items-center justify-center hover:bg-white/20 text-white bg-transparent border-none cursor-pointer"
+        >
+          <Palette className="w-2.5 h-2.5" />
         </button>
         {tile.size !== "small" && (
           <button
@@ -1031,14 +1169,18 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       },
     };
 
+    const borderlessInteractiveTileClass =
+      "group relative w-full h-full min-w-0 min-h-0 overflow-hidden rounded-none border-0 outline-none hover:brightness-110 active:scale-[0.98] transition-[filter,transform] duration-150 cursor-pointer text-left select-none";
+
     // 1. Desktop Live Wallpaper Preview Tile
-    if (isDesktopTile) {
+    if (isDesktopTile && tileLive) {
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
           role="button"
           tabIndex={0}
           title="Desktop"
+          data-live-tile="desktop"
           onClick={(e) => {
             if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
@@ -1056,7 +1198,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="group relative w-full h-full overflow-hidden rounded-none border border-white/20 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none"
+          className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
           {tile.size === "small" ? (
@@ -1073,14 +1215,16 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       );
     }
 
-    // 2. Clock & Calendar Live Tile (wide / large shows live date + time)
-    if (tile.id === "app-clock" && (tile.size === "wide" || tile.size === "large")) {
+    // 2. Clock & Calendar Live Tile (matches Windows 8.1 Calendar/Clock wide tile)
+    if (tileLive && tile.id === "app-clock" && tile.size !== "small") {
+      const clockPhase = liveTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
           role="button"
           tabIndex={0}
           title={label}
+          data-live-tile="clock"
           onClick={(e) => {
             if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
@@ -1095,39 +1239,80 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="group relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none p-3 flex flex-col justify-between"
+          className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-[30px] font-light leading-none text-white">{dayNumber}</div>
-              <div className="text-[12px] text-white mt-1">
-                {dayName}, {monthName}
-              </div>
-              {tile.size === "large" && (
-                <div className="text-[28px] font-extralight text-white mt-4">{timeString}</div>
-              )}
-            </div>
-            <div className="flex flex-col items-end gap-1.5">
-              {tile.size === "wide" && (
-                <div className="text-[15px] font-light text-white">{timeString}</div>
-              )}
-              {renderStartMenuIcon(app, "medium")}
-            </div>
-          </div>
-          <div className="text-[12px] font-normal text-white truncate">{label}</div>
+          <MetroLiveSwap
+            swapKey={`clock-${clockPhase}-${timeString}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            {tile.size === "medium" ? (
+              <>
+                <div className="flex items-start justify-between min-w-0">
+                  <div className="min-w-0">
+                    <div className="text-[28px] font-light leading-none text-white">
+                      {clockPhase === 0 ? dayNumber : timeString}
+                    </div>
+                    <div className="text-[11px] text-white/90 mt-1 truncate">
+                      {clockPhase === 0 ? dayName : `${monthName} ${dayNumber}`}
+                    </div>
+                  </div>
+                  {clockPhase === 0 && (
+                    <div className="text-[12px] font-light text-white shrink-0">{timeString}</div>
+                  )}
+                </div>
+                <div className="text-[12px] font-normal text-white truncate">{label}</div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12.5px] font-medium text-white truncate">
+                      {clockPhase === 0
+                        ? `Today in ${monthName}`
+                        : `${dayName}, ${monthName} ${dayNumber}`}
+                    </div>
+                    <div className="text-[11.5px] text-white/90 truncate mt-0.5">{timeString}</div>
+                    <div className="text-[11px] text-white/80 truncate mt-0.5">
+                      {clockPhase === 0 ? "Focus & alarms ready" : "World clock & timer"}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 pr-0.5">
+                    <div className="text-[36px] font-light leading-none text-white">
+                      {dayNumber}
+                    </div>
+                    <div className="text-[11.5px] text-white/90 mt-0.5">{dayName}</div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {renderStartMenuIcon(app, "small")}
+                    <span className="truncate">{label}</span>
+                  </div>
+                  {tile.size === "large" && (
+                    <span className="text-[13px] font-light text-white/90 shrink-0">
+                      {timeString}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </MetroLiveSwap>
         </div>,
       );
     }
 
     // 3. Weather Live Tile (solid color, NO gradient)
-    if (tile.id === "app-weather" && (tile.size === "wide" || tile.size === "large")) {
+    if (tileLive && tile.id === "app-weather" && tile.size !== "small") {
+      const weatherPhase = liveTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
           role="button"
           tabIndex={0}
           title="Weather"
+          data-live-tile="weather"
           onClick={(e) => {
             if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
@@ -1142,60 +1327,102 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="group relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none p-3.5 flex flex-col justify-between"
+          className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div
-                className={`${tile.size === "large" ? "text-[52px]" : "text-[38px]"} font-extralight leading-none tracking-tight text-white`}
-              >
-                {weather ? `${weather.temp}°` : "28°"}
-              </div>
-              <div className="text-[15px] font-light text-white mt-1.5">Hanoi</div>
-              <div className="text-[13px] font-light text-white leading-tight">
-                {weather?.conditionLabel ?? "Partly Cloudy"}
-              </div>
-            </div>
-            <div className="flex flex-col items-end gap-1 pt-1">
-              {getWeatherGlyph(weather?.condition, weather?.isDay)}
-            </div>
-          </div>
+          <MetroLiveSwap
+            swapKey={`weather-${weatherPhase}-${weather?.temp ?? "28"}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3.5 flex flex-col justify-between"
+          >
+            {tile.size !== "large" && weatherPhase === 1 ? (
+              <>
+                <div className="min-w-0 space-y-1">
+                  <div className="text-[12px] font-medium text-white truncate">Hanoi Forecast</div>
+                  <div className="text-[12px] text-white/90 truncate">
+                    Today:{" "}
+                    {todayForecast ? `${todayForecast.high}°/${todayForecast.low}°` : "30°/23°"}
+                  </div>
+                  <div className="text-[11.5px] text-white/85 truncate">
+                    Tomorrow:{" "}
+                    {tomorrowForecast
+                      ? `${tomorrowForecast.high}°/${tomorrowForecast.low}°`
+                      : "31°/24°"}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+                  <span className="truncate">Weather</span>
+                  <span className="shrink-0">{weather ? `${weather.temp}°` : "28°"}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-2 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`${
+                        tile.size === "large"
+                          ? "text-[52px]"
+                          : tile.size === "wide"
+                            ? "text-[38px]"
+                            : "text-[30px]"
+                      } font-extralight leading-none tracking-tight text-white`}
+                    >
+                      {weather ? `${weather.temp}°` : "28°"}
+                    </div>
+                    <div className="text-[15px] font-light text-white mt-1.5 truncate">Hanoi</div>
+                    <div className="text-[13px] font-light text-white leading-tight truncate">
+                      {weather?.conditionLabel ?? "Partly Cloudy"}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 pt-1 shrink-0">
+                    {getWeatherGlyph(weather?.condition, weather?.isDay)}
+                  </div>
+                </div>
 
-          {tile.size === "large" ? (
-            <div className="space-y-1.5">
-              <div className="text-[11px] leading-tight text-white">
-                <div className="font-medium text-white">Today</div>
-                <div>
-                  {todayForecast
-                    ? `${todayForecast.high}°/${todayForecast.low}° · Rain ${todayForecast.rain}%`
-                    : "30°/23° · Mostly Clear"}
-                </div>
-              </div>
-              <div className="text-[11px] leading-tight text-white">
-                <div className="font-medium text-white">Tomorrow</div>
-                <div>
-                  {tomorrowForecast
-                    ? `${tomorrowForecast.high}°/${tomorrowForecast.low}° · Rain ${tomorrowForecast.rain}%`
-                    : "31°/24° · Partly Cloudy"}
-                </div>
-              </div>
-              <div className="pt-0.5 text-[12px] font-normal text-white">Weather</div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between text-[12px] text-white">
-              <span>Weather</span>
-              <span>
-                {todayForecast ? `${todayForecast.high}°/${todayForecast.low}°` : "30°/23°"}
-              </span>
-            </div>
-          )}
+                {tile.size === "large" ? (
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="text-[11px] leading-tight text-white min-w-0">
+                      <div className="font-medium text-white truncate">
+                        {weatherPhase === 0 ? "Today" : "This Afternoon"}
+                      </div>
+                      <div className="truncate">
+                        {todayForecast
+                          ? `${todayForecast.high}°/${todayForecast.low}° · Rain ${todayForecast.rain}%`
+                          : "30°/23° · Mostly Clear"}
+                      </div>
+                    </div>
+                    <div className="text-[11px] leading-tight text-white min-w-0">
+                      <div className="font-medium text-white truncate">Tomorrow</div>
+                      <div className="truncate">
+                        {tomorrowForecast
+                          ? `${tomorrowForecast.high}°/${tomorrowForecast.low}° · Rain ${tomorrowForecast.rain}%`
+                          : "31°/24° · Partly Cloudy"}
+                      </div>
+                    </div>
+                    <div className="pt-0.5 text-[12px] font-normal text-white truncate">
+                      Weather
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+                    <span className="truncate">Weather</span>
+                    <span className="shrink-0">
+                      {todayForecast ? `${todayForecast.high}°/${todayForecast.low}°` : "30°/23°"}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </MetroLiveSwap>
         </div>,
       );
     }
 
-    // 4. Update blogs Live Tile (large = 3 articles, wide = featured cover + headline)
-    if (tile.id === "app-feed" && tile.size === "large") {
+    // 4. Update blogs Live Tile (large = 3 articles, wide/medium = featured cover + headline)
+    if (tileLive && tile.id === "app-feed" && tile.size === "large") {
+      const feedOffset = featuredNews.length > 0 ? liveTick % featuredNews.length : 0;
+      const rotatedNews = [...featuredNews.slice(feedOffset), ...featuredNews.slice(0, feedOffset)];
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
@@ -1204,74 +1431,87 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 transition-all duration-150 select-none flex flex-col justify-between p-2.5"
+          data-live-tile="feed"
+          className="relative w-full h-full min-w-0 min-h-0 overflow-hidden rounded-none border-0 outline-none transition-all duration-150 select-none"
         >
           {customizeOverlay}
-          <div className="flex flex-col gap-2">
-            {featuredNews.map((article) => {
-              const cleanTitle = article.title.replace(/^#\s*/, "");
-              return (
-                <button
-                  key={article.id}
-                  type="button"
-                  onClick={(e) => {
-                    if (customizeMode) return;
-                    const tileEl =
-                      e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ??
-                      e.currentTarget;
-                    triggerFlipLaunch(
-                      flipKey,
-                      {
-                        bg: solidBg,
-                        label,
-                        app,
-                        sourceEl: tileEl,
-                        tileIdHint: tile.id,
-                      },
-                      () => {
-                        onLaunchRoute(`/news/${article.slug}`);
-                        onClose();
-                      },
-                    );
-                  }}
-                  className="flex items-start gap-2.5 text-left hover:bg-white/10 p-1 transition-colors border-none bg-transparent cursor-pointer rounded-none"
-                >
-                  <img
-                    src={article.coverImage}
-                    alt={cleanTitle}
-                    className="w-12 h-11 object-cover shrink-0 border border-white/25"
-                  />
-                  <span className="text-[11.5px] leading-[1.3] text-white font-normal line-clamp-3">
-                    {cleanTitle}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              if (!customizeMode) {
-                const tileEl =
-                  e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ?? e.currentTarget;
-                launchTileWithFlip(tile.id, tileEl, flipKey);
-              }
-            }}
-            className="flex items-center justify-between text-[12px] text-white bg-transparent border-none cursor-pointer px-1 pt-1"
+          <MetroLiveSwap
+            swapKey={`feed-lg-${feedOffset}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-2.5 flex flex-col justify-between gap-1.5"
           >
-            <span>Update blogs</span>
-            <span className="text-[10px] uppercase tracking-wider text-white">Live</span>
-          </button>
+            <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-1.5">
+              {rotatedNews.map((article) => {
+                const cleanTitle = article.title.replace(/^#\s*/, "");
+                return (
+                  <button
+                    key={article.id}
+                    type="button"
+                    onClick={(e) => {
+                      if (customizeMode) return;
+                      const tileEl =
+                        e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ??
+                        e.currentTarget;
+                      triggerFlipLaunch(
+                        flipKey,
+                        {
+                          bg: solidBg,
+                          label,
+                          app,
+                          sourceEl: tileEl,
+                          tileIdHint: tile.id,
+                        },
+                        () => {
+                          onLaunchRoute(`/news/${article.slug}`);
+                          onClose();
+                        },
+                      );
+                    }}
+                    className="flex items-start gap-2.5 text-left hover:bg-white/10 p-1 transition-colors border-none bg-transparent cursor-pointer rounded-none min-w-0 shrink-0"
+                  >
+                    <img
+                      src={article.coverImage}
+                      alt={cleanTitle}
+                      className="w-12 h-11 object-cover shrink-0"
+                    />
+                    <span className="text-[11.5px] leading-[1.3] text-white font-normal line-clamp-2 min-w-0">
+                      {cleanTitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                if (!customizeMode) {
+                  const tileEl =
+                    e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ?? e.currentTarget;
+                  launchTileWithFlip(tile.id, tileEl, flipKey);
+                }
+              }}
+              className="flex items-center justify-between text-[12px] text-white bg-transparent border-none cursor-pointer px-1 pt-1 shrink-0"
+            >
+              <span className="truncate">Update blogs</span>
+              <span className="text-[10px] uppercase tracking-wider text-white shrink-0">Live</span>
+            </button>
+          </MetroLiveSwap>
         </div>,
       );
     }
 
-    if (tile.id === "app-feed" && tile.size === "wide" && heroArticle) {
+    if (
+      tileLive &&
+      tile.id === "app-feed" &&
+      (tile.size === "wide" || tile.size === "medium") &&
+      heroArticle
+    ) {
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
           role="button"
           tabIndex={0}
+          data-live-tile="feed"
           onClick={(e) => {
             if (customizeMode) return;
             triggerFlipLaunch(
@@ -1315,31 +1555,34 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="group relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none"
+          className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
-          <img
-            src={heroArticle.coverImage}
-            alt={heroArticle.title.replace(/^#\s*/, "")}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-x-0 bottom-0 bg-[#5c3e1f]/90 px-2.5 py-2 flex items-center gap-2">
-            {renderStartMenuIcon(app, "small")}
-            <span className="text-[11.5px] leading-tight text-white line-clamp-2">
-              {heroArticle.title.replace(/^#\s*/, "")}
-            </span>
-          </div>
+          <MetroLiveSwap swapKey={`feed-${heroArticle.id}`} reduceAllMotion={reduceAllMotion}>
+            <img
+              src={heroArticle.coverImage}
+              alt={heroArticle.title.replace(/^#\s*/, "")}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-[#8b183a]/95 px-2.5 py-1.5 flex items-center gap-2">
+              {tile.size === "wide" && renderStartMenuIcon(app, "small")}
+              <span className="text-[11px] leading-tight text-white line-clamp-2 min-w-0">
+                {heroArticle.title.replace(/^#\s*/, "")}
+              </span>
+            </div>
+          </MetroLiveSwap>
         </div>,
       );
     }
 
-    // 5. Photos Live Tile (wide / large shows latest gallery photo)
-    if (tile.id === "app-photos" && (tile.size === "wide" || tile.size === "large")) {
+    // 5. Photos Live Tile (medium / wide / large shows live gallery photo just like Windows 8.1 reference)
+    if (tileLive && tile.id === "app-photos" && tile.size !== "small") {
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
           role="button"
           tabIndex={0}
+          data-live-tile="photos"
           onClick={(e) => {
             if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
@@ -1354,28 +1597,408 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
           }}
-          className="group relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none"
+          className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
-          {latestPhoto?.url ? (
-            <img
-              src={latestPhoto.url}
-              alt={latestPhoto.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              {renderStartMenuIcon(app, tile.size)}
+          {uninstalledCornerBadge}
+          <MetroLiveSwap
+            swapKey={`photos-${latestPhoto?.id ?? liveTick}`}
+            reduceAllMotion={reduceAllMotion}
+          >
+            {latestPhoto?.url ? (
+              <img
+                src={latestPhoto.url}
+                alt={latestPhoto.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                {renderStartMenuIcon(app, tile.size)}
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 bg-black/45 px-2.5 py-1 flex items-center justify-between">
+              <span className="text-[12px] text-white truncate">{label}</span>
             </div>
-          )}
-          <div className="absolute inset-x-0 bottom-0 bg-black/55 px-2.5 py-1.5 flex items-center justify-between">
-            <span className="text-[12px] text-white truncate">{label}</span>
-          </div>
+          </MetroLiveSwap>
         </div>,
       );
     }
 
-    // 6. Standard Solid Color App Tile (uses exact Start Menu app icon)
+    // 6. Sodium Store Live Tile
+    if (tileLive && tile.id === "app-store" && tile.size !== "small") {
+      const availableCount = uninstalledAppsOnStart.length;
+      const installedCount = Math.max(0, allApps.length - availableCount);
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="store"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          <MetroLiveSwap
+            swapKey={`store-${storeSpotlightApp?.id ?? liveTick}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-2.5 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-[20px] font-light leading-tight text-white truncate">
+                  {availableCount > 0 ? `${availableCount} Apps` : `${installedCount} Installed`}
+                </div>
+                <div className="text-[11.5px] text-white/90 mt-1 truncate">
+                  {storeSpotlightApp
+                    ? availableCount > 0
+                      ? `Get ${storeSpotlightApp.label}`
+                      : `Featured: ${storeSpotlightApp.label}`
+                    : "Browse apps & updates"}
+                </div>
+                {tile.size === "large" && (
+                  <div className="mt-3 text-[11px] text-white/85 leading-snug line-clamp-2">
+                    {installedCount} installed · {availableCount} ready to install
+                  </div>
+                )}
+              </div>
+              {tile.size !== "medium" && (
+                <div className="shrink-0">
+                  {app ? (
+                    renderStartMenuIcon(app, "medium")
+                  ) : (
+                    <ShoppingBag className="w-9 h-9 text-white" />
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+              <span className="truncate">{label}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/85 shrink-0">
+                Store
+              </span>
+            </div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 7. Task Manager Live Tile
+    if (tileLive && tile.id === "app-task-manager" && tile.size !== "small") {
+      const bars = [
+        Math.max(18, cpuLoadPct),
+        Math.max(24, (cpuLoadPct * 2) % 85),
+        Math.max(20, memLoadPct),
+        Math.max(28, (cpuLoadPct + 25) % 90),
+        Math.max(22, (memLoadPct + 14) % 88),
+      ];
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="task-manager"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          <MetroLiveSwap
+            swapKey={`taskmgr-${cpuLoadPct}-${memLoadPct}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[26px] font-light leading-none text-white">
+                    {cpuLoadPct}%
+                  </span>
+                  <span className="text-[11px] uppercase tracking-wide text-white/85">CPU</span>
+                </div>
+                <div className="text-[11.5px] text-white/90 mt-1 truncate">
+                  RAM {memLoadPct}% · {activeProcessesCount} tasks
+                </div>
+              </div>
+              {tile.size !== "medium" && (
+                <div className="flex items-end gap-1 h-9 pt-1 shrink-0">
+                  {bars.map((pct, i) => (
+                    <span
+                      key={i}
+                      style={{ height: `${Math.min(100, Math.max(20, pct))}%` }}
+                      className="w-1.5 bg-white/85 inline-block transition-all duration-300"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+              <span className="truncate">{label}</span>
+              <Activity className="w-3.5 h-3.5 text-white shrink-0" />
+            </div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 8. Notes Live Tile (matches Mail/Notes teal live tile in Windows 8.1 reference)
+    if (tileLive && tile.id === "app-notes" && tile.size !== "small") {
+      const notesPhase = liveTick % 2;
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="notes"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          {uninstalledCornerBadge}
+          <MetroLiveSwap
+            swapKey={`notes-${notesPhase}-${noteSummary.title}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1 pr-2">
+                <div className="text-[17px] font-light text-white leading-snug truncate">
+                  {notesPhase === 0 ? noteSummary.title : "Pinned Notes"}
+                </div>
+                <div className="text-[11.5px] text-white/90 mt-1 line-clamp-2 leading-snug">
+                  {notesPhase === 0
+                    ? noteSummary.snippet
+                    : `${noteSummary.count > 0 ? noteSummary.count : 3} synced notes · Ready to edit`}
+                </div>
+              </div>
+              {tile.size !== "medium" && (
+                <FileText className="w-5 h-5 text-white/90 shrink-0 mt-0.5" />
+              )}
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+              <span className="truncate">{label}</span>
+              <span className="text-[12px] font-semibold text-white shrink-0">
+                {noteSummary.count > 0 ? noteSummary.count : 3}
+              </span>
+            </div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 9. Watch Live TV Tile
+    if (tileLive && tile.id === "app-watch" && tile.size !== "small") {
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="watch"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          {uninstalledCornerBadge}
+          <MetroLiveSwap
+            swapKey={`watch-${liveChannel?.id ?? liveTick}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-2.5 min-w-0">
+              <div className="min-w-0 flex-1 pr-3">
+                <div className="text-[10px] uppercase tracking-wider text-white/85 truncate">
+                  On Air
+                </div>
+                <div className="text-[15px] font-light text-white mt-0.5 truncate">
+                  {liveChannel ? liveChannel.name : "Live TV & Streams"}
+                </div>
+                <div className="text-[11px] text-white/85 truncate">
+                  {liveChannel
+                    ? `${liveChannel.category || "Broadcast"} · ${channels.length} channels`
+                    : "Browse channels"}
+                </div>
+              </div>
+              {tile.size !== "medium" &&
+                (liveChannel?.logo ? (
+                  <img
+                    src={liveChannel.logo}
+                    alt={liveChannel.name}
+                    className="w-9 h-9 object-contain bg-white/95 p-1 shrink-0"
+                  />
+                ) : (
+                  <Tv className="w-8 h-8 text-white shrink-0" />
+                ))}
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+              <span className="truncate">{label}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/85 shrink-0">
+                Live
+              </span>
+            </div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 10. Discover / Home Live Tile
+    if (tileLive && tile.id === "app-home" && tile.size !== "small") {
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="home"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          <MetroLiveSwap
+            swapKey={`home-${heroArticle?.id ?? liveTick}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-start justify-between gap-2.5 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] uppercase tracking-wider text-white/85 truncate">
+                  Sodium Spotlight
+                </div>
+                <div className="text-[15px] font-light text-white mt-0.5 line-clamp-2 leading-snug">
+                  {heroArticle ? heroArticle.title.replace(/^#\s*/, "") : "Welcome to Sodium OS"}
+                </div>
+              </div>
+              {tile.size !== "medium" && (
+                <div className="shrink-0">{renderStartMenuIcon(app, "medium")}</div>
+              )}
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-white min-w-0">
+              <span className="truncate">{label}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/85 shrink-0">
+                Featured
+              </span>
+            </div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 11. About Sodium Live Tile
+    if (tileLive && tile.id === "app-sodver" && tile.size !== "small") {
+      const sodverPhase = liveTick % 2;
+      return wrapWithMetroFlip(
+        <div
+          {...commonTileProps}
+          role="button"
+          tabIndex={0}
+          title={label}
+          data-live-tile="sodver"
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
+            }
+          }}
+          style={{
+            backgroundColor: solidBg,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className={borderlessInteractiveTileClass}
+        >
+          {customizeOverlay}
+          <MetroLiveSwap
+            swapKey={`sodver-${sodverPhase}`}
+            reduceAllMotion={reduceAllMotion}
+            className="p-3 flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <div className="min-w-0">
+                <div className="text-[18px] font-light text-white leading-none truncate">
+                  {sodverPhase === 0 ? "26H2" : "Sodium"}
+                </div>
+                <div className="text-[11px] text-white/85 mt-1 truncate">
+                  {sodverPhase === 0 ? "Sodium OS" : "Metro Shell"}
+                </div>
+              </div>
+              {renderStartMenuIcon(app, "small")}
+            </div>
+            <div className="text-[12px] text-white truncate">{label}</div>
+          </MetroLiveSwap>
+        </div>,
+      );
+    }
+
+    // 12. Standard Solid Color App Tile (borderless Metro icon + optional label)
     return wrapWithMetroFlip(
       <div
         {...commonTileProps}
@@ -1396,11 +2019,18 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           backfaceVisibility: "hidden",
           WebkitBackfaceVisibility: "hidden",
         }}
-        className="group relative w-full h-full overflow-hidden rounded-none border border-white/15 hover:border-white hover:ring-1 hover:ring-white/75 active:scale-[0.98] transition-all duration-150 cursor-pointer text-left select-none"
+        className={borderlessInteractiveTileClass}
       >
         {customizeOverlay}
+        {uninstalledCornerBadge}
         <div className="h-full w-full flex items-center justify-center">
-          {renderStartMenuIcon(app, tile.size)}
+          {isDesktopTile ? (
+            <Monitor
+              className={tile.size === "small" ? "w-6 h-6 text-white" : "w-11 h-11 text-white"}
+            />
+          ) : (
+            renderStartMenuIcon(app, tile.size)
+          )}
         </div>
         {tile.size !== "small" && (
           <div className="absolute inset-x-2.5 bottom-1.5 flex items-end justify-between gap-1 pointer-events-none">
@@ -1408,7 +2038,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
               <div className="text-[12px] font-normal text-white leading-tight truncate">
                 {label}
               </div>
-              {tile.id === "app-watch" && channels.length > 0 && (
+              {tileLive && tile.id === "app-watch" && channels.length > 0 && (
                 <div className="text-[10px] text-white/85 leading-tight truncate">
                   {channels.length} channels
                 </div>
@@ -1434,31 +2064,67 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       ? isRoutePinnedToTaskbar(taskbarPins, contextApp.route)
       : false;
 
+    const currentBlockColor = getMetroTileColor(contextTile.id, customTileColors);
+    const hasCustomBlockColor = Boolean(customTileColors[contextTile.id]);
+    const isContextTileLive = isTileLiveModeEnabled(contextTile.id, personalize);
+
     const resizeSubmenu: WindowsContextMenuItem[] = [
       {
         id: "resize-small",
         label: "Small (1×1)",
-        icon: contextTile.size === "small" ? <Check className="w-4 h-4" /> : undefined,
+        ...(contextTile.size === "small" ? { checked: true } : {}),
         onSelect: () => handleResizeTile(contextTile.id, "small"),
       },
       {
         id: "resize-medium",
         label: "Medium (2×2)",
-        icon: contextTile.size === "medium" ? <Check className="w-4 h-4" /> : undefined,
+        ...(contextTile.size === "medium" ? { checked: true } : {}),
         onSelect: () => handleResizeTile(contextTile.id, "medium"),
       },
       {
         id: "resize-wide",
         label: "Wide (4×2)",
-        icon: contextTile.size === "wide" ? <Check className="w-4 h-4" /> : undefined,
+        ...(contextTile.size === "wide" ? { checked: true } : {}),
         onSelect: () => handleResizeTile(contextTile.id, "wide"),
       },
       {
         id: "resize-large",
         label: "Large (4×4)",
-        icon: contextTile.size === "large" ? <Check className="w-4 h-4" /> : undefined,
+        ...(contextTile.size === "large" ? { checked: true } : {}),
         onSelect: () => handleResizeTile(contextTile.id, "large"),
       },
+    ];
+
+    const colorSubmenu: WindowsContextMenuItem[] = [
+      ...TILE_BLOCK_COLOR_PRESETS.map((preset) => ({
+        id: `tile-color-${preset.id}`,
+        label: preset.label,
+        icon: (
+          <span
+            className="w-3.5 h-3.5 inline-block border border-[#1a1a1a]"
+            style={{ backgroundColor: preset.hex }}
+          />
+        ),
+        ...(currentBlockColor.toLowerCase() === preset.hex.toLowerCase() ? { checked: true } : {}),
+        onSelect: () => setCustomTileColor(contextTile.id, preset.hex),
+      })),
+      { id: "tile-color-div", divider: true },
+      {
+        id: "tile-color-custom",
+        label: "Custom color...",
+        icon: <Palette className="w-4 h-4" />,
+        onSelect: () => setEditingColorTileId(contextTile.id),
+      },
+      ...(hasCustomBlockColor
+        ? [
+            {
+              id: "tile-color-reset",
+              label: "Reset default color",
+              icon: <RotateCcw className="w-4 h-4" />,
+              onSelect: () => setCustomTileColor(contextTile.id, null),
+            },
+          ]
+        : []),
     ];
 
     const list: WindowsContextMenuItem[] = [
@@ -1469,10 +2135,26 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         onSelect: () => launchTileWithFlip(contextTile.id, null, `tile:${contextTile.id}`),
       },
       {
+        id: "tile-live-toggle",
+        label: isContextTileLive ? "Show App Icons" : "Show Live Tiles",
+        icon: isContextTileLive ? (
+          <LayoutGrid className="w-4 h-4" />
+        ) : (
+          <Sparkles className="w-4 h-4" />
+        ),
+        onSelect: () => toggleTileLiveMode(contextTile.id),
+      },
+      {
         id: "tile-resize",
         label: "Resize",
         icon: <Maximize2 className="w-4 h-4" />,
         submenu: resizeSubmenu,
+      },
+      {
+        id: "tile-change-block-color",
+        label: "Change block color",
+        icon: <Palette className="w-4 h-4" />,
+        submenu: colorSubmenu,
       },
       ...(tileIdx > 0
         ? [
@@ -1528,7 +2210,16 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     }
 
     return list;
-  }, [contextApp, contextTile, customizeMode, startUnpinned, taskbarPins, tiles]);
+  }, [
+    contextApp,
+    contextTile,
+    customTileColors,
+    customizeMode,
+    personalize,
+    startUnpinned,
+    taskbarPins,
+    tiles,
+  ]);
 
   const bgContextItems: WindowsContextMenuItem[] = useMemo(
     () => [
@@ -1540,6 +2231,16 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           setCharmsBarOpen(false);
           setPersonalizeOpen(true);
         },
+      },
+      {
+        id: "win8-ctx-toggle-live-all",
+        label: personalize.showLiveTiles ? "Show App Icons" : "Show Live Tiles",
+        icon: personalize.showLiveTiles ? (
+          <LayoutGrid className="w-4 h-4" />
+        ) : (
+          <Sparkles className="w-4 h-4" />
+        ),
+        onSelect: () => setAllTilesLiveMode(!personalize.showLiveTiles),
       },
       {
         id: "win8-ctx-customize",
@@ -1583,7 +2284,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           ]
         : []),
     ],
-    [customizeMode, onClose, onLaunchRoute, onRestartOobe, viewMode],
+    [customizeMode, onClose, onLaunchRoute, onRestartOobe, personalize.showLiveTiles, viewMode],
   );
 
   return (
@@ -1622,10 +2323,27 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         style={{
           zoom: uiScaleMult,
           backgroundColor: personalize.backgroundColor,
+          ...(personalize.useDesktopWallpaper
+            ? {
+                backgroundImage: `url('${desktopWallpaperUrl}')`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+              }
+            : {}),
         }}
+        data-use-desktop-wallpaper={personalize.useDesktopWallpaper ? "true" : "false"}
         className="pointer-events-auto relative w-full h-full overflow-hidden text-white select-none flex flex-col"
       >
-        <Win8PatternBackdrop pattern={personalize.pattern} />
+        {personalize.useDesktopWallpaper ? (
+          <div
+            aria-hidden="true"
+            data-win8-wallpaper-scrim="true"
+            className="pointer-events-none absolute inset-0 bg-black/25"
+          />
+        ) : (
+          <Win8PatternBackdrop pattern={personalize.pattern} />
+        )}
 
         {/* Top Start Screen Bar (uses <div> instead of <header> per styles.css rule) */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-14 pt-4 sm:pt-9 pb-3 shrink-0">
@@ -2072,7 +2790,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                     {filteredSearchApps.map((app) => {
                       const flipKey = `search:${app.id}`;
                       const isLaunching = launchingKey === flipKey;
-                      const solidBg = METRO_TILE_COLORS[app.id] ?? "#0072c6";
+                      const solidBg = getMetroTileColor(app.id, customTileColors);
                       return (
                         <button
                           key={app.id}
@@ -2085,7 +2803,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                             setTileContextMenu({ x: e.clientX, y: e.clientY, tileId: app.id });
                           }}
                           style={{ backgroundColor: solidBg }}
-                          className={`w-[128px] h-[128px] relative overflow-hidden rounded-none border border-white/15 hover:border-white p-2 flex flex-col items-center justify-center cursor-pointer text-white transition-opacity duration-75 ${
+                          className={`w-[128px] h-[128px] relative overflow-hidden rounded-none border-0 outline-none hover:brightness-110 p-2 flex flex-col items-center justify-center cursor-pointer text-white transition-opacity duration-75 ${
                             isLaunching ? "opacity-0" : ""
                           }`}
                         >
@@ -2131,7 +2849,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                               },
                             )
                           }
-                          className={`w-[180px] h-[96px] bg-[#d24726] border border-white/20 hover:border-white p-3 flex items-center gap-3 rounded-none cursor-pointer text-left text-white overflow-hidden transition-opacity duration-75 ${
+                          className={`w-[180px] h-[96px] bg-[#d24726] border-0 outline-none hover:brightness-110 p-3 flex items-center gap-3 rounded-none cursor-pointer text-left text-white overflow-hidden transition-opacity duration-75 ${
                             isLaunching ? "opacity-0" : ""
                           }`}
                         >
@@ -2167,64 +2885,116 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   </div>
                 )}
             </div>
-          ) : viewMode === "all-apps" ? (
-            <div className="flex-1 overflow-y-auto overflow-x-auto px-4 sm:px-14 pt-2 pb-16">
-              <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-8 space-y-6">
-                {groupedAllApps.map((group) => (
-                  <div key={group.letter} className="break-inside-avoid space-y-2">
-                    <div className="text-[22px] font-light text-white border-b border-white/20 pb-1">
-                      {group.letter}
-                    </div>
-                    <div className="space-y-1">
-                      {group.apps.map((app) => {
-                        const flipKey = `all:${app.id}`;
-                        const isLaunching = launchingKey === flipKey;
-                        const solidBg = METRO_TILE_COLORS[app.id] ?? "#0072c6";
-                        return (
-                          <button
-                            key={app.id}
-                            type="button"
-                            onClick={(e) => {
-                              const iconTileEl =
-                                e.currentTarget.querySelector<HTMLElement>(
-                                  "[data-win8-allapp-id]",
-                                ) ?? e.currentTarget;
-                              launchAppWithFlip(app, flipKey, iconTileEl);
-                            }}
-                            onContextMenu={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setTileContextMenu({ x: e.clientX, y: e.clientY, tileId: app.id });
-                            }}
-                            className="w-full px-2 py-1.5 flex items-center gap-3 hover:bg-white/15 active:bg-white/20 transition-colors cursor-pointer text-left border-none rounded-none bg-transparent text-white"
-                          >
-                            <div
-                              data-win8-allapp-id={app.id}
-                              style={{ backgroundColor: solidBg }}
-                              className={`w-9 h-9 shrink-0 flex items-center justify-center border border-white/25 transition-opacity duration-75 ${
-                                isLaunching ? "opacity-0" : ""
-                              }`}
-                            >
-                              {renderStartMenuIcon(app, "small")}
-                            </div>
-                            <span className="text-[14px] font-normal text-white truncate">
-                              {app.label}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           ) : (
-            /* Unified Dense Metro Grid supporting Resize (S/M/W/L) & Drag-and-Drop Rearrange */
-            <div className="flex-1 overflow-y-auto overflow-x-auto px-4 sm:px-14 pt-2 pb-16">
-              <div className="mb-3 text-[20px] font-light text-white">Home</div>
-              <div className="grid grid-cols-[repeat(4,60px)] sm:grid-cols-[repeat(8,60px)] md:grid-cols-[repeat(12,60px)] lg:grid-cols-[repeat(16,60px)] auto-rows-[60px] grid-flow-dense gap-2 w-max pb-4">
-                {tiles.map((tile) => renderTileCard(tile))}
-              </div>
+            <div className="relative flex-1 min-h-0 overflow-hidden">
+              <AnimatePresence initial={false}>
+                {viewMode === "all-apps" ? (
+                  <motion.div
+                    key="win8-view-all-apps"
+                    data-win8-view="all-apps"
+                    initial={reduceAllMotion ? false : { y: "-100%", opacity: 0.35 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    {...(reduceAllMotion ? {} : { exit: { y: "-100%", opacity: 0 } })}
+                    transition={
+                      reduceAllMotion
+                        ? { duration: 0 }
+                        : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                    }
+                    className="absolute inset-0 overflow-y-auto overflow-x-auto px-4 sm:px-14 pt-2 pb-16"
+                  >
+                    <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-8 space-y-6">
+                      {groupedAllApps.map((group) => (
+                        <div key={group.letter} className="break-inside-avoid space-y-2">
+                          <div className="text-[22px] font-light text-white border-b border-white/20 pb-1">
+                            {group.letter}
+                          </div>
+                          <div className="space-y-1">
+                            {group.apps.map((app) => {
+                              const flipKey = `all:${app.id}`;
+                              const isLaunching = launchingKey === flipKey;
+                              const solidBg = getMetroTileColor(app.id, customTileColors);
+                              return (
+                                <button
+                                  key={app.id}
+                                  type="button"
+                                  onClick={(e) => {
+                                    const iconTileEl =
+                                      e.currentTarget.querySelector<HTMLElement>(
+                                        "[data-win8-allapp-id]",
+                                      ) ?? e.currentTarget;
+                                    launchAppWithFlip(app, flipKey, iconTileEl);
+                                  }}
+                                  onContextMenu={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setTileContextMenu({
+                                      x: e.clientX,
+                                      y: e.clientY,
+                                      tileId: app.id,
+                                    });
+                                  }}
+                                  className="w-full px-2 py-1.5 flex items-center gap-3 hover:bg-white/15 active:bg-white/20 transition-colors cursor-pointer text-left border-none rounded-none bg-transparent text-white"
+                                >
+                                  <div
+                                    data-win8-allapp-id={app.id}
+                                    style={{ backgroundColor: solidBg }}
+                                    className={`w-9 h-9 shrink-0 flex items-center justify-center border border-white/25 transition-opacity duration-75 ${
+                                      isLaunching ? "opacity-0" : ""
+                                    }`}
+                                  >
+                                    {renderStartMenuIcon(app, "small")}
+                                  </div>
+                                  <span className="text-[14px] font-normal text-white truncate">
+                                    {app.label}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* Windows 8.1 Horizontal Grouped Metro Grid supporting Fixed Tile Track Sizes, Resize & Rearrange */
+                  <motion.div
+                    key="win8-view-tiles"
+                    data-win8-view="tiles"
+                    initial={reduceAllMotion ? false : { y: "100%", opacity: 0.35 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    {...(reduceAllMotion ? {} : { exit: { y: "100%", opacity: 0 } })}
+                    transition={
+                      reduceAllMotion
+                        ? { duration: 0 }
+                        : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                    }
+                    className="absolute inset-0 overflow-y-auto overflow-x-auto px-4 sm:px-14 pt-3 pb-16"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-8 sm:gap-11 w-max pb-4">
+                      {groupedTileSections.g1.length > 0 && (
+                        <section
+                          data-win8-tile-group="1"
+                          aria-label="Pinned group 1"
+                          className="grid grid-cols-[repeat(4,60px)] sm:grid-cols-none sm:grid-rows-[repeat(6,62px)] auto-rows-[60px] sm:auto-rows-[62px] sm:auto-cols-[62px] grid-flow-dense sm:grid-flow-col-dense gap-2 w-max"
+                        >
+                          {groupedTileSections.g1.map((tile, idx) => renderTileCard(tile, idx))}
+                        </section>
+                      )}
+                      {groupedTileSections.g2.length > 0 && (
+                        <section
+                          data-win8-tile-group="2"
+                          aria-label="Pinned group 2"
+                          className="grid grid-cols-[repeat(4,60px)] sm:grid-cols-none sm:grid-rows-[repeat(6,62px)] auto-rows-[60px] sm:auto-rows-[62px] sm:auto-cols-[62px] grid-flow-dense sm:grid-flow-col-dense gap-2 w-max"
+                        >
+                          {groupedTileSections.g2.map((tile, idx) =>
+                            renderTileCard(tile, groupedTileSections.g1.length + idx),
+                          )}
+                        </section>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>
@@ -2374,8 +3144,48 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   </button>
                 </div>
 
+                {/* Use Desktop Wallpaper as Start Background */}
+                <div className="border-b border-white/15 pb-4">
+                  <div className="text-[13px] font-medium text-white mb-2.5">Start background</div>
+                  <button
+                    type="button"
+                    role="switch"
+                    id="toggle-win8-desktop-wallpaper"
+                    aria-checked={personalize.useDesktopWallpaper}
+                    onClick={() =>
+                      updatePersonalize({
+                        useDesktopWallpaper: !personalize.useDesktopWallpaper,
+                      })
+                    }
+                    className={`w-full p-2.5 border transition-colors cursor-pointer rounded-none flex items-center gap-3 text-left ${
+                      personalize.useDesktopWallpaper
+                        ? "bg-white/15 border-white"
+                        : "bg-white/5 border-white/25 hover:border-white/70"
+                    }`}
+                  >
+                    <div
+                      style={{
+                        backgroundImage: `url('${desktopWallpaperUrl}')`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }}
+                      className="w-14 h-9 shrink-0 border border-white/30 bg-[#1a1d21] flex items-center justify-center"
+                    >
+                      {!desktopWallpaperUrl && <ImageIcon className="w-4 h-4 text-white/70" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[12.5px] font-normal text-white leading-snug">
+                        Use desktop wallpaper as Start background
+                      </div>
+                      <div className="text-[11px] text-white/75 mt-0.5">
+                        {personalize.useDesktopWallpaper ? "On" : "Off"}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
                 {/* Background Pattern Picker */}
-                <div>
+                <div className={personalize.useDesktopWallpaper ? "opacity-55" : ""}>
                   <div className="text-[13px] font-medium text-white mb-2.5">
                     Background pattern
                   </div>
@@ -2386,7 +3196,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                         <button
                           key={p.id}
                           type="button"
-                          onClick={() => updatePersonalize({ pattern: p.id })}
+                          onClick={() =>
+                            updatePersonalize({ pattern: p.id, useDesktopWallpaper: false })
+                          }
                           style={{ backgroundColor: personalize.backgroundColor }}
                           className={`relative h-[62px] overflow-hidden border transition-all cursor-pointer rounded-none text-left p-1.5 flex items-end ${
                             active
@@ -2410,7 +3222,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 </div>
 
                 {/* Background Color Picker */}
-                <div>
+                <div className={personalize.useDesktopWallpaper ? "opacity-55" : ""}>
                   <div className="text-[13px] font-medium text-white mb-2.5">Background color</div>
                   <div className="grid grid-cols-6 gap-2">
                     {WIN8_BG_COLORS.map((swatch) => {
@@ -2422,7 +3234,12 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                           type="button"
                           title={swatch.label}
                           aria-label={swatch.label}
-                          onClick={() => updatePersonalize({ backgroundColor: swatch.hex })}
+                          onClick={() =>
+                            updatePersonalize({
+                              backgroundColor: swatch.hex,
+                              useDesktopWallpaper: false,
+                            })
+                          }
                           style={{ backgroundColor: swatch.hex }}
                           className={`h-9 w-full rounded-none border cursor-pointer flex items-center justify-center transition-transform hover:scale-105 ${
                             active ? "border-2 border-white" : "border-white/25"
@@ -2433,6 +3250,47 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Apps open from Start Screen always appear full-screen */}
+                <div className="pt-2 border-t border-white/15 space-y-2.5">
+                  <div className="text-[13px] font-medium text-white">App launch behavior</div>
+                  <button
+                    type="button"
+                    role="switch"
+                    id="toggle-win8-apps-fullscreen"
+                    aria-checked={personalize.appsOpenFullscreen}
+                    onClick={() =>
+                      updatePersonalize({
+                        appsOpenFullscreen: !personalize.appsOpenFullscreen,
+                      })
+                    }
+                    className={`w-full px-3 py-2.5 border transition-colors cursor-pointer rounded-none flex items-center justify-between gap-3 text-left ${
+                      personalize.appsOpenFullscreen
+                        ? "bg-white/15 border-white"
+                        : "bg-white/5 border-white/25 hover:border-white/70"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[12.5px] font-normal text-white leading-snug">
+                        Apps open from Start Screen always appear full-screen
+                      </div>
+                      <div className="text-[11px] text-white/75 mt-0.5">
+                        {personalize.appsOpenFullscreen
+                          ? "On · Drag from top edge to close"
+                          : "Off"}
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 text-[11px] font-medium shrink-0 ${
+                        personalize.appsOpenFullscreen
+                          ? "bg-white text-[#141416]"
+                          : "bg-white/15 text-white"
+                      }`}
+                    >
+                      {personalize.appsOpenFullscreen ? "On" : "Off"}
+                    </span>
+                  </button>
                 </div>
 
                 {/* Tile Customization Actions */}
@@ -2478,6 +3336,99 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         </AnimatePresence>
       </motion.div>
 
+      {editingColorTileId &&
+        (() => {
+          const targetApp = appById.get(editingColorTileId);
+          const targetLabel = getTileLaunchLabel(editingColorTileId, targetApp);
+          const activeColor = getMetroTileColor(editingColorTileId, customTileColors);
+          const hasCustom = Boolean(customTileColors[editingColorTileId]);
+          return (
+            <div
+              role="dialog"
+              aria-label="Change block color"
+              data-win8-tile-color-dialog="true"
+              onClick={() => setEditingColorTileId(null)}
+              className="fixed inset-0 z-[9100] bg-black/55 flex items-center justify-center p-4 select-none"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-[360px] max-w-[94vw] bg-[#141416] border border-white/35 p-5 rounded-none text-white flex flex-col gap-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[18px] font-light text-white leading-tight">
+                      Change block color
+                    </div>
+                    <div className="text-[12px] text-white/75 truncate mt-0.5">{targetLabel}</div>
+                  </div>
+                  <div
+                    style={{ backgroundColor: activeColor }}
+                    className="w-9 h-9 border border-white/50 flex items-center justify-center shrink-0"
+                  >
+                    {editingColorTileId === DESKTOP_TILE_ID ? (
+                      <Monitor className="w-5 h-5 text-white" />
+                    ) : (
+                      renderStartMenuIcon(targetApp, "small")
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-6 gap-2">
+                  {TILE_BLOCK_COLOR_PRESETS.map((preset) => {
+                    const selected = activeColor.toLowerCase() === preset.hex.toLowerCase();
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        title={preset.label}
+                        aria-label={preset.label}
+                        onClick={() => setCustomTileColor(editingColorTileId, preset.hex)}
+                        style={{ backgroundColor: preset.hex }}
+                        className={`h-9 w-full rounded-none border cursor-pointer flex items-center justify-center transition-transform hover:scale-105 ${
+                          selected ? "border-2 border-white" : "border-white/25"
+                        }`}
+                      >
+                        {selected && <Check className="w-4 h-4 text-white" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+                  <label className="flex items-center gap-2.5 text-[12.5px] text-white cursor-pointer">
+                    <input
+                      type="color"
+                      aria-label="Custom tile color"
+                      value={activeColor}
+                      onChange={(e) => setCustomTileColor(editingColorTileId, e.target.value)}
+                      className="w-8 h-8 p-0 border border-white/40 bg-transparent cursor-pointer rounded-none"
+                    />
+                    <span className="font-mono uppercase">{activeColor}</span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {hasCustom && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomTileColor(editingColorTileId, null)}
+                        className="px-2.5 py-1 text-[12px] bg-white/10 hover:bg-white/20 text-white border border-white/25 cursor-pointer rounded-none"
+                      >
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setEditingColorTileId(null)}
+                      className="px-3 py-1 text-[12px] font-medium bg-white/20 hover:bg-white/30 text-white border border-white/45 cursor-pointer rounded-none"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
       {tileContextMenu && (
         <WindowsContextMenu
           key={`win8-tile-ctx-${tileContextMenu.tileId}-${tileContextMenu.x}-${tileContextMenu.y}`}
@@ -2502,106 +3453,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         />
       )}
 
-      {typeof document !== "undefined" &&
-        launchTransition &&
-        createPortal(
-          <div
-            aria-hidden="true"
-            style={{ perspective: "1400px" }}
-            className="fixed inset-0 z-[99999] pointer-events-none overflow-hidden"
-          >
-            <motion.div
-              key={launchTransition.flipKey}
-              initial={{
-                left: launchTransition.rect.left,
-                top: launchTransition.rect.top,
-                width: launchTransition.rect.width,
-                height: launchTransition.rect.height,
-                rotateY: 0,
-              }}
-              animate={{
-                left: 0,
-                top: 0,
-                width: "100vw",
-                height: "100vh",
-                rotateY: 180,
-              }}
-              transition={{
-                duration: 0.4,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              style={{
-                position: "fixed",
-                transformStyle: "preserve-3d",
-              }}
-            >
-              {/* Front Face (Tile face as it lifts off Start Screen) */}
-              <div
-                style={{
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
-                  backgroundColor: launchTransition.bg,
-                }}
-                className="absolute inset-0 border border-white flex flex-col items-center justify-center overflow-hidden"
-              >
-                {launchTransition.isDesktop ? (
-                  <Monitor className="w-10 h-10 text-white" />
-                ) : launchTransition.channel ? (
-                  launchTransition.channel.logo ? (
-                    <img
-                      src={launchTransition.channel.logo}
-                      alt={launchTransition.channel.name}
-                      className="w-12 h-12 object-contain bg-white/95 p-1.5"
-                    />
-                  ) : (
-                    <Tv className="w-10 h-10 text-white" />
-                  )
-                ) : launchTransition.app ? (
-                  renderStartMenuIcon(launchTransition.app, "medium")
-                ) : (
-                  <Monitor className="w-10 h-10 text-white" />
-                )}
-              </div>
-
-              {/* Back Face (Full-viewport Windows 8 Metro App Splash Screen) */}
-              <div
-                style={{
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
-                  transform: "rotateY(180deg)",
-                  backgroundColor: launchTransition.bg,
-                }}
-                className="absolute inset-0 flex flex-col items-center justify-center gap-5 overflow-hidden"
-              >
-                <div className="flex items-center justify-center">
-                  {launchTransition.isDesktop ? (
-                    <Monitor className="w-24 h-24 text-white" strokeWidth={1.4} />
-                  ) : launchTransition.channel ? (
-                    launchTransition.channel.logo ? (
-                      <img
-                        src={launchTransition.channel.logo}
-                        alt={launchTransition.channel.name}
-                        className="w-24 h-24 object-contain bg-white/95 p-2.5"
-                      />
-                    ) : (
-                      <Tv className="w-24 h-24 text-white" strokeWidth={1.4} />
-                    )
-                  ) : launchTransition.app ? (
-                    <div className="w-24 h-24 flex items-center justify-center [&_img]:!w-full [&_img]:!h-full [&_svg]:!w-full [&_svg]:!h-full [&_.fluent-3d-icon]:!w-full [&_.fluent-3d-icon]:!h-full">
-                      {launchTransition.app.renderIcon("w-24 h-24")}
-                    </div>
-                  ) : (
-                    <Monitor className="w-24 h-24 text-white" strokeWidth={1.4} />
-                  )}
-                </div>
-                <div className="text-[28px] sm:text-[34px] font-light tracking-[-0.01em] text-white px-6 text-center truncate max-w-[90vw]">
-                  {launchTransition.label}
-                </div>
-              </div>
-            </motion.div>
-          </div>,
-          document.body,
-        )}
+      <MetroFlipLaunchOverlay transition={launchTransition} />
     </>
   );
 };

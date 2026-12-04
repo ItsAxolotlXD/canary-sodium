@@ -10,9 +10,10 @@ import {
 } from "./pinStore";
 
 describe("taskbar pins", () => {
-  it("starts with File Explorer, Watch, and Photos pinned", () => {
+  it("starts with Flow Explorer, Sodium Store, Watch, and Photos pinned", () => {
     expect(DEFAULT_TASKBAR_PINS.map((p) => p.route)).toEqual([
       "/file-explorer",
+      "/store",
       "/live-tv",
       "/photos",
     ]);
@@ -25,7 +26,7 @@ describe("taskbar pins", () => {
 
   it("does not pin the same app twice", () => {
     const pins = addTaskbarPin(DEFAULT_TASKBAR_PINS, "/live-tv?channel=vtv1", "VTV1");
-    expect(pins).toHaveLength(3);
+    expect(pins).toHaveLength(4);
   });
 
   it("unpinning removes the app from the taskbar", () => {

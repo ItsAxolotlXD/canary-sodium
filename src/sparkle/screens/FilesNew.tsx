@@ -390,7 +390,7 @@ const SEEDED_ENTRIES: FilesNewEntry[] = [
     sizeLabel: "4.2 KB",
     availability: "Synced",
     previewText:
-      "Sodium Server 2027 Insider Preview\n\nWelcome to the modern Files (new) experience with instant cloud sync, drag-and-drop uploads, and WinUI 3 controls.",
+      "Sodium Server 2027 Insider Preview\n\nWelcome to the modern Flow experience with instant cloud sync, drag-and-drop uploads, and WinUI 3 controls.",
   },
   {
     id: "seed-docs-spec",
@@ -808,8 +808,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
       sizeLabel: newItemDialog.mode === "folder" ? undefined : "0 KB",
       availability: prefs.isSyncPaused ? "Online-only" : "Synced",
       targetDirId: newItemDialog.mode === "folder" ? id : undefined,
-      previewText:
-        newItemDialog.mode === "text" ? `${finalName}\n\nCreated in Files (new).` : undefined,
+      previewText: newItemDialog.mode === "text" ? `${finalName}\n\nCreated in Flow.` : undefined,
       isCustom: true,
     };
 
@@ -818,7 +817,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
     saveCustomEntries(nextList);
     setSelectedId(id);
     setNewItemDialog(null);
-    showAppToast(`Created "${finalName}"`, { appName: "Files (new)" });
+    showAppToast(`Created "${finalName}"`, { appName: "Flow" });
   };
 
   const handleUploadDeviceFiles = (fileList: FileList | null) => {
@@ -848,7 +847,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
     setCustomEntries(nextList);
     saveCustomEntries(nextList);
     showAppToast(`Uploaded ${added.length} item${added.length > 1 ? "s" : ""}`, {
-      appName: "Files (new)",
+      appName: "Flow",
     });
   };
 
@@ -874,7 +873,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
     setCustomEntries(nextList);
     saveCustomEntries(nextList);
     setSelectedId(copyId);
-    showAppToast(`Pasted "${copyName}"`, { appName: "Files (new)" });
+    showAppToast(`Pasted "${copyName}"`, { appName: "Flow" });
   };
 
   const handleDeleteEntry = (entry: FilesNewEntry) => {
@@ -888,7 +887,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
       saveHiddenIds(nextHidden);
     }
     if (selectedId === entry.id) setSelectedId(null);
-    showAppToast(`Removed "${entry.name}"`, { appName: "Files (new)" });
+    showAppToast(`Removed "${entry.name}"`, { appName: "Flow" });
   };
 
   const handleRenameSubmit = (e: React.FormEvent) => {
@@ -947,7 +946,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
           icon: <Copy className="w-4 h-4" />,
           onSelect: () => {
             setClipboardItem(entry);
-            showAppToast(`Copied "${entry.name}"`, { appName: "Files (new)" });
+            showAppToast(`Copied "${entry.name}"`, { appName: "Flow" });
           },
         },
         {
@@ -1001,7 +1000,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
         id: "fn-bg-refresh",
         label: "Refresh",
         icon: <RefreshCw className="w-4 h-4" />,
-        onSelect: () => showAppToast("Refreshed current view", { appName: "Files (new)" }),
+        onSelect: () => showAppToast("Refreshed current view", { appName: "Flow" }),
       },
     ];
   };
@@ -1208,7 +1207,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     type="button"
                     onClick={() => {
                       setClipboardItem(selectedEntry);
-                      showAppToast(`Copied "${selectedEntry.name}"`, { appName: "Files (new)" });
+                      showAppToast(`Copied "${selectedEntry.name}"`, { appName: "Flow" });
                     }}
                     title="Copy selected"
                     className="h-8 px-2.5 rounded-[5px] flex items-center gap-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer border-none bg-transparent"
@@ -1220,7 +1219,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     type="button"
                     onClick={() =>
                       showAppToast(`Share link ready for "${selectedEntry.name}"`, {
-                        appName: "Files (new)",
+                        appName: "Flow",
                       })
                     }
                     title="Share"
@@ -1458,7 +1457,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
               {/* Refresh */}
               <button
                 type="button"
-                onClick={() => showAppToast("All files are up to date", { appName: "Files (new)" })}
+                onClick={() => showAppToast("All files are up to date", { appName: "Flow" })}
                 title="Refresh"
                 aria-label="Refresh"
                 className="w-8 h-8 rounded-[5px] flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer border-none bg-transparent"
@@ -1976,7 +1975,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                   <div className="px-5 py-3.5 flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08]">
                     <div className="flex items-center gap-2">
                       <SettingsIcon className="w-4 h-4 text-[#0078d4] dark:text-[#4cc2ff]" />
-                      <h3 className="text-[14.5px] font-semibold">Files (new) Settings</h3>
+                      <h3 className="text-[14.5px] font-semibold">Flow Settings</h3>
                     </div>
                     <button
                       type="button"

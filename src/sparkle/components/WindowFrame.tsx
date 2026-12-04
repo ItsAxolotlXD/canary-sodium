@@ -83,6 +83,7 @@ export interface AppWindowState {
   height: number;
   isMinimized: boolean;
   isMaximized: boolean;
+  isMetroFullscreen?: boolean;
   zIndex: number;
   snappedSide?: "left" | "right" | null;
   restoreBounds?: { x: number; y: number; width: number; height: number } | null;
@@ -146,10 +147,12 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const dynamicIcons = settings.dynamicSidebarIcons !== false;
   const reduceMotion = settings.reduceAllMotion;
   const isMobileMode = Boolean(settings.mobileMode);
+  const isMetroFullscreen = Boolean(windowState.isMetroFullscreen);
   const isSodverRoute = tab.route === "/sodver" || tab.route.startsWith("/sodver/");
-  const canMaximize = !isSodverRoute && !isMobileMode;
-  const effectiveIsMaximized = isMobileMode ? true : canMaximize ? windowState.isMaximized : false;
-  const effectiveIsMinimized = isMobileMode ? false : windowState.isMinimized;
+  const canMaximize = !isMetroFullscreen && !isSodverRoute && !isMobileMode;
+  const effectiveIsMaximized =
+    isMetroFullscreen || isMobileMode ? true : canMaximize ? windowState.isMaximized : false;
+  const effectiveIsMinimized = isMetroFullscreen || isMobileMode ? false : windowState.isMinimized;
   const taskbarLocation = isMobileMode ? "bottom" : settings.taskbarLocation || "bottom";
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
@@ -212,28 +215,36 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const baseDesktopMinX = isDesktop && !isRightSidebar ? sidebarOffset : 0;
   const baseDesktopMaxX =
     isDesktop && isRightSidebar ? viewport.width - sidebarOffset : viewport.width;
-  const desktopMinX = isMobileMode
+  const desktopMinX = isMetroFullscreen
     ? 0
-    : settings.windowsMode && taskbarLocation === "left"
-      ? Math.max(baseDesktopMinX, taskbarOffset)
-      : baseDesktopMinX;
-  const desktopMaxX = isMobileMode
+    : isMobileMode
+      ? 0
+      : settings.windowsMode && taskbarLocation === "left"
+        ? Math.max(baseDesktopMinX, taskbarOffset)
+        : baseDesktopMinX;
+  const desktopMaxX = isMetroFullscreen
     ? viewport.width
-    : settings.windowsMode && taskbarLocation === "right"
-      ? Math.min(baseDesktopMaxX, viewport.width - taskbarOffset)
-      : baseDesktopMaxX;
-  const desktopMinY = isMobileMode
-    ? MOBILE_TOP_BAR_HEIGHT_PX
-    : settings.windowsMode && taskbarLocation === "top"
-      ? taskbarOffset
-      : 0;
-  const desktopMaxY = isMobileMode
-    ? Math.max(MOBILE_TOP_BAR_HEIGHT_PX + 240, viewport.height - MOBILE_TASKBAR_HEIGHT_PX)
-    : settings.windowsMode && taskbarLocation === "bottom"
-      ? viewport.height - taskbarOffset
-      : settings.windowsMode
-        ? viewport.height
-        : viewport.height - taskbarThickness - floatingGap;
+    : isMobileMode
+      ? viewport.width
+      : settings.windowsMode && taskbarLocation === "right"
+        ? Math.min(baseDesktopMaxX, viewport.width - taskbarOffset)
+        : baseDesktopMaxX;
+  const desktopMinY = isMetroFullscreen
+    ? 0
+    : isMobileMode
+      ? MOBILE_TOP_BAR_HEIGHT_PX
+      : settings.windowsMode && taskbarLocation === "top"
+        ? taskbarOffset
+        : 0;
+  const desktopMaxY = isMetroFullscreen
+    ? viewport.height
+    : isMobileMode
+      ? Math.max(MOBILE_TOP_BAR_HEIGHT_PX + 240, viewport.height - MOBILE_TASKBAR_HEIGHT_PX)
+      : settings.windowsMode && taskbarLocation === "bottom"
+        ? viewport.height - taskbarOffset
+        : settings.windowsMode
+          ? viewport.height
+          : viewport.height - taskbarThickness - floatingGap;
 
   // Dragging state
   const dragRef = useRef<{
@@ -270,6 +281,75 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   } | null>(null);
 
   const [isInteracting, setIsInteracting] = useState(false);
+  const [metroPullY, setMetroPullY] = useState(0);
+  const metroPullRef = useRef<{ active: boolean; startY: number } | null>(null);
+  const metroPullCloseRef = useRef(onClose);
+  metroPullCloseRef.current = onClose;
+  const metroViewportHeightRef = useRef(viewport.height);
+  metroViewportHeightRef.current = viewport.height;
+
+  useEffect(() => {
+    if (!isMetroFullscreen) {
+      metroPullRef.current = null;
+      setMetroPullY(0);
+    }
+  }, [isMetroFullscreen]);
+
+  const beginMetroPull = useCallback((startY: number) => {
+    if (metroPullRef.current?.active) return;
+    metroPullRef.current = { active: true, startY };
+    setMetroPullY(0);
+
+    const readClientY = (ev: PointerEvent | MouseEvent) =>
+      typeof ev.clientY === "number" && !Number.isNaN(ev.clientY) ? ev.clientY : startY;
+
+    const cleanup = (
+      onMove: (ev: PointerEvent | MouseEvent) => void,
+      onEnd: (ev: PointerEvent | MouseEvent) => void,
+      onCancel: () => void,
+    ) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onEnd);
+      window.removeEventListener("blur", onCancel);
+    };
+
+    const onMove = (ev: PointerEvent | MouseEvent) => {
+      const cur = metroPullRef.current;
+      if (!cur?.active) return;
+      const dy = Math.max(0, readClientY(ev) - cur.startY);
+      setMetroPullY(dy);
+    };
+
+    const onCancel = () => {
+      cleanup(onMove, onEnd, onCancel);
+      metroPullRef.current = null;
+      setMetroPullY(0);
+    };
+
+    const onEnd = (ev: PointerEvent | MouseEvent) => {
+      const cur = metroPullRef.current;
+      cleanup(onMove, onEnd, onCancel);
+      if (!cur?.active) return;
+      const dy = Math.max(0, readClientY(ev) - cur.startY);
+      metroPullRef.current = null;
+      setMetroPullY(0);
+      const threshold = Math.min(130, Math.max(70, metroViewportHeightRef.current * 0.18));
+      if (dy >= threshold) {
+        metroPullCloseRef.current();
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    window.addEventListener("blur", onCancel);
+  }, []);
+
   const [titleBarSlotEl, setTitleBarSlotEl] = useState<HTMLDivElement | null>(null);
   const titleBarRef = useRef<HTMLDivElement | null>(null);
   const hasMergedTabBar =
@@ -279,13 +359,14 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route.startsWith("/notepad/");
   const isPhotosRoute = tab.route === "/photos" || tab.route.startsWith("/photos/");
   const isTitleBarlessRoute = tab.route === "/files-new" || tab.route.startsWith("/files-new/");
-  const effectiveTitleBarHeight = isTitleBarlessRoute
-    ? 0
-    : isMobileMode
-      ? Math.max(titleBarHeight, 44)
-      : hasMergedTabBar
+  const effectiveTitleBarHeight =
+    isMetroFullscreen || isTitleBarlessRoute
+      ? 0
+      : isMobileMode
         ? Math.max(titleBarHeight, 44)
-        : titleBarHeight;
+        : hasMergedTabBar
+          ? Math.max(titleBarHeight, 44)
+          : titleBarHeight;
 
   const latestRef = useRef({
     windowState,
@@ -769,16 +850,28 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
       data-window-frame="true"
       data-window-hidden={isHiddenOnDesktop ? "true" : "false"}
       data-window-active={isActive && !isHiddenOnDesktop ? "true" : "false"}
-      onPointerDownCapture={() => {
+      data-metro-fullscreen={isMetroFullscreen ? "true" : "false"}
+      onPointerDownCapture={(e) => {
         if (!isHiddenOnDesktop) onFocus();
+        if (
+          isMetroFullscreen &&
+          (typeof e.button !== "number" || e.button === 0) &&
+          typeof e.clientY === "number" &&
+          e.clientY <= 26 &&
+          !(e.target as HTMLElement | null)?.closest(
+            'button, a, input, textarea, select, [role="button"], [role="tab"], [data-metro-pull-close-zone]',
+          )
+        ) {
+          beginMetroPull(e.clientY);
+        }
       }}
       initial={
         reduceMotion
           ? false
           : {
               opacity: isHiddenOnDesktop ? 0 : 1,
-              scale: isMobileMode ? 0.96 : 0.86,
-              y: isMobileMode ? 12 : 16,
+              scale: isMetroFullscreen ? 0.96 : isMobileMode ? 0.96 : 0.86,
+              y: isMetroFullscreen ? 0 : isMobileMode ? 12 : 16,
               left: computedLeft,
               top: computedTop,
               width: computedWidth,
@@ -808,8 +901,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               }
             : {
                 opacity: 1,
-                scale: 1,
-                y: 0,
+                scale:
+                  isMetroFullscreen && metroPullY > 0
+                    ? Math.max(0.74, 1 - metroPullY * 0.00085)
+                    : 1,
+                y: isMetroFullscreen && metroPullY > 0 ? metroPullY * 0.85 : 0,
                 left: computedLeft,
                 top: computedTop,
                 width: computedWidth,
@@ -821,27 +917,32 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
           ? undefined
           : {
               opacity: 0,
-              scale: isMobileMode ? 0.96 : 0.84,
-              y: 14,
+              scale: isMetroFullscreen ? 0.92 : isMobileMode ? 0.96 : 0.84,
+              y: isMetroFullscreen ? 48 : 14,
               transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
             }
       }
       transition={
-        reduceMotion || isInteracting || isHiddenOnDesktop
+        reduceMotion || isInteracting || isHiddenOnDesktop || metroPullY > 0
           ? { duration: 0 }
           : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
       }
       style={{
         position: "fixed",
-        zIndex: isHiddenOnDesktop ? 1 : windowState.zIndex,
+        zIndex: isHiddenOnDesktop
+          ? 1
+          : isMetroFullscreen
+            ? Math.max(windowState.zIndex, 180)
+            : windowState.zIndex,
         transformOrigin: "center center",
       }}
       className={`overflow-visible select-text ${
         effectiveIsMinimized || isHiddenOnDesktop ? "pointer-events-none" : "pointer-events-auto"
-      } ${isInteracting ? "select-none" : ""}`}
+      } ${isInteracting || metroPullY > 0 ? "select-none" : ""}`}
     >
       {/* 8-Direction Resize Handles when restored (straddle perimeter outside clipped frame) */}
-      {!effectiveIsMaximized &&
+      {!isMetroFullscreen &&
+        !effectiveIsMaximized &&
         !isMobileMode &&
         resizeHandles.map((handle) => (
           <div
@@ -860,19 +961,63 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         data-window-minimized={effectiveIsMinimized ? "true" : "false"}
         data-window-snapped={effectiveSnappedSide || "none"}
         className={`windows-mica-frame relative w-full h-full flex flex-col overflow-hidden ${
-          effectiveIsMaximized || isMobileMode
+          isMetroFullscreen || effectiveIsMaximized || isMobileMode
             ? "rounded-none border-0"
             : effectiveSnappedSide
               ? "rounded-none border border-black/15 dark:border-white/[0.14]"
               : "rounded-[10px] border border-black/15 dark:border-white/[0.14]"
         } ${
-          isActive
-            ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
-            : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
+          isMetroFullscreen
+            ? "shadow-none"
+            : isActive
+              ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
+              : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
         } ${isInteracting ? "select-none" : "transition-[border-radius,box-shadow] duration-200"}`}
       >
-        {/* Windows 11 Title Bar (omitted for title-bar-less apps like Files (new), keeping floating top-right caption buttons + invisible drag zone) */}
-        {isTitleBarlessRoute ? (
+        {/* Windows 8 Metro Full-Screen Top Pull-Down-to-Close Bar OR Windows 11 Title Bar */}
+        {isMetroFullscreen ? (
+          <div
+            data-metro-pull-close-zone="true"
+            onPointerDown={(e) => {
+              if (typeof e.button === "number" && e.button !== 0) return;
+              if ((e.target as HTMLElement | null)?.closest("button")) return;
+              e.stopPropagation();
+              onFocus();
+              beginMetroPull(typeof e.clientY === "number" ? e.clientY : 0);
+            }}
+            title="Drag down from the top to close"
+            className="group/metro absolute top-0 left-0 right-0 z-[150] h-[24px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none pointer-events-auto touch-none"
+          >
+            {showEmbeddedSidebar && isCompactWindow && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsWinSidebarDrawerOpen((prev) => !prev);
+                }}
+                aria-label={isWinSidebarDrawerOpen ? "Close navigation" : "Open navigation"}
+                className="absolute left-1.5 top-1 w-7 h-6 rounded-[4px] flex items-center justify-center bg-black/25 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-black/45 transition-opacity cursor-pointer border-none"
+              >
+                <Menu className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <span
+              aria-hidden="true"
+              className="w-16 h-[4px] rounded-full bg-black/25 dark:bg-white/35 opacity-55 group-hover/metro:opacity-95 transition-opacity pointer-events-none"
+            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              aria-label={`Close ${tab.title}`}
+              className="absolute right-1.5 top-1 w-7 h-6 flex items-center justify-center bg-black/30 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-[#c42b1c] transition-opacity cursor-pointer border-none"
+            >
+              <X className="w-3.5 h-3.5 stroke-[2]" />
+            </button>
+          </div>
+        ) : isTitleBarlessRoute ? (
           <div
             ref={titleBarRef}
             className={`absolute top-0 left-0 right-0 z-30 h-[32px] flex items-start justify-between select-none pointer-events-none ${

@@ -162,12 +162,23 @@ export const DEFAULT_DESKTOP_ICONS: DesktopIconItem[] = [
     id: "desk-seed-file-explorer",
     kind: "app",
     appId: "app-file-explorer",
-    name: "File Explorer",
+    name: "Flow Explorer",
     route: "/file-explorer",
     gridCol: 0,
     gridRow: 2,
     sizeBytes: 256000,
     modifiedAt: 1740000001000,
+  },
+  {
+    id: "desk-seed-store",
+    kind: "app",
+    appId: "app-store",
+    name: "Sodium Store",
+    route: "/store",
+    gridCol: 0,
+    gridRow: 3,
+    sizeBytes: 256000,
+    modifiedAt: 1740000002000,
   },
   {
     id: "desk-seed-html-writer",
@@ -176,7 +187,7 @@ export const DEFAULT_DESKTOP_ICONS: DesktopIconItem[] = [
     name: "HTML Writer Studio",
     route: "/html-writer",
     gridCol: 0,
-    gridRow: 3,
+    gridRow: 4,
     sizeBytes: 256000,
     modifiedAt: 1740000003000,
   },
@@ -186,14 +197,14 @@ export const DEFAULT_DESKTOP_ICONS: DesktopIconItem[] = [
     explorerEntryId: "sys-desk-welcome",
     name: "Welcome to Build 26348.txt",
     gridCol: 0,
-    gridRow: 4,
+    gridRow: 5,
     fileKind: "text",
     fileExtension: "txt",
     sizeBytes: 4200,
     modifiedAt: 1740000004000,
     linkedSource: "notepad",
     textContent:
-      "Sodium OS — Insider Preview Build 26348\n\nIncludes:\n- WinUI 3 File Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- Project Odion & Quick Controls\n- Universal Drag & Drop to Desktop and Device File Import",
+      "Sodium OS — Insider Preview Build 26348\n\nIncludes:\n- WinUI 3 Flow Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- Project Odion & Quick Controls\n- Universal Drag & Drop to Desktop and Device File Import",
   },
 ];
 
@@ -495,9 +506,13 @@ export function loadDesktopIcons(): DesktopIconItem[] {
     }
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      const filtered = (parsed as DesktopIconItem[]).filter(
-        (item) => !isHiddenLegacyDesktopShortcut(item),
-      );
+      const filtered = (parsed as DesktopIconItem[])
+        .filter((item) => !isHiddenLegacyDesktopShortcut(item))
+        .map((item) =>
+          item.id === "desk-seed-file-explorer" && item.name === "File Explorer"
+            ? { ...item, name: "Flow Explorer" }
+            : item,
+        );
       return ensureSystemDesktopIcons(filtered);
     }
   } catch {

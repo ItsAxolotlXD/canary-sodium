@@ -63,6 +63,7 @@ import {
   Fluent3DClockIcon,
   Fluent3DWinUI3Icon,
   Fluent3DSodverIcon,
+  Fluent3DStoreIcon,
   Fluent3DTaskManagerIcon,
   Fluent3DDirectCommandIcon,
   Fluent3DTextDetectorIcon,
@@ -426,6 +427,9 @@ export const TabIcon: React.FC<{
   }
   if (route.startsWith("/project-odion")) {
     return <Fluent3DProjectOdionIcon className={iconClass} />;
+  }
+  if (route.startsWith("/store")) {
+    return <Fluent3DStoreIcon className={iconClass} />;
   }
   if (route.startsWith("/settings")) {
     return useFluent3DForSystem ? (

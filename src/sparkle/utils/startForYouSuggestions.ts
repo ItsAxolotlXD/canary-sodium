@@ -331,7 +331,7 @@ export function buildStartForYouSuggestions({
       id: `fy-fe-custom-folder-${folder.id}`,
       kind: "folder",
       title: folder.name,
-      subtitle: `${folder.locationLabel || "File Explorer"} · Folder`,
+      subtitle: `${folder.locationLabel || "Flow Explorer"} · Folder`,
       dragPayload: {
         kind: "folder",
         name: folder.name,
@@ -443,7 +443,7 @@ export function buildStartForYouSuggestions({
         title: file.name,
         subtitle: file.isImportedFromDevice
           ? "Imported from device"
-          : `${file.locationLabel || "File Explorer"} · File`,
+          : `${file.locationLabel || "Flow Explorer"} · File`,
         ...(thumb ? { imageUrl: thumb, isContainImage: false } : {}),
         fileExt: extUpper,
         dragPayload: {
@@ -471,7 +471,7 @@ export function buildStartForYouSuggestions({
         id: `fy-file-${file.id}`,
         kind: "imported",
         title: file.name,
-        subtitle: `File Explorer · ${file.location}`,
+        subtitle: `Flow Explorer · ${file.location}`,
         fileExt: file.ext,
         dragPayload: {
           kind: "file",

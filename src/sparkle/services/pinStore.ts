@@ -14,7 +14,8 @@ export interface PinState {
 }
 
 export const DEFAULT_TASKBAR_PINS: readonly TaskbarPin[] = [
-  { route: "/file-explorer", title: "File Explorer" },
+  { route: "/file-explorer", title: "Flow Explorer" },
+  { route: "/store", title: "Sodium Store" },
   { route: "/live-tv", title: "Watch" },
   { route: "/photos", title: "Photos" },
 ];
@@ -24,6 +25,7 @@ const TASKBAR_PINS_MIGRATED_V2_KEY = "sparkle_taskbar_pins_migrated_v2";
 const TASKBAR_PINS_MIGRATED_V3_KEY = "sparkle_taskbar_pins_migrated_v3";
 const TASKBAR_PINS_MIGRATED_V4_KEY = "sparkle_taskbar_pins_migrated_v4";
 const TASKBAR_PINS_MIGRATED_V5_KEY = "sparkle_taskbar_pins_migrated_v5";
+const TASKBAR_PINS_MIGRATED_V6_KEY = "sparkle_taskbar_pins_migrated_v6";
 const START_UNPINNED_KEY = "sparkle_start_unpinned_v1";
 
 // ---------- pure helpers ----------
@@ -141,6 +143,16 @@ const loadState = (): PinState => {
         localStorage.setItem(TASKBAR_PINS_KEY, JSON.stringify(taskbarPins));
       }
       localStorage.setItem(TASKBAR_PINS_MIGRATED_V5_KEY, "1");
+    }
+    if (!localStorage.getItem(TASKBAR_PINS_MIGRATED_V6_KEY)) {
+      if (Array.isArray(rawPins)) {
+        taskbarPins = taskbarPins.map((p) =>
+          p.route === "/file-explorer" ? { ...p, title: "Flow Explorer" } : p,
+        );
+        taskbarPins = addTaskbarPin(taskbarPins, "/store", "Sodium Store");
+        localStorage.setItem(TASKBAR_PINS_KEY, JSON.stringify(taskbarPins));
+      }
+      localStorage.setItem(TASKBAR_PINS_MIGRATED_V6_KEY, "1");
     }
   } catch {
     // ignore storage errors

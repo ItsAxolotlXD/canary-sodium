@@ -562,13 +562,13 @@ export const StartConceptFooterShortcuts: React.FC<{ onOpenRoute: (route: string
       dragPayload: { kind: "folder", name: "Pictures", targetDirId: "dir-pictures" },
     },
     {
-      label: "File Explorer",
+      label: "Flow Explorer",
       route: "/file-explorer",
       icon: <FolderOpen className="w-4 h-4" />,
       dragPayload: {
         kind: "app",
         appId: "app-file-explorer",
-        label: "File Explorer",
+        label: "Flow Explorer",
         route: "/file-explorer",
       },
     },

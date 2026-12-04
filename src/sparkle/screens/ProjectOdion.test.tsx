@@ -16,6 +16,7 @@ import {
   resolveAccountProfile,
 } from "../services/odionStorage";
 import { UNINSTALLED_APPS_STORAGE_KEY, resetInstalledApps } from "../services/appInstallStore";
+import { WIN8_PERSONALIZE_STORAGE_KEY } from "../services/win8PersonalizeStore";
 
 describe("ProjectOdion", () => {
   beforeEach(() => {
@@ -57,7 +58,9 @@ describe("ProjectOdion", () => {
     expect(getWindowMainContentSurfaceStyle("dark").backgroundColor).toBe(
       "rgba(255, 255, 255, 0.015)",
     );
-    expect(getWindowMainContentSurfaceStyle("light").backgroundColor).toBe("transparent");
+    expect(getWindowMainContentSurfaceStyle("light").backgroundColor).toBe(
+      "rgba(255, 255, 255, 0.35)",
+    );
   });
 
   it("renders Settings (Legacy 2) Home layout and supports renaming the PC", async () => {
@@ -161,15 +164,22 @@ describe("ProjectOdion", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apps and Features" }));
     expect(await screen.findByRole("heading", { name: "Apps and Features" })).toBeTruthy();
 
-    const uninstallNotepad = await screen.findByRole("button", { name: "Uninstall Notepad" });
-    expect(uninstallNotepad).toBeTruthy();
+    const uninstallStateboard = await screen.findByRole("button", {
+      name: "Uninstall Stateboard",
+    });
+    expect(uninstallStateboard).toBeTruthy();
 
     const uninstallOdion = screen.getByRole("button", {
       name: "Uninstall Project Odion",
     }) as HTMLButtonElement;
     expect(uninstallOdion.disabled).toBe(true);
 
-    fireEvent.click(uninstallNotepad);
+    const uninstallStore = screen.getByRole("button", {
+      name: "Uninstall Sodium Store",
+    }) as HTMLButtonElement;
+    expect(uninstallStore.disabled).toBe(true);
+
+    fireEvent.click(uninstallStateboard);
     const stored = JSON.parse(
       localStorage.getItem(UNINSTALLED_APPS_STORAGE_KEY) || "[]",
     ) as string[];
@@ -217,11 +227,51 @@ describe("ProjectOdion", () => {
     });
   }, 15000);
 
+  it("renders Start Screen and desktop controls inside the Personalization section", async () => {
+    const navigate = vi.fn();
+    render(<ProjectOdion navigate={navigate} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Personalization" }));
+    expect(await screen.findByRole("heading", { name: "Personalization" })).toBeTruthy();
+    expect(screen.getByText("Desktop theme & background")).toBeTruthy();
+    expect(screen.getByText("Start Screen")).toBeTruthy();
+
+    const wallpaperToggle = screen.getByRole("switch", {
+      name: "Use desktop wallpaper as Start background",
+    });
+    const fullscreenToggle = screen.getByRole("switch", {
+      name: "Apps open from Start Screen always appear full-screen",
+    });
+    const liveTilesToggle = screen.getByRole("switch", {
+      name: "Show Live Tiles on Start Screen",
+    });
+
+    expect(wallpaperToggle.getAttribute("aria-checked")).toBe("false");
+    expect(fullscreenToggle.getAttribute("aria-checked")).toBe("false");
+    expect(liveTilesToggle.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(wallpaperToggle);
+    fireEvent.click(fullscreenToggle);
+    fireEvent.click(screen.getByRole("button", { name: "Start background color Cobalt" }));
+    fireEvent.click(screen.getByRole("button", { name: "Circuits" }));
+
+    const saved = JSON.parse(localStorage.getItem(WIN8_PERSONALIZE_STORAGE_KEY) || "{}") as {
+      useDesktopWallpaper?: boolean;
+      appsOpenFullscreen?: boolean;
+      backgroundColor?: string;
+      pattern?: string;
+    };
+    expect(saved.useDesktopWallpaper).toBe(true);
+    expect(saved.appsOpenFullscreen).toBe(true);
+    expect(saved.backgroundColor).toBe("#004b8b");
+    expect(saved.pattern).toBe("circuits");
+  }, 15000);
+
   it("renders Under construction state for remaining placeholder pages", async () => {
     const navigate = vi.fn();
     render(<ProjectOdion navigate={navigate} />);
 
-    for (const label of ["Personalization", "Date and time", "Accessibility", "About Sodium"]) {
+    for (const label of ["Date and time", "Accessibility", "About Sodium"]) {
       fireEvent.click(screen.getByRole("button", { name: label }));
       expect(await screen.findByRole("heading", { name: label })).toBeTruthy();
       expect(await screen.findByText("Under construction")).toBeTruthy();

@@ -102,6 +102,9 @@ const Clock = React.lazy(() => import("./screens/Clock").then((m) => ({ default:
 const ProjectOdion = React.lazy(() =>
   import("./screens/ProjectOdion").then((m) => ({ default: m.ProjectOdion })),
 );
+const SodiumStore = React.lazy(() =>
+  import("./screens/SodiumStore").then((m) => ({ default: m.SodiumStore })),
+);
 const Sodver = React.lazy(() => import("./screens/Sodver").then((m) => ({ default: m.Sodver })));
 import { CHANNELS_DATA } from "./data/channels";
 import { NEWS_DATA } from "./data/news";
@@ -124,6 +127,7 @@ import { type VirtualDesktop } from "./components/TaskViewSwitcher";
 import { WindowsContextMenu } from "./components/WindowsContextMenu";
 import { WindowsLockScreen } from "./components/WindowsLockScreen";
 import { DirectCommandFlyout } from "./components/DirectCommandFlyout";
+import { getWin8PersonalizeState } from "./services/win8PersonalizeStore";
 import { DesktopIconsLayer } from "./components/DesktopIconsLayer";
 import { DesktopWidgetsLayer } from "./components/DesktopWidgetsLayer";
 import {
@@ -133,6 +137,17 @@ import {
   loadSnapToGrid,
   saveSnapToGrid,
 } from "./services/desktopStore";
+import { START_APPS } from "./data/startApps";
+import { getStartAppIdForRoute, StartMenuRouteIcon } from "./components/StartAppIcons";
+import {
+  FLIP_LAUNCH_DURATION_MS,
+  MetroFlipLaunchOverlay,
+  consumeStartScreenFlipSkip,
+  getMetroTileColor,
+  loadCustomTileColors,
+  type LaunchTransitionState,
+} from "./components/MetroFlipLaunchOverlay";
+import { isAppUninstalled } from "./services/appInstallStore";
 import {
   Plus,
   RefreshCw,
@@ -171,17 +186,18 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/camera")) return "Camera";
   if (route.startsWith("/settings")) return "Settings (Legacy)";
   if (route.startsWith("/winui-3") || route.startsWith("/winui")) return "WinUI 3";
-  if (route.startsWith("/notepad")) return "Notepad";
+  if (route.startsWith("/notepad")) return "Stateboard";
   if (route.startsWith("/html-writer")) return "HTML Writer";
   if (route.startsWith("/pc-settings")) return "Settings (Legacy 2)";
-  if (route.startsWith("/file-explorer")) return "File Explorer";
-  if (route.startsWith("/files-new")) return "Files (new)";
+  if (route.startsWith("/file-explorer")) return "Flow Explorer";
+  if (route.startsWith("/files-new")) return "Flow";
   if (route.startsWith("/task-manager")) return "Task Manager";
   if (route.startsWith("/direct-command")) return "Direct Command";
   if (route.startsWith("/calculator")) return "Calculator";
   if (route.startsWith("/weather")) return "Weather";
   if (route.startsWith("/clock")) return "Clock";
   if (route.startsWith("/project-odion")) return "Project Odion";
+  if (route.startsWith("/store")) return "Sodium Store";
   if (route.startsWith("/feedback")) return "Feedback";
   if (route.startsWith("/channels")) return "Channels";
   if (route.startsWith("/favorites")) return "Favorites";
@@ -189,7 +205,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/search")) return "Search";
   if (route.startsWith("/about")) return "About";
   if (route.startsWith("/sodver")) return "About Sodium";
-  if (route.startsWith("/text-detector")) return "Text Detector";
+  if (route.startsWith("/text-detector")) return "Screensight";
   if (route.startsWith("/auth") || route.startsWith("/reset-password")) return "Account";
   const clean = route.replace(/^\//, "").split(/[/?#]/)[0];
   return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "Home";
@@ -423,17 +439,11 @@ export default function App() {
       setIsStartMenuOpen(false);
       setIsDirectCommandOpen((prev) => !prev);
     };
-    const handleOpenTextDetector = () => {
-      setIsStartMenuOpen(false);
-      setIsTextDetectorOpen(true);
-    };
     window.addEventListener("vplay:open-direct-command", handleOpenDirectCommand);
     window.addEventListener("vplay:toggle-direct-command", handleToggleDirectCommand);
-    window.addEventListener("sodium:open-text-detector", handleOpenTextDetector);
     return () => {
       window.removeEventListener("vplay:open-direct-command", handleOpenDirectCommand);
       window.removeEventListener("vplay:toggle-direct-command", handleToggleDirectCommand);
-      window.removeEventListener("sodium:open-text-detector", handleOpenTextDetector);
     };
   }, []);
 
@@ -1178,54 +1188,180 @@ export default function App() {
     }
   }, [currentRoute]);
 
+  const windowStatesRef = useRef<Record<string, AppWindowState>>(windowStates);
+  windowStatesRef.current = windowStates;
+  const lastLaunchSourceRectRef = useRef<{
+    rect: { left: number; top: number; width: number; height: number };
+    timestamp: number;
+  } | null>(null);
+  const globalFlipTimerRef = useRef<number | null>(null);
+  const [globalFlipTransition, setGlobalFlipTransition] = useState<LaunchTransitionState | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const captureSource = (e: PointerEvent) => {
+      const rawTarget = e.target as HTMLElement | null;
+      if (!rawTarget?.closest) return;
+      const interactive =
+        rawTarget.closest<HTMLElement>(
+          '[data-desktop-icon-id], [data-taskbar-pin], [data-start-app-id], [data-win8-tile-id], button, [role="button"], a',
+        ) ?? rawTarget;
+      const r = interactive.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        lastLaunchSourceRectRef.current = {
+          rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+          timestamp: Date.now(),
+        };
+      }
+    };
+    window.addEventListener("pointerdown", captureSource, true);
+    return () => {
+      window.removeEventListener("pointerdown", captureSource, true);
+      if (globalFlipTimerRef.current) {
+        window.clearTimeout(globalFlipTimerRef.current);
+      }
+    };
+  }, []);
+
+  const resolveGlobalFlipRect = useCallback(() => {
+    const recent = lastLaunchSourceRectRef.current;
+    if (recent && Date.now() - recent.timestamp < 1800) {
+      return recent.rect;
+    }
+    const active = document.activeElement as HTMLElement | null;
+    if (active && typeof active.getBoundingClientRect === "function") {
+      const r = active.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.width < window.innerWidth * 0.85) {
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+    }
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 720;
+    const width = Math.min(220, Math.max(120, vw * 0.2));
+    const height = 120;
+    return {
+      left: (vw - width) / 2,
+      top: (vh - height) / 2,
+      width,
+      height,
+    };
+  }, []);
+
+  const triggerGlobalAppFlip = useCallback(
+    (path: string, state: any, action: () => void) => {
+      const base = path.includes("?") ? path.split("?")[0] : path;
+      if (
+        !isSplashFinished ||
+        settings.reduceAllMotion ||
+        Boolean(state?.skipFlipZoom) ||
+        consumeStartScreenFlipSkip() ||
+        base.startsWith("/auth") ||
+        base.startsWith("/reset-password")
+      ) {
+        action();
+        return;
+      }
+
+      if (globalFlipTimerRef.current) {
+        window.clearTimeout(globalFlipTimerRef.current);
+        globalFlipTimerRef.current = null;
+      }
+
+      let matchedChannel: Channel | undefined;
+      if (path.includes("?")) {
+        const chSlug = new URLSearchParams(path.split("?")[1]).get("channel");
+        if (chSlug) {
+          matchedChannel = channels.find((c) => c.slug === chSlug);
+        }
+      }
+
+      const appId = getStartAppIdForRoute(base);
+      const startMeta = START_APPS.find((a) => a.id === appId);
+      const label =
+        matchedChannel?.name ||
+        (appId === "app-home" ? "Discover" : startMeta?.label) ||
+        getRouteTitle(base, matchedChannel);
+      const bg = getMetroTileColor(appId, loadCustomTileColors());
+      const rect = resolveGlobalFlipRect();
+
+      setIsStartMenuOpen(false);
+      setGlobalFlipTransition({
+        flipKey: `global:${appId}:${Date.now()}`,
+        rect,
+        bg,
+        label,
+        mediumIcon: <StartMenuRouteIcon route={path} className="w-11 h-11" />,
+        largeIcon: <StartMenuRouteIcon route={path} className="w-24 h-24" />,
+        isDesktop: false,
+        channel: matchedChannel,
+      });
+
+      globalFlipTimerRef.current = window.setTimeout(() => {
+        globalFlipTimerRef.current = null;
+        setGlobalFlipTransition(null);
+        action();
+      }, FLIP_LAUNCH_DURATION_MS);
+    },
+    [channels, isSplashFinished, resolveGlobalFlipRect, settings.reduceAllMotion],
+  );
+
   // Perform actual navigation
   const executeNavigation = useCallback(
     (path: string, state?: any) => {
       const targetRoute = path.includes("?") ? path.split("?")[0] : path;
-      const isDifferentTab = targetRoute !== currentRoute;
+      const isDifferentApp = getAppGroup(targetRoute) !== getAppGroup(currentRoute);
 
-      if (currentRoute !== "/search") {
-        previousRouteRef.current = currentRoute;
-      }
-      setRouteState(state);
-
-      let matchedChannel: Channel | undefined;
-      // Parse query params if any
-      if (path.includes("?")) {
-        const [parsedBaseRoute, query] = path.split("?");
-        const params = new URLSearchParams(query);
-        const chSlug = params.get("channel");
-        if (chSlug) {
-          matchedChannel = channels.find((c) => c.slug === chSlug);
-          if (matchedChannel) setCurrentChannel(matchedChannel);
+      const performNav = () => {
+        if (currentRoute !== "/search") {
+          previousRouteRef.current = currentRoute;
         }
-        window.history.pushState(null, "", path);
-        setCurrentRoute(parsedBaseRoute);
-      } else {
-        window.history.pushState(null, "", path);
-        setCurrentRoute(path);
+        setRouteState(state);
+
+        let matchedChannel: Channel | undefined;
+        // Parse query params if any
+        if (path.includes("?")) {
+          const [parsedBaseRoute, query] = path.split("?");
+          const params = new URLSearchParams(query);
+          const chSlug = params.get("channel");
+          if (chSlug) {
+            matchedChannel = channels.find((c) => c.slug === chSlug);
+            if (matchedChannel) setCurrentChannel(matchedChannel);
+          }
+          window.history.pushState(null, "", path);
+          setCurrentRoute(parsedBaseRoute);
+        } else {
+          window.history.pushState(null, "", path);
+          setCurrentRoute(path);
+        }
+
+        // Update active tab in multi-tasking tabs state
+        const title = getRouteTitle(targetRoute, matchedChannel || currentChannel);
+        setTabs((prev) =>
+          prev.map((t) =>
+            t.id === activeTabId
+              ? {
+                  ...t,
+                  route: path,
+                  title: title,
+                  routeState: state,
+                  channelId: matchedChannel ? matchedChannel.id : t.channelId,
+                }
+              : t,
+          ),
+        );
+
+        // Scroll to top on navigation
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      if (!isWindowsMode && isDifferentApp) {
+        triggerGlobalAppFlip(path, state, performNav);
+        return;
       }
-
-      // Update active tab in multi-tasking tabs state
-      const title = getRouteTitle(targetRoute, matchedChannel || currentChannel);
-      setTabs((prev) =>
-        prev.map((t) =>
-          t.id === activeTabId
-            ? {
-                ...t,
-                route: path,
-                title: title,
-                routeState: state,
-                channelId: matchedChannel ? matchedChannel.id : t.channelId,
-              }
-            : t,
-        ),
-      );
-
-      // Scroll to top on navigation
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      performNav();
     },
-    [channels, currentChannel, currentRoute, activeTabId],
+    [channels, currentChannel, currentRoute, activeTabId, isWindowsMode, triggerGlobalAppFlip],
   );
 
   // Tab management handlers for Tabbed Sparkle & Windows Mode
@@ -1446,77 +1582,96 @@ export default function App() {
 
   const handleCreateTab = useCallback(
     (initialRoute = "/") => {
-      const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const base = initialRoute.includes("?") ? initialRoute.split("?")[0] : initialRoute;
-      let matchedChannel: Channel | undefined;
-      if (initialRoute.includes("?")) {
-        const params = new URLSearchParams(initialRoute.split("?")[1]);
-        const chSlug = params.get("channel");
-        if (chSlug) matchedChannel = channels.find((c) => c.slug === chSlug);
-      }
-      const newTab: AppTab = {
-        id: newId,
-        title: getRouteTitle(base, matchedChannel),
-        route: initialRoute,
-        history: [initialRoute],
-        channelId: matchedChannel?.id,
-        desktopId: activeDesktopIdRef.current,
+      const commitCreateTab = () => {
+        const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const base = initialRoute.includes("?") ? initialRoute.split("?")[0] : initialRoute;
+        let matchedChannel: Channel | undefined;
+        if (initialRoute.includes("?")) {
+          const params = new URLSearchParams(initialRoute.split("?")[1]);
+          const chSlug = params.get("channel");
+          if (chSlug) matchedChannel = channels.find((c) => c.slug === chSlug);
+        }
+        const newTab: AppTab = {
+          id: newId,
+          title: getRouteTitle(base, matchedChannel),
+          route: initialRoute,
+          history: [initialRoute],
+          channelId: matchedChannel?.id,
+          desktopId: activeDesktopIdRef.current,
+        };
+        const currentTabs = tabsRef.current;
+        const nextTabs = [...currentTabs, newTab];
+        setTabs(nextTabs);
+        if (isWindowsMode) {
+          setWindowStates((prevWs) => {
+            const ws = createDefaultWindowState(currentTabs.length, 40, base);
+            return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
+          });
+        }
+        setActiveTabId(newId);
+        if (matchedChannel) setCurrentChannel(matchedChannel);
+        setCurrentRoute(base);
+        setRouteState(null);
+        window.history.pushState(null, "", initialRoute);
+        if (!isWindowsMode) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
-      const currentTabs = tabsRef.current;
-      const nextTabs = [...currentTabs, newTab];
-      setTabs(nextTabs);
+
       if (isWindowsMode) {
-        setWindowStates((prevWs) => {
-          const ws = createDefaultWindowState(currentTabs.length, 40);
-          return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
-        });
-      }
-      setActiveTabId(newId);
-      if (matchedChannel) setCurrentChannel(matchedChannel);
-      setCurrentRoute(base);
-      setRouteState(null);
-      window.history.pushState(null, "", initialRoute);
-      if (!isWindowsMode) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        triggerGlobalAppFlip(initialRoute, undefined, commitCreateTab);
+      } else {
+        commitCreateTab();
       }
     },
-    [channels, isWindowsMode, createDefaultWindowState, bringWindowToFront],
+    [channels, isWindowsMode, createDefaultWindowState, bringWindowToFront, triggerGlobalAppFlip],
   );
 
   const navigateInWindow = useCallback(
     (tabId: string, path: string, state?: any) => {
       const base = path.includes("?") ? path.split("?")[0] : path;
-      let matchedChannel: Channel | undefined;
-      if (path.includes("?")) {
-        const params = new URLSearchParams(path.split("?")[1]);
-        const chSlug = params.get("channel");
-        if (chSlug) {
-          matchedChannel = channels.find((c) => c.slug === chSlug);
-          if (matchedChannel) setCurrentChannel(matchedChannel);
+      const prevTab = tabsRef.current.find((t) => t.id === tabId);
+      const isAppSwitch = Boolean(prevTab && getAppGroup(prevTab.route) !== getAppGroup(base));
+
+      const commitNavigateInWindow = () => {
+        let matchedChannel: Channel | undefined;
+        if (path.includes("?")) {
+          const params = new URLSearchParams(path.split("?")[1]);
+          const chSlug = params.get("channel");
+          if (chSlug) {
+            matchedChannel = channels.find((c) => c.slug === chSlug);
+            if (matchedChannel) setCurrentChannel(matchedChannel);
+          }
         }
+        const nextTitle = getRouteTitle(base, matchedChannel || currentChannel);
+        const nextTabs = tabsRef.current.map((t) => {
+          if (t.id !== tabId) return t;
+          const prevHist = t.history && t.history.length > 0 ? t.history : [t.route];
+          const nextHist = prevHist[prevHist.length - 1] === path ? prevHist : [...prevHist, path];
+          return {
+            ...t,
+            route: path,
+            title: nextTitle,
+            routeState: state,
+            history: nextHist,
+            channelId: matchedChannel ? matchedChannel.id : t.channelId,
+          };
+        });
+        setTabs(nextTabs);
+        setActiveTabId(tabId);
+        setCurrentRoute(base);
+        setRouteState(state || null);
+        window.history.pushState(null, "", path);
+        setWindowStates((prevWs) => bringWindowToFront(prevWs, tabId, nextTabs, true));
+      };
+
+      if (isAppSwitch) {
+        triggerGlobalAppFlip(path, state, commitNavigateInWindow);
+      } else {
+        commitNavigateInWindow();
       }
-      const nextTitle = getRouteTitle(base, matchedChannel || currentChannel);
-      const nextTabs = tabsRef.current.map((t) => {
-        if (t.id !== tabId) return t;
-        const prevHist = t.history && t.history.length > 0 ? t.history : [t.route];
-        const nextHist = prevHist[prevHist.length - 1] === path ? prevHist : [...prevHist, path];
-        return {
-          ...t,
-          route: path,
-          title: nextTitle,
-          routeState: state,
-          history: nextHist,
-          channelId: matchedChannel ? matchedChannel.id : t.channelId,
-        };
-      });
-      setTabs(nextTabs);
-      setActiveTabId(tabId);
-      setCurrentRoute(base);
-      setRouteState(state || null);
-      window.history.pushState(null, "", path);
-      setWindowStates((prevWs) => bringWindowToFront(prevWs, tabId, nextTabs, true));
     },
-    [channels, currentChannel, bringWindowToFront],
+    [channels, currentChannel, bringWindowToFront, triggerGlobalAppFlip],
   );
 
   const handleWindowGoBack = useCallback(
@@ -1550,22 +1705,47 @@ export default function App() {
 
   const openOrFocusAppWindow = useCallback(
     (path: string, state?: any) => {
-      const base = path.includes("?") ? path.split("?")[0] : path;
-      if (base === "/text-detector" || base.startsWith("/text-detector/")) {
+      let resolvedPath = path;
+      let resolvedState = state;
+      let base = resolvedPath.includes("?") ? resolvedPath.split("?")[0] : resolvedPath;
+      const mappedAppId = getStartAppIdForRoute(base);
+      if (
+        mappedAppId &&
+        base !== "/" &&
+        !base.startsWith("/store") &&
+        isAppUninstalled(mappedAppId)
+      ) {
+        const appMeta = START_APPS.find((a) => a.id === mappedAppId);
+        const appLabel = appMeta?.label || "This app";
         setIsStartMenuOpen(false);
-        setIsTextDetectorOpen(true);
+        showAppToast(`${appLabel} is not installed. Get it in Sodium Store.`, {
+          appName: "Sodium Store",
+        });
+        resolvedPath = "/store";
+        resolvedState = { appId: mappedAppId };
+        base = "/store";
+      }
+      if (base === "/text-detector" || base.startsWith("/text-detector/")) {
+        triggerGlobalAppFlip(resolvedPath, resolvedState, () => {
+          setIsStartMenuOpen(false);
+          setIsTextDetectorOpen(true);
+        });
         return;
       }
       const targetGroup = getAppGroup(base);
       let matchedChannel: Channel | undefined;
-      if (path.includes("?")) {
-        const chSlug = new URLSearchParams(path.split("?")[1]).get("channel");
+      if (resolvedPath.includes("?")) {
+        const chSlug = new URLSearchParams(resolvedPath.split("?")[1]).get("channel");
         if (chSlug) {
           matchedChannel = channels.find((c) => c.slug === chSlug);
           if (matchedChannel) setCurrentChannel(matchedChannel);
         }
       }
 
+      const launchMetroFullscreen = Boolean(
+        resolvedState?.metroFullscreen ||
+        (resolvedState?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
+      );
       const currentTabs = tabsRef.current;
       const defaultDeskId = virtualDesktopsRef.current[0]?.id || "desktop-1";
       const deskId = activeDesktopIdRef.current;
@@ -1575,34 +1755,70 @@ export default function App() {
       const existing =
         existingOnCurrentDesk || currentTabs.find((t) => getAppGroup(t.route) === targetGroup);
       if (existing) {
-        if (path !== existing.route || state !== undefined) {
-          navigateInWindow(existing.id, path, state);
+        const isExistingMinimized = Boolean(windowStatesRef.current[existing.id]?.isMinimized);
+        const runExisting = () => {
+          if (resolvedPath !== existing.route || resolvedState !== undefined) {
+            navigateInWindow(existing.id, resolvedPath, resolvedState);
+          } else {
+            focusWindow(existing.id);
+          }
+          if (launchMetroFullscreen) {
+            setWindowStates((prevWs) => {
+              const cur = prevWs[existing.id];
+              if (!cur) return prevWs;
+              return {
+                ...prevWs,
+                [existing.id]: {
+                  ...cur,
+                  isMetroFullscreen: true,
+                  isMaximized: true,
+                  isMinimized: false,
+                  snappedSide: null,
+                },
+              };
+            });
+          }
+        };
+        if (isExistingMinimized) {
+          triggerGlobalAppFlip(resolvedPath, resolvedState, runExisting);
         } else {
-          focusWindow(existing.id);
+          runExisting();
         }
         return;
       }
 
-      const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const newTab: AppTab = {
-        id: newId,
-        title: getRouteTitle(base, matchedChannel || currentChannel),
-        route: path,
-        routeState: state,
-        history: [path],
-        channelId: matchedChannel?.id,
-        desktopId: activeDesktopIdRef.current,
-      };
-      const nextTabs = [...currentTabs, newTab];
-      setTabs(nextTabs);
-      setWindowStates((prevWs) => {
-        const ws = createDefaultWindowState(currentTabs.length, 40, base);
-        return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
+      triggerGlobalAppFlip(resolvedPath, resolvedState, () => {
+        const latestTabs = tabsRef.current;
+        const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const newTab: AppTab = {
+          id: newId,
+          title: getRouteTitle(base, matchedChannel || currentChannel),
+          route: resolvedPath,
+          routeState: resolvedState,
+          history: [resolvedPath],
+          channelId: matchedChannel?.id,
+          desktopId: activeDesktopIdRef.current,
+        };
+        const nextTabs = [...latestTabs, newTab];
+        setTabs(nextTabs);
+        setWindowStates((prevWs) => {
+          let ws = createDefaultWindowState(latestTabs.length, 40, base);
+          if (launchMetroFullscreen) {
+            ws = {
+              ...ws,
+              isMetroFullscreen: true,
+              isMaximized: true,
+              isMinimized: false,
+              snappedSide: null,
+            };
+          }
+          return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
+        });
+        setActiveTabId(newId);
+        setCurrentRoute(base);
+        setRouteState(resolvedState || null);
+        window.history.pushState(null, "", resolvedPath);
       });
-      setActiveTabId(newId);
-      setCurrentRoute(base);
-      setRouteState(state || null);
-      window.history.pushState(null, "", path);
     },
     [
       channels,
@@ -1611,79 +1827,133 @@ export default function App() {
       focusWindow,
       createDefaultWindowState,
       bringWindowToFront,
+      triggerGlobalAppFlip,
     ],
   );
+
+  useEffect(() => {
+    const handleOpenTextDetector = () => {
+      setIsStartMenuOpen(false);
+      if (isAppUninstalled("app-text-detector")) {
+        showAppToast("Screensight is not installed. Get it in Sodium Store.", {
+          appName: "Sodium Store",
+        });
+        openOrFocusAppWindow("/store", { appId: "app-text-detector" });
+        return;
+      }
+      triggerGlobalAppFlip("/text-detector", undefined, () => {
+        setIsTextDetectorOpen(true);
+      });
+    };
+    window.addEventListener("sodium:open-text-detector", handleOpenTextDetector);
+    return () => {
+      window.removeEventListener("sodium:open-text-detector", handleOpenTextDetector);
+    };
+  }, [openOrFocusAppWindow, triggerGlobalAppFlip]);
 
   // Opens another window of an app even when one is already open (like Windows).
   // Single-instance apps (Settings) focus their existing window instead.
   const openNewAppWindow = useCallback(
     (path: string, state?: any) => {
       const base = path.includes("?") ? path.split("?")[0] : path;
-      if (base === "/text-detector" || base.startsWith("/text-detector/")) {
+      const mappedAppId = getStartAppIdForRoute(base);
+      if (
+        mappedAppId &&
+        base !== "/" &&
+        !base.startsWith("/store") &&
+        isAppUninstalled(mappedAppId)
+      ) {
+        const appMeta = START_APPS.find((a) => a.id === mappedAppId);
+        const appLabel = appMeta?.label || "This app";
         setIsStartMenuOpen(false);
-        setIsTextDetectorOpen(true);
+        showAppToast(`${appLabel} is not installed. Get it in Sodium Store.`, {
+          appName: "Sodium Store",
+        });
+        openOrFocusAppWindow("/store", { appId: mappedAppId });
+        return;
+      }
+      if (base === "/text-detector" || base.startsWith("/text-detector/")) {
+        triggerGlobalAppFlip(path, state, () => {
+          setIsStartMenuOpen(false);
+          setIsTextDetectorOpen(true);
+        });
         return;
       }
       if (isSingleInstanceApp(path)) {
         openOrFocusAppWindow(path, state);
         return;
       }
-      let matchedChannel: Channel | undefined;
-      if (path.includes("?")) {
-        const chSlug = new URLSearchParams(path.split("?")[1]).get("channel");
-        if (chSlug) {
-          matchedChannel = channels.find((c) => c.slug === chSlug);
-          if (matchedChannel) setCurrentChannel(matchedChannel);
-        }
-      }
-      const currentTabs = tabsRef.current;
-      const defaultDeskId = virtualDesktopsRef.current[0]?.id || "desktop-1";
-      const deskId = activeDesktopIdRef.current;
-      const group = getAppGroup(base);
-      const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const newTab: AppTab = {
-        id: newId,
-        title: getRouteTitle(base, matchedChannel || currentChannel),
-        route: path,
-        routeState: state,
-        history: [path],
-        channelId: matchedChannel?.id,
-        desktopId: deskId,
-      };
-      const nextTabs = [...currentTabs, newTab];
-      setTabs(nextTabs);
-      setWindowStates((prevWs) => {
-        let ws = createDefaultWindowState(currentTabs.length, 40, base);
-        if (!ws.isMaximized) {
-          // Cascade from the front-most window of the same app on current desktop.
-          const sameApp = currentTabs
-            .filter(
-              (t) =>
-                (t.desktopId || defaultDeskId) === deskId &&
-                getAppGroup(t.route) === group &&
-                prevWs[t.id],
-            )
-            .map((t) => prevWs[t.id])
-            .filter((w) => !w.isMaximized)
-            .sort((a, b) => (b.zIndex || 0) - (a.zIndex || 0));
-          if (sameApp.length > 0) {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const pos = cascadeFrom(sameApp[0], ws, {
-              minX: taskbarLocation === "left" ? taskbarThickness : 0,
-              minY: taskbarLocation === "top" ? taskbarThickness : 0,
-              maxX: vw - (taskbarLocation === "right" ? taskbarThickness : 0),
-              maxY: vh - (taskbarLocation === "bottom" ? taskbarThickness : 0),
-            });
-            ws = { ...ws, ...pos };
+      const launchMetroFullscreen = Boolean(
+        state?.metroFullscreen ||
+        (state?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
+      );
+      triggerGlobalAppFlip(path, state, () => {
+        let matchedChannel: Channel | undefined;
+        if (path.includes("?")) {
+          const chSlug = new URLSearchParams(path.split("?")[1]).get("channel");
+          if (chSlug) {
+            matchedChannel = channels.find((c) => c.slug === chSlug);
+            if (matchedChannel) setCurrentChannel(matchedChannel);
           }
         }
-        return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
+        const currentTabs = tabsRef.current;
+        const defaultDeskId = virtualDesktopsRef.current[0]?.id || "desktop-1";
+        const deskId = activeDesktopIdRef.current;
+        const group = getAppGroup(base);
+        const newId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const newTab: AppTab = {
+          id: newId,
+          title: getRouteTitle(base, matchedChannel || currentChannel),
+          route: path,
+          routeState: state,
+          history: [path],
+          channelId: matchedChannel?.id,
+          desktopId: deskId,
+        };
+        const nextTabs = [...currentTabs, newTab];
+        setTabs(nextTabs);
+        setWindowStates((prevWs) => {
+          let ws = createDefaultWindowState(currentTabs.length, 40, base);
+          if (launchMetroFullscreen) {
+            ws = {
+              ...ws,
+              isMetroFullscreen: true,
+              isMaximized: true,
+              isMinimized: false,
+              snappedSide: null,
+            };
+          }
+          if (!ws.isMaximized) {
+            // Cascade from the front-most window of the same app on current desktop.
+            const sameApp = currentTabs
+              .filter(
+                (t) =>
+                  (t.desktopId || defaultDeskId) === deskId &&
+                  getAppGroup(t.route) === group &&
+                  prevWs[t.id],
+              )
+              .map((t) => prevWs[t.id])
+              .filter((w) => !w.isMaximized)
+              .sort((a, b) => (b.zIndex || 0) - (a.zIndex || 0));
+            if (sameApp.length > 0) {
+              const vw = window.innerWidth;
+              const vh = window.innerHeight;
+              const pos = cascadeFrom(sameApp[0], ws, {
+                minX: taskbarLocation === "left" ? taskbarThickness : 0,
+                minY: taskbarLocation === "top" ? taskbarThickness : 0,
+                maxX: vw - (taskbarLocation === "right" ? taskbarThickness : 0),
+                maxY: vh - (taskbarLocation === "bottom" ? taskbarThickness : 0),
+              });
+              ws = { ...ws, ...pos };
+            }
+          }
+          return bringWindowToFront({ ...prevWs, [newId]: ws }, newId, nextTabs, true);
+        });
+        setActiveTabId(newId);
+        setCurrentRoute(base);
+        setRouteState(state || null);
+        window.history.pushState(null, "", path);
       });
-      setActiveTabId(newId);
-      setCurrentRoute(base);
-      setRouteState(state || null);
-      window.history.pushState(null, "", path);
     },
     [
       channels,
@@ -1693,6 +1963,7 @@ export default function App() {
       bringWindowToFront,
       taskbarLocation,
       taskbarThickness,
+      triggerGlobalAppFlip,
     ],
   );
 
@@ -2532,6 +2803,16 @@ export default function App() {
       case "/project-odion":
         return <ProjectOdion navigate={activeNav} routeState={activeState} />;
 
+      case "/store":
+        return (
+          <SodiumStore
+            navigate={activeNav}
+            routeState={activeState}
+            searchQuery={activeSearchQuery}
+            onSearchChange={onActiveSearchChange}
+          />
+        );
+
       case "/sodver":
         return <Sodver navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />;
 
@@ -2598,6 +2879,16 @@ export default function App() {
       </NativeKeyboardProvider>
     );
   }
+
+  const hasActiveMetroFullscreenWindow = Boolean(
+    isWindowsMode &&
+    tabs.some((t) => {
+      if ((t.desktopId || fallbackDesktopId) !== activeDesktopId) return false;
+      if (isMobileMode && t.id !== activeTabId) return false;
+      const ws = windowStates[t.id];
+      return Boolean(ws?.isMetroFullscreen && !ws?.isMinimized);
+    }),
+  );
 
   return (
     <NativeKeyboardProvider>
@@ -2698,19 +2989,27 @@ export default function App() {
           <div
             style={
               isWindowsMode
-                ? isMobileMode
+                ? hasActiveMetroFullscreenWindow
                   ? {
-                      paddingTop: `${MOBILE_TOP_BAR_HEIGHT_PX}px`,
-                      paddingBottom: `${MOBILE_TASKBAR_HEIGHT_PX}px`,
+                      paddingTop: 0,
+                      paddingBottom: 0,
+                      paddingLeft: 0,
+                      paddingRight: 0,
                     }
-                  : {
-                      paddingBottom:
-                        taskbarLocation === "bottom" ? `${taskbarThickness}px` : undefined,
-                      paddingTop: taskbarLocation === "top" ? `${taskbarThickness}px` : undefined,
-                      paddingLeft: taskbarLocation === "left" ? `${taskbarThickness}px` : undefined,
-                      paddingRight:
-                        taskbarLocation === "right" ? `${taskbarThickness}px` : undefined,
-                    }
+                  : isMobileMode
+                    ? {
+                        paddingTop: `${MOBILE_TOP_BAR_HEIGHT_PX}px`,
+                        paddingBottom: `${MOBILE_TASKBAR_HEIGHT_PX}px`,
+                      }
+                    : {
+                        paddingBottom:
+                          taskbarLocation === "bottom" ? `${taskbarThickness}px` : undefined,
+                        paddingTop: taskbarLocation === "top" ? `${taskbarThickness}px` : undefined,
+                        paddingLeft:
+                          taskbarLocation === "left" ? `${taskbarThickness}px` : undefined,
+                        paddingRight:
+                          taskbarLocation === "right" ? `${taskbarThickness}px` : undefined,
+                      }
                 : undefined
             }
             className={`flex-1 flex flex-col min-w-0 ${
@@ -2762,11 +3061,13 @@ export default function App() {
                   setDesktopContextMenu({ x: e.clientX, y: e.clientY });
                 }}
                 style={{
-                  height: isMobileMode
-                    ? `calc(100vh - ${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX}px)`
-                    : isVerticalTaskbar
-                      ? "100vh"
-                      : `calc(100vh - ${taskbarThickness}px)`,
+                  height: hasActiveMetroFullscreenWindow
+                    ? "100vh"
+                    : isMobileMode
+                      ? `calc(100vh - ${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX}px)`
+                      : isVerticalTaskbar
+                        ? "100vh"
+                        : `calc(100vh - ${taskbarThickness}px)`,
                 }}
                 className={`windows-desktop-workspace relative z-[1] flex-1 w-full overflow-hidden !bg-transparent transition-opacity duration-150 ${
                   isDesktopRefreshing ? "opacity-70" : "opacity-100"
@@ -2834,24 +3135,27 @@ export default function App() {
                         ? "Find a setting"
                         : winLowerRoute === "/settings" || winLowerRoute.startsWith("/settings/")
                           ? "Search settings"
-                          : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
-                            ? "Search Watch"
-                            : winLowerRoute === "/channels"
-                              ? "Search Channels"
-                              : winLowerRoute === "/favorites"
-                                ? "Search Favorites"
-                                : winLowerRoute === "/test"
-                                  ? "Search Insider Flags"
-                                  : winLowerRoute === "/news" || winLowerRoute === "/updates"
-                                    ? "Search for articles"
-                                    : winLowerRoute === "/gallery" ||
-                                        winLowerRoute.startsWith("/gallery/")
-                                      ? "Search for photos or files"
-                                      : winLowerRoute === "/" ||
-                                          winLowerRoute === "/home" ||
-                                          winLowerRoute === "/home-preview"
-                                        ? "Search Sodium guide"
-                                        : undefined;
+                          : winLowerRoute === "/store" || winLowerRoute.startsWith("/store/")
+                            ? "Search on store"
+                            : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
+                              ? "Search Watch"
+                              : winLowerRoute === "/channels"
+                                ? "Search Channels"
+                                : winLowerRoute === "/favorites"
+                                  ? "Search Favorites"
+                                  : winLowerRoute === "/test"
+                                    ? "Search Insider Flags"
+                                    : winLowerRoute === "/news" ||
+                                        winLowerRoute.startsWith("/updates")
+                                      ? "Search for articles"
+                                      : winLowerRoute === "/gallery" ||
+                                          winLowerRoute.startsWith("/gallery/")
+                                        ? "Search for photos or files"
+                                        : winLowerRoute === "/" ||
+                                            winLowerRoute === "/home" ||
+                                            winLowerRoute === "/home-preview"
+                                          ? "Search Sodium guide"
+                                          : undefined;
                     return (
                       <WindowFrame
                         key={tab.id}
@@ -2996,6 +3300,8 @@ export default function App() {
                     currentRoute.startsWith("/clock/") ||
                     currentRoute === "/project-odion" ||
                     currentRoute.startsWith("/project-odion/") ||
+                    currentRoute === "/store" ||
+                    currentRoute.startsWith("/store/") ||
                     currentRoute === "/notepad" ||
                     currentRoute.startsWith("/notepad/") ||
                     currentRoute === "/html-writer" ||
@@ -3067,6 +3373,7 @@ export default function App() {
                 activeTabId={activeTabId}
                 windowStates={windowStates}
                 isDesktopRevealed={!isLockScreenOpen && !isOobeOpen && isSplashFinished}
+                isHiddenByMetroFullscreen={hasActiveMetroFullscreenWindow}
                 isStartMenuOpen={isStartMenuOpen}
                 onToggleStartMenu={() => {
                   setIsDirectCommandOpen(false);
@@ -3312,7 +3619,7 @@ export default function App() {
                           },
                           {
                             id: "desk-new-notepad",
-                            label: "Text Document (Notepad)",
+                            label: "Text Document (Stateboard)",
                             icon: <FileText className="w-4 h-4" />,
                             onSelect: () => openNewAppWindow("/notepad"),
                           },
@@ -3614,6 +3921,8 @@ export default function App() {
               </div>,
               document.body,
             )}
+
+          <MetroFlipLaunchOverlay transition={globalFlipTransition} />
         </div>
       </NotesProvider>
     </NativeKeyboardProvider>

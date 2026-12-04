@@ -26,6 +26,7 @@ import {
   Fluent3DScreenbugIcon,
   Fluent3DSettingsIcon,
   Fluent3DSodverIcon,
+  Fluent3DStoreIcon,
   Fluent3DTaskManagerIcon,
   Fluent3DTextDetectorIcon,
   Fluent3DWatchPreviewIcon,
@@ -137,6 +138,7 @@ export const START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     (cls) => <Fluent3DPcSettingsIcon className={cls} />,
   ),
   "app-project-odion": (cls = "w-8 h-8") => <Fluent3DProjectOdionIcon className={cls} />,
+  "app-store": (cls = "w-8 h-8") => <Fluent3DStoreIcon className={cls} />,
   "app-settings": (cls = "w-8 h-8") => <Fluent3DSettingsIcon className={cls} />,
   "app-insider": (cls = "w-7 h-7") => (
     <div
@@ -247,6 +249,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/project-odion")) {
     return "app-project-odion";
+  }
+  if (cleanRoute.startsWith("/store")) {
+    return "app-store";
   }
   if (cleanRoute.startsWith("/settings")) {
     return "app-settings";

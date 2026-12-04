@@ -372,19 +372,19 @@ export const TextDetectorOverlay: React.FC<TextDetectorOverlayProps> = ({ isOpen
     async (textToCopy?: string, closeAfter = false) => {
       const value = (textToCopy ?? detectedText).trim();
       if (!value) {
-        showAppToast("No text selected to copy", { appName: "Text Detector" });
+        showAppToast("No text selected to copy", { appName: "Screensight" });
         return;
       }
       try {
         await navigator.clipboard.writeText(value);
         setCopiedJustNow(true);
-        showAppToast("Copied detected text to clipboard", { appName: "Text Detector" });
+        showAppToast("Copied detected text to clipboard", { appName: "Screensight" });
         setTimeout(() => setCopiedJustNow(false), 1800);
         if (closeAfter) {
           onClose();
         }
       } catch {
-        showAppToast("Unable to access clipboard", { appName: "Text Detector" });
+        showAppToast("Unable to access clipboard", { appName: "Screensight" });
       }
     },
     [detectedText, onClose],
@@ -641,7 +641,7 @@ export const TextDetectorOverlay: React.FC<TextDetectorOverlayProps> = ({ isOpen
               {/* App Icon */}
               <div
                 className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                title="Text Detector"
+                title="Screensight"
               >
                 <Fluent3DTextDetectorIcon className="w-[22px] h-[22px]" />
               </div>
@@ -730,7 +730,7 @@ export const TextDetectorOverlay: React.FC<TextDetectorOverlayProps> = ({ isOpen
                       <motion.div {...contextMenuMotionProps}>
                         <div
                           role="menu"
-                          aria-label="Text Detector options"
+                          aria-label="Screensight options"
                           style={flyoutPanelStyle}
                           className={`w-[228px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`}
                         >
@@ -804,12 +804,12 @@ export const TextDetectorOverlay: React.FC<TextDetectorOverlayProps> = ({ isOpen
 
               <div className="h-5 w-px bg-black/15 dark:bg-white/15 mx-0.5 shrink-0" />
 
-              {/* Close Text Detector */}
+              {/* Close Screensight */}
               <button
                 type="button"
                 onClick={onClose}
-                title="Close Text Detector (Esc)"
-                aria-label="Close Text Detector"
+                title="Close Screensight (Esc)"
+                aria-label="Close Screensight"
                 className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-700 dark:text-white/85 hover:bg-black/[0.07] dark:hover:bg-white/[0.12] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />

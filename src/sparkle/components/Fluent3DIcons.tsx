@@ -2894,3 +2894,78 @@ export const Fluent3DDirectCommandIcon: React.FC<Fluent3DIconProps> = ({
     </g>
   </svg>
 );
+
+// Sodium Store - WinUI 3 Fluent 3D Shopping Bag with 4-tile Windows Emblem
+export const Fluent3DStoreIcon: React.FC<Fluent3DIconProps> = ({
+  className = "w-5 h-5",
+  style,
+}) => (
+  <svg
+    viewBox="0 0 32 32"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`fluent-3d-icon fluent-3d-app-icon ${className} shrink-0`}
+    style={style}
+  >
+    <defs>
+      <linearGradient
+        id="fl3d_store_handle"
+        x1="11"
+        y1="3"
+        x2="21"
+        y2="10"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stopColor="#94A3B8" />
+        <stop offset="100%" stopColor="#475569" />
+      </linearGradient>
+      <linearGradient
+        id="fl3d_store_bag"
+        x1="4"
+        y1="8"
+        x2="28"
+        y2="29"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stopColor="#FFFFFF" />
+        <stop offset="55%" stopColor="#E2E8F0" />
+        <stop offset="100%" stopColor="#CBD5E1" />
+      </linearGradient>
+      <linearGradient
+        id="fl3d_store_rim"
+        x1="4"
+        y1="8"
+        x2="28"
+        y2="12"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stopColor="#F8FAFC" />
+        <stop offset="100%" stopColor="#E2E8F0" />
+      </linearGradient>
+      <filter id="fl3d_store_shadow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" floodColor="#000" floodOpacity="0.25" />
+      </filter>
+    </defs>
+    <g filter="url(#fl3d_store_shadow)">
+      {/* Handle loop */}
+      <path
+        d="M11.2 9.2V7.2C11.2 5.1 12.9 3.5 15 3.5H17C19.1 3.5 20.8 5.1 20.8 7.2V9.2"
+        stroke="url(#fl3d_store_handle)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Bag body */}
+      <rect x="4" y="8.5" width="24" height="20" rx="3.4" fill="url(#fl3d_store_bag)" />
+      {/* Top collar highlight */}
+      <path
+        d="M4 11.4C4 9.8 5.3 8.5 6.9 8.5H25.1C26.7 8.5 28 9.8 28 11.4V12.2H4V11.4Z"
+        fill="url(#fl3d_store_rim)"
+      />
+      {/* Center 4-color Fluent Emblem */}
+      <rect x="10.2" y="14.2" width="5.3" height="5.3" rx="0.9" fill="#F25022" />
+      <rect x="16.5" y="14.2" width="5.3" height="5.3" rx="0.9" fill="#7FBA00" />
+      <rect x="10.2" y="20.5" width="5.3" height="5.3" rx="0.9" fill="#00A4EF" />
+      <rect x="16.5" y="20.5" width="5.3" height="5.3" rx="0.9" fill="#FFB900" />
+    </g>
+  </svg>
+);

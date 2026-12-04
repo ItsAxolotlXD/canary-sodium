@@ -2,28 +2,69 @@ import { useSyncExternalStore } from "react";
 import { START_APPS, type StartAppDef } from "../data/startApps";
 
 export const UNINSTALLED_APPS_STORAGE_KEY = "sparkle_uninstalled_apps_v1";
+export const PREINSTALLED_DEFAULTS_MIGRATED_KEY = "sparkle_preinstalled_defaults_v2";
 export const INSTALLED_APPS_CHANGED_EVENT = "sparkle:installed-apps-updated";
 
-/** System settings app IDs that cannot be uninstalled from inside Project Odion. */
-export const PROTECTED_APP_IDS: ReadonlySet<string> = new Set(["app-project-odion"]);
+/** System apps that cannot be uninstalled from Project Odion or Sodium Store. */
+export const PROTECTED_APP_IDS: ReadonlySet<string> = new Set(["app-project-odion", "app-store"]);
+
+/** Apps that are NOT pre-installed by default and can be installed via Sodium Store. */
+export const NOT_PREINSTALLED_APP_IDS: readonly string[] = [
+  "app-calculator",
+  "app-camera",
+  "app-clock",
+  "app-craftmine",
+  "app-files-new",
+  "app-html-writer",
+  "app-draws",
+  "app-notes",
+  "app-notepad",
+  "app-photopea",
+  "app-photos",
+  "app-screenbox",
+  "app-text-detector",
+  "app-watch",
+  "app-weather",
+  "app-winui3",
+];
+
+function sanitizeIds(ids: readonly unknown[]): string[] {
+  return Array.from(
+    new Set(
+      ids.filter(
+        (id): id is string =>
+          typeof id === "string" && id.trim().length > 0 && !PROTECTED_APP_IDS.has(id),
+      ),
+    ),
+  );
+}
 
 function readUninstalledAppIds(): string[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return [...NOT_PREINSTALLED_APP_IDS];
   try {
     const raw = localStorage.getItem(UNINSTALLED_APPS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return Array.from(
-      new Set(
-        parsed.filter(
-          (id): id is string =>
-            typeof id === "string" && id.trim().length > 0 && !PROTECTED_APP_IDS.has(id),
-        ),
-      ),
-    );
+    const migrated = localStorage.getItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY) === "1";
+
+    if (!raw && !migrated) {
+      const defaults = sanitizeIds(NOT_PREINSTALLED_APP_IDS);
+      localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(defaults));
+      localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
+      return defaults;
+    }
+
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const existing = Array.isArray(parsed) ? sanitizeIds(parsed) : [];
+
+    if (!migrated) {
+      const merged = sanitizeIds([...existing, ...NOT_PREINSTALLED_APP_IDS]);
+      localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(merged));
+      localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
+      return merged;
+    }
+
+    return existing;
   } catch {
-    return [];
+    return sanitizeIds(NOT_PREINSTALLED_APP_IDS);
   }
 }
 
@@ -38,10 +79,11 @@ function getSnapshot(): string[] {
 }
 
 function writeIds(nextIds: string[]): void {
-  const sanitized = Array.from(new Set(nextIds.filter((id) => !PROTECTED_APP_IDS.has(id))));
+  const sanitized = sanitizeIds(nextIds);
   cachedIds = sanitized;
   if (typeof window !== "undefined") {
     try {
+      localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
       localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(sanitized));
       window.dispatchEvent(new CustomEvent(INSTALLED_APPS_CHANGED_EVENT));
     } catch {
@@ -53,7 +95,11 @@ function writeIds(nextIds: string[]): void {
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
-    if (e.key === UNINSTALLED_APPS_STORAGE_KEY || e.key === null) {
+    if (
+      e.key === UNINSTALLED_APPS_STORAGE_KEY ||
+      e.key === PREINSTALLED_DEFAULTS_MIGRATED_KEY ||
+      e.key === null
+    ) {
       cachedIds = readUninstalledAppIds();
       listeners.forEach((fn) => fn());
     }
@@ -68,7 +114,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useUninstalledAppIds(): string[] {
-  return useSyncExternalStore(subscribe, getSnapshot, () => []);
+  return useSyncExternalStore(subscribe, getSnapshot, () => [...NOT_PREINSTALLED_APP_IDS]);
 }
 
 export function getUninstalledAppIds(): string[] {
@@ -94,8 +140,18 @@ export function reinstallApp(appId: string): void {
   writeIds(current.filter((id) => id !== appId));
 }
 
+export function installApp(appId: string): void {
+  reinstallApp(appId);
+}
+
+/** Installs all OS apps (used by tests and "Install all" workflows). */
 export function resetInstalledApps(): void {
   writeIds([]);
+}
+
+/** Restores the default pre-installed / non-pre-installed OS app state. */
+export function resetToDefaultApps(): void {
+  writeIds([...NOT_PREINSTALLED_APP_IDS]);
 }
 
 export function isAppUninstallable(app: Pick<StartAppDef, "id">): boolean {

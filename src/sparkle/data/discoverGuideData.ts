@@ -62,7 +62,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Built-In WinUI 3 Workspace",
         description:
-          "From File Explorer, Notes, Notepad, and HTML Writer to Screenbox and Photopea, every core experience shares Fluent iconography, adaptive Light/Dark themes, and keyboard shortcuts.",
+          "From Flow Explorer, Notes, Stateboard, and HTML Writer to Screenbox and Photopea, every core experience shares Fluent iconography, adaptive Light/Dark themes, and keyboard shortcuts.",
       },
       {
         title: "Live Broadcasts & Community",
@@ -707,12 +707,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
   {
     id: "app-guide-file-explorer",
     startAppId: "app-file-explorer",
-    name: "File Explorer",
+    name: "Flow Explorer",
     category: "System",
     route: "/file-explorer",
     tagline: "Tabbed WinUI 3 file manager with Quick Access and preview pane",
     overview:
-      "File Explorer provides a modern Windows 11-style tabbed file workspace merged directly into the window title bar, letting you manage virtual folders, documents, media, and saved files.",
+      "Flow Explorer provides a modern Windows 11-style tabbed file workspace merged directly into the window title bar, letting you manage virtual folders, documents, media, and saved files.",
     capabilities: [
       {
         title: "Titlebar Tabs & Address Bar",
@@ -731,12 +731,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Open File Explorer and use the left tree or Quick Access tiles to open folders.",
+      "Open Flow Explorer and use the left tree or Quick Access tiles to open folders.",
       "Click the + button in the merged titlebar to open another folder in a new tab.",
       "Right-click files or folders for Rename, Copy, Delete, and Properties options.",
     ],
     tips: [
-      "Drag the empty area around titlebar tabs to move or Aero Snap the File Explorer window.",
+      "Drag the empty area around titlebar tabs to move or Aero Snap the Flow Explorer window.",
     ],
     shortcuts: [
       { keys: ["F2"], action: "Rename selected item" },
@@ -827,12 +827,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
   {
     id: "app-guide-notepad",
     startAppId: "app-notepad",
-    name: "Notepad",
+    name: "Stateboard",
     category: "Productivity",
     route: "/notepad",
     tagline: "Multi-tab WinUI 3 plain text and Markdown editor",
     overview:
-      "Notepad brings Windows 11's tabbed Notepad experience to Sodium—complete with merged titlebar tabs, character/word/line counts, find & replace, and persistent drafts.",
+      "Stateboard brings Windows 11's tabbed editor experience to Sodium—complete with merged titlebar tabs, character/word/line counts, find & replace, and persistent drafts.",
     capabilities: [
       {
         title: "Tabbed Document Bar",
@@ -846,12 +846,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Open Notepad and start typing immediately in the active tab.",
+      "Open Stateboard and start typing immediately in the active tab.",
       "Click + in the titlebar to add new tabs without opening separate windows.",
       "Save or export plain `.txt` / `.md` content whenever needed.",
     ],
     tips: ["Great for pasting quick notes without leaving your keyboard."],
-    shortcuts: [{ keys: ["Ctrl", "S"], action: "Save current Notepad document" }],
+    shortcuts: [{ keys: ["Ctrl", "S"], action: "Save current Stateboard document" }],
   },
   {
     id: "app-guide-notes",
@@ -880,7 +880,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       "Export or print documents cleanly when ready to share.",
     ],
     tips: [
-      "Use Notepad for quick unformatted text and Notes when you need rich formatting, slides, or tables.",
+      "Use Stateboard for quick unformatted text and Notes when you need rich formatting, slides, or tables.",
     ],
   },
   {
@@ -936,7 +936,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       {
         title: "Desktop Window Multitasking",
         description:
-          "Maximize Photopea or snap it beside Photos, Photos (Legacy), and File Explorer while assembling assets.",
+          "Maximize Photopea or snap it beside Photos, Photos (Legacy), and Flow Explorer while assembling assets.",
       },
     ],
     howToUse: [

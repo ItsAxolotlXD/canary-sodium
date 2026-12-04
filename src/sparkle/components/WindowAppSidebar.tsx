@@ -4,6 +4,7 @@ import {
   Accessibility,
   Bluetooth,
   BookOpen,
+  Briefcase,
   Bug,
   CalendarClock,
   CheckSquare,
@@ -11,6 +12,7 @@ import {
   Clock,
   Code2,
   Columns2,
+  Download,
   Eye,
   FileText,
   Files,
@@ -438,6 +440,77 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             icon: <Files className="w-4 h-4 shrink-0" />,
             active: !isAppSettingsOpen && active === "files",
             onClick: () => triggerSection("/html-writer", { appSection: "files" }),
+          },
+        ],
+      };
+    }
+
+    // 1c. Sodium Store
+    if (base === "/store" || base.startsWith("/store/")) {
+      const active = state.appSection || "home";
+      return {
+        headerLabel: "Sodium Store",
+        entries: [
+          {
+            kind: "item",
+            id: "store-home",
+            label: "Home",
+            icon: (
+              <FluentHomeIcon className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+            ),
+            active: active === "home",
+            onClick: () => triggerSection("/store", { appSection: "home" }),
+          },
+          {
+            kind: "item",
+            id: "store-games",
+            label: "Games",
+            icon: <Gamepad2 className="w-4 h-4 shrink-0" />,
+            active: active === "games",
+            onClick: () => triggerSection("/store", { appSection: "games" }),
+          },
+          {
+            kind: "item",
+            id: "store-essentials",
+            label: "Essentials",
+            icon: <Layers className="w-4 h-4 shrink-0" />,
+            active: active === "essentials",
+            onClick: () => triggerSection("/store", { appSection: "essentials" }),
+          },
+          {
+            kind: "item",
+            id: "store-productivity",
+            label: "Productivity",
+            icon: <Briefcase className="w-4 h-4 shrink-0" />,
+            active: active === "productivity",
+            onClick: () => triggerSection("/store", { appSection: "productivity" }),
+          },
+          {
+            kind: "item",
+            id: "store-entertainment",
+            label: "Entertainment",
+            icon: <Film className="w-4 h-4 shrink-0" />,
+            active: active === "entertainment",
+            onClick: () => triggerSection("/store", { appSection: "entertainment" }),
+          },
+          { kind: "divider", id: "store-divider" },
+          {
+            kind: "item",
+            id: "store-updates",
+            label: "Get app updates",
+            icon: <Download className="w-4 h-4 shrink-0" />,
+            active: active === "updates",
+            onClick: () => triggerSection("/store", { appSection: "updates" }),
+          },
+          {
+            kind: "item",
+            id: "store-settings",
+            label: "Settings",
+            icon: (
+              <FluentSettingsIcon className="w-[18px] h-[18px] shrink-0 settings-spin-icon text-black dark:text-white" />
+            ),
+            active: active === "settings",
+            onClick: () => triggerSection("/store", { appSection: "settings" }),
           },
         ],
       };
@@ -1191,6 +1264,7 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
   const isPcSettingsRoute = baseRoute === "/pc-settings" || baseRoute.startsWith("/pc-settings/");
   const isProjectOdionRoute =
     baseRoute === "/project-odion" || baseRoute.startsWith("/project-odion/");
+  const isStoreRoute = baseRoute === "/store" || baseRoute.startsWith("/store/");
   const isSettingsActive = isGlobalSettingsRoute || state.appSection === "settings";
 
   const handleOpenAppSettings = () => {
@@ -1339,7 +1413,10 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
               reduceMotion={settings.reduceAllMotion}
             />
             {renderNavItems(isCollapsed)}
-            {!isPcSettingsRoute && !isProjectOdionRoute && renderFooterSettings(isCollapsed)}
+            {!isPcSettingsRoute &&
+              !isProjectOdionRoute &&
+              !isStoreRoute &&
+              renderFooterSettings(isCollapsed)}
           </div>
         </aside>
       )}
@@ -1386,7 +1463,10 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
                   reduceMotion={settings.reduceAllMotion}
                 />
                 {renderNavItems(false)}
-                {!isPcSettingsRoute && !isProjectOdionRoute && renderFooterSettings(false)}
+                {!isPcSettingsRoute &&
+                  !isProjectOdionRoute &&
+                  !isStoreRoute &&
+                  renderFooterSettings(false)}
               </div>
             </motion.aside>
           </div>

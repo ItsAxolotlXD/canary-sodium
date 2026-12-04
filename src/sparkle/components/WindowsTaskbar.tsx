@@ -460,7 +460,7 @@ const ALL_CONTROL_CENTER_ITEMS: ReadonlyArray<{
   { id: "wifi", label: "Wi-Fi", removable: true },
   { id: "bluetooth", label: "Bluetooth", removable: true },
   { id: "personalization", label: "Personalization", removable: true },
-  { id: "file-explorer", label: "File Explorer", removable: true },
+  { id: "file-explorer", label: "Flow Explorer", removable: true },
   { id: "notes", label: "Notes", removable: true },
   { id: "camera", label: "Camera", removable: true },
   { id: "calculator", label: "Calculator", removable: true },
@@ -564,6 +564,7 @@ interface WindowsTaskbarProps {
   activeTabId: string;
   windowStates: Record<string, AppWindowState>;
   isDesktopRevealed?: boolean;
+  isHiddenByMetroFullscreen?: boolean;
   isStartMenuOpen: boolean;
   onToggleStartMenu: () => void;
   onCloseStartMenu: () => void;
@@ -706,6 +707,7 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
   activeTabId,
   windowStates,
   isDesktopRevealed = true,
+  isHiddenByMetroFullscreen = false,
   isStartMenuOpen,
   onToggleStartMenu,
   onCloseStartMenu,
@@ -1592,21 +1594,21 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
       },
       {
         id: "page-file-explorer",
-        title: "File Explorer",
+        title: "Flow Explorer",
         subtitle: "Open",
         startAppId: "app-file-explorer",
         keywords:
-          "file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
+          "flow explorer file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
         type: "page",
         onSelect: () => onLaunchRoute("/file-explorer"),
       },
       {
         id: "page-files-new",
-        title: "Files (new)",
+        title: "Flow",
         subtitle: "Open",
         startAppId: "app-files-new",
         keywords:
-          "files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
+          "flow files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
         type: "page",
         onSelect: () => onLaunchRoute("/files-new"),
       },
@@ -1632,10 +1634,10 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
       },
       {
         id: "page-notepad",
-        title: "Notepad",
+        title: "Stateboard",
         subtitle: "Open",
         startAppId: "app-notepad",
-        keywords: "notepad text editor markdown plain text ghi chu winui 3",
+        keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
         type: "page",
         onSelect: () => onLaunchRoute("/notepad"),
       },
@@ -1650,11 +1652,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
       },
       {
         id: "page-text-detector",
-        title: "Text Detector",
+        title: "Screensight",
         subtitle: "Open",
         startAppId: "app-text-detector",
         keywords:
-          "text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban man hinh",
+          "screensight text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban man hinh",
         type: "page",
         onSelect: () => onLaunchRoute("/text-detector"),
       },
@@ -1667,6 +1669,16 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
           "project odion settings cài đặt hệ thống preferences windows 11 system bluetooth network personalization",
         type: "page",
         onSelect: () => onLaunchRoute("/project-odion"),
+      },
+      {
+        id: "page-store",
+        title: "Sodium Store",
+        subtitle: "Open",
+        startAppId: "app-store",
+        keywords:
+          "sodium store microsoft store apps install download updates games essentials productivity entertainment",
+        type: "page",
+        onSelect: () => onLaunchRoute("/store"),
       },
       {
         id: "flag-theme-toggle",
@@ -2626,7 +2638,7 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
 
   return (
     <>
-      {isMobileMode && (
+      {!isHiddenByMetroFullscreen && isMobileMode && (
         <motion.header
           id="windows-mobile-topbar"
           role="region"
@@ -2823,1576 +2835,103 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
         </motion.header>
       )}
 
-      <motion.footer
-        id="windows-taskbar"
-        role="region"
-        aria-label="Sodium Taskbar"
-        initial={settings.reduceAllMotion ? false : hiddenAxisPose}
-        animate={isDesktopRevealed ? { x: 0, y: 0 } : hiddenAxisPose}
-        transition={
-          settings.reduceAllMotion
-            ? { duration: 0 }
-            : {
-                duration: 0.48,
-                delay: isDesktopRevealed ? 0.1 : 0,
-                ease: [0.22, 1, 0.36, 1],
-              }
-        }
-        onContextMenu={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setHoverTooltip(null);
-          setTaskMenu(null);
-          setTaskbarContextMenu({ x: e.clientX, y: e.clientY });
-        }}
-        style={{
-          height: isVertical ? undefined : `${taskbarThickness}px`,
-          width: isVertical ? `${taskbarThickness}px` : undefined,
-          bottom:
-            taskbarLocation === "bottom"
-              ? `${effectiveTaskbarBottom}px`
+      {!isHiddenByMetroFullscreen && (
+        <motion.footer
+          id="windows-taskbar"
+          role="region"
+          aria-label="Sodium Taskbar"
+          initial={settings.reduceAllMotion ? false : hiddenAxisPose}
+          animate={isDesktopRevealed ? { x: 0, y: 0 } : hiddenAxisPose}
+          transition={
+            settings.reduceAllMotion
+              ? { duration: 0 }
+              : {
+                  duration: 0.48,
+                  delay: isDesktopRevealed ? 0.1 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }
+          }
+          onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setHoverTooltip(null);
+            setTaskMenu(null);
+            setTaskbarContextMenu({ x: e.clientX, y: e.clientY });
+          }}
+          style={{
+            height: isVertical ? undefined : `${taskbarThickness}px`,
+            width: isVertical ? `${taskbarThickness}px` : undefined,
+            bottom:
+              taskbarLocation === "bottom"
+                ? `${effectiveTaskbarBottom}px`
+                : isVertical
+                  ? isFloating
+                    ? "12px"
+                    : "0px"
+                  : undefined,
+            top:
+              taskbarLocation === "top"
+                ? `${effectiveTaskbarBottom}px`
+                : isVertical
+                  ? isFloating
+                    ? "12px"
+                    : "0px"
+                  : undefined,
+            left:
+              taskbarLocation === "left"
+                ? `${effectiveTaskbarBottom}px`
+                : !isVertical
+                  ? isFloating
+                    ? "12px"
+                    : "0px"
+                  : undefined,
+            right:
+              taskbarLocation === "right"
+                ? `${effectiveTaskbarBottom}px`
+                : !isVertical
+                  ? isFloating
+                    ? "12px"
+                    : "0px"
+                  : undefined,
+            borderRadius: isFloating ? "10px" : "0px",
+            backgroundColor: isLightMode ? "rgba(226, 233, 243, 0.76)" : "rgba(28, 30, 36, 0.80)",
+            backdropFilter: "blur(36px) saturate(165%)",
+            WebkitBackdropFilter: "blur(36px) saturate(165%)",
+            border: "none",
+            outline: "none",
+            boxShadow: "none",
+          }}
+          className={`fixed z-[9000] border-0 outline-none flex ${
+            isMobileMode
+              ? "flex-row items-center justify-center px-4"
               : isVertical
-                ? isFloating
-                  ? "12px"
-                  : "0px"
-                : undefined,
-          top:
-            taskbarLocation === "top"
-              ? `${effectiveTaskbarBottom}px`
-              : isVertical
-                ? isFloating
-                  ? "12px"
-                  : "0px"
-                : undefined,
-          left:
-            taskbarLocation === "left"
-              ? `${effectiveTaskbarBottom}px`
-              : !isVertical
-                ? isFloating
-                  ? "12px"
-                  : "0px"
-                : undefined,
-          right:
-            taskbarLocation === "right"
-              ? `${effectiveTaskbarBottom}px`
-              : !isVertical
-                ? isFloating
-                  ? "12px"
-                  : "0px"
-                : undefined,
-          borderRadius: isFloating ? "10px" : "0px",
-          backgroundColor: isLightMode ? "rgba(226, 233, 243, 0.76)" : "rgba(28, 30, 36, 0.80)",
-          backdropFilter: "blur(36px) saturate(165%)",
-          WebkitBackdropFilter: "blur(36px) saturate(165%)",
-          border: "none",
-          outline: "none",
-          boxShadow: "none",
-        }}
-        className={`fixed z-[9000] border-0 outline-none flex ${
-          isMobileMode
-            ? "flex-row items-center justify-center px-4"
-            : isVertical
-              ? "flex-col items-center justify-between py-2 px-1"
-              : "flex-row items-center justify-between px-2 sm:px-3"
-        } select-none text-[#111827] dark:text-white transition-[left,right,top,bottom,border-radius,height,width,box-shadow] duration-200 ease-out ${
-          isFloating ? "windows-taskbar-floating" : ""
-        } ${isDesktopRevealed ? "" : "pointer-events-none"}`}
-      >
-        {/* 1. Left / Top: Weather Widget (hidden in Mobile mode or when alignment is left) */}
-        {!isMobileMode && !isLeftAligned && (
-          <button
-            id="btn-taskbar-weather"
-            type="button"
-            onClick={handleToggleWidgets}
-            onMouseEnter={handleWeatherMouseEnter}
-            onMouseLeave={handleWeatherMouseLeave}
-            aria-expanded={isWidgetsOpen}
-            className={`taskbar-press-btn ${
-              isVertical
-                ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
-                : `hidden md:flex items-center ${isFloating ? (taskbarScale === "small" ? "h-[32px]" : "h-[38px]") : "h-[40px]"} px-2.5`
-            } rounded-[6px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
-              isWidgetsOpen
-                ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-            }`}
-          >
-            {isVertical ? (
-              <span className="taskbar-press-icon flex flex-col items-center gap-0.5">
-                <div
-                  id="windows-taskbar-weather-sun"
-                  className="w-7 h-7 shrink-0 flex items-center justify-center"
-                >
-                  <TaskbarWeatherIcon
-                    temp={activeCityWeather.temp}
-                    condition={activeCityWeather.condition}
-                    weatherCode={activeCityWeather.weatherCode}
-                    isDay={activeCityWeather.isDay}
-                    className="w-7 h-7"
-                  />
-                </div>
-                <span className="text-[10px] font-medium tabular-nums leading-none">
-                  {activeCityWeather.temp}°
-                </span>
-              </span>
-            ) : (
-              <span className="taskbar-press-icon flex items-center gap-2.5">
-                <div
-                  id="windows-taskbar-weather-sun"
-                  className={`${taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"} shrink-0 flex items-center justify-center`}
-                >
-                  <TaskbarWeatherIcon
-                    temp={activeCityWeather.temp}
-                    condition={activeCityWeather.condition}
-                    weatherCode={activeCityWeather.weatherCode}
-                    isDay={activeCityWeather.isDay}
-                    className={taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"}
-                  />
-                </div>
-                <div className="leading-tight">
-                  <div className="text-[12px] font-medium tabular-nums">
-                    {activeCityWeather.temp}°C
-                  </div>
-                  <div className="text-[11px] text-black/65 dark:text-white/70">
-                    {activeCityWeather.conditionLabel}
-                  </div>
-                </div>
-              </span>
-            )}
-          </button>
-        )}
-
-        {/* 2. Main Cluster: Start + Search + Task View + App Icons (or Mobile: Search - Start - Task View) */}
-        <LayoutGroup id="windows-taskbar-icons">
-          <div
-            className={
-              isMobileMode
-                ? "flex items-center justify-center gap-7 w-full max-w-[340px] mx-auto"
-                : `flex items-center gap-1 ${
-                    isVertical
-                      ? `flex-col w-full flex-1 min-h-0 max-h-full overflow-y-auto overflow-x-hidden no-scrollbar ${
-                          isLeftAligned ? "justify-start" : "justify-center"
-                        }`
-                      : `sm:gap-1.5 flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
-                          isLeftAligned
-                            ? "justify-start"
-                            : "justify-center md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
-                        }`
-                  }`
-            }
-          >
-            {/* Desktop order: Start first */}
-            {!isMobileMode && startButtonEl}
-
-            {/* Search Box or Search Icon Button based on taskbarSearchStyle */}
-            <motion.div
-              ref={searchBoxRef}
-              layout="position"
-              transition={{ layout: taskbarLayoutTransition }}
-              className="relative shrink-0"
+                ? "flex-col items-center justify-between py-2 px-1"
+                : "flex-row items-center justify-between px-2 sm:px-3"
+          } select-none text-[#111827] dark:text-white transition-[left,right,top,bottom,border-radius,height,width,box-shadow] duration-200 ease-out ${
+            isFloating ? "windows-taskbar-floating" : ""
+          } ${isDesktopRevealed ? "" : "pointer-events-none"}`}
+        >
+          {/* 1. Left / Top: Weather Widget (hidden in Mobile mode or when alignment is left) */}
+          {!isMobileMode && !isLeftAligned && (
+            <button
+              id="btn-taskbar-weather"
+              type="button"
+              onClick={handleToggleWidgets}
+              onMouseEnter={handleWeatherMouseEnter}
+              onMouseLeave={handleWeatherMouseLeave}
+              aria-expanded={isWidgetsOpen}
+              className={`taskbar-press-btn ${
+                isVertical
+                  ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
+                  : `hidden md:flex items-center ${isFloating ? (taskbarScale === "small" ? "h-[32px]" : "h-[38px]") : "h-[40px]"} px-2.5`
+              } rounded-[6px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
+                isWidgetsOpen
+                  ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                  : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+              }`}
             >
-              {isSearchButtonMode ? (
-                <button
-                  id="windows-taskbar-search-btn"
-                  type="button"
-                  onClick={() => {
-                    onCloseStartMenu();
-                    onCloseDirectCommand();
-                    setIsQuickSettingsOpen(false);
-                    setIsTrayOverflowOpen(false);
-                    setIsTaskViewOpen(false);
-                    setIsSearchOpen((prev) => !prev);
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isMobileMode) showTooltip("Search", e);
-                  }}
-                  onMouseLeave={() => setHoverTooltip(null)}
-                  aria-label="Search"
-                  aria-expanded={isSearchOpen}
-                  className={`taskbar-press-btn ${
-                    isMobileMode
-                      ? "min-w-[60px] h-[42px] rounded-[10px]"
-                      : `${btnSizeClass} rounded-[6px]`
-                  } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
-                    isSearchOpen
-                      ? "bg-black/10 dark:bg-white/[0.14]"
-                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                  }`}
-                >
-                  <span className="taskbar-press-icon inline-flex items-center justify-center">
-                    <FluentSearchIcon
-                      className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} text-[#374151] dark:text-white/90 shrink-0`}
-                    />
-                  </span>
-                </button>
-              ) : (
-                <form
-                  id="windows-taskbar-search-box"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (searchQuery.trim() && searchResults.length > 0) {
-                      handleSelectSearchResult(searchResults[0]);
-                    } else {
-                      setIsSearchOpen(true);
-                    }
-                  }}
-                  style={{
-                    backgroundColor: isLightMode
-                      ? isSearchOpen
-                        ? "rgba(255, 255, 255, 0.85)"
-                        : "rgba(255, 255, 255, 0.80)"
-                      : "rgba(255, 255, 255, 0.10)",
-                    border: "none",
-                    outline: "none",
-                    boxShadow: "none",
-                  }}
-                  className={`${searchBoxHeightClass} w-[118px] sm:w-[168px] rounded-full flex items-center pl-3 pr-1 gap-2 transition-colors !border-0 !outline-none focus:!outline-none focus-within:!outline-none ring-0 focus-within:ring-0`}
-                >
-                  {settings.refreshedSearchIcon ? (
-                    <img
-                      src={
-                        isSearchOpen
-                          ? "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Focused.png-C6h07cJuZkQ7qxr3AwmqXxINQya0tI.x-icon"
-                          : isLightMode
-                            ? "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Light.png-HoVpbl8N1AMI4rRIqBouhKXe4NoTxd.x-icon"
-                            : "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Dark.png-5e1aw6TgUECnUtZ4mPQmegFRSvNg6x.x-icon"
-                      }
-                      alt=""
-                      aria-hidden="true"
-                      draggable={false}
-                      className="w-[16px] h-[16px] object-contain shrink-0 pointer-events-none select-none"
-                    />
-                  ) : (
-                    <FluentSearchIcon className="w-[12px] h-[12px] text-[#374151] dark:text-white/90 shrink-0" />
-                  )}
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onFocus={() => {
-                      onCloseStartMenu();
-                      onCloseDirectCommand();
-                      setIsQuickSettingsOpen(false);
-                      setIsTrayOverflowOpen(false);
-                      setIsTaskViewOpen(false);
-                      setIsSearchOpen(true);
-                    }}
-                    onClick={() => {
-                      onCloseStartMenu();
-                      onCloseDirectCommand();
-                      setIsSearchOpen(true);
-                    }}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setShowAllResults(false);
-                      setIsSearchOpen(true);
-                    }}
-                    placeholder="Start search"
-                    className="flex-1 min-w-0 !bg-transparent text-[12.5px] text-[#111827] dark:text-white placeholder-[#111827] dark:placeholder-white/80 !outline-none focus:!outline-none !border-none !border-b-0 !shadow-none"
-                  />
-                  {searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="hidden sm:block w-[38px] h-[22px] rounded-full overflow-hidden shrink-0"
-                    >
-                      <img
-                        src="/__l5e/assets-v1/8a5b6632-d756-4612-9389-90cdf9883685/image_4ca107ee.png"
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-                </form>
-              )}
-
-              {/* Straight Slide-Up Search UI Card matching reference screenshot (no fade, no shadow, bottom Search input) */}
-              {typeof document !== "undefined" &&
-                createPortal(
-                  <AnimatePresence>
-                    {isSearchOpen && (
-                      <motion.div
-                        key="windows-taskbar-search-flyout-wrapper"
-                        initial={
-                          settings.reduceAllMotion
-                            ? false
-                            : taskbarLocation === "top"
-                              ? { y: "-100%" }
-                              : taskbarLocation === "left"
-                                ? { x: "-100%" }
-                                : taskbarLocation === "right"
-                                  ? { x: "100%" }
-                                  : { y: "100%" }
-                        }
-                        animate={{
-                          x: 0,
-                          y: 0,
-                          transition: settings.reduceAllMotion
-                            ? { duration: 0 }
-                            : { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
-                        }}
-                        exit={
-                          settings.reduceAllMotion
-                            ? undefined
-                            : {
-                                ...(taskbarLocation === "top"
-                                  ? { y: "-100%" }
-                                  : taskbarLocation === "left"
-                                    ? { x: "-100%" }
-                                    : taskbarLocation === "right"
-                                      ? { x: "100%" }
-                                      : { y: "100%" }),
-                                transition: { duration: 0.26, ease: [0.4, 0, 0.2, 1] },
-                              }
-                        }
-                        style={{
-                          zIndex: 8990,
-                          paddingBottom:
-                            taskbarLocation === "bottom" ? `${flyoutBottomOffset}px` : undefined,
-                          paddingTop: isMobileMode
-                            ? `${MOBILE_TOP_BAR_HEIGHT_PX + 8}px`
-                            : taskbarLocation === "top"
-                              ? `${flyoutBottomOffset}px`
-                              : undefined,
-                          paddingLeft:
-                            taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
-                          paddingRight:
-                            taskbarLocation === "right" ? `${flyoutBottomOffset}px` : undefined,
-                        }}
-                        className={`fixed pointer-events-none flex ${
-                          taskbarLocation === "top"
-                            ? `top-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
-                            : taskbarLocation === "left"
-                              ? `left-0 inset-y-0 py-3 ${isLeftAligned ? "items-start" : "items-center"}`
-                              : taskbarLocation === "right"
-                                ? `right-0 inset-y-0 py-3 justify-end ${isLeftAligned ? "items-start" : "items-center"}`
-                                : `bottom-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
-                        }`}
-                      >
-                        <div
-                          ref={searchFlyoutRef}
-                          id="windows-taskbar-search-flyout"
-                          className={`pointer-events-auto w-full ${isMobileMode ? "max-w-[440px]" : "max-w-[396px]"} rounded-[14px] border-0 outline-none shadow-none overflow-hidden flex flex-col`}
-                        >
-                          {/* Upper Frosted Results List */}
-                          <div
-                            style={{
-                              backgroundColor: isLightMode
-                                ? "rgba(235, 240, 248, 0.82)"
-                                : "rgba(32, 35, 42, 0.84)",
-                              backdropFilter: "blur(36px) saturate(170%)",
-                              WebkitBackdropFilter: "blur(36px) saturate(170%)",
-                            }}
-                            className={`p-2 space-y-0.5 ${
-                              isMobileMode
-                                ? `max-h-[calc(100vh-${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX + 74}px)] ${showAllResults ? "overflow-y-auto sidebar-scroller" : "overflow-y-auto no-scrollbar"}`
-                                : showAllResults
-                                  ? "max-h-[min(420px,calc(100vh-140px))] overflow-y-auto sidebar-scroller"
-                                  : "max-h-[calc(100vh-140px)] overflow-hidden"
-                            }`}
-                          >
-                            {!searchQuery.trim() && (
-                              <div className="px-3 pt-1 pb-1 text-[11.5px] font-semibold text-black/55 dark:text-white/55 select-none flex items-center justify-between">
-                                <span>
-                                  {showRecentHistory && searchHistory.length > 0
-                                    ? "Recent searches"
-                                    : "Suggested"}
-                                </span>
-                                {(!showRecentHistory || searchHistory.length === 0) && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSearchSuggestionSeed((s) => s + 1);
-                                    }}
-                                    title="Shuffle suggestions"
-                                    aria-label="Shuffle suggestions"
-                                    className="p-1 rounded-[5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-black/50 dark:text-white/55 hover:text-black dark:hover:text-white transition-colors cursor-pointer border-none bg-transparent"
-                                  >
-                                    <RefreshCw className="w-3 h-3" />
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                            {(() => {
-                              const initialVisibleCount =
-                                !searchQuery.trim() && !showRecentHistory ? 7 : 6;
-                              return (
-                                showAllResults
-                                  ? searchResults
-                                  : searchResults.slice(0, initialVisibleCount)
-                              ).map((item, index) => {
-                                const matchedChannelLogo =
-                                  item.logo ||
-                                  channels.find((c) => {
-                                    const q = item.title
-                                      .trim()
-                                      .toLowerCase()
-                                      .replace(/[-_\s]/g, "");
-                                    return (
-                                      q === c.name.toLowerCase().replace(/[-_\s]/g, "") ||
-                                      q === c.slug.toLowerCase().replace(/[-_\s]/g, "")
-                                    );
-                                  })?.logo;
-
-                                const normalizedSubtitle =
-                                  item.subtitle === "Switch page" ? "Open" : item.subtitle;
-                                const isOpenItem = normalizedSubtitle === "Open";
-                                const matchedAspectAppId =
-                                  item.startAppId ||
-                                  (isOpenItem
-                                    ? appAspects.find(
-                                        (a) => a.title.toLowerCase() === item.title.toLowerCase(),
-                                      )?.startAppId
-                                    : undefined);
-                                const startAppIconRenderer = matchedAspectAppId
-                                  ? START_APP_ICONS[matchedAspectAppId]
-                                  : undefined;
-                                const startAppIconCls =
-                                  matchedAspectAppId === "app-craftmine" ||
-                                  matchedAspectAppId === "app-settings"
-                                    ? "w-5 h-5 [&_img]:!w-[88%] [&_img]:!h-[88%] [&_svg]:!w-[88%] [&_svg]:!h-[88%]"
-                                    : "w-5 h-5";
-
-                                const resolveDragPayload = (): SodiumDragPayload | null => {
-                                  if (item.dragPayload) {
-                                    return item.dragPayload;
-                                  }
-                                  const routeMap: Record<
-                                    string,
-                                    { route: string; appId?: string }
-                                  > = {
-                                    "page-home": { route: "/", appId: "app-home" },
-                                    "page-watch": { route: "/live-tv", appId: "app-watch" },
-                                    "page-news": { route: "/news", appId: "app-feed" },
-                                    "page-channels": { route: "/channels", appId: "app-channels" },
-                                    "page-favs": { route: "/favorites", appId: "app-favorites" },
-                                    "page-craftmine": {
-                                      route: "/craftmine",
-                                      appId: "app-craftmine",
-                                    },
-                                    "page-photopea": { route: "/photopea", appId: "app-photopea" },
-                                    "page-photos": { route: "/photos", appId: "app-photos" },
-                                    "page-draws": { route: "/draws", appId: "app-draws" },
-                                    "page-notes": { route: "/notes", appId: "app-notes" },
-                                    "page-screenbox": {
-                                      route: "/screenbox",
-                                      appId: "app-screenbox",
-                                    },
-                                    "page-camera": { route: "/camera", appId: "app-camera" },
-                                    "page-calculator": {
-                                      route: "/calculator",
-                                      appId: "app-calculator",
-                                    },
-                                    "page-weather": { route: "/weather", appId: "app-weather" },
-                                    "page-clock": { route: "/clock", appId: "app-clock" },
-                                    "page-file-explorer": {
-                                      route: "/file-explorer",
-                                      appId: "app-file-explorer",
-                                    },
-                                    "page-files-new": {
-                                      route: "/files-new",
-                                      appId: "app-files-new",
-                                    },
-                                    "page-task-manager": {
-                                      route: "/task-manager",
-                                      appId: "app-task-manager",
-                                    },
-                                    "page-direct-command": {
-                                      route: "/direct-command",
-                                      appId: "app-direct-command",
-                                    },
-                                    "page-notepad": { route: "/notepad", appId: "app-notepad" },
-                                    "page-html-writer": {
-                                      route: "/html-writer",
-                                      appId: "app-html-writer",
-                                    },
-                                    "page-text-detector": {
-                                      route: "/text-detector",
-                                      appId: "app-text-detector",
-                                    },
-                                    "page-project-odion": {
-                                      route: "/project-odion",
-                                      appId: "app-project-odion",
-                                    },
-                                    "trending-craftmine": {
-                                      route: "/craftmine",
-                                      appId: "app-craftmine",
-                                    },
-                                    "trending-memories": {
-                                      route: "/photos",
-                                      appId: "app-photos",
-                                    },
-                                    "action-create-new-note": {
-                                      route: "/notes",
-                                      appId: "app-notes",
-                                    },
-                                    "action-toggle-sticky-widget": {
-                                      route: "/notes",
-                                      appId: "app-notes",
-                                    },
-                                    "tool-sodver": {
-                                      route: "/sodver",
-                                      appId: "app-sodver",
-                                    },
-                                  };
-                                  const mapped = routeMap[item.id];
-                                  if (mapped) {
-                                    return {
-                                      kind: "app",
-                                      appId: item.startAppId || mapped.appId,
-                                      label: item.title,
-                                      route: mapped.route,
-                                    };
-                                  }
-                                  if (item.id === "tool-discord") {
-                                    return {
-                                      kind: "app",
-                                      appId: "app-discord",
-                                      label: item.title,
-                                      route: "/home",
-                                      externalUrl: "https://discord.gg/wcdjaDDayK",
-                                    };
-                                  }
-                                  if (item.id.startsWith("channel-")) {
-                                    const chId = item.id.slice("channel-".length);
-                                    const ch = channels.find((c) => c.id === chId);
-                                    if (ch) {
-                                      return {
-                                        kind: "channel",
-                                        channelId: ch.id,
-                                        slug: ch.slug,
-                                        name: ch.name,
-                                        logo: ch.logo,
-                                        category: ch.category,
-                                      };
-                                    }
-                                  }
-                                  if (item.id === "trending-vtv1-hd") {
-                                    const ch = channels.find(
-                                      (c) =>
-                                        c.slug.toLowerCase().includes("vtv1") ||
-                                        c.name.toLowerCase().includes("vtv1"),
-                                    );
-                                    return {
-                                      kind: "channel",
-                                      channelId: ch?.id || "vtv1-hd",
-                                      slug: ch?.slug || "vtv1-hd",
-                                      name: ch?.name || "VTV1 HD",
-                                      logo: ch?.logo || matchedChannelLogo,
-                                      category: ch?.category,
-                                    };
-                                  }
-                                  if (item.id.startsWith("article-")) {
-                                    const artId = item.id.slice("article-".length);
-                                    const art = NEWS_DATA.find((a) => a.id === artId);
-                                    if (art) {
-                                      return {
-                                        kind: "article",
-                                        articleId: art.id,
-                                        slug: art.slug,
-                                        title: art.title.replace(/^#\s*/, ""),
-                                        coverImage: art.coverImage,
-                                      };
-                                    }
-                                  }
-                                  if (item.id.startsWith("note-")) {
-                                    const noteId = item.id.slice("note-".length);
-                                    const n = notes.find((nt) => nt.id === noteId);
-                                    if (n) {
-                                      return {
-                                        kind: "note",
-                                        noteId: n.id,
-                                        title: n.title || "Untitled Note",
-                                        colorId: n.colorId,
-                                      };
-                                    }
-                                  }
-                                  if (item.id.startsWith("gallery-")) {
-                                    const gId = item.id.slice("gallery-".length);
-                                    const g = galleryItems.find((gi) => gi.id === gId);
-                                    if (g) {
-                                      return {
-                                        kind: "file",
-                                        name: g.title,
-                                        fileKind: g.type,
-                                        mediaUrl: g.url,
-                                        thumbnailUrl:
-                                          g.thumbnailUrl ||
-                                          (g.type === "image" ? g.url : undefined),
-                                        linkedSource: "gallery",
-                                        linkedId: g.id,
-                                        targetRoute: "/photos",
-                                      };
-                                    }
-                                  }
-                                  if (item.type === "setting-toggle" || item.type === "setting") {
-                                    return {
-                                      kind: "setting",
-                                      title: item.title,
-                                      route: item.keywords?.includes("insider")
-                                        ? "/test"
-                                        : "/project-odion",
-                                    };
-                                  }
-                                  if (item.type === "history") {
-                                    const matched = appAspects.find(
-                                      (a) => a.title.toLowerCase() === item.title.toLowerCase(),
-                                    );
-                                    if (matched?.startAppId) {
-                                      return {
-                                        kind: "app",
-                                        appId: matched.startAppId,
-                                        label: matched.title,
-                                        route: routeMap[matched.id]?.route || "/",
-                                      };
-                                    }
-                                  }
-                                  return null;
-                                };
-
-                                const dragPayload = resolveDragPayload();
-
-                                return (
-                                  <div
-                                    key={`${item.id}-${searchQuery}-${index}`}
-                                    draggable={Boolean(dragPayload)}
-                                    onDragStart={(e) => {
-                                      if (dragPayload) setSodiumDragData(e, dragPayload);
-                                    }}
-                                    onClick={() =>
-                                      !isClearingHistory && handleSelectSearchResult(item)
-                                    }
-                                    title={item.title}
-                                    className="w-full min-h-[48px] px-3 py-2 rounded-[8px] flex items-center gap-3.5 text-left text-[#111827] dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/[0.09] dark:active:bg-white/[0.12] transition-colors cursor-pointer group select-none"
-                                  >
-                                    <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                                      {item.suggestionCategory === "folder" ? (
-                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                          <path
-                                            d="M2.5 6.5C2.5 5.4 3.4 4.5 4.5 4.5H9.4L11.2 6.5H19.5C20.6 6.5 21.5 7.4 21.5 8.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V6.5Z"
-                                            fill="#F6D052"
-                                            stroke="#D99B1E"
-                                            strokeWidth="0.9"
-                                          />
-                                          <path
-                                            d="M2.5 9.5H21.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V9.5Z"
-                                            fill="#FBE178"
-                                          />
-                                        </svg>
-                                      ) : item.suggestionCategory === "image" ? (
-                                        matchedChannelLogo ? (
-                                          <img
-                                            src={matchedChannelLogo}
-                                            alt=""
-                                            className="w-5 h-5 object-cover rounded-[4px]"
-                                          />
-                                        ) : (
-                                          <ImageIcon
-                                            className="w-4 h-4 text-[#0ea5e9]"
-                                            strokeWidth={1.8}
-                                          />
-                                        )
-                                      ) : item.suggestionCategory === "file" ? (
-                                        item.fileExt === "XLSX" ? (
-                                          <FileSpreadsheet
-                                            className="w-4 h-4 text-[#16a34a]"
-                                            strokeWidth={1.85}
-                                          />
-                                        ) : item.fileExt === "PPTX" ? (
-                                          <Presentation
-                                            className="w-4 h-4 text-[#ea580c]"
-                                            strokeWidth={1.85}
-                                          />
-                                        ) : item.fileExt === "HTML" ? (
-                                          <Code2
-                                            className="w-4 h-4 text-[#0284c7]"
-                                            strokeWidth={1.85}
-                                          />
-                                        ) : item.fileExt === "NOTE" ? (
-                                          <StickyNote
-                                            className="w-4 h-4 text-[#d97706]"
-                                            strokeWidth={1.85}
-                                          />
-                                        ) : (
-                                          <FileText
-                                            className="w-4 h-4 text-[#2563eb]"
-                                            strokeWidth={1.85}
-                                          />
-                                        )
-                                      ) : matchedChannelLogo ? (
-                                        <img
-                                          src={matchedChannelLogo}
-                                          alt=""
-                                          className="w-5 h-5 object-contain rounded-[3px]"
-                                        />
-                                      ) : item.suggestionCategory === "channel" ? (
-                                        <Tv
-                                          className="w-4 h-4 text-[#005fb8] dark:text-[#60cdff]"
-                                          strokeWidth={1.85}
-                                        />
-                                      ) : startAppIconRenderer ? (
-                                        startAppIconRenderer(startAppIconCls)
-                                      ) : (
-                                        <Search
-                                          className="w-[15px] h-[15px] text-black/75 dark:text-white/80"
-                                          strokeWidth={1.75}
-                                        />
-                                      )}
-                                    </div>
-
-                                    <div className="min-w-0 flex-1">
-                                      <div className="search-result-title text-[13px] font-medium text-[#111827] dark:text-white truncate leading-[1.3]">
-                                        <FluentEmojiText>{item.title}</FluentEmojiText>
-                                      </div>
-                                      <div className="text-[11.5px] font-normal text-black/60 dark:text-white/60 truncate leading-[1.25] mt-0.5">
-                                        {item.type === "history" && item.timestamp ? (
-                                          <>
-                                            {formatRelativeTime(item.timestamp)} •{" "}
-                                            <span
-                                              className={
-                                                isOpenItem
-                                                  ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
-                                                  : undefined
-                                              }
-                                            >
-                                              <FluentEmojiText>
-                                                {normalizedSubtitle || "Search history"}
-                                              </FluentEmojiText>
-                                            </span>
-                                          </>
-                                        ) : (
-                                          <span
-                                            className={
-                                              isOpenItem || !normalizedSubtitle
-                                                ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
-                                                : undefined
-                                            }
-                                          >
-                                            <FluentEmojiText>
-                                              {normalizedSubtitle || "Open"}
-                                            </FluentEmojiText>
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    {item.type === "setting-toggle" &&
-                                      (item.settingKey || item.customToggle) && (
-                                        <button
-                                          type="button"
-                                          role="switch"
-                                          aria-checked={
-                                            item.customToggle
-                                              ? item.customToggle.checked
-                                              : Boolean(settings[item.settingKey!])
-                                          }
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (item.customToggle) {
-                                              item.customToggle.onToggle();
-                                            } else if (item.settingKey) {
-                                              const currentVal = Boolean(settings[item.settingKey]);
-                                              const nextVal = !currentVal;
-                                              updateSetting(item.settingKey, nextVal);
-                                              showAppToast(
-                                                nextVal
-                                                  ? `Enable ${item.title}`
-                                                  : `Disable ${item.title}`,
-                                                { source: "search" },
-                                              );
-                                            }
-                                          }}
-                                          className="toggle-switch-btn shrink-0"
-                                          title={
-                                            (
-                                              item.customToggle
-                                                ? item.customToggle.checked
-                                                : Boolean(settings[item.settingKey!])
-                                            )
-                                              ? "Turn off"
-                                              : "Turn on"
-                                          }
-                                        >
-                                          <span className="toggle-switch-thumb" />
-                                        </button>
-                                      )}
-
-                                    {item.customAction && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          item.customAction!.onAction();
-                                        }}
-                                        className="px-2 py-0.5 rounded-[6px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 hover:bg-[#005fb8]/20 text-[#005fb8] dark:text-[#4cc2ff] text-[11px] font-semibold shrink-0 cursor-pointer border-none"
-                                      >
-                                        {item.customAction.label}
-                                      </button>
-                                    )}
-
-                                    {item.type === "web-search" && (
-                                      <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 text-[#005fb8] dark:text-[#4cc2ff] font-medium shrink-0">
-                                        Open tab
-                                      </span>
-                                    )}
-
-                                    {item.type === "history" && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          removeFromHistory(item.title);
-                                        }}
-                                        aria-label="Remove from history"
-                                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-full text-black/55 dark:text-white/60 hover:text-black dark:hover:text-white shrink-0 cursor-pointer border-none bg-transparent"
-                                      >
-                                        <X className="w-3.5 h-3.5" />
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              });
-                            })()}
-
-                            {/* Compact Show more / Recent / Clear all footer */}
-                            {((!searchQuery.trim() && searchHistory.length > 0) ||
-                              (searchQuery.trim() && searchResults.length > 6 && !isWebSearch)) && (
-                              <div className="pt-1 pb-0.5 px-2.5 flex items-center justify-between text-[11px] text-black/55 dark:text-white/55 border-t border-black/[0.06] dark:border-white/[0.06] mt-1">
-                                {searchResults.length >
-                                (!searchQuery.trim() && !showRecentHistory ? 7 : 6) ? (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setShowAllResults((prev) => !prev);
-                                    }}
-                                    className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                  >
-                                    {showAllResults
-                                      ? "Show less"
-                                      : `Show more (${searchResults.length})`}
-                                  </button>
-                                ) : !searchQuery.trim() && searchHistory.length > 0 ? (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setShowAllResults(false);
-                                      setShowRecentHistory((prev) => !prev);
-                                    }}
-                                    className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                  >
-                                    {showRecentHistory
-                                      ? "Suggested (7)"
-                                      : `Recent (${searchHistory.length})`}
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      onLaunchRoute("/search");
-                                      setIsSearchOpen(false);
-                                    }}
-                                    className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                  >
-                                    Spotlight
-                                  </button>
-                                )}
-                                {!searchQuery.trim() && searchHistory.length > 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleClearAllWithAnimation();
-                                    }}
-                                    disabled={isClearingHistory}
-                                    className="hover:text-[#005fb8] dark:hover:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                  >
-                                    Clear all
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Bottom Search Input Strip matching reference screenshot */}
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              if (searchQuery.trim() && searchResults.length > 0) {
-                                handleSelectSearchResult(searchResults[0]);
-                              }
-                            }}
-                            style={{
-                              backgroundColor: isLightMode
-                                ? "rgba(255, 255, 255, 0.96)"
-                                : "rgba(24, 26, 31, 0.96)",
-                            }}
-                            className="h-[46px] px-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5 shrink-0"
-                          >
-                            <FluentSearchIcon className="w-[15px] h-[15px] text-[#374151] dark:text-white/85 shrink-0 pointer-events-none select-none" />
-                            <input
-                              ref={searchFlyoutInputRef}
-                              type="text"
-                              value={searchQuery}
-                              onChange={(e) => {
-                                setSearchQuery(e.target.value);
-                                setShowAllResults(false);
-                              }}
-                              placeholder="Search"
-                              className="flex-1 min-w-0 !bg-transparent text-[13.5px] text-[#111827] dark:text-white placeholder-black/55 dark:placeholder-white/55 !outline-none focus:!outline-none !border-none !shadow-none"
-                            />
-                            {searchQuery && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSearchQuery("");
-                                  searchFlyoutInputRef.current?.focus();
-                                }}
-                                aria-label="Clear search"
-                                className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent text-black/60 dark:text-white/70"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </form>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>,
-                  document.body,
-                )}
-            </motion.div>
-
-            {/* Mobile order: Start in the middle between Search and Task view */}
-            {isMobileMode && startButtonEl}
-
-            {/* Task View / Open Windows Button (Windows 11 split dual-pane style) */}
-            <motion.div
-              layout="position"
-              transition={{ layout: taskbarLayoutTransition }}
-              className="relative shrink-0"
-            >
-              <button
-                id="btn-taskbar-taskview"
-                type="button"
-                onClick={() => {
-                  onCloseStartMenu();
-                  onCloseDirectCommand();
-                  setIsSearchOpen(false);
-                  setIsTaskViewOpen((prev) => !prev);
-                }}
-                onMouseEnter={(e) => {
-                  if (!isMobileMode) showTooltip("Task view", e);
-                }}
-                onMouseLeave={() => setHoverTooltip(null)}
-                aria-label="Task view"
-                className={`taskbar-press-btn ${
-                  isMobileMode
-                    ? "min-w-[60px] h-[42px] rounded-[10px]"
-                    : `${btnSizeClass} rounded-[6px]`
-                } flex items-center justify-center transition-colors duration-150 cursor-pointer border-none ${
-                  isTaskViewOpen
-                    ? "bg-white/55 dark:bg-white/[0.14]"
-                    : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                }`}
-              >
-                <span className="taskbar-press-icon inline-flex items-center justify-center">
-                  <img
-                    src="/assets/aistudio/new_taskview_b01f63c9.png"
-                    alt=""
-                    draggable={false}
-                    className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} object-contain select-none pointer-events-none`}
-                  />
-                </span>
-              </button>
-
-              {typeof document !== "undefined" &&
-                createPortal(
-                  <TaskViewSwitcher
-                    ref={taskViewRef}
-                    isOpen={isTaskViewOpen}
-                    tabs={tabs}
-                    activeTabId={activeTabId}
-                    windowStates={windowStates}
-                    virtualDesktops={virtualDesktops}
-                    activeDesktopId={activeDesktopId}
-                    wallpaperUrl={resolveDesktopWallpaper(settings).image}
-                    isMobileMode={isMobileMode}
-                    isLightMode={isLightMode}
-                    reduceMotion={Boolean(settings.reduceAllMotion)}
-                    topInsetPx={
-                      isMobileMode
-                        ? MOBILE_TOP_BAR_HEIGHT_PX
-                        : taskbarLocation === "top"
-                          ? taskbarThickness + effectiveTaskbarBottom
-                          : 0
-                    }
-                    bottomInsetPx={
-                      isMobileMode
-                        ? MOBILE_TASKBAR_HEIGHT_PX
-                        : taskbarLocation === "bottom"
-                          ? taskbarThickness + effectiveTaskbarBottom
-                          : 0
-                    }
-                    leftInsetPx={
-                      !isMobileMode && taskbarLocation === "left"
-                        ? taskbarThickness + effectiveTaskbarBottom
-                        : 0
-                    }
-                    rightInsetPx={
-                      !isMobileMode && taskbarLocation === "right"
-                        ? taskbarThickness + effectiveTaskbarBottom
-                        : 0
-                    }
-                    onSelectWindow={(tabId) => {
-                      if (onFocusWindow) {
-                        onFocusWindow(tabId);
-                      } else {
-                        onTaskbarWindowClick(tabId);
-                      }
-                    }}
-                    onCloseWindow={onCloseWindow}
-                    onCloseAllWindows={() => {
-                      if (onCloseAllWindows) {
-                        onCloseAllWindows();
-                      } else {
-                        desktopTabs.forEach((t) => onCloseWindow(t.id));
-                      }
-                    }}
-                    onCreateNewWindow={onCreateNewWindow}
-                    onSwitchDesktop={(id) => onSwitchDesktop?.(id)}
-                    onCreateDesktop={() => (onCreateDesktop ? onCreateDesktop() : activeDesktopId)}
-                    onCloseDesktop={(id) => onCloseDesktop?.(id)}
-                    onRenameDesktop={(id, name) => onRenameDesktop?.(id, name)}
-                    onMoveWindowToDesktop={(tabId, deskId) =>
-                      onMoveWindowToDesktop?.(tabId, deskId)
-                    }
-                    onClose={() => setIsTaskViewOpen(false)}
-                  />,
-                  document.body,
-                )}
-            </motion.div>
-
-            {/* Unified Draggable Taskbar App Icons (pinned + open windows — hidden in Mobile mode) */}
-            {!isMobileMode && (
-              <AnimatePresence mode="popLayout" initial={false}>
-                {orderedTaskbarSlots.map((slot) => {
-                  const isSlotDragged = draggedSlotKey === slot.key;
-                  const dropSide =
-                    taskbarDropTarget?.key === slot.key ? taskbarDropTarget.side : null;
-
-                  if (slot.kind === "pinned") {
-                    const { pinned, matchingTabs } = slot;
-                    if (matchingTabs.length === 0) {
-                      const isBouncing = Boolean(bouncingKeys[slot.key]);
-                      return (
-                        <motion.div
-                          key={slot.key}
-                          role="button"
-                          layout="position"
-                          initial={
-                            settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
-                          }
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={
-                            settings.reduceAllMotion
-                              ? undefined
-                              : { opacity: 0, scale: 0.72, y: 12 }
-                          }
-                          transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
-                          tabIndex={0}
-                          draggable
-                          onClick={() => {
-                            if (!draggedSlotKey) {
-                              onCloseStartMenu();
-                              onCloseDirectCommand();
-                              setIsSearchOpen(false);
-                              onLaunchRoute(pinned.route);
-                            }
-                          }}
-                          onMouseDown={(e) => {
-                            if (e.button === 1) e.preventDefault();
-                          }}
-                          onAuxClick={(e) => {
-                            if (e.button !== 1) return;
-                            e.preventDefault();
-                            onCloseStartMenu();
-                            onCloseDirectCommand();
-                            setIsSearchOpen(false);
-                            onLaunchNewWindow(pinned.route);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              onCloseStartMenu();
-                              onCloseDirectCommand();
-                              setIsSearchOpen(false);
-                              onLaunchRoute(pinned.route);
-                            }
-                          }}
-                          onDragStart={(e) => {
-                            e.dataTransfer.effectAllowed = "move";
-                            e.dataTransfer.setData("text/plain", slot.key);
-                            setHoverTooltip(null);
-                            setDraggedSlotKey(slot.key);
-                          }}
-                          onDragOver={(e) => {
-                            if (!draggedSlotKey || draggedSlotKey === slot.key) return;
-                            e.preventDefault();
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            const side = isVertical
-                              ? e.clientY < rect.top + rect.height / 2
-                                ? "before"
-                                : "after"
-                              : e.clientX < rect.left + rect.width / 2
-                                ? "before"
-                                : "after";
-                            setTaskbarDropTarget({ key: slot.key, side });
-                          }}
-                          onDragLeave={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                              setTaskbarDropTarget((prev) =>
-                                prev?.key === slot.key ? null : prev,
-                              );
-                            }
-                          }}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            const side =
-                              taskbarDropTarget?.key === slot.key
-                                ? taskbarDropTarget.side
-                                : "before";
-                            handleTaskbarSlotDrop(slot.key, side);
-                            setDraggedSlotKey(null);
-                            setTaskbarDropTarget(null);
-                          }}
-                          onDragEnd={() => {
-                            setDraggedSlotKey(null);
-                            setTaskbarDropTarget(null);
-                          }}
-                          onContextMenu={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setTaskMenu({
-                              route: pinned.route,
-                              title: pinned.title,
-                              x: e.clientX,
-                              y: e.clientY,
-                            });
-                          }}
-                          onMouseEnter={(e) => !draggedSlotKey && showTooltip(pinned.title, e)}
-                          onMouseLeave={() => setHoverTooltip(null)}
-                          aria-label={pinned.title}
-                          className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
-                            isSlotDragged ? "opacity-45 scale-90" : ""
-                          }`}
-                        >
-                          {dropSide === "before" && (
-                            <span
-                              className={
-                                isVertical
-                                  ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                                  : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              }
-                            />
-                          )}
-                          {dropSide === "after" && (
-                            <span
-                              className={
-                                isVertical
-                                  ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                                  : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              }
-                            />
-                          )}
-                          <span className="taskbar-press-icon inline-flex items-center justify-center">
-                            <motion.span
-                              className="inline-flex items-center justify-center"
-                              animate={
-                                !settings.reduceAllMotion && isBouncing
-                                  ? taskbarBounceKeyframes
-                                  : { y: 0, scale: 1 }
-                              }
-                              transition={taskbarBounceTransition}
-                            >
-                              <StartMenuRouteIcon
-                                route={pinned.route}
-                                className={`${appIconSizeClass} shrink-0`}
-                              />
-                            </motion.span>
-                          </span>
-                        </motion.div>
-                      );
-                    }
-
-                    return matchingTabs.map((tab, tabIdx) => {
-                      const ws = windowStates[tab.id];
-                      const isFocused = tab.id === activeTabId && !ws?.isMinimized;
-                      const itemKey = tabIdx === 0 ? slot.key : tab.id;
-                      const bounceLookupKey = tabIdx === 0 ? slot.key : `tab:${tab.id}`;
-                      const isBouncing = Boolean(bouncingKeys[bounceLookupKey]);
-                      return (
-                        <motion.div
-                          key={itemKey}
-                          role="button"
-                          layout="position"
-                          initial={
-                            settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
-                          }
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={
-                            settings.reduceAllMotion
-                              ? undefined
-                              : { opacity: 0, scale: 0.72, y: 12 }
-                          }
-                          transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
-                          tabIndex={0}
-                          draggable
-                          onClick={(e) => {
-                            if (!draggedSlotKey) {
-                              onCloseStartMenu();
-                              onCloseDirectCommand();
-                              setIsSearchOpen(false);
-                              if (e.shiftKey) {
-                                onLaunchNewWindow(getAppLaunchRoute(tab.route));
-                              } else {
-                                onTaskbarWindowClick(tab.id);
-                              }
-                            }
-                          }}
-                          onMouseDown={(e) => {
-                            if (e.button === 1) e.preventDefault();
-                          }}
-                          onAuxClick={(e) => {
-                            if (e.button !== 1) return;
-                            e.preventDefault();
-                            onCloseStartMenu();
-                            onCloseDirectCommand();
-                            setIsSearchOpen(false);
-                            onLaunchNewWindow(getAppLaunchRoute(tab.route));
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              onCloseStartMenu();
-                              onCloseDirectCommand();
-                              setIsSearchOpen(false);
-                              onTaskbarWindowClick(tab.id);
-                            }
-                          }}
-                          onDragStart={(e) => {
-                            e.dataTransfer.effectAllowed = "move";
-                            e.dataTransfer.setData("text/plain", slot.key);
-                            setHoverTooltip(null);
-                            setDraggedSlotKey(slot.key);
-                          }}
-                          onDragOver={(e) => {
-                            if (!draggedSlotKey || draggedSlotKey === slot.key) return;
-                            e.preventDefault();
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            const side = isVertical
-                              ? e.clientY < rect.top + rect.height / 2
-                                ? "before"
-                                : "after"
-                              : e.clientX < rect.left + rect.width / 2
-                                ? "before"
-                                : "after";
-                            setTaskbarDropTarget({ key: slot.key, side });
-                          }}
-                          onDragLeave={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                              setTaskbarDropTarget((prev) =>
-                                prev?.key === slot.key ? null : prev,
-                              );
-                            }
-                          }}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            const side =
-                              taskbarDropTarget?.key === slot.key
-                                ? taskbarDropTarget.side
-                                : "before";
-                            handleTaskbarSlotDrop(slot.key, side);
-                            setDraggedSlotKey(null);
-                            setTaskbarDropTarget(null);
-                          }}
-                          onDragEnd={() => {
-                            setDraggedSlotKey(null);
-                            setTaskbarDropTarget(null);
-                          }}
-                          onContextMenu={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setTaskMenu({
-                              tabId: tab.id,
-                              route: tab.route,
-                              title: tab.title,
-                              x: e.clientX,
-                              y: e.clientY,
-                            });
-                          }}
-                          onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
-                          onMouseLeave={() => setHoverTooltip(null)}
-                          aria-label={tab.title}
-                          className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
-                            isFocused
-                              ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                              : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                          } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
-                        >
-                          {tabIdx === 0 && dropSide === "before" && (
-                            <span
-                              className={
-                                isVertical
-                                  ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                                  : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              }
-                            />
-                          )}
-                          {tabIdx === matchingTabs.length - 1 && dropSide === "after" && (
-                            <span
-                              className={
-                                isVertical
-                                  ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                                  : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              }
-                            />
-                          )}
-                          <span className="taskbar-press-icon inline-flex items-center justify-center">
-                            <motion.span
-                              className="inline-flex items-center justify-center"
-                              animate={
-                                !settings.reduceAllMotion && isBouncing
-                                  ? taskbarBounceKeyframes
-                                  : { y: 0, scale: 1 }
-                              }
-                              transition={taskbarBounceTransition}
-                            >
-                              <StartMenuRouteIcon
-                                route={tab.route}
-                                className={`${appIconSizeClass} shrink-0`}
-                              />
-                            </motion.span>
-                          </span>
-                          <span
-                            className={`absolute rounded-full transition-all duration-200 ${
-                              isVertical
-                                ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
-                                    isFocused
-                                      ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                      : "h-[6px] bg-black/40 dark:bg-white/50"
-                                  }`
-                                : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
-                                    isFocused
-                                      ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                      : "w-[6px] bg-black/40 dark:bg-white/50"
-                                  }`
-                            }`}
-                          />
-                        </motion.div>
-                      );
-                    });
-                  }
-
-                  const { tab } = slot;
-                  const ws = windowStates[tab.id];
-                  const isFocused = tab.id === activeTabId && !ws?.isMinimized;
-                  const isBouncing = Boolean(bouncingKeys[slot.key]);
-                  return (
-                    <motion.div
-                      key={slot.key}
-                      role="button"
-                      layout="position"
-                      initial={
-                        settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
-                      }
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={
-                        settings.reduceAllMotion ? undefined : { opacity: 0, scale: 0.72, y: 12 }
-                      }
-                      transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
-                      tabIndex={0}
-                      draggable
-                      onClick={(e) => {
-                        if (!draggedSlotKey) {
-                          onCloseStartMenu();
-                          onCloseDirectCommand();
-                          setIsSearchOpen(false);
-                          if (e.shiftKey) {
-                            onLaunchNewWindow(getAppLaunchRoute(tab.route));
-                          } else {
-                            onTaskbarWindowClick(tab.id);
-                          }
-                        }
-                      }}
-                      onMouseDown={(e) => {
-                        if (e.button === 1) e.preventDefault();
-                      }}
-                      onAuxClick={(e) => {
-                        if (e.button !== 1) return;
-                        e.preventDefault();
-                        onCloseStartMenu();
-                        onCloseDirectCommand();
-                        setIsSearchOpen(false);
-                        onLaunchNewWindow(getAppLaunchRoute(tab.route));
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onCloseStartMenu();
-                          onCloseDirectCommand();
-                          setIsSearchOpen(false);
-                          onTaskbarWindowClick(tab.id);
-                        }
-                      }}
-                      onDragStart={(e) => {
-                        e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setData("text/plain", slot.key);
-                        setHoverTooltip(null);
-                        setDraggedSlotKey(slot.key);
-                      }}
-                      onDragOver={(e) => {
-                        if (!draggedSlotKey || draggedSlotKey === slot.key) return;
-                        e.preventDefault();
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const side = isVertical
-                          ? e.clientY < rect.top + rect.height / 2
-                            ? "before"
-                            : "after"
-                          : e.clientX < rect.left + rect.width / 2
-                            ? "before"
-                            : "after";
-                        setTaskbarDropTarget({ key: slot.key, side });
-                      }}
-                      onDragLeave={(e) => {
-                        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                          setTaskbarDropTarget((prev) => (prev?.key === slot.key ? null : prev));
-                        }
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        const side =
-                          taskbarDropTarget?.key === slot.key ? taskbarDropTarget.side : "before";
-                        handleTaskbarSlotDrop(slot.key, side);
-                        setDraggedSlotKey(null);
-                        setTaskbarDropTarget(null);
-                      }}
-                      onDragEnd={() => {
-                        setDraggedSlotKey(null);
-                        setTaskbarDropTarget(null);
-                      }}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setTaskMenu({
-                          tabId: tab.id,
-                          route: tab.route,
-                          title: tab.title,
-                          x: e.clientX,
-                          y: e.clientY,
-                        });
-                      }}
-                      onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
-                      onMouseLeave={() => setHoverTooltip(null)}
-                      aria-label={tab.title}
-                      className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
-                        isFocused
-                          ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                          : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                      } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
-                    >
-                      {dropSide === "before" && (
-                        <span
-                          className={
-                            isVertical
-                              ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                          }
-                        />
-                      )}
-                      {dropSide === "after" && (
-                        <span
-                          className={
-                            isVertical
-                              ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                              : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
-                          }
-                        />
-                      )}
-                      <span className="taskbar-press-icon inline-flex items-center justify-center">
-                        <motion.span
-                          className="inline-flex items-center justify-center"
-                          animate={
-                            !settings.reduceAllMotion && isBouncing
-                              ? taskbarBounceKeyframes
-                              : { y: 0, scale: 1 }
-                          }
-                          transition={taskbarBounceTransition}
-                        >
-                          <StartMenuRouteIcon
-                            route={tab.route}
-                            className={`${appIconSizeClass} shrink-0`}
-                          />
-                        </motion.span>
-                      </span>
-                      <span
-                        className={`absolute rounded-full transition-all duration-200 ${
-                          isVertical
-                            ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
-                                isFocused
-                                  ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                  : "h-[6px] bg-black/40 dark:bg-white/50"
-                              }`
-                            : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
-                                isFocused
-                                  ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                  : "w-[6px] bg-black/40 dark:bg-white/50"
-                              }`
-                        }`}
-                      />
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-            )}
-          </div>
-        </LayoutGroup>
-
-        {/* 3. Right / Bottom System Tray (Desktop mode only; moved to top bar in Mobile mode) */}
-        {!isMobileMode && (
-          <div
-            className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0.5 sm:gap-1 h-full"}`}
-          >
-            {isLeftAligned && (
-              <button
-                id="btn-taskbar-weather"
-                type="button"
-                onClick={handleToggleWidgets}
-                onMouseEnter={handleWeatherMouseEnter}
-                onMouseLeave={handleWeatherMouseLeave}
-                aria-expanded={isWidgetsOpen}
-                className={`taskbar-press-btn ${
-                  isVertical
-                    ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
-                    : "hidden lg:flex items-center h-[34px] px-2 mr-0.5"
-                } rounded-[5px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
-                  isWidgetsOpen
-                    ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                    : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                }`}
-              >
-                <span
-                  className={`taskbar-press-icon inline-flex items-center ${isVertical ? "flex-col gap-0.5" : "gap-2"}`}
-                >
+              {isVertical ? (
+                <span className="taskbar-press-icon flex flex-col items-center gap-0.5">
                   <div
                     id="windows-taskbar-weather-sun"
                     className="w-7 h-7 shrink-0 flex items-center justify-center"
@@ -4405,176 +2944,1663 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                       className="w-7 h-7"
                     />
                   </div>
-                  <span
-                    className={`${isVertical ? "text-[10px] leading-none" : "text-[11.5px]"} font-medium tabular-nums`}
-                  >
-                    {isVertical ? `${activeCityWeather.temp}°` : `${activeCityWeather.temp}°C`}
+                  <span className="text-[10px] font-medium tabular-nums leading-none">
+                    {activeCityWeather.temp}°
                   </span>
                 </span>
-              </button>
-            )}
-
-            <div className="relative hidden sm:block">
-              <button
-                id="btn-taskbar-tray-overflow"
-                type="button"
-                onClick={() => {
-                  onCloseDirectCommand();
-                  setIsQuickSettingsOpen(false);
-                  setIsTrayOverflowOpen((prev) => !prev);
-                }}
-                aria-label="Show hidden icons"
-                className={`taskbar-press-btn ${isVertical ? "w-8 h-7" : "w-7 h-[34px]"} rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
-              >
-                <span className="taskbar-press-icon inline-flex items-center justify-center">
-                  <ChevronUp
-                    className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
-                  />
-                </span>
-              </button>
-
-              <AnimatePresence>
-                {isTrayOverflowOpen && (
-                  <motion.div
-                    ref={trayOverflowRef}
-                    initial={{ opacity: 0, y: taskbarLocation === "top" ? -10 : 10, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: taskbarLocation === "top" ? -10 : 10, scale: 0.96 }}
-                    transition={{ duration: 0.14 }}
-                    style={{
-                      bottom:
-                        taskbarLocation === "top"
-                          ? undefined
-                          : taskbarLocation === "bottom"
-                            ? `${flyoutBottomOffset}px`
-                            : "12px",
-                      top: taskbarLocation === "top" ? `${flyoutBottomOffset}px` : undefined,
-                      left: taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
-                      right:
-                        taskbarLocation === "left"
-                          ? undefined
-                          : taskbarLocation === "right"
-                            ? `${flyoutBottomOffset}px`
-                            : "48px",
-                      backgroundColor: isLightMode
-                        ? "rgba(245, 245, 247, 0.92)"
-                        : "rgba(30, 32, 37, 0.92)",
-                      backdropFilter: "blur(28px)",
-                    }}
-                    className="fixed w-[195px] p-1.5 rounded-[10px] border border-black/10 dark:border-white/[0.12] shadow-2xl space-y-0.5 z-[9500]"
+              ) : (
+                <span className="taskbar-press-icon flex items-center gap-2.5">
+                  <div
+                    id="windows-taskbar-weather-sun"
+                    className={`${taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"} shrink-0 flex items-center justify-center`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateSetting("nativeKeyboard", !settings.nativeKeyboard);
-                        setIsTrayOverflowOpen(false);
-                      }}
-                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
-                    >
-                      <Keyboard className="w-3.5 h-3.5" />
-                      <span>
-                        {settings.nativeKeyboard ? "Hide touch keyboard" : "Touch keyboard"}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onLaunchRoute("/project-odion");
-                        setIsTrayOverflowOpen(false);
-                      }}
-                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
-                    >
-                      <SettingsIcon className="w-3.5 h-3.5" />
-                      <span>SodiumOS Settings</span>
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <div className="relative">
-              <button
-                id="btn-taskbar-quick-settings"
-                type="button"
-                onClick={() => {
-                  onCloseDirectCommand();
-                  setIsTrayOverflowOpen(false);
-                  setIsQuickSettingsOpen((prev) => !prev);
-                }}
-                aria-label="Quick settings"
-                className={`taskbar-press-btn ${isVertical ? "w-9 py-1.5 px-1 justify-center" : "h-[34px] px-2"} rounded-[5px] flex items-center transition-colors cursor-pointer border-none ${
-                  isQuickSettingsOpen
-                    ? "bg-black/10 dark:bg-white/[0.14]"
-                    : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                }`}
-              >
-                <span
-                  className={`taskbar-press-icon inline-flex items-center ${isVertical ? "flex-col gap-1" : "gap-2"}`}
-                >
-                  {pcQuickState.airplaneMode ? (
-                    <Plane className="w-3.5 h-3.5" />
-                  ) : (
-                    <Wifi className="w-3.5 h-3.5" />
-                  )}
-                  {isMuted ? (
-                    <VolumeX className="w-3.5 h-3.5" />
-                  ) : (
-                    <Volume2 className="w-3.5 h-3.5" />
-                  )}
+                    <TaskbarWeatherIcon
+                      temp={activeCityWeather.temp}
+                      condition={activeCityWeather.condition}
+                      weatherCode={activeCityWeather.weatherCode}
+                      isDay={activeCityWeather.isDay}
+                      className={taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"}
+                    />
+                  </div>
+                  <div className="leading-tight">
+                    <div className="text-[12px] font-medium tabular-nums">
+                      {activeCityWeather.temp}°C
+                    </div>
+                    <div className="text-[11px] text-black/65 dark:text-white/70">
+                      {activeCityWeather.conditionLabel}
+                    </div>
+                  </div>
                 </span>
-              </button>
-            </div>
+              )}
+            </button>
+          )}
 
+          {/* 2. Main Cluster: Start + Search + Task View + App Icons (or Mobile: Search - Start - Task View) */}
+          <LayoutGroup id="windows-taskbar-icons">
             <div
-              className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0"}`}
+              className={
+                isMobileMode
+                  ? "flex items-center justify-center gap-7 w-full max-w-[340px] mx-auto"
+                  : `flex items-center gap-1 ${
+                      isVertical
+                        ? `flex-col w-full flex-1 min-h-0 max-h-full overflow-y-auto overflow-x-hidden no-scrollbar ${
+                            isLeftAligned ? "justify-start" : "justify-center"
+                          }`
+                        : `sm:gap-1.5 flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
+                            isLeftAligned
+                              ? "justify-start"
+                              : "justify-center md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
+                          }`
+                    }`
+              }
             >
-              <TaskbarClock
-                clockTextSizeClass={clockTextSizeClass}
-                heightClass={
-                  isFloating ? (taskbarScale === "small" ? "h-[30px]" : "h-[36px]") : "h-[36px]"
-                }
-                isVertical={isVertical}
-                onClick={() => {
-                  onCloseDirectCommand();
-                  setIsQuickSettingsOpen((prev) => !prev);
-                }}
-              />
+              {/* Desktop order: Start first */}
+              {!isMobileMode && startButtonEl}
 
-              {/* Direct Command icon placed tightly to the right / below Clock Tray */}
-              <button
-                id="btn-taskbar-direct-command"
-                type="button"
-                onClick={() => {
-                  onCloseStartMenu();
-                  setIsSearchOpen(false);
-                  setIsQuickSettingsOpen(false);
-                  setIsTrayOverflowOpen(false);
-                  setIsTaskViewOpen(false);
-                  onToggleDirectCommand();
-                }}
-                onMouseEnter={(e) => showTooltip("Direct Command", e)}
-                onMouseLeave={() => setHoverTooltip(null)}
-                aria-label="Direct Command"
-                aria-expanded={isDirectCommandOpen}
-                className={`taskbar-press-btn ${directCmdBtnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
-                  isDirectCommandOpen
-                    ? "bg-black/10 dark:bg-white/[0.14]"
-                    : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                }`}
+              {/* Search Box or Search Icon Button based on taskbarSearchStyle */}
+              <motion.div
+                ref={searchBoxRef}
+                layout="position"
+                transition={{ layout: taskbarLayoutTransition }}
+                className="relative shrink-0"
               >
-                <span className="taskbar-press-icon inline-flex items-center justify-center">
-                  <img
-                    src="/assets/aistudio/direct_command_6240d59d.png"
-                    alt="Direct Command"
-                    draggable={false}
-                    className={`${appIconSizeClass} object-contain select-none pointer-events-none`}
-                  />
-                </span>
-              </button>
+                {isSearchButtonMode ? (
+                  <button
+                    id="windows-taskbar-search-btn"
+                    type="button"
+                    onClick={() => {
+                      onCloseStartMenu();
+                      onCloseDirectCommand();
+                      setIsQuickSettingsOpen(false);
+                      setIsTrayOverflowOpen(false);
+                      setIsTaskViewOpen(false);
+                      setIsSearchOpen((prev) => !prev);
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isMobileMode) showTooltip("Search", e);
+                    }}
+                    onMouseLeave={() => setHoverTooltip(null)}
+                    aria-label="Search"
+                    aria-expanded={isSearchOpen}
+                    className={`taskbar-press-btn ${
+                      isMobileMode
+                        ? "min-w-[60px] h-[42px] rounded-[10px]"
+                        : `${btnSizeClass} rounded-[6px]`
+                    } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
+                      isSearchOpen
+                        ? "bg-black/10 dark:bg-white/[0.14]"
+                        : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    <span className="taskbar-press-icon inline-flex items-center justify-center">
+                      <FluentSearchIcon
+                        className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} text-[#374151] dark:text-white/90 shrink-0`}
+                      />
+                    </span>
+                  </button>
+                ) : (
+                  <form
+                    id="windows-taskbar-search-box"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (searchQuery.trim() && searchResults.length > 0) {
+                        handleSelectSearchResult(searchResults[0]);
+                      } else {
+                        setIsSearchOpen(true);
+                      }
+                    }}
+                    style={{
+                      backgroundColor: isLightMode
+                        ? isSearchOpen
+                          ? "rgba(255, 255, 255, 0.85)"
+                          : "rgba(255, 255, 255, 0.80)"
+                        : "rgba(255, 255, 255, 0.10)",
+                      border: "none",
+                      outline: "none",
+                      boxShadow: "none",
+                    }}
+                    className={`${searchBoxHeightClass} w-[118px] sm:w-[168px] rounded-full flex items-center pl-3 pr-1 gap-2 transition-colors !border-0 !outline-none focus:!outline-none focus-within:!outline-none ring-0 focus-within:ring-0`}
+                  >
+                    {settings.refreshedSearchIcon ? (
+                      <img
+                        src={
+                          isSearchOpen
+                            ? "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Focused.png-C6h07cJuZkQ7qxr3AwmqXxINQya0tI.x-icon"
+                            : isLightMode
+                              ? "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Light.png-HoVpbl8N1AMI4rRIqBouhKXe4NoTxd.x-icon"
+                              : "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Dark.png-5e1aw6TgUECnUtZ4mPQmegFRSvNg6x.x-icon"
+                        }
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="w-[16px] h-[16px] object-contain shrink-0 pointer-events-none select-none"
+                      />
+                    ) : (
+                      <FluentSearchIcon className="w-[12px] h-[12px] text-[#374151] dark:text-white/90 shrink-0" />
+                    )}
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onFocus={() => {
+                        onCloseStartMenu();
+                        onCloseDirectCommand();
+                        setIsQuickSettingsOpen(false);
+                        setIsTrayOverflowOpen(false);
+                        setIsTaskViewOpen(false);
+                        setIsSearchOpen(true);
+                      }}
+                      onClick={() => {
+                        onCloseStartMenu();
+                        onCloseDirectCommand();
+                        setIsSearchOpen(true);
+                      }}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setShowAllResults(false);
+                        setIsSearchOpen(true);
+                      }}
+                      placeholder="Start search"
+                      className="flex-1 min-w-0 !bg-transparent text-[12.5px] text-[#111827] dark:text-white placeholder-[#111827] dark:placeholder-white/80 !outline-none focus:!outline-none !border-none !border-b-0 !shadow-none"
+                    />
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="hidden sm:block w-[38px] h-[22px] rounded-full overflow-hidden shrink-0"
+                      >
+                        <img
+                          src="/__l5e/assets-v1/8a5b6632-d756-4612-9389-90cdf9883685/image_4ca107ee.png"
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </form>
+                )}
+
+                {/* Straight Slide-Up Search UI Card matching reference screenshot (no fade, no shadow, bottom Search input) */}
+                {typeof document !== "undefined" &&
+                  createPortal(
+                    <AnimatePresence>
+                      {isSearchOpen && (
+                        <motion.div
+                          key="windows-taskbar-search-flyout-wrapper"
+                          initial={
+                            settings.reduceAllMotion
+                              ? false
+                              : taskbarLocation === "top"
+                                ? { y: "-100%" }
+                                : taskbarLocation === "left"
+                                  ? { x: "-100%" }
+                                  : taskbarLocation === "right"
+                                    ? { x: "100%" }
+                                    : { y: "100%" }
+                          }
+                          animate={{
+                            x: 0,
+                            y: 0,
+                            transition: settings.reduceAllMotion
+                              ? { duration: 0 }
+                              : { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+                          }}
+                          exit={
+                            settings.reduceAllMotion
+                              ? undefined
+                              : {
+                                  ...(taskbarLocation === "top"
+                                    ? { y: "-100%" }
+                                    : taskbarLocation === "left"
+                                      ? { x: "-100%" }
+                                      : taskbarLocation === "right"
+                                        ? { x: "100%" }
+                                        : { y: "100%" }),
+                                  transition: { duration: 0.26, ease: [0.4, 0, 0.2, 1] },
+                                }
+                          }
+                          style={{
+                            zIndex: 8990,
+                            paddingBottom:
+                              taskbarLocation === "bottom" ? `${flyoutBottomOffset}px` : undefined,
+                            paddingTop: isMobileMode
+                              ? `${MOBILE_TOP_BAR_HEIGHT_PX + 8}px`
+                              : taskbarLocation === "top"
+                                ? `${flyoutBottomOffset}px`
+                                : undefined,
+                            paddingLeft:
+                              taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
+                            paddingRight:
+                              taskbarLocation === "right" ? `${flyoutBottomOffset}px` : undefined,
+                          }}
+                          className={`fixed pointer-events-none flex ${
+                            taskbarLocation === "top"
+                              ? `top-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
+                              : taskbarLocation === "left"
+                                ? `left-0 inset-y-0 py-3 ${isLeftAligned ? "items-start" : "items-center"}`
+                                : taskbarLocation === "right"
+                                  ? `right-0 inset-y-0 py-3 justify-end ${isLeftAligned ? "items-start" : "items-center"}`
+                                  : `bottom-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
+                          }`}
+                        >
+                          <div
+                            ref={searchFlyoutRef}
+                            id="windows-taskbar-search-flyout"
+                            className={`pointer-events-auto w-full ${isMobileMode ? "max-w-[440px]" : "max-w-[396px]"} rounded-[14px] border-0 outline-none shadow-none overflow-hidden flex flex-col`}
+                          >
+                            {/* Upper Frosted Results List */}
+                            <div
+                              style={{
+                                backgroundColor: isLightMode
+                                  ? "rgba(235, 240, 248, 0.82)"
+                                  : "rgba(32, 35, 42, 0.84)",
+                                backdropFilter: "blur(36px) saturate(170%)",
+                                WebkitBackdropFilter: "blur(36px) saturate(170%)",
+                              }}
+                              className={`p-2 space-y-0.5 ${
+                                isMobileMode
+                                  ? `max-h-[calc(100vh-${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX + 74}px)] ${showAllResults ? "overflow-y-auto sidebar-scroller" : "overflow-y-auto no-scrollbar"}`
+                                  : showAllResults
+                                    ? "max-h-[min(420px,calc(100vh-140px))] overflow-y-auto sidebar-scroller"
+                                    : "max-h-[calc(100vh-140px)] overflow-hidden"
+                              }`}
+                            >
+                              {!searchQuery.trim() && (
+                                <div className="px-3 pt-1 pb-1 text-[11.5px] font-semibold text-black/55 dark:text-white/55 select-none flex items-center justify-between">
+                                  <span>
+                                    {showRecentHistory && searchHistory.length > 0
+                                      ? "Recent searches"
+                                      : "Suggested"}
+                                  </span>
+                                  {(!showRecentHistory || searchHistory.length === 0) && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSearchSuggestionSeed((s) => s + 1);
+                                      }}
+                                      title="Shuffle suggestions"
+                                      aria-label="Shuffle suggestions"
+                                      className="p-1 rounded-[5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-black/50 dark:text-white/55 hover:text-black dark:hover:text-white transition-colors cursor-pointer border-none bg-transparent"
+                                    >
+                                      <RefreshCw className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                              {(() => {
+                                const initialVisibleCount =
+                                  !searchQuery.trim() && !showRecentHistory ? 7 : 6;
+                                return (
+                                  showAllResults
+                                    ? searchResults
+                                    : searchResults.slice(0, initialVisibleCount)
+                                ).map((item, index) => {
+                                  const matchedChannelLogo =
+                                    item.logo ||
+                                    channels.find((c) => {
+                                      const q = item.title
+                                        .trim()
+                                        .toLowerCase()
+                                        .replace(/[-_\s]/g, "");
+                                      return (
+                                        q === c.name.toLowerCase().replace(/[-_\s]/g, "") ||
+                                        q === c.slug.toLowerCase().replace(/[-_\s]/g, "")
+                                      );
+                                    })?.logo;
+
+                                  const normalizedSubtitle =
+                                    item.subtitle === "Switch page" ? "Open" : item.subtitle;
+                                  const isOpenItem = normalizedSubtitle === "Open";
+                                  const matchedAspectAppId =
+                                    item.startAppId ||
+                                    (isOpenItem
+                                      ? appAspects.find(
+                                          (a) => a.title.toLowerCase() === item.title.toLowerCase(),
+                                        )?.startAppId
+                                      : undefined);
+                                  const startAppIconRenderer = matchedAspectAppId
+                                    ? START_APP_ICONS[matchedAspectAppId]
+                                    : undefined;
+                                  const startAppIconCls =
+                                    matchedAspectAppId === "app-craftmine" ||
+                                    matchedAspectAppId === "app-settings"
+                                      ? "w-5 h-5 [&_img]:!w-[88%] [&_img]:!h-[88%] [&_svg]:!w-[88%] [&_svg]:!h-[88%]"
+                                      : "w-5 h-5";
+
+                                  const resolveDragPayload = (): SodiumDragPayload | null => {
+                                    if (item.dragPayload) {
+                                      return item.dragPayload;
+                                    }
+                                    const routeMap: Record<
+                                      string,
+                                      { route: string; appId?: string }
+                                    > = {
+                                      "page-home": { route: "/", appId: "app-home" },
+                                      "page-watch": { route: "/live-tv", appId: "app-watch" },
+                                      "page-news": { route: "/news", appId: "app-feed" },
+                                      "page-channels": {
+                                        route: "/channels",
+                                        appId: "app-channels",
+                                      },
+                                      "page-favs": { route: "/favorites", appId: "app-favorites" },
+                                      "page-craftmine": {
+                                        route: "/craftmine",
+                                        appId: "app-craftmine",
+                                      },
+                                      "page-photopea": {
+                                        route: "/photopea",
+                                        appId: "app-photopea",
+                                      },
+                                      "page-photos": { route: "/photos", appId: "app-photos" },
+                                      "page-draws": { route: "/draws", appId: "app-draws" },
+                                      "page-notes": { route: "/notes", appId: "app-notes" },
+                                      "page-screenbox": {
+                                        route: "/screenbox",
+                                        appId: "app-screenbox",
+                                      },
+                                      "page-camera": { route: "/camera", appId: "app-camera" },
+                                      "page-calculator": {
+                                        route: "/calculator",
+                                        appId: "app-calculator",
+                                      },
+                                      "page-weather": { route: "/weather", appId: "app-weather" },
+                                      "page-clock": { route: "/clock", appId: "app-clock" },
+                                      "page-file-explorer": {
+                                        route: "/file-explorer",
+                                        appId: "app-file-explorer",
+                                      },
+                                      "page-files-new": {
+                                        route: "/files-new",
+                                        appId: "app-files-new",
+                                      },
+                                      "page-task-manager": {
+                                        route: "/task-manager",
+                                        appId: "app-task-manager",
+                                      },
+                                      "page-direct-command": {
+                                        route: "/direct-command",
+                                        appId: "app-direct-command",
+                                      },
+                                      "page-notepad": { route: "/notepad", appId: "app-notepad" },
+                                      "page-html-writer": {
+                                        route: "/html-writer",
+                                        appId: "app-html-writer",
+                                      },
+                                      "page-text-detector": {
+                                        route: "/text-detector",
+                                        appId: "app-text-detector",
+                                      },
+                                      "page-project-odion": {
+                                        route: "/project-odion",
+                                        appId: "app-project-odion",
+                                      },
+                                      "trending-craftmine": {
+                                        route: "/craftmine",
+                                        appId: "app-craftmine",
+                                      },
+                                      "trending-memories": {
+                                        route: "/photos",
+                                        appId: "app-photos",
+                                      },
+                                      "action-create-new-note": {
+                                        route: "/notes",
+                                        appId: "app-notes",
+                                      },
+                                      "action-toggle-sticky-widget": {
+                                        route: "/notes",
+                                        appId: "app-notes",
+                                      },
+                                      "tool-sodver": {
+                                        route: "/sodver",
+                                        appId: "app-sodver",
+                                      },
+                                    };
+                                    const mapped = routeMap[item.id];
+                                    if (mapped) {
+                                      return {
+                                        kind: "app",
+                                        appId: item.startAppId || mapped.appId,
+                                        label: item.title,
+                                        route: mapped.route,
+                                      };
+                                    }
+                                    if (item.id === "tool-discord") {
+                                      return {
+                                        kind: "app",
+                                        appId: "app-discord",
+                                        label: item.title,
+                                        route: "/home",
+                                        externalUrl: "https://discord.gg/wcdjaDDayK",
+                                      };
+                                    }
+                                    if (item.id.startsWith("channel-")) {
+                                      const chId = item.id.slice("channel-".length);
+                                      const ch = channels.find((c) => c.id === chId);
+                                      if (ch) {
+                                        return {
+                                          kind: "channel",
+                                          channelId: ch.id,
+                                          slug: ch.slug,
+                                          name: ch.name,
+                                          logo: ch.logo,
+                                          category: ch.category,
+                                        };
+                                      }
+                                    }
+                                    if (item.id === "trending-vtv1-hd") {
+                                      const ch = channels.find(
+                                        (c) =>
+                                          c.slug.toLowerCase().includes("vtv1") ||
+                                          c.name.toLowerCase().includes("vtv1"),
+                                      );
+                                      return {
+                                        kind: "channel",
+                                        channelId: ch?.id || "vtv1-hd",
+                                        slug: ch?.slug || "vtv1-hd",
+                                        name: ch?.name || "VTV1 HD",
+                                        logo: ch?.logo || matchedChannelLogo,
+                                        category: ch?.category,
+                                      };
+                                    }
+                                    if (item.id.startsWith("article-")) {
+                                      const artId = item.id.slice("article-".length);
+                                      const art = NEWS_DATA.find((a) => a.id === artId);
+                                      if (art) {
+                                        return {
+                                          kind: "article",
+                                          articleId: art.id,
+                                          slug: art.slug,
+                                          title: art.title.replace(/^#\s*/, ""),
+                                          coverImage: art.coverImage,
+                                        };
+                                      }
+                                    }
+                                    if (item.id.startsWith("note-")) {
+                                      const noteId = item.id.slice("note-".length);
+                                      const n = notes.find((nt) => nt.id === noteId);
+                                      if (n) {
+                                        return {
+                                          kind: "note",
+                                          noteId: n.id,
+                                          title: n.title || "Untitled Note",
+                                          colorId: n.colorId,
+                                        };
+                                      }
+                                    }
+                                    if (item.id.startsWith("gallery-")) {
+                                      const gId = item.id.slice("gallery-".length);
+                                      const g = galleryItems.find((gi) => gi.id === gId);
+                                      if (g) {
+                                        return {
+                                          kind: "file",
+                                          name: g.title,
+                                          fileKind: g.type,
+                                          mediaUrl: g.url,
+                                          thumbnailUrl:
+                                            g.thumbnailUrl ||
+                                            (g.type === "image" ? g.url : undefined),
+                                          linkedSource: "gallery",
+                                          linkedId: g.id,
+                                          targetRoute: "/photos",
+                                        };
+                                      }
+                                    }
+                                    if (item.type === "setting-toggle" || item.type === "setting") {
+                                      return {
+                                        kind: "setting",
+                                        title: item.title,
+                                        route: item.keywords?.includes("insider")
+                                          ? "/test"
+                                          : "/project-odion",
+                                      };
+                                    }
+                                    if (item.type === "history") {
+                                      const matched = appAspects.find(
+                                        (a) => a.title.toLowerCase() === item.title.toLowerCase(),
+                                      );
+                                      if (matched?.startAppId) {
+                                        return {
+                                          kind: "app",
+                                          appId: matched.startAppId,
+                                          label: matched.title,
+                                          route: routeMap[matched.id]?.route || "/",
+                                        };
+                                      }
+                                    }
+                                    return null;
+                                  };
+
+                                  const dragPayload = resolveDragPayload();
+
+                                  return (
+                                    <div
+                                      key={`${item.id}-${searchQuery}-${index}`}
+                                      draggable={Boolean(dragPayload)}
+                                      onDragStart={(e) => {
+                                        if (dragPayload) setSodiumDragData(e, dragPayload);
+                                      }}
+                                      onClick={() =>
+                                        !isClearingHistory && handleSelectSearchResult(item)
+                                      }
+                                      title={item.title}
+                                      className="w-full min-h-[48px] px-3 py-2 rounded-[8px] flex items-center gap-3.5 text-left text-[#111827] dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/[0.09] dark:active:bg-white/[0.12] transition-colors cursor-pointer group select-none"
+                                    >
+                                      <div className="w-5 h-5 flex items-center justify-center shrink-0">
+                                        {item.suggestionCategory === "folder" ? (
+                                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                            <path
+                                              d="M2.5 6.5C2.5 5.4 3.4 4.5 4.5 4.5H9.4L11.2 6.5H19.5C20.6 6.5 21.5 7.4 21.5 8.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V6.5Z"
+                                              fill="#F6D052"
+                                              stroke="#D99B1E"
+                                              strokeWidth="0.9"
+                                            />
+                                            <path
+                                              d="M2.5 9.5H21.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V9.5Z"
+                                              fill="#FBE178"
+                                            />
+                                          </svg>
+                                        ) : item.suggestionCategory === "image" ? (
+                                          matchedChannelLogo ? (
+                                            <img
+                                              src={matchedChannelLogo}
+                                              alt=""
+                                              className="w-5 h-5 object-cover rounded-[4px]"
+                                            />
+                                          ) : (
+                                            <ImageIcon
+                                              className="w-4 h-4 text-[#0ea5e9]"
+                                              strokeWidth={1.8}
+                                            />
+                                          )
+                                        ) : item.suggestionCategory === "file" ? (
+                                          item.fileExt === "XLSX" ? (
+                                            <FileSpreadsheet
+                                              className="w-4 h-4 text-[#16a34a]"
+                                              strokeWidth={1.85}
+                                            />
+                                          ) : item.fileExt === "PPTX" ? (
+                                            <Presentation
+                                              className="w-4 h-4 text-[#ea580c]"
+                                              strokeWidth={1.85}
+                                            />
+                                          ) : item.fileExt === "HTML" ? (
+                                            <Code2
+                                              className="w-4 h-4 text-[#0284c7]"
+                                              strokeWidth={1.85}
+                                            />
+                                          ) : item.fileExt === "NOTE" ? (
+                                            <StickyNote
+                                              className="w-4 h-4 text-[#d97706]"
+                                              strokeWidth={1.85}
+                                            />
+                                          ) : (
+                                            <FileText
+                                              className="w-4 h-4 text-[#2563eb]"
+                                              strokeWidth={1.85}
+                                            />
+                                          )
+                                        ) : matchedChannelLogo ? (
+                                          <img
+                                            src={matchedChannelLogo}
+                                            alt=""
+                                            className="w-5 h-5 object-contain rounded-[3px]"
+                                          />
+                                        ) : item.suggestionCategory === "channel" ? (
+                                          <Tv
+                                            className="w-4 h-4 text-[#005fb8] dark:text-[#60cdff]"
+                                            strokeWidth={1.85}
+                                          />
+                                        ) : startAppIconRenderer ? (
+                                          startAppIconRenderer(startAppIconCls)
+                                        ) : (
+                                          <Search
+                                            className="w-[15px] h-[15px] text-black/75 dark:text-white/80"
+                                            strokeWidth={1.75}
+                                          />
+                                        )}
+                                      </div>
+
+                                      <div className="min-w-0 flex-1">
+                                        <div className="search-result-title text-[13px] font-medium text-[#111827] dark:text-white truncate leading-[1.3]">
+                                          <FluentEmojiText>{item.title}</FluentEmojiText>
+                                        </div>
+                                        <div className="text-[11.5px] font-normal text-black/60 dark:text-white/60 truncate leading-[1.25] mt-0.5">
+                                          {item.type === "history" && item.timestamp ? (
+                                            <>
+                                              {formatRelativeTime(item.timestamp)} •{" "}
+                                              <span
+                                                className={
+                                                  isOpenItem
+                                                    ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
+                                                    : undefined
+                                                }
+                                              >
+                                                <FluentEmojiText>
+                                                  {normalizedSubtitle || "Search history"}
+                                                </FluentEmojiText>
+                                              </span>
+                                            </>
+                                          ) : (
+                                            <span
+                                              className={
+                                                isOpenItem || !normalizedSubtitle
+                                                  ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
+                                                  : undefined
+                                              }
+                                            >
+                                              <FluentEmojiText>
+                                                {normalizedSubtitle || "Open"}
+                                              </FluentEmojiText>
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {item.type === "setting-toggle" &&
+                                        (item.settingKey || item.customToggle) && (
+                                          <button
+                                            type="button"
+                                            role="switch"
+                                            aria-checked={
+                                              item.customToggle
+                                                ? item.customToggle.checked
+                                                : Boolean(settings[item.settingKey!])
+                                            }
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (item.customToggle) {
+                                                item.customToggle.onToggle();
+                                              } else if (item.settingKey) {
+                                                const currentVal = Boolean(
+                                                  settings[item.settingKey],
+                                                );
+                                                const nextVal = !currentVal;
+                                                updateSetting(item.settingKey, nextVal);
+                                                showAppToast(
+                                                  nextVal
+                                                    ? `Enable ${item.title}`
+                                                    : `Disable ${item.title}`,
+                                                  { source: "search" },
+                                                );
+                                              }
+                                            }}
+                                            className="toggle-switch-btn shrink-0"
+                                            title={
+                                              (
+                                                item.customToggle
+                                                  ? item.customToggle.checked
+                                                  : Boolean(settings[item.settingKey!])
+                                              )
+                                                ? "Turn off"
+                                                : "Turn on"
+                                            }
+                                          >
+                                            <span className="toggle-switch-thumb" />
+                                          </button>
+                                        )}
+
+                                      {item.customAction && (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            item.customAction!.onAction();
+                                          }}
+                                          className="px-2 py-0.5 rounded-[6px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 hover:bg-[#005fb8]/20 text-[#005fb8] dark:text-[#4cc2ff] text-[11px] font-semibold shrink-0 cursor-pointer border-none"
+                                        >
+                                          {item.customAction.label}
+                                        </button>
+                                      )}
+
+                                      {item.type === "web-search" && (
+                                        <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 text-[#005fb8] dark:text-[#4cc2ff] font-medium shrink-0">
+                                          Open tab
+                                        </span>
+                                      )}
+
+                                      {item.type === "history" && (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            removeFromHistory(item.title);
+                                          }}
+                                          aria-label="Remove from history"
+                                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-full text-black/55 dark:text-white/60 hover:text-black dark:hover:text-white shrink-0 cursor-pointer border-none bg-transparent"
+                                        >
+                                          <X className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  );
+                                });
+                              })()}
+
+                              {/* Compact Show more / Recent / Clear all footer */}
+                              {((!searchQuery.trim() && searchHistory.length > 0) ||
+                                (searchQuery.trim() &&
+                                  searchResults.length > 6 &&
+                                  !isWebSearch)) && (
+                                <div className="pt-1 pb-0.5 px-2.5 flex items-center justify-between text-[11px] text-black/55 dark:text-white/55 border-t border-black/[0.06] dark:border-white/[0.06] mt-1">
+                                  {searchResults.length >
+                                  (!searchQuery.trim() && !showRecentHistory ? 7 : 6) ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowAllResults((prev) => !prev);
+                                      }}
+                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                    >
+                                      {showAllResults
+                                        ? "Show less"
+                                        : `Show more (${searchResults.length})`}
+                                    </button>
+                                  ) : !searchQuery.trim() && searchHistory.length > 0 ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowAllResults(false);
+                                        setShowRecentHistory((prev) => !prev);
+                                      }}
+                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                    >
+                                      {showRecentHistory
+                                        ? "Suggested (7)"
+                                        : `Recent (${searchHistory.length})`}
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onLaunchRoute("/search");
+                                        setIsSearchOpen(false);
+                                      }}
+                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                    >
+                                      Spotlight
+                                    </button>
+                                  )}
+                                  {!searchQuery.trim() && searchHistory.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleClearAllWithAnimation();
+                                      }}
+                                      disabled={isClearingHistory}
+                                      className="hover:text-[#005fb8] dark:hover:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                    >
+                                      Clear all
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Bottom Search Input Strip matching reference screenshot */}
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                if (searchQuery.trim() && searchResults.length > 0) {
+                                  handleSelectSearchResult(searchResults[0]);
+                                }
+                              }}
+                              style={{
+                                backgroundColor: isLightMode
+                                  ? "rgba(255, 255, 255, 0.96)"
+                                  : "rgba(24, 26, 31, 0.96)",
+                              }}
+                              className="h-[46px] px-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5 shrink-0"
+                            >
+                              <FluentSearchIcon className="w-[15px] h-[15px] text-[#374151] dark:text-white/85 shrink-0 pointer-events-none select-none" />
+                              <input
+                                ref={searchFlyoutInputRef}
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => {
+                                  setSearchQuery(e.target.value);
+                                  setShowAllResults(false);
+                                }}
+                                placeholder="Search"
+                                className="flex-1 min-w-0 !bg-transparent text-[13.5px] text-[#111827] dark:text-white placeholder-black/55 dark:placeholder-white/55 !outline-none focus:!outline-none !border-none !shadow-none"
+                              />
+                              {searchQuery && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSearchQuery("");
+                                    searchFlyoutInputRef.current?.focus();
+                                  }}
+                                  aria-label="Clear search"
+                                  className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent text-black/60 dark:text-white/70"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </form>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>,
+                    document.body,
+                  )}
+              </motion.div>
+
+              {/* Mobile order: Start in the middle between Search and Task view */}
+              {isMobileMode && startButtonEl}
+
+              {/* Task View / Open Windows Button (Windows 11 split dual-pane style) */}
+              <motion.div
+                layout="position"
+                transition={{ layout: taskbarLayoutTransition }}
+                className="relative shrink-0"
+              >
+                <button
+                  id="btn-taskbar-taskview"
+                  type="button"
+                  onClick={() => {
+                    onCloseStartMenu();
+                    onCloseDirectCommand();
+                    setIsSearchOpen(false);
+                    setIsTaskViewOpen((prev) => !prev);
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isMobileMode) showTooltip("Task view", e);
+                  }}
+                  onMouseLeave={() => setHoverTooltip(null)}
+                  aria-label="Task view"
+                  className={`taskbar-press-btn ${
+                    isMobileMode
+                      ? "min-w-[60px] h-[42px] rounded-[10px]"
+                      : `${btnSizeClass} rounded-[6px]`
+                  } flex items-center justify-center transition-colors duration-150 cursor-pointer border-none ${
+                    isTaskViewOpen
+                      ? "bg-white/55 dark:bg-white/[0.14]"
+                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <span className="taskbar-press-icon inline-flex items-center justify-center">
+                    <img
+                      src="/assets/aistudio/new_taskview_b01f63c9.png"
+                      alt=""
+                      draggable={false}
+                      className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} object-contain select-none pointer-events-none`}
+                    />
+                  </span>
+                </button>
+
+                {typeof document !== "undefined" &&
+                  createPortal(
+                    <TaskViewSwitcher
+                      ref={taskViewRef}
+                      isOpen={isTaskViewOpen}
+                      tabs={tabs}
+                      activeTabId={activeTabId}
+                      windowStates={windowStates}
+                      virtualDesktops={virtualDesktops}
+                      activeDesktopId={activeDesktopId}
+                      wallpaperUrl={resolveDesktopWallpaper(settings).image}
+                      isMobileMode={isMobileMode}
+                      isLightMode={isLightMode}
+                      reduceMotion={Boolean(settings.reduceAllMotion)}
+                      topInsetPx={
+                        isMobileMode
+                          ? MOBILE_TOP_BAR_HEIGHT_PX
+                          : taskbarLocation === "top"
+                            ? taskbarThickness + effectiveTaskbarBottom
+                            : 0
+                      }
+                      bottomInsetPx={
+                        isMobileMode
+                          ? MOBILE_TASKBAR_HEIGHT_PX
+                          : taskbarLocation === "bottom"
+                            ? taskbarThickness + effectiveTaskbarBottom
+                            : 0
+                      }
+                      leftInsetPx={
+                        !isMobileMode && taskbarLocation === "left"
+                          ? taskbarThickness + effectiveTaskbarBottom
+                          : 0
+                      }
+                      rightInsetPx={
+                        !isMobileMode && taskbarLocation === "right"
+                          ? taskbarThickness + effectiveTaskbarBottom
+                          : 0
+                      }
+                      onSelectWindow={(tabId) => {
+                        if (onFocusWindow) {
+                          onFocusWindow(tabId);
+                        } else {
+                          onTaskbarWindowClick(tabId);
+                        }
+                      }}
+                      onCloseWindow={onCloseWindow}
+                      onCloseAllWindows={() => {
+                        if (onCloseAllWindows) {
+                          onCloseAllWindows();
+                        } else {
+                          desktopTabs.forEach((t) => onCloseWindow(t.id));
+                        }
+                      }}
+                      onCreateNewWindow={onCreateNewWindow}
+                      onSwitchDesktop={(id) => onSwitchDesktop?.(id)}
+                      onCreateDesktop={() =>
+                        onCreateDesktop ? onCreateDesktop() : activeDesktopId
+                      }
+                      onCloseDesktop={(id) => onCloseDesktop?.(id)}
+                      onRenameDesktop={(id, name) => onRenameDesktop?.(id, name)}
+                      onMoveWindowToDesktop={(tabId, deskId) =>
+                        onMoveWindowToDesktop?.(tabId, deskId)
+                      }
+                      onClose={() => setIsTaskViewOpen(false)}
+                    />,
+                    document.body,
+                  )}
+              </motion.div>
+
+              {/* Unified Draggable Taskbar App Icons (pinned + open windows — hidden in Mobile mode) */}
+              {!isMobileMode && (
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {orderedTaskbarSlots.map((slot) => {
+                    const isSlotDragged = draggedSlotKey === slot.key;
+                    const dropSide =
+                      taskbarDropTarget?.key === slot.key ? taskbarDropTarget.side : null;
+
+                    if (slot.kind === "pinned") {
+                      const { pinned, matchingTabs } = slot;
+                      if (matchingTabs.length === 0) {
+                        const isBouncing = Boolean(bouncingKeys[slot.key]);
+                        return (
+                          <motion.div
+                            key={slot.key}
+                            role="button"
+                            layout="position"
+                            initial={
+                              settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
+                            }
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={
+                              settings.reduceAllMotion
+                                ? undefined
+                                : { opacity: 0, scale: 0.72, y: 12 }
+                            }
+                            transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
+                            tabIndex={0}
+                            draggable
+                            onClick={() => {
+                              if (!draggedSlotKey) {
+                                onCloseStartMenu();
+                                onCloseDirectCommand();
+                                setIsSearchOpen(false);
+                                onLaunchRoute(pinned.route);
+                              }
+                            }}
+                            onMouseDown={(e) => {
+                              if (e.button === 1) e.preventDefault();
+                            }}
+                            onAuxClick={(e) => {
+                              if (e.button !== 1) return;
+                              e.preventDefault();
+                              onCloseStartMenu();
+                              onCloseDirectCommand();
+                              setIsSearchOpen(false);
+                              onLaunchNewWindow(pinned.route);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onCloseStartMenu();
+                                onCloseDirectCommand();
+                                setIsSearchOpen(false);
+                                onLaunchRoute(pinned.route);
+                              }
+                            }}
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", slot.key);
+                              setHoverTooltip(null);
+                              setDraggedSlotKey(slot.key);
+                            }}
+                            onDragOver={(e) => {
+                              if (!draggedSlotKey || draggedSlotKey === slot.key) return;
+                              e.preventDefault();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const side = isVertical
+                                ? e.clientY < rect.top + rect.height / 2
+                                  ? "before"
+                                  : "after"
+                                : e.clientX < rect.left + rect.width / 2
+                                  ? "before"
+                                  : "after";
+                              setTaskbarDropTarget({ key: slot.key, side });
+                            }}
+                            onDragLeave={(e) => {
+                              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                setTaskbarDropTarget((prev) =>
+                                  prev?.key === slot.key ? null : prev,
+                                );
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const side =
+                                taskbarDropTarget?.key === slot.key
+                                  ? taskbarDropTarget.side
+                                  : "before";
+                              handleTaskbarSlotDrop(slot.key, side);
+                              setDraggedSlotKey(null);
+                              setTaskbarDropTarget(null);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedSlotKey(null);
+                              setTaskbarDropTarget(null);
+                            }}
+                            onContextMenu={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setTaskMenu({
+                                route: pinned.route,
+                                title: pinned.title,
+                                x: e.clientX,
+                                y: e.clientY,
+                              });
+                            }}
+                            onMouseEnter={(e) => !draggedSlotKey && showTooltip(pinned.title, e)}
+                            onMouseLeave={() => setHoverTooltip(null)}
+                            aria-label={pinned.title}
+                            className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                              isSlotDragged ? "opacity-45 scale-90" : ""
+                            }`}
+                          >
+                            {dropSide === "before" && (
+                              <span
+                                className={
+                                  isVertical
+                                    ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                    : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                }
+                              />
+                            )}
+                            {dropSide === "after" && (
+                              <span
+                                className={
+                                  isVertical
+                                    ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                    : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                }
+                              />
+                            )}
+                            <span className="taskbar-press-icon inline-flex items-center justify-center">
+                              <motion.span
+                                className="inline-flex items-center justify-center"
+                                animate={
+                                  !settings.reduceAllMotion && isBouncing
+                                    ? taskbarBounceKeyframes
+                                    : { y: 0, scale: 1 }
+                                }
+                                transition={taskbarBounceTransition}
+                              >
+                                <StartMenuRouteIcon
+                                  route={pinned.route}
+                                  className={`${appIconSizeClass} shrink-0`}
+                                />
+                              </motion.span>
+                            </span>
+                          </motion.div>
+                        );
+                      }
+
+                      return matchingTabs.map((tab, tabIdx) => {
+                        const ws = windowStates[tab.id];
+                        const isFocused = tab.id === activeTabId && !ws?.isMinimized;
+                        const itemKey = tabIdx === 0 ? slot.key : tab.id;
+                        const bounceLookupKey = tabIdx === 0 ? slot.key : `tab:${tab.id}`;
+                        const isBouncing = Boolean(bouncingKeys[bounceLookupKey]);
+                        return (
+                          <motion.div
+                            key={itemKey}
+                            role="button"
+                            layout="position"
+                            initial={
+                              settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
+                            }
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={
+                              settings.reduceAllMotion
+                                ? undefined
+                                : { opacity: 0, scale: 0.72, y: 12 }
+                            }
+                            transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
+                            tabIndex={0}
+                            draggable
+                            onClick={(e) => {
+                              if (!draggedSlotKey) {
+                                onCloseStartMenu();
+                                onCloseDirectCommand();
+                                setIsSearchOpen(false);
+                                if (e.shiftKey) {
+                                  onLaunchNewWindow(getAppLaunchRoute(tab.route));
+                                } else {
+                                  onTaskbarWindowClick(tab.id);
+                                }
+                              }
+                            }}
+                            onMouseDown={(e) => {
+                              if (e.button === 1) e.preventDefault();
+                            }}
+                            onAuxClick={(e) => {
+                              if (e.button !== 1) return;
+                              e.preventDefault();
+                              onCloseStartMenu();
+                              onCloseDirectCommand();
+                              setIsSearchOpen(false);
+                              onLaunchNewWindow(getAppLaunchRoute(tab.route));
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onCloseStartMenu();
+                                onCloseDirectCommand();
+                                setIsSearchOpen(false);
+                                onTaskbarWindowClick(tab.id);
+                              }
+                            }}
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", slot.key);
+                              setHoverTooltip(null);
+                              setDraggedSlotKey(slot.key);
+                            }}
+                            onDragOver={(e) => {
+                              if (!draggedSlotKey || draggedSlotKey === slot.key) return;
+                              e.preventDefault();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const side = isVertical
+                                ? e.clientY < rect.top + rect.height / 2
+                                  ? "before"
+                                  : "after"
+                                : e.clientX < rect.left + rect.width / 2
+                                  ? "before"
+                                  : "after";
+                              setTaskbarDropTarget({ key: slot.key, side });
+                            }}
+                            onDragLeave={(e) => {
+                              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                setTaskbarDropTarget((prev) =>
+                                  prev?.key === slot.key ? null : prev,
+                                );
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const side =
+                                taskbarDropTarget?.key === slot.key
+                                  ? taskbarDropTarget.side
+                                  : "before";
+                              handleTaskbarSlotDrop(slot.key, side);
+                              setDraggedSlotKey(null);
+                              setTaskbarDropTarget(null);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedSlotKey(null);
+                              setTaskbarDropTarget(null);
+                            }}
+                            onContextMenu={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setTaskMenu({
+                                tabId: tab.id,
+                                route: tab.route,
+                                title: tab.title,
+                                x: e.clientX,
+                                y: e.clientY,
+                              });
+                            }}
+                            onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
+                            onMouseLeave={() => setHoverTooltip(null)}
+                            aria-label={tab.title}
+                            className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                              isFocused
+                                ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                                : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                            } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
+                          >
+                            {tabIdx === 0 && dropSide === "before" && (
+                              <span
+                                className={
+                                  isVertical
+                                    ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                    : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                }
+                              />
+                            )}
+                            {tabIdx === matchingTabs.length - 1 && dropSide === "after" && (
+                              <span
+                                className={
+                                  isVertical
+                                    ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                    : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                }
+                              />
+                            )}
+                            <span className="taskbar-press-icon inline-flex items-center justify-center">
+                              <motion.span
+                                className="inline-flex items-center justify-center"
+                                animate={
+                                  !settings.reduceAllMotion && isBouncing
+                                    ? taskbarBounceKeyframes
+                                    : { y: 0, scale: 1 }
+                                }
+                                transition={taskbarBounceTransition}
+                              >
+                                <StartMenuRouteIcon
+                                  route={tab.route}
+                                  className={`${appIconSizeClass} shrink-0`}
+                                />
+                              </motion.span>
+                            </span>
+                            <span
+                              className={`absolute rounded-full transition-all duration-200 ${
+                                isVertical
+                                  ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
+                                      isFocused
+                                        ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                        : "h-[6px] bg-black/40 dark:bg-white/50"
+                                    }`
+                                  : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
+                                      isFocused
+                                        ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                        : "w-[6px] bg-black/40 dark:bg-white/50"
+                                    }`
+                              }`}
+                            />
+                          </motion.div>
+                        );
+                      });
+                    }
+
+                    const { tab } = slot;
+                    const ws = windowStates[tab.id];
+                    const isFocused = tab.id === activeTabId && !ws?.isMinimized;
+                    const isBouncing = Boolean(bouncingKeys[slot.key]);
+                    return (
+                      <motion.div
+                        key={slot.key}
+                        role="button"
+                        layout="position"
+                        initial={
+                          settings.reduceAllMotion ? false : { opacity: 0, scale: 0.72, y: 12 }
+                        }
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={
+                          settings.reduceAllMotion ? undefined : { opacity: 0, scale: 0.72, y: 12 }
+                        }
+                        transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
+                        tabIndex={0}
+                        draggable
+                        onClick={(e) => {
+                          if (!draggedSlotKey) {
+                            onCloseStartMenu();
+                            onCloseDirectCommand();
+                            setIsSearchOpen(false);
+                            if (e.shiftKey) {
+                              onLaunchNewWindow(getAppLaunchRoute(tab.route));
+                            } else {
+                              onTaskbarWindowClick(tab.id);
+                            }
+                          }
+                        }}
+                        onMouseDown={(e) => {
+                          if (e.button === 1) e.preventDefault();
+                        }}
+                        onAuxClick={(e) => {
+                          if (e.button !== 1) return;
+                          e.preventDefault();
+                          onCloseStartMenu();
+                          onCloseDirectCommand();
+                          setIsSearchOpen(false);
+                          onLaunchNewWindow(getAppLaunchRoute(tab.route));
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onCloseStartMenu();
+                            onCloseDirectCommand();
+                            setIsSearchOpen(false);
+                            onTaskbarWindowClick(tab.id);
+                          }
+                        }}
+                        onDragStart={(e) => {
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setData("text/plain", slot.key);
+                          setHoverTooltip(null);
+                          setDraggedSlotKey(slot.key);
+                        }}
+                        onDragOver={(e) => {
+                          if (!draggedSlotKey || draggedSlotKey === slot.key) return;
+                          e.preventDefault();
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const side = isVertical
+                            ? e.clientY < rect.top + rect.height / 2
+                              ? "before"
+                              : "after"
+                            : e.clientX < rect.left + rect.width / 2
+                              ? "before"
+                              : "after";
+                          setTaskbarDropTarget({ key: slot.key, side });
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                            setTaskbarDropTarget((prev) => (prev?.key === slot.key ? null : prev));
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const side =
+                            taskbarDropTarget?.key === slot.key ? taskbarDropTarget.side : "before";
+                          handleTaskbarSlotDrop(slot.key, side);
+                          setDraggedSlotKey(null);
+                          setTaskbarDropTarget(null);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedSlotKey(null);
+                          setTaskbarDropTarget(null);
+                        }}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setTaskMenu({
+                            tabId: tab.id,
+                            route: tab.route,
+                            title: tab.title,
+                            x: e.clientX,
+                            y: e.clientY,
+                          });
+                        }}
+                        onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
+                        onMouseLeave={() => setHoverTooltip(null)}
+                        aria-label={tab.title}
+                        className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                          isFocused
+                            ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                            : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                        } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
+                      >
+                        {dropSide === "before" && (
+                          <span
+                            className={
+                              isVertical
+                                ? "absolute -top-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                : "absolute -left-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                            }
+                          />
+                        )}
+                        {dropSide === "after" && (
+                          <span
+                            className={
+                              isVertical
+                                ? "absolute -bottom-[2px] left-1.5 right-1.5 h-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                                : "absolute -right-[2px] top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#0078d4] dark:bg-[#4cc2ff] pointer-events-none"
+                            }
+                          />
+                        )}
+                        <span className="taskbar-press-icon inline-flex items-center justify-center">
+                          <motion.span
+                            className="inline-flex items-center justify-center"
+                            animate={
+                              !settings.reduceAllMotion && isBouncing
+                                ? taskbarBounceKeyframes
+                                : { y: 0, scale: 1 }
+                            }
+                            transition={taskbarBounceTransition}
+                          >
+                            <StartMenuRouteIcon
+                              route={tab.route}
+                              className={`${appIconSizeClass} shrink-0`}
+                            />
+                          </motion.span>
+                        </span>
+                        <span
+                          className={`absolute rounded-full transition-all duration-200 ${
+                            isVertical
+                              ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
+                                  isFocused
+                                    ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                    : "h-[6px] bg-black/40 dark:bg-white/50"
+                                }`
+                              : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
+                                  isFocused
+                                    ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                    : "w-[6px] bg-black/40 dark:bg-white/50"
+                                }`
+                          }`}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              )}
             </div>
-          </div>
-        )}
-      </motion.footer>
+          </LayoutGroup>
+
+          {/* 3. Right / Bottom System Tray (Desktop mode only; moved to top bar in Mobile mode) */}
+          {!isMobileMode && (
+            <div
+              className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0.5 sm:gap-1 h-full"}`}
+            >
+              {isLeftAligned && (
+                <button
+                  id="btn-taskbar-weather"
+                  type="button"
+                  onClick={handleToggleWidgets}
+                  onMouseEnter={handleWeatherMouseEnter}
+                  onMouseLeave={handleWeatherMouseLeave}
+                  aria-expanded={isWidgetsOpen}
+                  className={`taskbar-press-btn ${
+                    isVertical
+                      ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
+                      : "hidden lg:flex items-center h-[34px] px-2 mr-0.5"
+                  } rounded-[5px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
+                    isWidgetsOpen
+                      ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <span
+                    className={`taskbar-press-icon inline-flex items-center ${isVertical ? "flex-col gap-0.5" : "gap-2"}`}
+                  >
+                    <div
+                      id="windows-taskbar-weather-sun"
+                      className="w-7 h-7 shrink-0 flex items-center justify-center"
+                    >
+                      <TaskbarWeatherIcon
+                        temp={activeCityWeather.temp}
+                        condition={activeCityWeather.condition}
+                        weatherCode={activeCityWeather.weatherCode}
+                        isDay={activeCityWeather.isDay}
+                        className="w-7 h-7"
+                      />
+                    </div>
+                    <span
+                      className={`${isVertical ? "text-[10px] leading-none" : "text-[11.5px]"} font-medium tabular-nums`}
+                    >
+                      {isVertical ? `${activeCityWeather.temp}°` : `${activeCityWeather.temp}°C`}
+                    </span>
+                  </span>
+                </button>
+              )}
+
+              <div className="relative hidden sm:block">
+                <button
+                  id="btn-taskbar-tray-overflow"
+                  type="button"
+                  onClick={() => {
+                    onCloseDirectCommand();
+                    setIsQuickSettingsOpen(false);
+                    setIsTrayOverflowOpen((prev) => !prev);
+                  }}
+                  aria-label="Show hidden icons"
+                  className={`taskbar-press-btn ${isVertical ? "w-8 h-7" : "w-7 h-[34px]"} rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
+                >
+                  <span className="taskbar-press-icon inline-flex items-center justify-center">
+                    <ChevronUp
+                      className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
+                    />
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {isTrayOverflowOpen && (
+                    <motion.div
+                      ref={trayOverflowRef}
+                      initial={{ opacity: 0, y: taskbarLocation === "top" ? -10 : 10, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: taskbarLocation === "top" ? -10 : 10, scale: 0.96 }}
+                      transition={{ duration: 0.14 }}
+                      style={{
+                        bottom:
+                          taskbarLocation === "top"
+                            ? undefined
+                            : taskbarLocation === "bottom"
+                              ? `${flyoutBottomOffset}px`
+                              : "12px",
+                        top: taskbarLocation === "top" ? `${flyoutBottomOffset}px` : undefined,
+                        left: taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
+                        right:
+                          taskbarLocation === "left"
+                            ? undefined
+                            : taskbarLocation === "right"
+                              ? `${flyoutBottomOffset}px`
+                              : "48px",
+                        backgroundColor: isLightMode
+                          ? "rgba(245, 245, 247, 0.92)"
+                          : "rgba(30, 32, 37, 0.92)",
+                        backdropFilter: "blur(28px)",
+                      }}
+                      className="fixed w-[195px] p-1.5 rounded-[10px] border border-black/10 dark:border-white/[0.12] shadow-2xl space-y-0.5 z-[9500]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateSetting("nativeKeyboard", !settings.nativeKeyboard);
+                          setIsTrayOverflowOpen(false);
+                        }}
+                        className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
+                      >
+                        <Keyboard className="w-3.5 h-3.5" />
+                        <span>
+                          {settings.nativeKeyboard ? "Hide touch keyboard" : "Touch keyboard"}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLaunchRoute("/project-odion");
+                          setIsTrayOverflowOpen(false);
+                        }}
+                        className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
+                      >
+                        <SettingsIcon className="w-3.5 h-3.5" />
+                        <span>SodiumOS Settings</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="relative">
+                <button
+                  id="btn-taskbar-quick-settings"
+                  type="button"
+                  onClick={() => {
+                    onCloseDirectCommand();
+                    setIsTrayOverflowOpen(false);
+                    setIsQuickSettingsOpen((prev) => !prev);
+                  }}
+                  aria-label="Quick settings"
+                  className={`taskbar-press-btn ${isVertical ? "w-9 py-1.5 px-1 justify-center" : "h-[34px] px-2"} rounded-[5px] flex items-center transition-colors cursor-pointer border-none ${
+                    isQuickSettingsOpen
+                      ? "bg-black/10 dark:bg-white/[0.14]"
+                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <span
+                    className={`taskbar-press-icon inline-flex items-center ${isVertical ? "flex-col gap-1" : "gap-2"}`}
+                  >
+                    {pcQuickState.airplaneMode ? (
+                      <Plane className="w-3.5 h-3.5" />
+                    ) : (
+                      <Wifi className="w-3.5 h-3.5" />
+                    )}
+                    {isMuted ? (
+                      <VolumeX className="w-3.5 h-3.5" />
+                    ) : (
+                      <Volume2 className="w-3.5 h-3.5" />
+                    )}
+                  </span>
+                </button>
+              </div>
+
+              <div
+                className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0"}`}
+              >
+                <TaskbarClock
+                  clockTextSizeClass={clockTextSizeClass}
+                  heightClass={
+                    isFloating ? (taskbarScale === "small" ? "h-[30px]" : "h-[36px]") : "h-[36px]"
+                  }
+                  isVertical={isVertical}
+                  onClick={() => {
+                    onCloseDirectCommand();
+                    setIsQuickSettingsOpen((prev) => !prev);
+                  }}
+                />
+
+                {/* Direct Command icon placed tightly to the right / below Clock Tray */}
+                <button
+                  id="btn-taskbar-direct-command"
+                  type="button"
+                  onClick={() => {
+                    onCloseStartMenu();
+                    setIsSearchOpen(false);
+                    setIsQuickSettingsOpen(false);
+                    setIsTrayOverflowOpen(false);
+                    setIsTaskViewOpen(false);
+                    onToggleDirectCommand();
+                  }}
+                  onMouseEnter={(e) => showTooltip("Direct Command", e)}
+                  onMouseLeave={() => setHoverTooltip(null)}
+                  aria-label="Direct Command"
+                  aria-expanded={isDirectCommandOpen}
+                  className={`taskbar-press-btn ${directCmdBtnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
+                    isDirectCommandOpen
+                      ? "bg-black/10 dark:bg-white/[0.14]"
+                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <span className="taskbar-press-icon inline-flex items-center justify-center">
+                    <img
+                      src="/assets/aistudio/direct_command_6240d59d.png"
+                      alt="Direct Command"
+                      draggable={false}
+                      className={`${appIconSizeClass} object-contain select-none pointer-events-none`}
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+        </motion.footer>
+      )}
 
       {/* Portaled Control Center (outside #windows-taskbar so backdropFilter blurs the desktop/windows cleanly) */}
       {typeof document !== "undefined" &&
@@ -4995,7 +5021,7 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                               };
                               break;
                             case "file-explorer":
-                              label = "File Explorer";
+                              label = "Flow Explorer";
                               icon = <FolderOpen className="w-4 h-4 shrink-0" />;
                               onClick = () => {
                                 setIsQuickSettingsOpen(false);

@@ -500,7 +500,7 @@ const SEEDED_SYSTEM_ENTRIES: ExplorerEntry[] = [
     status: "local",
     linkedSource: "system",
     textContent:
-      "Sodium OS — Insider Preview Build 26348\n\nIncludes:\n- WinUI 3 File Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- PC Settings & Quick Controls",
+      "Sodium OS — Insider Preview Build 26348\n\nIncludes:\n- WinUI 3 Flow Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- PC Settings & Quick Controls",
   },
   {
     id: "sys-desk-pc-settings",
@@ -2628,7 +2628,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
           persistCustomEntries([...customEntries, ...added]);
           window.dispatchEvent(new CustomEvent("sparkle:file-explorer-fs-updated"));
           showAppToast(`Added "${added[0].name}" to ${destMeta.name}`, {
-            appName: "File Explorer",
+            appName: "Flow Explorer",
           });
         }
         return;
@@ -2701,7 +2701,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         refreshLiveSources();
         showAppToast(
           `Imported ${created.length} item${created.length === 1 ? "" : "s"} into ${destMeta.name}`,
-          { appName: "File Explorer" },
+          { appName: "Flow Explorer" },
         );
       }
     },
@@ -2949,7 +2949,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
             const payload = {
               id: entry.id,
               title: entry.name,
-              artist: entry.locationLabel || "File Explorer",
+              artist: entry.locationLabel || "Flow Explorer",
               url: entry.mediaUrl,
               type: entry.kind,
               format: entry.mimeType || entry.fileExtension?.toUpperCase(),
@@ -3029,10 +3029,10 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         : currentDirId;
 
     if (kind === "note") {
-      const id = createNote("New Explorer Note", "<p>Created from File Explorer.</p>", "yellow");
+      const id = createNote("New Explorer Note", "<p>Created from Flow Explorer.</p>", "yellow");
       setActiveNoteId(id);
       navigateToDir("dir-documents");
-      showAppToast("Created new note in Documents", { appName: "File Explorer" });
+      showAppToast("Created new note in Documents", { appName: "Flow Explorer" });
       return;
     }
 
@@ -3064,7 +3064,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       const newHtml = {
         id: `html-fe-${Date.now()}`,
         name: fname,
-        content: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <title>${fname}</title>\n  <style>body{font-family:'Segoe UI',sans-serif;padding:24px;}</style>\n</head>\n<body>\n  <h1>${fname}</h1>\n  <p>Created in Sodium File Explorer.</p>\n</body>\n</html>`,
+        content: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <title>${fname}</title>\n  <style>body{font-family:'Segoe UI',sans-serif;padding:24px;}</style>\n</head>\n<body>\n  <h1>${fname}</h1>\n  <p>Created in Sodium Flow Explorer.</p>\n</body>\n</html>`,
         updatedAt: Date.now(),
       };
       const next = [newHtml, ...htmlFiles];
@@ -3073,7 +3073,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         localStorage.setItem(HTML_WRITER_STORAGE_KEY, JSON.stringify(next));
       } catch {}
       setSelectedId(`html-${newHtml.id}`);
-      showAppToast(`Created ${fname}`, { appName: "File Explorer" });
+      showAppToast(`Created ${fname}`, { appName: "Flow Explorer" });
       setNewItemModal(null);
       return;
     }
@@ -3097,7 +3097,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
     };
     persistCustomEntries([newEntry, ...customEntries]);
     setSelectedId(newId);
-    showAppToast(`Created ${finalName}`, { appName: "File Explorer" });
+    showAppToast(`Created ${finalName}`, { appName: "Flow Explorer" });
     setNewItemModal(null);
   };
 
@@ -3289,10 +3289,10 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         firstMediaOnly
           ? `Imported "${fileList[0].name}" from device`
           : `Imported "${fileList[0].name}" to ${parentMeta.name}`,
-        { appName: "File Explorer" },
+        { appName: "Flow Explorer" },
       );
     } else {
-      showAppToast(`Imported ${fileList.length} files from device`, { appName: "File Explorer" });
+      showAppToast(`Imported ${fileList.length} files from device`, { appName: "Flow Explorer" });
     }
     e.target.value = "";
   };
@@ -3302,7 +3302,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
     if (!entry || entry.kind === "drive") return;
     setClipboard({ mode, entryId: entry.id, entry });
     showAppToast(`${mode === "cut" ? "Cut" : "Copied"} "${entry.name}"`, {
-      appName: "File Explorer",
+      appName: "Flow Explorer",
     });
   };
 
@@ -3333,7 +3333,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         ),
       );
       setClipboard(null);
-      showAppToast(`Moved "${source.name}" to ${parentMeta.name}`, { appName: "File Explorer" });
+      showAppToast(`Moved "${source.name}" to ${parentMeta.name}`, { appName: "Flow Explorer" });
     } else {
       const copyId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
       const copyName = source.parentId === targetParent ? `${source.name} - Copy` : source.name;
@@ -3352,7 +3352,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
         ...customEntries,
       ]);
       setSelectedId(copyId);
-      showAppToast(`Pasted "${copyName}"`, { appName: "File Explorer" });
+      showAppToast(`Pasted "${copyName}"`, { appName: "Flow Explorer" });
     }
   };
 
@@ -3408,7 +3408,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       setSelectedId(newId);
     }
 
-    showAppToast(`Renamed to "${nextName}"`, { appName: "File Explorer" });
+    showAppToast(`Renamed to "${nextName}"`, { appName: "Flow Explorer" });
     setRenameTarget(null);
   };
 
@@ -3429,7 +3429,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       persistHidden([...hiddenSystemIds, entry.id]);
     }
     if (selectedId === entry.id) setSelectedId(null);
-    showAppToast(`Deleted "${entry.name}"`, { appName: "File Explorer" });
+    showAppToast(`Deleted "${entry.name}"`, { appName: "Flow Explorer" });
   };
 
   const toggleFavorite = (entry: ExplorerEntry) => {
@@ -3439,7 +3439,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
     showAppToast(
       isFav ? `Removed "${entry.name}" from Favorites` : `Pinned "${entry.name}" to Favorites`,
       {
-        appName: "File Explorer",
+        appName: "Flow Explorer",
       },
     );
   };
@@ -3493,7 +3493,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       }
     }
     setPreviewEntry((prev) => (prev ? { ...prev, textContent: editorText } : null));
-    showAppToast(`Saved changes to "${previewEntry.name}"`, { appName: "File Explorer" });
+    showAppToast(`Saved changes to "${previewEntry.name}"`, { appName: "Flow Explorer" });
   };
 
   const submitAddressEdit = () => {
@@ -3594,7 +3594,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       (entry.linkedSource === "custom" &&
         (entry.kind === "text" || extLower === "md" || extLower === "txt"))
     ) {
-      return "Open in Notepad";
+      return "Open in Stateboard";
     }
     if (entry.kind === "app" && entry.name.includes("Settings")) return "Open Settings";
     if (entry.kind === "app" && entry.name.includes("HTML")) return "Launch HTML Writer";
@@ -3721,7 +3721,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
           values={tabs}
           onReorder={setTabs}
           role="tablist"
-          aria-label="File Explorer tabs"
+          aria-label="Flow Explorer tabs"
           onContextMenu={(e) => {
             if (e.target === e.currentTarget) {
               e.preventDefault();
@@ -3947,7 +3947,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
             type="button"
             onClick={() => {
               refreshLiveSources();
-              showAppToast("Folder refreshed", { appName: "File Explorer" });
+              showAppToast("Folder refreshed", { appName: "Flow Explorer" });
             }}
             title="Refresh"
             className="w-8 h-8 rounded-[6px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border-none bg-transparent cursor-pointer"
@@ -4373,13 +4373,13 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
             <div className="px-2 sm:px-5 py-2 sm:py-3">
               <FeedbackStyleSettings
                 motionKey={`${activeTabId}-dir-settings`}
-                appName="File Explorer"
+                appName="Flow Explorer"
                 versionLabel="Version: 27.26348.0"
                 sections={[
                   {
                     kind: "radio",
                     id: "fe-default-dir",
-                    title: "Open File Explorer to",
+                    title: "Open Flow Explorer to",
                     description:
                       "Choose the default starting folder when opening a new Explorer tab.",
                     value: fePrefs.defaultDir,
@@ -4457,7 +4457,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
                     id: "fe-preferences-actions",
                     title: "Preferences",
                     description:
-                      "Restore File Explorer starting folder, details pane, and view options to defaults.",
+                      "Restore Flow Explorer starting folder, details pane, and view options to defaults.",
                     actions: [
                       {
                         id: "fe-reset-settings",
@@ -4466,8 +4466,8 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
                           updateFePrefs(() => DEFAULT_EXPLORER_PREFS);
                           setViewMode(DEFAULT_EXPLORER_PREFS.defaultViewMode);
                           setShowDetailsPane(DEFAULT_EXPLORER_PREFS.showDetailsByDefault);
-                          showAppToast("File Explorer settings restored to defaults", {
-                            appName: "File Explorer",
+                          showAppToast("Flow Explorer settings restored to defaults", {
+                            appName: "Flow Explorer",
                           });
                         },
                       },
@@ -4484,13 +4484,13 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
                     onClick: () => navigate?.("/feedback"),
                   },
                   {
-                    label: "Restore default File Explorer preferences",
+                    label: "Restore default Flow Explorer preferences",
                     onClick: () => {
                       updateFePrefs(() => DEFAULT_EXPLORER_PREFS);
                       setViewMode(DEFAULT_EXPLORER_PREFS.defaultViewMode);
                       setShowDetailsPane(DEFAULT_EXPLORER_PREFS.showDetailsByDefault);
-                      showAppToast("File Explorer settings restored to defaults", {
-                        appName: "File Explorer",
+                      showAppToast("Flow Explorer settings restored to defaults", {
+                        appName: "Flow Explorer",
                       });
                     },
                   },
@@ -5680,7 +5680,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
                               : "Create text document"}
                         </h2>
                         <p className="mt-1 text-[13px] text-[#4b5563] dark:text-[#a1a1aa]">
-                          Enter a name for the new item in File Explorer.
+                          Enter a name for the new item in Flow Explorer.
                         </p>
                       </div>
                       <button

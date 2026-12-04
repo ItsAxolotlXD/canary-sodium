@@ -81,7 +81,12 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
   {
     syntax: "/files-new",
     insertText: "/files-new",
-    description: "Open Files (new) cloud explorer",
+    description: "Open Flow cloud explorer",
+  },
+  {
+    syntax: "/store",
+    insertText: "/store",
+    description: "Open Sodium Store",
   },
   {
     syntax: "/task-manager",
@@ -91,7 +96,7 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
   {
     syntax: "/text-detector",
     insertText: "/text-detector",
-    description: "Launch Text Detector floating toolbar",
+    description: "Launch Screensight floating toolbar",
   },
   {
     syntax: "/direct-command",
@@ -175,21 +180,27 @@ export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget
 };
 
 const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
-  "files-new": { route: "/files-new", label: "Files (new)" },
-  "files-new.exe": { route: "/files-new", label: "Files (new)" },
-  explorer: { route: "/file-explorer", label: "File Explorer" },
-  "explorer.exe": { route: "/file-explorer", label: "File Explorer" },
-  "file-explorer": { route: "/file-explorer", label: "File Explorer" },
+  "files-new": { route: "/files-new", label: "Flow" },
+  "files-new.exe": { route: "/files-new", label: "Flow" },
+  flow: { route: "/files-new", label: "Flow" },
+  explorer: { route: "/file-explorer", label: "Flow Explorer" },
+  "explorer.exe": { route: "/file-explorer", label: "Flow Explorer" },
+  "file-explorer": { route: "/file-explorer", label: "Flow Explorer" },
+  "flow-explorer": { route: "/file-explorer", label: "Flow Explorer" },
   taskmgr: { route: "/task-manager", label: "Task Manager" },
   "taskmgr.exe": { route: "/task-manager", label: "Task Manager" },
   "task-manager": { route: "/task-manager", label: "Task Manager" },
-  notepad: { route: "/notepad", label: "Notepad" },
-  "notepad.exe": { route: "/notepad", label: "Notepad" },
+  notepad: { route: "/notepad", label: "Stateboard" },
+  "notepad.exe": { route: "/notepad", label: "Stateboard" },
+  stateboard: { route: "/notepad", label: "Stateboard" },
   calc: { route: "/calculator", label: "Calculator" },
   "calc.exe": { route: "/calculator", label: "Calculator" },
   calculator: { route: "/calculator", label: "Calculator" },
   "ms-settings:": { route: "/project-odion", label: "Project Odion" },
   "project-odion": { route: "/project-odion", label: "Project Odion" },
+  store: { route: "/store", label: "Sodium Store" },
+  "sodium-store": { route: "/store", label: "Sodium Store" },
+  "ms-windows-store:": { route: "/store", label: "Sodium Store" },
   photos: { route: "/photos", label: "Photos" },
   weather: { route: "/weather", label: "Weather" },
   clock: { route: "/clock", label: "Clock" },
@@ -295,15 +306,19 @@ export function executeDirectCommand(
           prefillCommand: "sodver",
         },
         {
-          text: "  /files-new                             Open Files (new)",
+          text: "  /files-new                             Open Flow",
           prefillCommand: "/files-new",
+        },
+        {
+          text: "  /store                                 Open Sodium Store",
+          prefillCommand: "/store",
         },
         {
           text: "  taskmgr                                Open Task Manager",
           prefillCommand: "taskmgr",
         },
         {
-          text: "  /text-detector                         Launch Text Detector floating toolbar",
+          text: "  /text-detector                         Launch Screensight floating toolbar",
           prefillCommand: "/text-detector",
         },
         {
@@ -350,11 +365,15 @@ export function executeDirectCommand(
       };
     }
 
-    if (targetLower === "text-detector" || targetLower === "textdetector") {
+    if (
+      targetLower === "text-detector" ||
+      targetLower === "textdetector" ||
+      targetLower === "screensight"
+    ) {
       window.dispatchEvent(new CustomEvent("sodium:open-text-detector"));
       onCloseAfterLaunch?.();
       return {
-        lines: [{ text: "Started Text Detector host.", tone: "success" }],
+        lines: [{ text: "Started Screensight host.", tone: "success" }],
       };
     }
 
@@ -439,11 +458,16 @@ export function executeDirectCommand(
     return { lines: [{ text: "Opened About Sodium (Version 27M1).", tone: "success" }] };
   }
 
-  // /text-detector / text-detector
-  if (cmd === "/text-detector" || cmd === "text-detector") {
+  // /text-detector / text-detector / screensight
+  if (
+    cmd === "/text-detector" ||
+    cmd === "text-detector" ||
+    cmd === "/screensight" ||
+    cmd === "screensight"
+  ) {
     window.dispatchEvent(new CustomEvent("sodium:open-text-detector"));
     onCloseAfterLaunch?.();
-    return { lines: [{ text: "Launched Text Detector floating toolbar.", tone: "success" }] };
+    return { lines: [{ text: "Launched Screensight floating toolbar.", tone: "success" }] };
   }
 
   // /direct-command / cmd
@@ -453,11 +477,18 @@ export function executeDirectCommand(
     return { lines: [{ text: "Opened Direct Command WinUI 3 app.", tone: "success" }] };
   }
 
-  // /files-new
-  if (cmd === "/files-new" || cmd === "files-new") {
+  // /store / store
+  if (cmd === "/store" || cmd === "store") {
+    dispatchRoute("/store");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened Sodium Store.", tone: "success" }] };
+  }
+
+  // /files-new / /flow
+  if (cmd === "/files-new" || cmd === "files-new" || cmd === "/flow") {
     dispatchRoute("/files-new");
     onCloseAfterLaunch?.();
-    return { lines: [{ text: "Opened Files (new).", tone: "success" }] };
+    return { lines: [{ text: "Opened Flow.", tone: "success" }] };
   }
 
   // taskmgr / /taskmgr / /task-manager / task-manager

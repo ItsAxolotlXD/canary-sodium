@@ -1185,7 +1185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </button>
 
-        {/* File Explorer Tool */}
+        {/* Flow Explorer Tool */}
         <button
           type="button"
           id="tool-sidebar-file-explorer"
@@ -1199,14 +1199,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <FluentFileExplorerIcon className="w-4 h-4 shrink-0 text-black dark:text-white" />
-            <span>File Explorer</span>
+            <span>Flow Explorer</span>
           </div>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 font-medium">
             WinUI 3
           </span>
         </button>
 
-        {/* Notepad Tool */}
+        {/* Stateboard Tool */}
         <button
           type="button"
           id="tool-sidebar-notepad"
@@ -1220,7 +1220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <FluentNotepadIcon className="w-4 h-4 shrink-0 text-black dark:text-white" />
-            <span>Notepad</span>
+            <span>Stateboard</span>
           </div>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 font-medium">
             WinUI 3
@@ -1965,7 +1965,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          {/* File Explorer */}
+          {/* Flow Explorer */}
           <div className="w-full">
             <button
               type="button"
@@ -1978,7 +1978,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : undefined
               }
               onClick={() => handleNavClick("/file-explorer")}
-              aria-label="File Explorer"
+              aria-label="Flow Explorer"
               className={`sidebar-nav-item w-full h-[34px] flex items-center justify-between px-3 cursor-pointer relative text-left rounded-[6px] transition-colors ${
                 currentRoute === "/file-explorer" || currentRoute.startsWith("/file-explorer")
                   ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white font-medium shadow-xs"
@@ -1991,7 +1991,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ) : (
                   <FluentFileExplorerIcon className="w-5 h-5 shrink-0 text-black dark:text-white" />
                 )}
-                <span className="truncate text-[13.5px]">File Explorer</span>
+                <span className="truncate text-[13.5px]">Flow Explorer</span>
               </div>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-white font-medium">
                 WinUI 3
@@ -1999,7 +1999,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          {/* 10. Notepad */}
+          {/* 10. Stateboard */}
           <div className="w-full">
             <button
               type="button"
@@ -2012,7 +2012,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : undefined
               }
               onClick={() => handleNavClick("/notepad")}
-              aria-label="Notepad"
+              aria-label="Stateboard"
               className={`sidebar-nav-item w-full h-[34px] flex items-center justify-between px-3 cursor-pointer relative text-left rounded-[6px] transition-colors ${
                 currentRoute === "/notepad" || currentRoute.startsWith("/notepad")
                   ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white font-medium shadow-xs"
@@ -2025,7 +2025,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ) : (
                   <FluentNotepadIcon className="w-5 h-5 shrink-0 text-black dark:text-white" />
                 )}
-                <span className="truncate text-[13.5px]">Notepad</span>
+                <span className="truncate text-[13.5px]">Stateboard</span>
               </div>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-white font-medium">
                 WinUI 3
@@ -2699,7 +2699,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </button>
 
-                {/* File Explorer Icon */}
+                {/* Flow Explorer Icon */}
                 <button
                   type="button"
                   id="sidebar-collapsed-file-explorer"
@@ -2711,9 +2711,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : undefined
                   }
                   onClick={() => handleNavClick("/file-explorer")}
-                  onMouseEnter={(e) => showTooltip("File Explorer", e)}
+                  onMouseEnter={(e) => showTooltip("Flow Explorer", e)}
                   onMouseLeave={hideTooltip}
-                  aria-label="File Explorer"
+                  aria-label="Flow Explorer"
                   className={`sidebar-nav-item w-10 h-[34px] rounded-[6px] shrink-0 flex items-center justify-center relative transition-colors cursor-pointer ${
                     currentRoute === "/file-explorer" || currentRoute.startsWith("/file-explorer")
                       ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white shadow-xs"
@@ -2727,7 +2727,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </button>
 
-                {/* 9. Notepad Icon */}
+                {/* 9. Stateboard Icon */}
                 <button
                   type="button"
                   id="sidebar-collapsed-notepad"
@@ -2739,9 +2739,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : undefined
                   }
                   onClick={() => handleNavClick("/notepad")}
-                  onMouseEnter={(e) => showTooltip("Notepad", e)}
+                  onMouseEnter={(e) => showTooltip("Stateboard", e)}
                   onMouseLeave={hideTooltip}
-                  aria-label="Notepad"
+                  aria-label="Stateboard"
                   className={`sidebar-nav-item w-10 h-[34px] rounded-[6px] shrink-0 flex items-center justify-center relative transition-colors cursor-pointer ${
                     currentRoute === "/notepad" || currentRoute.startsWith("/notepad")
                       ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white shadow-xs"

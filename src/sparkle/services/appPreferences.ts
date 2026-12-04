@@ -44,6 +44,11 @@ export interface AppPreferences {
     showCommunity: boolean;
     compactHeader: boolean;
   };
+  store: {
+    autoUpdateApps: boolean;
+    notifyOnInstall: boolean;
+    showSpotlightBanners: boolean;
+  };
 }
 
 export const DEFAULT_APP_PREFERENCES: AppPreferences = {
@@ -90,6 +95,11 @@ export const DEFAULT_APP_PREFERENCES: AppPreferences = {
     showCommunity: true,
     compactHeader: false,
   },
+  store: {
+    autoUpdateApps: true,
+    notifyOnInstall: true,
+    showSpotlightBanners: true,
+  },
 };
 
 const STORAGE_KEY = "sparkle_app_preferences_v1";
@@ -108,6 +118,7 @@ function loadPreferences(): AppPreferences {
       feedback: { ...DEFAULT_APP_PREFERENCES.feedback, ...(parsed.feedback ?? {}) },
       winui: { ...DEFAULT_APP_PREFERENCES.winui, ...(parsed.winui ?? {}) },
       about: { ...DEFAULT_APP_PREFERENCES.about, ...(parsed.about ?? {}) },
+      store: { ...DEFAULT_APP_PREFERENCES.store, ...(parsed.store ?? {}) },
     };
   } catch {
     return DEFAULT_APP_PREFERENCES;

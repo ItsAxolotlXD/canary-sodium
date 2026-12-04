@@ -2197,7 +2197,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
       }));
       setCustomTitledIds((prev) => ({ ...prev, [activeTab.id]: true }));
       setExplorerDialogMode(null);
-      showAppToast(`Saved "${finalFileName}" to ${dirMeta.name}`, { appName: "Notepad" });
+      showAppToast(`Saved "${finalFileName}" to ${dirMeta.name}`, { appName: "Stateboard" });
     },
     [activeTab, updateActiveTab],
   );
@@ -2274,7 +2274,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
         format: ext === "md" ? "markdown" : prev.format,
       }));
       setCustomTitledIds((prev) => ({ ...prev, [activeTab.id]: true }));
-      showAppToast(`Downloaded ${fileName}`, { appName: "Notepad" });
+      showAppToast(`Downloaded ${fileName}`, { appName: "Stateboard" });
       setOpenMenu(null);
     },
     [activeTab, updateActiveTab],
@@ -2426,7 +2426,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
     showAppToast(
       `Replaced ${findMatches.length} occurrence${findMatches.length === 1 ? "" : "s"}`,
       {
-        appName: "Notepad",
+        appName: "Stateboard",
       },
     );
   };
@@ -2571,7 +2571,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
         values={tabs}
         onReorder={setTabs}
         role="tablist"
-        aria-label="Notepad documents"
+        aria-label="Stateboard documents"
         className="flex items-end gap-1 min-w-0 overflow-x-auto no-scrollbar"
       >
         <AnimatePresence initial={false}>
@@ -2608,7 +2608,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
               >
                 <span
                   draggable
-                  title="Drag document to Desktop or File Explorer"
+                  title="Drag document to Desktop or Flow Explorer"
                   data-window-no-drag="true"
                   onPointerDown={(e) => e.stopPropagation()}
                   onDragStart={(e) => {
@@ -2677,7 +2677,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
           addNewTab();
         }}
         title="Add New Tab (Ctrl+T)"
-        aria-label="New Notepad tab"
+        aria-label="New Stateboard tab"
         className="w-7 h-7 self-center ml-1.5 rounded-[5px] flex items-center justify-center text-black/75 dark:text-white/80 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border-none bg-transparent cursor-pointer shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
@@ -2822,7 +2822,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     aria-modal="true"
                     data-metro-dialog="true"
                     aria-label={
-                      explorerDialogMode === "save" ? "Save as" : "Open from File Explorer"
+                      explorerDialogMode === "save" ? "Save as" : "Open from Flow Explorer"
                     }
                     className="relative w-full max-w-[680px] h-[480px] max-h-[85vh] rounded-[10px] border border-black/15 dark:border-white/15 bg-[#f3f3f3] dark:bg-[#202020] text-[#111827] dark:text-[#ececec] shadow-2xl flex flex-col overflow-hidden"
                   >
@@ -2831,7 +2831,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                       <div className="flex items-center gap-2 text-[13.5px] font-semibold">
                         <Fluent3DNotepadIcon className="w-4 h-4" />
                         <span>
-                          {explorerDialogMode === "save" ? "Save as" : "Open from File Explorer"}
+                          {explorerDialogMode === "save" ? "Save as" : "Open from Flow Explorer"}
                         </span>
                       </div>
                       <button
@@ -3132,7 +3132,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
               <button
                 type="button"
                 onClick={() => setIsSettingsView(false)}
-                aria-label="Back to Notepad"
+                aria-label="Back to Stateboard"
                 className="w-8 h-8 rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -3152,7 +3152,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     <div>
                       <div className="text-[13.5px] font-medium">App theme</div>
                       <div className="text-[12px] text-black/60 dark:text-white/60">
-                        Select which theme Notepad displays
+                        Select which theme Stateboard displays
                       </div>
                     </div>
                     <WinUISelect
@@ -3208,7 +3208,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                       <div>
                         <div className="text-[13.5px] font-medium">Font family</div>
                         <div className="text-[12px] text-black/60 dark:text-white/60">
-                          Typeface used in Notepad editor
+                          Typeface used in Stateboard editor
                         </div>
                       </div>
                       <WinUISelect
@@ -3300,7 +3300,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
 
                 <div className="rounded-[8px] border border-black/[0.07] dark:border-white/[0.08] bg-white/85 dark:bg-[#2b2b2b] px-4 py-3 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-[13.5px] font-medium">Windows Notepad</div>
+                    <div className="text-[13.5px] font-medium">Stateboard</div>
                     <div className="text-[12px] text-black/60 dark:text-white/60">
                       Version 11.2504 · WinUI 3 Rich Text & Markdown
                     </div>
@@ -3309,7 +3309,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     type="button"
                     onClick={() => {
                       setPrefs(DEFAULT_PREFS);
-                      showAppToast("Notepad preferences restored", { appName: "Notepad" });
+                      showAppToast("Stateboard preferences restored", { appName: "Stateboard" });
                     }}
                     className="h-[30px] px-3 rounded-[5px] border border-black/15 dark:border-white/15 bg-[#f9f9f9] dark:bg-[#343434] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer"
                   >
@@ -3371,7 +3371,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                           >
                             <span className="flex items-center gap-2">
                               <FolderOpen className="w-3.5 h-3.5" />
-                              Open from File Explorer...
+                              Open from Flow Explorer...
                             </span>
                             <span className="text-[11px] opacity-55">Ctrl+O</span>
                           </button>
@@ -4084,7 +4084,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     if (navigate) {
                       navigate("/feedback");
                     } else {
-                      showAppToast("Notepad feedback noted", { appName: "Notepad" });
+                      showAppToast("Stateboard feedback noted", { appName: "Stateboard" });
                     }
                   }}
                   className="w-7 h-[28px] rounded-[4px] flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.07] cursor-pointer hidden sm:flex"
@@ -4095,8 +4095,8 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                 {/* Settings Gear */}
                 <button
                   type="button"
-                  title="Notepad Settings"
-                  aria-label="Notepad Settings"
+                  title="Stateboard Settings"
+                  aria-label="Stateboard Settings"
                   onClick={() => {
                     setOpenMenu(null);
                     setIsSettingsView(true);
@@ -4240,7 +4240,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     suppressContentEditableWarning
                     role="textbox"
                     aria-multiline="true"
-                    aria-label="Notepad rich text editor"
+                    aria-label="Stateboard rich text editor"
                     spellCheck={false}
                     onInput={() => syncFromRichDom(true, false)}
                     onClick={(e) => {
@@ -4285,7 +4285,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     >
                       <textarea
                         ref={textareaRef}
-                        aria-label="Notepad text editor"
+                        aria-label="Stateboard text editor"
                         value={activeTab?.content ?? ""}
                         onChange={(e) => {
                           updateTabContent(e.target.value, true);

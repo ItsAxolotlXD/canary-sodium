@@ -50,6 +50,7 @@ import {
   Fluent3DSearchIcon,
   Fluent3DSettingsIcon,
   Fluent3DSodverIcon,
+  Fluent3DStoreIcon,
   Fluent3DTaskManagerIcon,
   Fluent3DTextDetectorIcon,
   Fluent3DUpdatesIcon,
@@ -209,6 +210,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   }
   if (id === "app-sodver" || r.startsWith("/sodver")) {
     return <Fluent3DSodverIcon className={cls} />;
+  }
+  if (id === "app-store" || r.startsWith("/store")) {
+    return <Fluent3DStoreIcon className={cls} />;
   }
 
   return <Fluent3DSodverIcon className={cls} />;
@@ -1366,7 +1370,7 @@ export const DesktopIconsLayer: React.FC<DesktopIconsLayerProps> = ({
     } else if (isTextLike) {
       list.push({
         id: "desk-icon-notepad",
-        label: "Open with Notepad",
+        label: "Open with Stateboard",
         icon: <FileText className="w-4 h-4" />,
         onSelect: () => {
           void openDesktopItem(item);
@@ -1384,7 +1388,7 @@ export const DesktopIconsLayer: React.FC<DesktopIconsLayerProps> = ({
     } else if (item.explorerEntryId || item.targetDirId) {
       list.push({
         id: "desk-icon-explorer",
-        label: "Open in File Explorer",
+        label: "Open in Flow Explorer",
         icon: <FolderOpen className="w-4 h-4" />,
         onSelect: () => {
           const targetDir = item.targetDirId || "dir-desktop";

@@ -24,6 +24,7 @@ export function getAppGroup(route: string): string {
   if (b === "/html-writer" || b.startsWith("/html-writer/")) return "html-writer";
   if (b === "/pc-settings" || b.startsWith("/pc-settings/")) return "pc-settings";
   if (b === "/project-odion" || b.startsWith("/project-odion/")) return "project-odion";
+  if (b === "/store" || b.startsWith("/store/")) return "store";
   if (b === "/file-explorer" || b.startsWith("/file-explorer/")) return "file-explorer";
   if (b === "/files-new" || b.startsWith("/files-new/")) return "files-new";
   if (b === "/task-manager" || b.startsWith("/task-manager/")) return "task-manager";
@@ -47,6 +48,7 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "html-writer": "/html-writer",
   "pc-settings": "/pc-settings",
   "project-odion": "/project-odion",
+  store: "/store",
   "file-explorer": "/file-explorer",
   "files-new": "/files-new",
   "task-manager": "/task-manager",
@@ -69,6 +71,7 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "settings",
   "pc-settings",
   "project-odion",
+  "store",
   "sodver",
   "task-manager",
 ]);

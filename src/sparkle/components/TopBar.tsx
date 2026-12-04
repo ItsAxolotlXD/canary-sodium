@@ -691,19 +691,19 @@ export const TopBar: React.FC<TopBarProps> = ({
       },
       {
         id: "page-file-explorer",
-        title: "File Explorer",
+        title: "Flow Explorer",
         subtitle: "Switch page",
         keywords:
-          "file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
+          "flow explorer file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
         type: "page",
         onSelect: () => navigate("/file-explorer"),
       },
       {
         id: "page-files-new",
-        title: "Files (new)",
+        title: "Flow",
         subtitle: "Switch page",
         keywords:
-          "files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
+          "flow files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
         type: "page",
         onSelect: () => navigate("/files-new"),
       },
@@ -727,20 +727,29 @@ export const TopBar: React.FC<TopBarProps> = ({
       },
       {
         id: "page-notepad",
-        title: "Notepad",
+        title: "Stateboard",
         subtitle: "Switch page",
-        keywords: "notepad text editor markdown plain text ghi chu winui 3",
+        keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
         type: "page",
         onSelect: () => navigate("/notepad"),
       },
       {
         id: "page-text-detector",
-        title: "Text Detector",
+        title: "Screensight",
         subtitle: "Open tool",
         keywords:
-          "text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban",
+          "screensight text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban",
         type: "page",
         onSelect: () => navigate("/text-detector"),
+      },
+      {
+        id: "page-store",
+        title: "Sodium Store",
+        subtitle: "Switch page",
+        keywords:
+          "sodium store microsoft store install apps games essentials productivity entertainment",
+        type: "page",
+        onSelect: () => navigate("/store"),
       },
       {
         id: "page-html-writer",
@@ -2424,8 +2433,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                         if (currentRoute.startsWith("/craftmine")) return "Search Craftmine";
                         if (currentRoute.startsWith("/photopea")) return "Search Photopea";
                         if (currentRoute.startsWith("/file-explorer"))
-                          return "Search File Explorer";
-                        if (currentRoute.startsWith("/notepad")) return "Search Notepad";
+                          return "Search Flow Explorer";
+                        if (currentRoute.startsWith("/notepad")) return "Search Stateboard";
+                        if (currentRoute.startsWith("/store")) return "Search on store";
                         if (currentRoute.startsWith("/html-writer")) return "Search HTML Writer";
                         if (currentRoute.startsWith("/pc-settings")) return "Search PC Settings";
                         if (currentRoute.startsWith("/settings")) return "Search settings";

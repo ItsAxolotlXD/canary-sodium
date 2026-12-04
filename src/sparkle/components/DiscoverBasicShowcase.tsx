@@ -84,7 +84,7 @@ const REAL_SEARCH_MOCK_ITEMS: SearchMockItem[] = [
   },
   {
     id: "page-file-explorer",
-    title: "File Explorer",
+    title: "Flow Explorer",
     subtitle: "Open",
     isOpen: true,
     startAppId: "app-file-explorer",
@@ -144,7 +144,7 @@ const INITIAL_TASKVIEW_DESKTOPS: PreviewDesktop[] = [
     name: "Desktop 1",
     windows: [
       { id: "win-discover", route: "/", title: "Discover" },
-      { id: "win-explorer", route: "/file-explorer", title: "File Explorer", snapped: true },
+      { id: "win-explorer", route: "/file-explorer", title: "Flow Explorer", snapped: true },
       { id: "win-notes", route: "/notes", title: "Notes", snapped: true },
     ],
   },
@@ -733,7 +733,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {START_APP_ICONS["app-file-explorer"]?.("w-5 h-5")}
-                    <span className="text-[13px] font-semibold">File Explorer</span>
+                    <span className="text-[13px] font-semibold">Flow Explorer</span>
                   </div>
                   <span className="text-[11px] opacity-60">Single-window full screen</span>
                 </div>
@@ -758,7 +758,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                   <div className="h-7 px-2.5 border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between text-[11px] font-medium">
                     <span className="flex items-center gap-1.5">
                       {START_APP_ICONS["app-file-explorer"]?.("w-3.5 h-3.5")}
-                      File Explorer
+                      Flow Explorer
                     </span>
                     <span className="opacity-55">Snapped Left</span>
                   </div>

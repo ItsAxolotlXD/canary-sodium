@@ -42,6 +42,7 @@ import {
   type StartConceptTab,
 } from "./StartLayoutConceptPanel";
 import { Windows8StartScreen } from "./Windows8StartScreen";
+import { getWin8PersonalizeState } from "../services/win8PersonalizeStore";
 import { buildStartForYouSuggestions, type StartForYouItem } from "../utils/startForYouSuggestions";
 import {
   galleryDB,
@@ -276,13 +277,13 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
 
   const { startUnpinned, taskbarPins } = usePinState();
 
-  const pinnedApps: StartMenuAppItem[] = useMemo(
+  // All non-legacy apps shown on Windows 8 Start Screen (even if not yet installed via Sodium Store)
+  const startScreenApps: StartMenuAppItem[] = useMemo(
     () =>
       START_APPS.filter(
         (app) =>
           !app.legacyHidden &&
           (!app.devOnly || settings.developerMode) &&
-          !isAppUninstalled(app.id, uninstalledAppIds) &&
           !["app-channels", "app-favorites", "app-search"].includes(app.id),
       ).map((app) => {
         const label = settings.windowsMode
@@ -301,13 +302,23 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
             START_APP_ICONS[app.id] ?? ((cls = "w-8 h-8") => <FluentHomeIcon className={cls} />),
         };
       }),
-    [settings.developerMode, settings.windowsMode, uninstalledAppIds],
+    [settings.developerMode, settings.windowsMode],
+  );
+
+  const pinnedApps: StartMenuAppItem[] = useMemo(
+    () => startScreenApps.filter((app) => !isAppUninstalled(app.id, uninstalledAppIds)),
+    [startScreenApps, uninstalledAppIds],
   );
 
   // Apps shown in the "Pinned" grid (All apps and search still list everything)
   const startPinnedApps = useMemo(
     () => pinnedApps.filter((app) => !startUnpinned.includes(app.id)),
     [pinnedApps, startUnpinned],
+  );
+
+  const startScreenPinnedApps = useMemo(
+    () => startScreenApps.filter((app) => !startUnpinned.includes(app.id)),
+    [startScreenApps, startUnpinned],
   );
 
   const appById = useMemo(() => {
@@ -765,6 +776,27 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
     }
   };
 
+  const handleStartScreenLaunchRoute = (route: string, state?: Record<string, any>) => {
+    const personalize = getWin8PersonalizeState();
+    onLaunchRoute(route, {
+      ...(state || {}),
+      fromStartScreen: true,
+      metroFullscreen: personalize.appsOpenFullscreen,
+    });
+    onClose();
+  };
+
+  const handleStartScreenLaunchApp = (app: StartMenuAppItem) => {
+    if (app.externalUrl) {
+      window.open(app.externalUrl, "_blank", "noopener,noreferrer");
+      onClose();
+      return;
+    }
+    if (app.route) {
+      handleStartScreenLaunchRoute(app.route);
+    }
+  };
+
   if (typeof document === "undefined") return null;
 
   return (
@@ -784,12 +816,12 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                 displayAvatar={displayAvatar}
                 uiScaleMult={uiScaleMult}
                 reduceAllMotion={Boolean(settings.reduceAllMotion)}
-                startPinnedApps={startPinnedApps}
-                allApps={pinnedApps}
+                startPinnedApps={startScreenPinnedApps}
+                allApps={startScreenApps}
                 channels={channels}
                 onClose={onClose}
-                onLaunchApp={handleLaunchApp}
-                onLaunchRoute={onLaunchRoute}
+                onLaunchApp={handleStartScreenLaunchApp}
+                onLaunchRoute={handleStartScreenLaunchRoute}
                 onSelectChannel={onSelectChannel}
                 onLockScreen={onLockScreen}
                 onRestartSystem={onRestartSystem}

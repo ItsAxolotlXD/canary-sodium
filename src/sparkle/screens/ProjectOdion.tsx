@@ -14,6 +14,8 @@ import {
   Gauge,
   Keyboard,
   Laptop,
+  LayoutGrid,
+  Maximize2,
   Menu,
   Moon,
   MousePointer2,
@@ -82,6 +84,14 @@ import {
   resolveAccountProfile,
   saveOdionSettings,
 } from "../services/odionStorage";
+import {
+  WIN8_BG_COLORS,
+  WIN8_PATTERNS,
+  resetWin8TileLayoutStorage,
+  setAllTilesLiveMode,
+  updateWin8PersonalizeState,
+  useWin8PersonalizeState,
+} from "../services/win8PersonalizeStore";
 
 interface ProjectOdionProps {
   navigate: (path: string, state?: unknown) => void;
@@ -99,7 +109,7 @@ const BLUETOOTH_CATEGORY_ICONS: Record<
   mobile: Smartphone,
 };
 
-type UnderConstructionSection = "personalization" | "datetime" | "accessibility" | "about-sodium";
+type UnderConstructionSection = "datetime" | "accessibility" | "about-sodium";
 
 const UNDER_CONSTRUCTION_META: Record<
   UnderConstructionSection,
@@ -109,12 +119,6 @@ const UNDER_CONSTRUCTION_META: Record<
     Icon: React.ComponentType<{ className?: string }>;
   }
 > = {
-  personalization: {
-    title: "Personalization",
-    description:
-      "Wallpapers, theme accents, and lock screen customization for Project Odion are being prepared.",
-    Icon: FluentPersonalizationIcon,
-  },
   datetime: {
     title: "Date and time",
     description:
@@ -240,6 +244,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   // Apps tab filter state
   const [appsSearchQuery, setAppsSearchQuery] = useState("");
   const [appsFilter, setAppsFilter] = useState<"all" | "installed" | "uninstalled">("all");
+  const win8Personalize = useWin8PersonalizeState();
 
   // Accounts tab form drafts
   const resolvedProfile = useMemo(
@@ -406,7 +411,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   const installedWorkspaceQuickApps = useMemo(
     () =>
       [
-        { id: "app-notepad", label: "Notepad", route: "/notepad" },
+        { id: "app-notepad", label: "Stateboard", route: "/notepad" },
         { id: "app-html-writer", label: "HTML Writer", route: "/html-writer" },
         { id: "app-notes", label: "Notes", route: "/notes" },
         { id: "app-draws", label: "Ink Canvas", route: "/draws" },
@@ -1665,6 +1670,319 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     </div>
   );
 
+  const renderPersonalization = () => (
+    <div className="max-w-[820px] space-y-5">
+      <div>
+        <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+          Personalization
+        </h1>
+        <p style={{ color: palette.textMuted }} className="text-[13px] mt-1">
+          Customize your desktop wallpaper, theme mode, and Windows 8 Start Screen
+        </p>
+      </div>
+
+      {/* Block 1: Desktop Wallpaper & Color Mode */}
+      <section
+        data-odion-block="true"
+        style={borderlessBlockStyle}
+        className="rounded-[8px] p-5 space-y-4 border-0 outline-none"
+      >
+        <div>
+          <h2 className="text-[15.5px] font-semibold">Desktop theme & background</h2>
+          <p style={{ color: palette.textMuted }} className="text-[12px] mt-0.5">
+            Choose a desktop wallpaper and Light or Dark window appearance
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {WINDOWS_WALLPAPERS.map((theme) => {
+            const selected = currentWallpaperId === theme.id;
+            const previewSrc = theme.isSpotlight
+              ? spotlight.currentPhoto.thumbnailUrl || spotlight.currentPhoto.imageUrl
+              : theme.image;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => handleSelectWallpaper(theme)}
+                title={theme.label}
+                aria-label={`Desktop wallpaper ${theme.label}`}
+                className={`relative aspect-[16/10] rounded-[6px] overflow-hidden border-2 transition-all cursor-pointer group ${
+                  selected
+                    ? "border-[#0067b8] dark:border-[#4cc2ff] ring-2 ring-[#0067b8]/25 dark:ring-[#4cc2ff]/25"
+                    : "border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30"
+                }`}
+              >
+                <img
+                  src={previewSrc}
+                  alt={theme.label}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                {theme.isSpotlight && (
+                  <span className="absolute left-1.5 top-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/60 text-white text-[9.5px] font-semibold flex items-center gap-1 backdrop-blur-sm">
+                    <Sparkles className="w-2.5 h-2.5 text-white" />
+                    Spotlight
+                  </span>
+                )}
+                <div
+                  className={`absolute right-1.5 bottom-1.5 w-[38%] h-[42%] rounded-[3px] ${theme.taskbarBg} border border-black/15 dark:border-white/20 shadow-xs flex items-end p-1`}
+                >
+                  <span
+                    className="w-full h-[3px] rounded-full"
+                    style={{ backgroundColor: theme.accent }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="pt-3 flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5">
+            <Paintbrush className="w-4 h-4 text-black dark:text-white shrink-0" />
+            <div>
+              <div className="text-[13px] font-medium">Choose your mode</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Switch system apps and surfaces between Light and Dark
+              </div>
+            </div>
+          </div>
+          <WinUISelect
+            value={settings.theme}
+            onChange={(e) => {
+              const mode = e.target.value as "light" | "dark";
+              updateSetting("theme", mode);
+              showAppToast(`Switched color mode to ${mode === "light" ? "Light" : "Dark"}`, {
+                appName: "Project Odion",
+              });
+            }}
+            aria-label="Personalization color mode"
+            className="h-[30px] px-2.5 rounded-[5px] bg-white dark:bg-[#1f2329] border border-black/15 dark:border-white/15 text-[12.5px] font-medium outline-none cursor-pointer"
+          >
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </WinUISelect>
+        </div>
+      </section>
+
+      {/* Block 2: Start Screen Personalization */}
+      <section
+        data-odion-block="true"
+        data-odion-start-personalize="true"
+        style={borderlessBlockStyle}
+        className="rounded-[8px] overflow-hidden border-0 outline-none"
+      >
+        <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <FluentPersonalizationIcon className="w-4 h-4 text-black dark:text-white shrink-0" />
+            <div>
+              <h2 className="text-[15.5px] font-semibold">Start Screen</h2>
+              <p style={{ color: palette.textMuted }} className="text-[12px] mt-0.5">
+                Configure Start Screen background, Live Tiles, and Metro full-screen app behavior
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Toggle: Use desktop wallpaper as Start background */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-3.5 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <LayoutGrid className="w-4 h-4 mt-0.5 text-black dark:text-white shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium">
+                Use desktop wallpaper as Start background
+              </div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                Show your desktop background behind Start Screen tiles instead of solid color
+              </div>
+            </div>
+          </div>
+          <WinUIToggleSwitch
+            checked={win8Personalize.useDesktopWallpaper}
+            onToggle={() => {
+              const next = !win8Personalize.useDesktopWallpaper;
+              updateWin8PersonalizeState({ useDesktopWallpaper: next });
+              showAppToast(
+                next
+                  ? "Using desktop wallpaper on Start Screen"
+                  : "Using Start Screen color & pattern",
+                { appName: "Project Odion" },
+              );
+            }}
+            label="Use desktop wallpaper as Start background"
+          />
+        </div>
+
+        {/* Toggle: Apps open from Start Screen always appear full-screen */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-3.5 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Maximize2 className="w-4 h-4 mt-0.5 text-black dark:text-white shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium">
+                Apps open from Start Screen always appear full-screen
+              </div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                Launch apps without the taskbar or window buttons; drag down from the top edge to
+                exit
+              </div>
+            </div>
+          </div>
+          <WinUIToggleSwitch
+            checked={win8Personalize.appsOpenFullscreen}
+            onToggle={() => {
+              const next = !win8Personalize.appsOpenFullscreen;
+              updateWin8PersonalizeState({ appsOpenFullscreen: next });
+              showAppToast(
+                next
+                  ? "Start Screen apps will always open full-screen"
+                  : "Start Screen apps will open as windows",
+                { appName: "Project Odion" },
+              );
+            }}
+            label="Apps open from Start Screen always appear full-screen"
+          />
+        </div>
+
+        {/* Toggle: Show Live Tiles */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-3.5 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Sparkles className="w-4 h-4 mt-0.5 text-black dark:text-white shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium">Show Live Tiles on Start Screen</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                Display live Weather, Photos, News, and Store updates or switch all tiles to app
+                icons
+              </div>
+            </div>
+          </div>
+          <WinUIToggleSwitch
+            checked={win8Personalize.showLiveTiles}
+            onToggle={() => {
+              const next = !win8Personalize.showLiveTiles;
+              setAllTilesLiveMode(next);
+              showAppToast(next ? "Showing Live Tiles" : "Showing static App Icons", {
+                appName: "Project Odion",
+              });
+            }}
+            label="Show Live Tiles on Start Screen"
+          />
+        </div>
+
+        {/* Start Screen Background Color */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-4 space-y-2.5"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-medium">Start Screen background color</span>
+            {win8Personalize.useDesktopWallpaper && (
+              <span style={{ color: palette.textMuted }} className="text-[11px]">
+                Overridden while desktop wallpaper is active
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-6 sm:grid-cols-12 gap-2">
+            {WIN8_BG_COLORS.map((swatch) => {
+              const selected =
+                win8Personalize.backgroundColor.toLowerCase() === swatch.hex.toLowerCase();
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  onClick={() => updateWin8PersonalizeState({ backgroundColor: swatch.hex })}
+                  aria-label={`Start background color ${swatch.label}`}
+                  aria-pressed={selected}
+                  title={swatch.label}
+                  style={{ backgroundColor: swatch.hex }}
+                  className={`h-8 w-full rounded-[4px] flex items-center justify-center transition-transform cursor-pointer border-0 outline-none hover:scale-105 ${
+                    selected ? "ring-2 ring-[#0067b8] dark:ring-white ring-offset-1" : ""
+                  }`}
+                >
+                  {selected && <Check className="w-3.5 h-3.5 text-white drop-shadow" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Start Screen Background Pattern */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-4 space-y-2.5"
+        >
+          <div className="text-[13px] font-medium">Start Screen background pattern</div>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {WIN8_PATTERNS.map((pat) => {
+              const selected = win8Personalize.pattern === pat.id;
+              return (
+                <button
+                  key={pat.id}
+                  type="button"
+                  onClick={() => updateWin8PersonalizeState({ pattern: pat.id })}
+                  aria-pressed={selected}
+                  style={{
+                    backgroundColor: selected
+                      ? isDark
+                        ? "rgba(76, 194, 255, 0.22)"
+                        : "rgba(0, 103, 184, 0.14)"
+                      : palette.buttonBg,
+                    color: palette.text,
+                  }}
+                  className={`h-9 px-2.5 rounded-[5px] text-[12px] font-medium cursor-pointer transition-colors border-0 outline-none ${
+                    selected ? "ring-2 ring-[#0067b8] dark:ring-[#4cc2ff]" : "hover:opacity-85"
+                  }`}
+                >
+                  {pat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Reset Start Screen Layout */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div>
+            <div className="text-[13px] font-medium">Reset Start Screen layout</div>
+            <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+              Restore default Windows 8.1 tile groups, sizes, and positions
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              resetWin8TileLayoutStorage();
+              showAppToast("Start Screen tile layout reset", { appName: "Project Odion" });
+            }}
+            style={{
+              backgroundColor: palette.buttonBg,
+              border: "none",
+              color: palette.text,
+            }}
+            className="h-[32px] px-3.5 rounded-[6px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-black dark:text-white" />
+            <span>Reset tile layout</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+
   const renderUnderConstruction = (pageKey: UnderConstructionSection) => {
     const meta = UNDER_CONSTRUCTION_META[pageKey];
     const PageIcon = meta.Icon;
@@ -1736,13 +2054,12 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           {activePage === "home" && renderHome()}
           {activePage === "system" && renderSystem()}
           {activePage === "network" && renderNetwork()}
+          {activePage === "personalization" && renderPersonalization()}
           {activePage === "apps" && renderApps()}
           {activePage === "accounts" && renderAccounts()}
-          {activePage !== "home" &&
-            activePage !== "system" &&
-            activePage !== "network" &&
-            activePage !== "apps" &&
-            activePage !== "accounts" &&
+          {(activePage === "datetime" ||
+            activePage === "accessibility" ||
+            activePage === "about-sodium") &&
             renderUnderConstruction(activePage)}
         </motion.div>
       </AnimatePresence>

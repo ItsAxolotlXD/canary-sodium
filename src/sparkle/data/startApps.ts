@@ -79,17 +79,17 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   {
     id: "app-file-explorer",
-    label: "File Explorer",
+    label: "Flow Explorer",
     route: "/file-explorer",
     keywords:
-      "file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
+      "flow explorer file explorer files folders drives documents downloads pictures explorer tep tin thu muc",
   },
   {
     id: "app-files-new",
-    label: "Files (new)",
+    label: "Flow",
     route: "/files-new",
     keywords:
-      "files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
+      "flow files new onedrive modern explorer cloud sync local disk documents pictures tep tin moi",
   },
   {
     id: "app-task-manager",
@@ -107,9 +107,9 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   {
     id: "app-notepad",
-    label: "Notepad",
+    label: "Stateboard",
     route: "/notepad",
-    keywords: "notepad text editor markdown plain text ghi chu winui 3",
+    keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
   },
   {
     id: "app-html-writer",
@@ -119,10 +119,10 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   {
     id: "app-text-detector",
-    label: "Text Detector",
+    label: "Screensight",
     route: "/text-detector",
     keywords:
-      "text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban man hinh",
+      "screensight text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban man hinh",
   },
   {
     id: "app-channels",
@@ -158,6 +158,13 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/project-odion",
     keywords:
       "project odion settings winui 3 system network bluetooth personalization apps accounts date time accessibility about sodium",
+  },
+  {
+    id: "app-store",
+    label: "Sodium Store",
+    route: "/store",
+    keywords:
+      "sodium store microsoft store apps games essentials productivity entertainment install get app updates cua hang ung dung",
   },
   {
     id: "app-settings",
