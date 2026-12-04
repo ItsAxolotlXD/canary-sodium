@@ -41,6 +41,7 @@ import {
   StartForYouGrid,
   type StartConceptTab,
 } from "./StartLayoutConceptPanel";
+import { Windows8StartScreen } from "./Windows8StartScreen";
 import { buildStartForYouSuggestions, type StartForYouItem } from "../utils/startForYouSuggestions";
 import {
   galleryDB,
@@ -224,6 +225,7 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
   const galleryFoldersRef = useRef<GalleryFolder[]>([]);
   const wasOpenRef = useRef(false);
   const isStartConcept = Boolean(settings.startLayoutConcept);
+  const isStartScreen = Boolean(settings.startScreen);
   const [conceptTab, setConceptTabState] = useState<StartConceptTab>("pinned");
   const [lockedConceptHeight, setLockedConceptHeight] = useState<number | null>(null);
   const setConceptTab = (tab: StartConceptTab) => {
@@ -769,7 +771,33 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
     <>
       {createPortal(
         <AnimatePresence>
-          {isOpen && (
+          {isOpen && isStartScreen ? (
+            <div
+              key="windows-start-screen-wrapper"
+              style={{ zIndex: 9050 }}
+              className="fixed inset-0 pointer-events-auto"
+            >
+              <Windows8StartScreen
+                menuRef={menuRef}
+                powerMenuRef={powerMenuRef}
+                displayAccountName={displayAccountName}
+                displayAvatar={displayAvatar}
+                uiScaleMult={uiScaleMult}
+                reduceAllMotion={Boolean(settings.reduceAllMotion)}
+                startPinnedApps={startPinnedApps}
+                allApps={pinnedApps}
+                channels={channels}
+                onClose={onClose}
+                onLaunchApp={handleLaunchApp}
+                onLaunchRoute={onLaunchRoute}
+                onSelectChannel={onSelectChannel}
+                onLockScreen={onLockScreen}
+                onRestartSystem={onRestartSystem}
+                onRestartOobe={onRestartOobe}
+                onOpenDirectCommand={onOpenDirectCommand}
+              />
+            </div>
+          ) : isOpen ? (
             <motion.div
               key="windows-start-menu-wrapper"
               initial={
@@ -1941,7 +1969,7 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                 </AnimatePresence>
               </div>
             </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>,
         document.body,
       )}

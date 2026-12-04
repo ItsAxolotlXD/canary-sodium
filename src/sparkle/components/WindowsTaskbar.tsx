@@ -1755,6 +1755,15 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
         onSelect: () => onLaunchRoute("/project-odion"),
       },
       {
+        id: "flag-start-screen",
+        title: "StartScreen (Vive)",
+        subtitle: "Vive Feature",
+        keywords: "startscreen start screen windows 8 metro live tiles vive velocity",
+        type: "setting-toggle",
+        settingKey: "startScreen",
+        onSelect: () => onLaunchRoute("/project-odion"),
+      },
+      {
         id: "tool-direct-command",
         title: "Direct Command",
         subtitle: "Command Prompt UI",

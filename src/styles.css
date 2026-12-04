@@ -982,6 +982,8 @@ html.light-mode
       #sparkle-oobe-root *,
       #sparkle-oobe-debug-root,
       #sparkle-oobe-debug-root *,
+      #windows-start-menu[data-start-screen="true"],
+      #windows-start-menu[data-start-screen="true"] *,
       .fluent-btn-primary,
       .fluent-btn-primary *,
       #btn-discord-join,
@@ -1051,10 +1053,88 @@ html.light-mode
       #sparkle-oobe-root,
       #sparkle-oobe-root *,
       #sparkle-oobe-debug-root,
-      #sparkle-oobe-debug-root *
+      #sparkle-oobe-debug-root *,
+      #windows-start-menu[data-start-screen="true"],
+      #windows-start-menu[data-start-screen="true"] *
     )
   ) {
   color: #000000 !important;
+}
+
+/* Windows 8 Start Screen: keep all text and UI icons crisp white even in Light Mode */
+#windows-start-menu[data-start-screen="true"],
+html.light-mode #windows-start-menu[data-start-screen="true"],
+#windows-start-menu[data-start-screen="true"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    label,
+    li,
+    div,
+    span,
+    b,
+    strong,
+    time,
+    small,
+    button,
+    a,
+    input
+  ):not([data-win8-context-menu="true"]):not([data-win8-context-menu="true"] *),
+html.light-mode
+  #windows-start-menu[data-start-screen="true"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    label,
+    li,
+    div,
+    span,
+    b,
+    strong,
+    time,
+    small,
+    button,
+    a,
+    input
+  ):not([data-win8-context-menu="true"]):not([data-win8-context-menu="true"] *),
+#windows-start-menu[data-start-screen="true"]
+  [class*="text-"]:not([data-win8-context-menu="true"]):not([data-win8-context-menu="true"] *),
+html.light-mode
+  #windows-start-menu[data-start-screen="true"]
+  [class*="text-"]:not([data-win8-context-menu="true"]):not([data-win8-context-menu="true"] *) {
+  color: #ffffff !important;
+}
+
+#windows-start-menu[data-start-screen="true"] input::placeholder,
+html.light-mode #windows-start-menu[data-start-screen="true"] input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+#windows-start-menu[data-start-screen="true"]
+  svg:not(.fluent-3d-icon):not(.fluent-3d-icon *):not(.fluent-3d-app-icon):not(
+    .fluent-3d-app-icon *
+  ):not([data-win8-backdrop="true"]):not([data-win8-backdrop="true"] *):not(
+    [data-win8-context-menu="true"] *
+  ),
+html.light-mode
+  #windows-start-menu[data-start-screen="true"]
+  svg:not(.fluent-3d-icon):not(.fluent-3d-icon *):not(.fluent-3d-app-icon):not(
+    .fluent-3d-app-icon *
+  ):not([data-win8-backdrop="true"]):not([data-win8-backdrop="true"] *):not(
+    [data-win8-context-menu="true"] *
+  ) {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
 }
 
 /* Fix icon update, craftmine và hamburger menu đổi sang màu đen khi ở light mode */
@@ -12044,14 +12124,22 @@ html.mobile-mode #windows-direct-command-flyout {
 }
 
 /* ===== WinUIDropdownMenus (Vive Feature) ===== */
-html.winui-dropdown-menus .winui-flyout-surface:not([data-files-new-context-menu="true"]),
-html.winui-dropdown-menus .fluent-context-menu:not([data-files-new-context-menu="true"]),
 html.winui-dropdown-menus
-  [data-winui-dropdown-popup="true"]:not([data-files-new-context-menu="true"]),
+  .winui-flyout-surface:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
+html.winui-dropdown-menus
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
+html.winui-dropdown-menus
+  [data-winui-dropdown-popup="true"]:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.winui-dropdown-menus
   [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
     .native-keyboard-menu
-  ):not([data-files-new-context-menu="true"]),
+  ):not([data-files-new-context-menu="true"]):not([data-win8-context-menu="true"]),
 html.winui-dropdown-menus .vlc-dropdown-menu-container {
   background-color: rgba(44, 44, 44, 0.96) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -12064,23 +12152,38 @@ html.winui-dropdown-menus .vlc-dropdown-menu-container {
   color: #f3f3f3;
 }
 
-html.winui-dropdown-menus .winui-flyout-surface:not(.p-3):not([data-files-new-context-menu="true"]),
-html.winui-dropdown-menus .fluent-context-menu:not(.p-3):not([data-files-new-context-menu="true"]),
 html.winui-dropdown-menus
-  [data-winui-dropdown-popup="true"]:not(.p-3):not([data-files-new-context-menu="true"]),
+  .winui-flyout-surface:not(.p-3):not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
+html.winui-dropdown-menus
+  .fluent-context-menu:not(.p-3):not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
+html.winui-dropdown-menus
+  [data-winui-dropdown-popup="true"]:not(.p-3):not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.winui-dropdown-menus .vlc-dropdown-menu-container:not(.p-3) {
   padding: 4px !important;
 }
 
 html.light-mode.winui-dropdown-menus
-  .winui-flyout-surface:not([data-files-new-context-menu="true"]),
-html.light-mode.winui-dropdown-menus .fluent-context-menu:not([data-files-new-context-menu="true"]),
+  .winui-flyout-surface:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.light-mode.winui-dropdown-menus
-  [data-winui-dropdown-popup="true"]:not([data-files-new-context-menu="true"]),
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
+html.light-mode.winui-dropdown-menus
+  [data-winui-dropdown-popup="true"]:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.light-mode.winui-dropdown-menus
   [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
     .native-keyboard-menu
-  ):not([data-files-new-context-menu="true"]),
+  ):not([data-files-new-context-menu="true"]):not([data-win8-context-menu="true"]),
 html.light-mode.winui-dropdown-menus .vlc-dropdown-menu-container {
   background-color: rgba(252, 252, 252, 0.96) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
@@ -12259,16 +12362,22 @@ html.winui-dropdown-menus .winui-flyout-surface[data-state="closed"][data-side="
 }
 
 /* ===== RadiusCornerTest (Vive Feature) ===== */
-html.radius-corner-test .fluent-context-menu-wrapper:not([data-files-new-context-menu="true"]),
+html.radius-corner-test
+  .fluent-context-menu-wrapper:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.radius-corner-test [data-fe-context-menu="true"] {
   border-radius: 20px !important;
 }
 
-html.radius-corner-test .fluent-context-menu:not([data-files-new-context-menu="true"]),
+html.radius-corner-test
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.radius-corner-test
   [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
     .native-keyboard-menu
-  ):not([data-files-new-context-menu="true"]),
+  ):not([data-files-new-context-menu="true"]):not([data-win8-context-menu="true"]),
 html.radius-corner-test [data-fe-context-menu="true"] .winui-flyout-surface {
   border-radius: 20px !important;
   padding: 6px !important;
@@ -12281,11 +12390,14 @@ html.radius-corner-test [data-fe-context-menu="true"] .winui-flyout-surface {
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
-html.light-mode.radius-corner-test .fluent-context-menu:not([data-files-new-context-menu="true"]),
+html.light-mode.radius-corner-test
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  ),
 html.light-mode.radius-corner-test
   [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
     .native-keyboard-menu
-  ):not([data-files-new-context-menu="true"]),
+  ):not([data-files-new-context-menu="true"]):not([data-win8-context-menu="true"]),
 html.light-mode.radius-corner-test [data-fe-context-menu="true"] .winui-flyout-surface {
   background-color: rgba(252, 253, 255, 0.88) !important;
   border: 1px solid rgba(0, 0, 0, 0.09) !important;
@@ -12295,11 +12407,17 @@ html.light-mode.radius-corner-test [data-fe-context-menu="true"] .winui-flyout-s
 }
 
 html.radius-corner-test
-  .fluent-context-menu:not([data-files-new-context-menu="true"])
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  )
   [role="menuitem"],
-html.radius-corner-test [role="menu"]:not([data-files-new-context-menu="true"]) [role="menuitem"],
 html.radius-corner-test
-  .fluent-context-menu:not([data-files-new-context-menu="true"])
+  [role="menu"]:not([data-files-new-context-menu="true"]):not([data-win8-context-menu="true"])
+  [role="menuitem"],
+html.radius-corner-test
+  .fluent-context-menu:not([data-files-new-context-menu="true"]):not(
+    [data-win8-context-menu="true"]
+  )
   .winui-radix-menu-item,
 html.radius-corner-test [data-fe-context-menu="true"] button {
   border-radius: 11px !important;
@@ -12429,4 +12547,45 @@ html.light-mode [data-files-new-context-menu="true"][role="menu"] {
 
 html [data-files-new-context-menu="true"] [role="menuitem"] {
   border-radius: 0px !important;
+}
+
+/* Windows 8 Start Screen Context Menu: sharp corners, pure white opaque background, 1px black border, edge-to-edge gray hover */
+html [data-win8-context-menu="true"] {
+  border-radius: 0px !important;
+}
+
+html [data-win8-context-menu="true"][role="menu"] {
+  border-radius: 0px !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: #ffffff !important;
+  border: 1px solid #1a1a1a !important;
+  box-shadow: none !important;
+  padding: 6px 0 !important;
+  color: #111111 !important;
+}
+
+html [data-win8-context-menu="true"][role="menu"] :is(span, div, button, a, p) {
+  color: #111111 !important;
+}
+
+html [data-win8-context-menu="true"][role="menu"] svg {
+  color: #111111 !important;
+  stroke: currentColor !important;
+}
+
+html [data-win8-context-menu="true"] [role="menuitem"] {
+  border-radius: 0px !important;
+  color: #111111 !important;
+  transition: none !important;
+}
+
+html [data-win8-context-menu="true"] [role="menuitem"]:hover,
+html [data-win8-context-menu="true"] [role="menuitem"]:focus-visible {
+  background-color: #d4d4d4 !important;
+}
+
+html [data-win8-context-menu="true"] [role="menuitem"]:active {
+  background-color: #c2c2c2 !important;
 }

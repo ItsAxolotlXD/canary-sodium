@@ -925,6 +925,15 @@ export const TopBar: React.FC<TopBarProps> = ({
         onSelect: () => navigate("/settings"),
       },
       {
+        id: "flag-start-screen",
+        title: "StartScreen (Vive)",
+        subtitle: "Vive Feature",
+        keywords: "startscreen start screen windows 8 metro live tiles vive velocity",
+        type: "setting-toggle",
+        settingKey: "startScreen",
+        onSelect: () => navigate("/settings"),
+      },
+      {
         id: "tool-direct-command",
         title: "Direct Command",
         subtitle: "Command Prompt UI",

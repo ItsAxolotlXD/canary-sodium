@@ -1,5 +1,5 @@
 export const WINDOWS_LOADING_GIF =
-  "https://upload.wikimedia.org/wikipedia/commons/3/3f/Windows-loading-cargando.gif?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
+  "https://upload.wikimedia.org/wikipedia/commons/3/3f/Windows-loading-cargando.gif?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled&_=20240803084209";
 
 export const ANIMATED_BOOT_SCREEN_VIDEO_SRC =
   "/__l5e/assets-v1/c55f9274-8a78-40d6-b351-2da212cabe02/animated_splash_screen.mp4";

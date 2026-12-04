@@ -53,6 +53,7 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   updatedFluentIcons: "UpdatedFluentIcons",
   radiusCornerTest: "RadiusCornerTest",
   webViewWidgetsExperience: "WebViewWidgetsExperience",
+  startScreen: "StartScreen",
   developerMode: "Developer mode",
   animatedBootScreen: "Animated boot screen",
   triangleExperiment: "Loading experiment",
@@ -1066,6 +1067,73 @@ export const Settings: React.FC<SettingsProps> = ({
                           "webViewWidgetsExperience",
                           !draftSettings.webViewWidgetsExperience,
                         );
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1j. StartScreen (Vive Feature) */}
+                {matchesSearch([
+                  "StartScreen",
+                  "Start Screen",
+                  "Windows 8",
+                  "Metro",
+                  "Live Tiles",
+                  "tiles",
+                  "Start menu",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("startScreen"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-start-screen"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle("startScreen", !draftSettings.startScreen)
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="start-screen-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>StartScreen</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("startScreen")}
+                        </span>
+                      </div>
+                      <p
+                        id="start-screen-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Replaces the Start menu with a full-screen Windows 8 Metro Start screen
+                        featuring live tiles, quad tile clusters, and an A–Z Apps view.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-start-screen"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="start-screen-label"
+                      aria-describedby="start-screen-description"
+                      aria-checked={draftSettings.startScreen}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle("startScreen", !draftSettings.startScreen);
                       }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"
                     >

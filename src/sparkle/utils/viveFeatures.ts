@@ -84,6 +84,12 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Enables the refreshed translucent frosted-white Widgets Dashboard layout with top navigation tabs, weather radar map, Outlook Calendar, To Do, Phone Link, and Watchlist movers.",
   },
+  {
+    key: "startScreen",
+    name: "StartScreen",
+    description:
+      "Replaces the Start menu with a full-screen Windows 8 Metro Start screen featuring live tiles, quad clusters, and an A–Z Apps view.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -102,6 +108,7 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   updatedFluentIcons: "91426853",
   radiusCornerTest: "49281735",
   webViewWidgetsExperience: "58392041",
+  startScreen: "64829173",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {

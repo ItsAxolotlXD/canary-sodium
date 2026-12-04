@@ -27,6 +27,7 @@ interface WindowsContextMenuProps {
   items: WindowsContextMenuItem[];
   onClose: () => void;
   sharpSolid?: boolean;
+  win8Metro?: boolean;
 }
 
 const MENU_MARGIN = 8;
@@ -39,6 +40,7 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
   items,
   onClose,
   sharpSolid = false,
+  win8Metro = false,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const submenuRef = useRef<HTMLDivElement>(null);
@@ -203,21 +205,244 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
 
   if (typeof document === "undefined") return null;
 
+  const renderMainMenuBody = () => (
+    <div
+      role="menu"
+      aria-label={ariaLabel}
+      data-files-new-context-menu={sharpSolid ? "true" : undefined}
+      data-win8-context-menu={win8Metro ? "true" : undefined}
+      style={
+        win8Metro
+          ? {
+              backdropFilter: "none",
+              WebkitBackdropFilter: "none",
+              borderRadius: "0px",
+              backgroundColor: "#ffffff",
+            }
+          : sharpSolid
+            ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
+            : flyoutPanelStyle
+      }
+      className={
+        win8Metro
+          ? "min-w-[236px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
+          : sharpSolid
+            ? "w-[228px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
+            : `w-[228px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
+      }
+    >
+      <div className={win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"}>
+        {items.map((item) =>
+          item.divider ? (
+            <div
+              key={item.id}
+              className={
+                win8Metro
+                  ? "h-px bg-[#cccccc] my-1.5 mx-4"
+                  : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
+              }
+            />
+          ) : (
+            <button
+              key={item.id}
+              type="button"
+              role="menuitem"
+              data-winui-dropdown-item={!win8Metro && item.checked ? "true" : undefined}
+              data-selected={!win8Metro && item.checked ? "true" : undefined}
+              aria-haspopup={item.submenu ? "menu" : undefined}
+              aria-expanded={item.submenu ? activeSubmenu?.id === item.id : undefined}
+              onMouseEnter={(e) => {
+                if (item.submenu && item.submenu.length > 0) {
+                  openSubmenuForItem(item, e.currentTarget);
+                } else {
+                  scheduleSubmenuClose();
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" && item.submenu && item.submenu.length > 0) {
+                  e.preventDefault();
+                  openSubmenuForItem(item, e.currentTarget);
+                  setTimeout(() => {
+                    submenuRef.current
+                      ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
+                      ?.focus();
+                  }, 20);
+                }
+              }}
+              onClick={(e) => {
+                if (item.submenu && item.submenu.length > 0) {
+                  openSubmenuForItem(item, e.currentTarget);
+                  return;
+                }
+                onClose();
+                item.onSelect?.();
+              }}
+              className={
+                win8Metro
+                  ? `w-full h-[38px] px-4 rounded-none flex items-center gap-3 text-[13.5px] font-normal text-[#111111] text-left outline-none cursor-pointer bg-transparent border-none hover:bg-[#d4d4d4] focus-visible:bg-[#d4d4d4] active:bg-[#c2c2c2] ${
+                      activeSubmenu?.id === item.id ? "bg-[#d4d4d4]" : ""
+                    } ${item.danger ? "text-[#b91c1c]" : ""}`
+                  : `w-full h-[36px] px-3 ${
+                      sharpSolid ? "rounded-none" : "rounded-[6px]"
+                    } flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
+                      activeSubmenu?.id === item.id ? "bg-black/[0.05] dark:bg-white/[0.08]" : ""
+                    } ${item.danger ? "text-[#c42b1c] dark:text-[#ff99a4]" : ""}`
+              }
+            >
+              {item.icon && (
+                <span
+                  className={
+                    win8Metro
+                      ? `w-4 h-4 shrink-0 flex items-center justify-center ${
+                          item.danger ? "text-[#b91c1c]" : "text-[#111111]"
+                        }`
+                      : `w-4 h-4 shrink-0 flex items-center justify-center ${
+                          item.danger
+                            ? "text-[#c42b1c] dark:text-[#ff99a4]"
+                            : "text-black dark:text-neutral-300"
+                        }`
+                  }
+                >
+                  {item.icon}
+                </span>
+              )}
+              <span className="truncate flex-1">{item.label}</span>
+              {item.checked && (
+                <Check
+                  className={
+                    win8Metro
+                      ? "w-4 h-4 shrink-0 text-[#111111]"
+                      : "w-4 h-4 shrink-0 text-[#005fb8] dark:text-[#4cc2ff] winui-classic-check"
+                  }
+                />
+              )}
+              {item.submenu && item.submenu.length > 0 && (
+                <ChevronRight
+                  className={
+                    win8Metro
+                      ? "w-3.5 h-3.5 shrink-0 text-[#111111]"
+                      : "w-3.5 h-3.5 shrink-0 opacity-60"
+                  }
+                />
+              )}
+            </button>
+          ),
+        )}
+      </div>
+    </div>
+  );
+
+  const renderSubmenuBody = () => {
+    if (!activeSubmenu) return null;
+    return (
+      <div
+        role="menu"
+        aria-label={`${ariaLabel} submenu`}
+        data-files-new-context-menu={sharpSolid ? "true" : undefined}
+        data-win8-context-menu={win8Metro ? "true" : undefined}
+        style={
+          win8Metro
+            ? {
+                backdropFilter: "none",
+                WebkitBackdropFilter: "none",
+                borderRadius: "0px",
+                backgroundColor: "#ffffff",
+              }
+            : sharpSolid
+              ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
+              : flyoutPanelStyle
+        }
+        className={
+          win8Metro
+            ? "min-w-[208px] w-max max-w-[260px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
+            : sharpSolid
+              ? "min-w-[216px] w-max max-w-[260px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
+              : `min-w-[216px] w-max max-w-[260px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
+        }
+      >
+        <div className={win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"}>
+          {activeSubmenu.items.map((sub) =>
+            sub.divider ? (
+              <div
+                key={sub.id}
+                className={
+                  win8Metro
+                    ? "h-px bg-[#cccccc] my-1.5 mx-4"
+                    : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
+                }
+              />
+            ) : (
+              <button
+                key={sub.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onClose();
+                  sub.onSelect?.();
+                }}
+                className={
+                  win8Metro
+                    ? `w-full h-[36px] px-4 rounded-none flex items-center gap-2.5 text-[13px] font-normal text-[#111111] text-left outline-none cursor-pointer bg-transparent border-none hover:bg-[#d4d4d4] focus-visible:bg-[#d4d4d4] active:bg-[#c2c2c2] ${
+                        sub.danger ? "text-[#b91c1c]" : ""
+                      }`
+                    : `w-full h-[34px] px-3 ${
+                        sharpSolid ? "rounded-none" : "rounded-[6px]"
+                      } flex items-center gap-2.5 text-[12.5px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
+                        sub.danger ? "text-[#c42b1c] dark:text-[#ff99a4]" : ""
+                      }`
+                }
+              >
+                {sub.icon && (
+                  <span
+                    className={
+                      win8Metro
+                        ? `w-4 h-4 shrink-0 flex items-center justify-center ${
+                            sub.danger ? "text-[#b91c1c]" : "text-[#111111]"
+                          }`
+                        : `w-4 h-4 shrink-0 flex items-center justify-center ${
+                            sub.danger
+                              ? "text-[#c42b1c] dark:text-[#ff99a4]"
+                              : "text-black dark:text-neutral-300"
+                          }`
+                    }
+                  >
+                    {sub.icon}
+                  </span>
+                )}
+                <span className="truncate flex-1">{sub.label}</span>
+                {sub.checked && (
+                  <Check
+                    className={
+                      win8Metro
+                        ? "w-4 h-4 shrink-0 text-[#111111]"
+                        : "w-4 h-4 shrink-0 text-[#005fb8] dark:text-[#4cc2ff]"
+                    }
+                  />
+                )}
+              </button>
+            ),
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return createPortal(
     <>
       <div
         ref={menuRef}
         data-windows-context-menu="true"
         data-files-new-context-menu={sharpSolid ? "true" : undefined}
+        data-win8-context-menu={win8Metro ? "true" : undefined}
         style={{
           position: "fixed",
           left: position.left,
           top: position.top,
           zIndex: 2147483647,
           overflow: "clip",
-          ...(sharpSolid ? { borderRadius: "0px" } : {}),
+          ...(sharpSolid || win8Metro ? { borderRadius: "0px" } : {}),
         }}
-        className={`${sharpSolid ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
+        className={`${sharpSolid || win8Metro ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
         onContextMenu={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -225,100 +450,22 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <motion.div {...(opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}>
-          <div
-            role="menu"
-            aria-label={ariaLabel}
-            data-files-new-context-menu={sharpSolid ? "true" : undefined}
-            style={
-              sharpSolid
-                ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
-                : flyoutPanelStyle
-            }
-            className={
-              sharpSolid
-                ? "w-[228px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
-                : `w-[228px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
-            }
-          >
-            <div className="w-full flex flex-col space-y-0.5">
-              {items.map((item) =>
-                item.divider ? (
-                  <div key={item.id} className="h-px bg-black/10 dark:bg-white/10 my-1 mx-1" />
-                ) : (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="menuitem"
-                    data-winui-dropdown-item={item.checked ? "true" : undefined}
-                    data-selected={item.checked ? "true" : undefined}
-                    aria-haspopup={item.submenu ? "menu" : undefined}
-                    aria-expanded={item.submenu ? activeSubmenu?.id === item.id : undefined}
-                    onMouseEnter={(e) => {
-                      if (item.submenu && item.submenu.length > 0) {
-                        openSubmenuForItem(item, e.currentTarget);
-                      } else {
-                        scheduleSubmenuClose();
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowRight" && item.submenu && item.submenu.length > 0) {
-                        e.preventDefault();
-                        openSubmenuForItem(item, e.currentTarget);
-                        setTimeout(() => {
-                          submenuRef.current
-                            ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
-                            ?.focus();
-                        }, 20);
-                      }
-                    }}
-                    onClick={(e) => {
-                      if (item.submenu && item.submenu.length > 0) {
-                        openSubmenuForItem(item, e.currentTarget);
-                        return;
-                      }
-                      onClose();
-                      item.onSelect?.();
-                    }}
-                    className={`w-full h-[36px] px-3 ${
-                      sharpSolid ? "rounded-none" : "rounded-[6px]"
-                    } flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
-                      activeSubmenu?.id === item.id ? "bg-black/[0.05] dark:bg-white/[0.08]" : ""
-                    } ${item.danger ? "text-[#c42b1c] dark:text-[#ff99a4]" : ""}`}
-                  >
-                    {item.icon && (
-                      <span
-                        className={`w-4 h-4 shrink-0 flex items-center justify-center ${
-                          item.danger
-                            ? "text-[#c42b1c] dark:text-[#ff99a4]"
-                            : "text-black dark:text-neutral-300"
-                        }`}
-                      >
-                        {item.icon}
-                      </span>
-                    )}
-                    <span className="truncate flex-1">{item.label}</span>
-                    {item.checked && (
-                      <Check className="w-4 h-4 shrink-0 text-[#005fb8] dark:text-[#4cc2ff] winui-classic-check" />
-                    )}
-                    {item.submenu && item.submenu.length > 0 && (
-                      <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
-                    )}
-                  </button>
-                ),
-              )}
-            </div>
-          </div>
-        </motion.div>
+        {win8Metro ? (
+          renderMainMenuBody()
+        ) : (
+          <motion.div {...(opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}>
+            {renderMainMenuBody()}
+          </motion.div>
+        )}
       </div>
 
-      <AnimatePresence>
-        {activeSubmenu && (
+      {win8Metro ? (
+        activeSubmenu && (
           <div
             ref={submenuRef}
             key={`submenu-${activeSubmenu.id}`}
             data-windows-context-menu="true"
-            data-files-new-context-menu={sharpSolid ? "true" : undefined}
+            data-win8-context-menu="true"
             onMouseEnter={cancelSubmenuClose}
             onMouseLeave={scheduleSubmenuClose}
             onContextMenu={(e) => {
@@ -333,71 +480,48 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
               top: submenuPos.top,
               zIndex: 2147483647,
               overflow: "clip",
-              ...(sharpSolid ? { borderRadius: "0px" } : {}),
+              borderRadius: "0px",
             }}
-            className={`${sharpSolid ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
+            className="pointer-events-auto"
           >
-            <motion.div
-              {...(activeSubmenu.opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}
-            >
-              <div
-                role="menu"
-                aria-label={`${ariaLabel} submenu`}
-                data-files-new-context-menu={sharpSolid ? "true" : undefined}
-                style={
-                  sharpSolid
-                    ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
-                    : flyoutPanelStyle
-                }
-                className={
-                  sharpSolid
-                    ? "min-w-[216px] w-max max-w-[260px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
-                    : `min-w-[216px] w-max max-w-[260px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
-                }
-              >
-                <div className="w-full flex flex-col space-y-0.5">
-                  {activeSubmenu.items.map((sub) =>
-                    sub.divider ? (
-                      <div key={sub.id} className="h-px bg-black/10 dark:bg-white/10 my-1 mx-1" />
-                    ) : (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          onClose();
-                          sub.onSelect?.();
-                        }}
-                        className={`w-full h-[34px] px-3 ${
-                          sharpSolid ? "rounded-none" : "rounded-[6px]"
-                        } flex items-center gap-2.5 text-[12.5px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
-                          sub.danger ? "text-[#c42b1c] dark:text-[#ff99a4]" : ""
-                        }`}
-                      >
-                        {sub.icon && (
-                          <span
-                            className={`w-4 h-4 shrink-0 flex items-center justify-center ${
-                              sub.danger
-                                ? "text-[#c42b1c] dark:text-[#ff99a4]"
-                                : "text-black dark:text-neutral-300"
-                            }`}
-                          >
-                            {sub.icon}
-                          </span>
-                        )}
-                        <span className="truncate flex-1">{sub.label}</span>
-                        {sub.checked && (
-                          <Check className="w-4 h-4 shrink-0 text-[#005fb8] dark:text-[#4cc2ff]" />
-                        )}
-                      </button>
-                    ),
-                  )}
-                </div>
-              </div>
-            </motion.div>
+            {renderSubmenuBody()}
           </div>
-        )}
-      </AnimatePresence>
+        )
+      ) : (
+        <AnimatePresence>
+          {activeSubmenu && (
+            <div
+              ref={submenuRef}
+              key={`submenu-${activeSubmenu.id}`}
+              data-windows-context-menu="true"
+              data-files-new-context-menu={sharpSolid ? "true" : undefined}
+              onMouseEnter={cancelSubmenuClose}
+              onMouseLeave={scheduleSubmenuClose}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: "fixed",
+                left: submenuPos.left,
+                top: submenuPos.top,
+                zIndex: 2147483647,
+                overflow: "clip",
+                ...(sharpSolid ? { borderRadius: "0px" } : {}),
+              }}
+              className={`${sharpSolid ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
+            >
+              <motion.div
+                {...(activeSubmenu.opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}
+              >
+                {renderSubmenuBody()}
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      )}
     </>,
     document.body,
   );

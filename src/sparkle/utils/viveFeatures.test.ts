@@ -78,3 +78,15 @@ describe("WebViewWidgetsExperience Vive feature", () => {
     expect(DEFAULT_SETTINGS.webViewWidgetsExperience).toBe(true);
   });
 });
+
+describe("StartScreen Vive feature", () => {
+  it("is registered with an 8-digit ID", () => {
+    const id = getViveFeatureId("startScreen");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("StartScreen");
+  });
+
+  it("is disabled by default", () => {
+    expect(DEFAULT_SETTINGS.startScreen).toBe(false);
+  });
+});

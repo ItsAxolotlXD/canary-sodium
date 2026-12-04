@@ -79,6 +79,10 @@ export interface SystemSettings {
   radiusCornerTestVersion?: number;
   webViewWidgetsExperience: boolean;
   webViewWidgetsExperienceVersion?: number;
+  startScreen: boolean;
+  startScreenVersion?: number;
+  startScreenDesktop?: boolean;
+  startScreenMobile?: boolean;
   windowsWallpaper: string;
   wallpaperVersion?: number;
   spotlightInterval: SpotlightInterval;
@@ -171,6 +175,8 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   radiusCornerTestVersion: 1,
   webViewWidgetsExperience: true,
   webViewWidgetsExperienceVersion: 1,
+  startScreen: false,
+  startScreenVersion: 1,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 2,
   spotlightInterval: "1m",
@@ -417,6 +423,25 @@ export const getStoredSettings = (): SystemSettings => {
               : true
             : true,
         webViewWidgetsExperienceVersion: 1,
+        startScreen: (() => {
+          const isMobile = typeof parsed.mobileMode === "boolean" ? parsed.mobileMode : false;
+          if (isMobile) {
+            return typeof parsed.startScreenMobile === "boolean" ? parsed.startScreenMobile : true;
+          }
+          if (typeof parsed.startScreenDesktop === "boolean") {
+            return parsed.startScreenDesktop;
+          }
+          return parsed.startScreenVersion === 1 && typeof parsed.startScreen === "boolean"
+            ? parsed.startScreen
+            : false;
+        })(),
+        startScreenVersion: 1,
+        ...(typeof parsed.startScreenDesktop === "boolean"
+          ? { startScreenDesktop: parsed.startScreenDesktop }
+          : {}),
+        ...(typeof parsed.startScreenMobile === "boolean"
+          ? { startScreenMobile: parsed.startScreenMobile }
+          : {}),
         windowsWallpaper:
           parsed.wallpaperVersion === 2 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -543,6 +568,11 @@ export const applySystemSettings = (settings: SystemSettings) => {
   );
   document.body?.classList.toggle("webview-widgets-experience", isWebViewWidgetsExperience);
   document.documentElement.dataset.webViewWidgetsExperience = String(isWebViewWidgetsExperience);
+
+  const isStartScreen = Boolean(settings.startScreen);
+  document.documentElement.classList.toggle("start-screen", isStartScreen);
+  document.body?.classList.toggle("start-screen", isStartScreen);
+  document.documentElement.dataset.startScreen = String(isStartScreen);
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
   document.documentElement.style.setProperty(
@@ -792,6 +822,28 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
   if (key === "tabbedSparkle") {
     extraUpdates.openSettingsInNewTab = Boolean(value);
   }
+  if (key === "mobileMode") {
+    const nextMobile = Boolean(value);
+    if (nextMobile) {
+      extraUpdates.startScreenDesktop =
+        settingsStore.startScreenDesktop ??
+        (settingsStore.mobileMode ? false : settingsStore.startScreen);
+      extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
+    } else {
+      extraUpdates.startScreenMobile =
+        settingsStore.startScreenMobile ??
+        (settingsStore.mobileMode ? settingsStore.startScreen : true);
+      extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
+    }
+  }
+  if (key === "startScreen") {
+    const nextStartScreen = Boolean(value);
+    if (settingsStore.mobileMode) {
+      extraUpdates.startScreenMobile = nextStartScreen;
+    } else {
+      extraUpdates.startScreenDesktop = nextStartScreen;
+    }
+  }
   settingsStore = {
     ...settingsStore,
     [key]: value,
@@ -806,6 +858,7 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
+    startScreenVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };
@@ -834,6 +887,35 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
       newSettings.theme,
     );
   }
+  if (typeof newSettings.mobileMode === "boolean") {
+    const nextMobile = newSettings.mobileMode;
+    if (nextMobile) {
+      extraUpdates.startScreenDesktop =
+        settingsStore.startScreenDesktop ??
+        (settingsStore.mobileMode ? false : settingsStore.startScreen);
+      if (typeof newSettings.startScreen !== "boolean") {
+        extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
+      }
+    } else {
+      extraUpdates.startScreenMobile =
+        settingsStore.startScreenMobile ??
+        (settingsStore.mobileMode ? settingsStore.startScreen : true);
+      if (typeof newSettings.startScreen !== "boolean") {
+        extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
+      }
+    }
+  }
+  if (typeof newSettings.startScreen === "boolean") {
+    const effectiveMobile =
+      typeof newSettings.mobileMode === "boolean"
+        ? newSettings.mobileMode
+        : Boolean(settingsStore.mobileMode);
+    if (effectiveMobile) {
+      extraUpdates.startScreenMobile = newSettings.startScreen;
+    } else {
+      extraUpdates.startScreenDesktop = newSettings.startScreen;
+    }
+  }
   settingsStore = {
     ...settingsStore,
     ...newSettings,
@@ -848,6 +930,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
+    startScreenVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };

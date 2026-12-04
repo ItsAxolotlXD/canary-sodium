@@ -1,10 +1,10 @@
 import React from "react";
 
 export const SPINNING_RING_GIF_URL =
-  "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ew-d4Dd9KCAbDzszRo6i0Oxnwqq4QFgh6.gif";
+  "https://upload.wikimedia.org/wikipedia/commons/3/3f/Windows-loading-cargando.gif?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled&_=20240803084209";
 
-// The supplied GIF contains 114 frames with a 30ms delay per frame.
-export const SPINNING_RING_GIF_LOOP_DURATION_MS = 114 * 30;
+// The supplied GIF contains 115 frames totaling 4880ms per loop.
+export const SPINNING_RING_GIF_LOOP_DURATION_MS = 4880;
 
 interface SpinningRingProps {
   size?: number;
