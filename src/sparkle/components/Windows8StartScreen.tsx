@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowDown,
@@ -55,6 +56,16 @@ export interface Win8TileConfig {
 interface Win8PersonalizeState {
   backgroundColor: string;
   pattern: Win8PatternId;
+}
+
+interface LaunchTransitionState {
+  flipKey: string;
+  rect: { left: number; top: number; width: number; height: number };
+  bg: string;
+  label: string;
+  app: StartMenuAppItem | undefined;
+  isDesktop: boolean;
+  channel: Channel | undefined;
 }
 
 interface Windows8StartScreenProps {
@@ -431,6 +442,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const [isPowerMenuOpen, setIsPowerMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [launchingKey, setLaunchingKey] = useState<string | null>(null);
+  const [launchTransition, setLaunchTransition] = useState<LaunchTransitionState | null>(null);
   const [customizeMode, setCustomizeMode] = useState(false);
   const [charmsBarOpen, setCharmsBarOpen] = useState(false);
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
@@ -714,19 +726,78 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     );
   }, [searchQuery]);
 
-  const triggerFlipLaunch = (flipKey: string, action: () => void) => {
+  const getFallbackTileRect = () => {
+    const w = typeof window !== "undefined" ? window.innerWidth : 1280;
+    const h = typeof window !== "undefined" ? window.innerHeight : 720;
+    const width = Math.min(248, Math.max(120, w * 0.24));
+    const height = 120;
+    return {
+      left: (w - width) / 2,
+      top: (h - height) / 2,
+      width,
+      height,
+    };
+  };
+
+  const measureLaunchRect = (sourceEl?: HTMLElement | null, tileIdHint?: string) => {
+    let el = sourceEl ?? null;
+    if (!el && tileIdHint && menuRef.current) {
+      el = menuRef.current.querySelector<HTMLElement>(
+        `[data-win8-tile-id="${tileIdHint}"], [data-win8-search-id="${tileIdHint}"], [data-win8-allapp-id="${tileIdHint}"]`,
+      );
+    }
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+    }
+    return getFallbackTileRect();
+  };
+
+  const getTileLaunchLabel = (tileId: string, app?: StartMenuAppItem) => {
+    if (tileId === DESKTOP_TILE_ID) return "Desktop";
+    if (tileId === "app-home") return "Discover";
+    if (tileId === "app-project-odion") return "PC settings";
+    return app?.label ?? tileId.replace(/^app-/, "");
+  };
+
+  const triggerFlipLaunch = (
+    flipKey: string,
+    meta: {
+      bg: string;
+      label: string;
+      app?: StartMenuAppItem | undefined;
+      isDesktop?: boolean;
+      channel?: Channel | undefined;
+      sourceEl?: HTMLElement | null;
+      tileIdHint?: string;
+    },
+    action: () => void,
+  ) => {
     if (launchingKey) return;
     if (reduceAllMotion) {
       action();
       return;
     }
+    const rect = measureLaunchRect(meta.sourceEl, meta.tileIdHint);
     setLaunchingKey(flipKey);
+    setLaunchTransition({
+      flipKey,
+      rect,
+      bg: meta.bg,
+      label: meta.label,
+      app: meta.app,
+      isDesktop: Boolean(meta.isDesktop),
+      channel: meta.channel,
+    });
     if (launchTimerRef.current) window.clearTimeout(launchTimerRef.current);
     launchTimerRef.current = window.setTimeout(() => {
       launchTimerRef.current = null;
       setLaunchingKey(null);
+      setLaunchTransition(null);
       action();
-    }, 280);
+    }, 400);
   };
 
   const launchTile = (tileId: string) => {
@@ -740,12 +811,42 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     }
   };
 
-  const launchTileWithFlip = (tileId: string, flipKey = `tile:${tileId}`) => {
-    triggerFlipLaunch(flipKey, () => launchTile(tileId));
+  const launchTileWithFlip = (
+    tileId: string,
+    sourceEl?: HTMLElement | null,
+    flipKey = `tile:${tileId}`,
+  ) => {
+    const found = appById.get(tileId);
+    triggerFlipLaunch(
+      flipKey,
+      {
+        bg: METRO_TILE_COLORS[tileId] ?? "#0072c6",
+        label: getTileLaunchLabel(tileId, found),
+        app: found,
+        isDesktop: tileId === DESKTOP_TILE_ID,
+        sourceEl,
+        tileIdHint: tileId,
+      },
+      () => launchTile(tileId),
+    );
   };
 
-  const launchAppWithFlip = (app: StartMenuAppItem, flipKey: string) => {
-    triggerFlipLaunch(flipKey, () => onLaunchApp(app));
+  const launchAppWithFlip = (
+    app: StartMenuAppItem,
+    flipKey: string,
+    sourceEl?: HTMLElement | null,
+  ) => {
+    triggerFlipLaunch(
+      flipKey,
+      {
+        bg: METRO_TILE_COLORS[app.id] ?? "#0072c6",
+        label: app.label,
+        app,
+        sourceEl,
+        tileIdHint: app.id,
+      },
+      () => onLaunchApp(app),
+    );
   };
 
   const featuredNews = NEWS_DATA.slice(0, 3);
@@ -814,46 +915,19 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     const spanClass = getTileSpanClass(tile.size);
     const flipKey = `tile:${tile.id}`;
     const isLaunching = launchingKey === flipKey;
+    const ringClass = `${
+      isDragged ? "opacity-45 scale-95" : ""
+    } ${isDropTarget ? "ring-2 ring-white scale-[1.02]" : ""}`;
 
     const wrapWithMetroFlip = (frontNode: React.ReactNode) => (
       <div
         key={tile.id}
-        style={{ perspective: "900px" }}
-        className={`${spanClass} ${ringClass} relative ${isLaunching ? "z-30" : ""}`}
+        data-win8-tile-id={tile.id}
+        className={`${spanClass} ${ringClass} relative transition-opacity duration-75 ${
+          isLaunching ? "opacity-0" : ""
+        }`}
       >
-        <motion.div
-          animate={
-            isLaunching ? { rotateY: 180, scale: [1, 1.07, 1.01] } : { rotateY: 0, scale: 1 }
-          }
-          transition={
-            isLaunching ? { duration: 0.27, ease: [0.22, 1, 0.36, 1] } : { duration: 0.14 }
-          }
-          style={{ transformStyle: "preserve-3d" }}
-          className="relative w-full h-full"
-        >
-          {frontNode}
-          <div
-            aria-hidden="true"
-            style={{
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
-              backgroundColor: solidBg,
-            }}
-            className="absolute inset-0 w-full h-full border border-white flex flex-col items-center justify-center gap-1.5 overflow-hidden pointer-events-none"
-          >
-            {isDesktopTile ? (
-              <Monitor className="w-8 h-8 text-white" />
-            ) : (
-              renderStartMenuIcon(app, tile.size === "small" ? "small" : "medium")
-            )}
-            {tile.size !== "small" && (
-              <span className="text-[12px] font-normal text-white px-2 truncate max-w-full">
-                {label}
-              </span>
-            )}
-          </div>
-        </motion.div>
+        {frontNode}
       </div>
     );
 
@@ -957,10 +1031,6 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       },
     };
 
-    const ringClass = `${
-      isDragged ? "opacity-45 scale-95" : ""
-    } ${isDropTarget ? "ring-2 ring-white scale-[1.02]" : ""}`;
-
     // 1. Desktop Live Wallpaper Preview Tile
     if (isDesktopTile) {
       return wrapWithMetroFlip(
@@ -969,13 +1039,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           role="button"
           tabIndex={0}
           title="Desktop"
-          onClick={() => {
-            if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
             }
           }}
           style={{
@@ -1011,13 +1081,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           role="button"
           tabIndex={0}
           title={label}
-          onClick={() => {
-            if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
             }
           }}
           style={{
@@ -1058,13 +1128,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           role="button"
           tabIndex={0}
           title="Weather"
-          onClick={() => {
-            if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
             }
           }}
           style={{
@@ -1144,12 +1214,25 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 <button
                   key={article.id}
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
                     if (customizeMode) return;
-                    triggerFlipLaunch(flipKey, () => {
-                      onLaunchRoute(`/news/${article.slug}`);
-                      onClose();
-                    });
+                    const tileEl =
+                      e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ??
+                      e.currentTarget;
+                    triggerFlipLaunch(
+                      flipKey,
+                      {
+                        bg: solidBg,
+                        label,
+                        app,
+                        sourceEl: tileEl,
+                        tileIdHint: tile.id,
+                      },
+                      () => {
+                        onLaunchRoute(`/news/${article.slug}`);
+                        onClose();
+                      },
+                    );
                   }}
                   className="flex items-start gap-2.5 text-left hover:bg-white/10 p-1 transition-colors border-none bg-transparent cursor-pointer rounded-none"
                 >
@@ -1167,8 +1250,12 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => {
-              if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+            onClick={(e) => {
+              if (!customizeMode) {
+                const tileEl =
+                  e.currentTarget.closest<HTMLElement>("[data-win8-tile-id]") ?? e.currentTarget;
+                launchTileWithFlip(tile.id, tileEl, flipKey);
+              }
             }}
             className="flex items-center justify-between text-[12px] text-white bg-transparent border-none cursor-pointer px-1 pt-1"
           >
@@ -1185,21 +1272,41 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           {...commonTileProps}
           role="button"
           tabIndex={0}
-          onClick={() => {
+          onClick={(e) => {
             if (customizeMode) return;
-            triggerFlipLaunch(flipKey, () => {
-              onLaunchRoute(`/news/${heroArticle.slug}`);
-              onClose();
-            });
+            triggerFlipLaunch(
+              flipKey,
+              {
+                bg: solidBg,
+                label,
+                app,
+                sourceEl: e.currentTarget,
+                tileIdHint: tile.id,
+              },
+              () => {
+                onLaunchRoute(`/news/${heroArticle.slug}`);
+                onClose();
+              },
+            );
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               if (!customizeMode) {
-                triggerFlipLaunch(flipKey, () => {
-                  onLaunchRoute(`/news/${heroArticle.slug}`);
-                  onClose();
-                });
+                triggerFlipLaunch(
+                  flipKey,
+                  {
+                    bg: solidBg,
+                    label,
+                    app,
+                    sourceEl: e.currentTarget,
+                    tileIdHint: tile.id,
+                  },
+                  () => {
+                    onLaunchRoute(`/news/${heroArticle.slug}`);
+                    onClose();
+                  },
+                );
               }
             }
           }}
@@ -1233,13 +1340,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           {...commonTileProps}
           role="button"
           tabIndex={0}
-          onClick={() => {
-            if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+          onClick={(e) => {
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+              if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
             }
           }}
           style={{
@@ -1275,13 +1382,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         role="button"
         tabIndex={0}
         title={label}
-        onClick={() => {
-          if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+        onClick={(e) => {
+          if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            if (!customizeMode) launchTileWithFlip(tile.id, flipKey);
+            if (!customizeMode) launchTileWithFlip(tile.id, e.currentTarget, flipKey);
           }
         }}
         style={{
@@ -1359,7 +1466,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         id: "tile-open",
         label: contextTile.id === DESKTOP_TILE_ID ? "Show desktop" : "Open",
         icon: <ExternalLink className="w-4 h-4" />,
-        onSelect: () => launchTileWithFlip(contextTile.id, `tile:${contextTile.id}`),
+        onSelect: () => launchTileWithFlip(contextTile.id, null, `tile:${contextTile.id}`),
       },
       {
         id: "tile-resize",
@@ -1567,14 +1674,35 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   const firstApp = filteredSearchApps[0];
                   const firstChannel = matchedChannels[0];
                   if (q === "sodver" || q === "winver") {
-                    onLaunchRoute("/sodver");
-                    onClose();
+                    triggerFlipLaunch(
+                      "search:sodver",
+                      {
+                        bg: "#1e3a8a",
+                        label: "About Sodium",
+                        tileIdHint: "sodver",
+                      },
+                      () => {
+                        onLaunchRoute("/sodver");
+                        onClose();
+                      },
+                    );
                   } else if (firstApp) {
-                    onLaunchApp(firstApp);
+                    launchAppWithFlip(firstApp, `search:${firstApp.id}`);
                   } else if (firstChannel) {
-                    onSelectChannel(firstChannel);
-                    onLaunchRoute(`/live-tv?channel=${firstChannel.slug}`);
-                    onClose();
+                    triggerFlipLaunch(
+                      `channel:${firstChannel.id}`,
+                      {
+                        bg: "#d24726",
+                        label: firstChannel.name,
+                        channel: firstChannel,
+                        tileIdHint: `channel-${firstChannel.id}`,
+                      },
+                      () => {
+                        onSelectChannel(firstChannel);
+                        onLaunchRoute(`/live-tv?channel=${firstChannel.slug}`);
+                        onClose();
+                      },
+                    );
                   }
                 }}
                 className="flex items-center h-9 w-[190px] sm:w-[260px] bg-black/45 text-white px-2.5 border border-white/60 rounded-none"
@@ -1900,11 +2028,25 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 <div className="mb-5">
                   <button
                     type="button"
-                    onClick={() => {
-                      onLaunchRoute("/sodver");
-                      onClose();
-                    }}
-                    className="px-4 py-3 bg-[#1e3a8a] border border-white/25 hover:border-white flex items-center gap-3.5 rounded-none cursor-pointer transition-all text-white"
+                    data-win8-tile-id="sodver"
+                    onClick={(e) =>
+                      triggerFlipLaunch(
+                        "search:sodver",
+                        {
+                          bg: "#1e3a8a",
+                          label: "About Sodium",
+                          sourceEl: e.currentTarget,
+                          tileIdHint: "sodver",
+                        },
+                        () => {
+                          onLaunchRoute("/sodver");
+                          onClose();
+                        },
+                      )
+                    }
+                    className={`px-4 py-3 bg-[#1e3a8a] border border-white/25 hover:border-white flex items-center gap-3.5 rounded-none cursor-pointer transition-all text-white ${
+                      launchingKey === "search:sodver" ? "opacity-0" : ""
+                    }`}
                   >
                     <img
                       src="/assets/aistudio/image_3602759f.png"
@@ -1932,62 +2074,26 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                       const isLaunching = launchingKey === flipKey;
                       const solidBg = METRO_TILE_COLORS[app.id] ?? "#0072c6";
                       return (
-                        <div
+                        <button
                           key={app.id}
-                          style={{ perspective: "900px" }}
-                          className={`w-[128px] h-[128px] relative ${isLaunching ? "z-30" : ""}`}
+                          type="button"
+                          data-win8-search-id={app.id}
+                          onClick={(e) => launchAppWithFlip(app, flipKey, e.currentTarget)}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setTileContextMenu({ x: e.clientX, y: e.clientY, tileId: app.id });
+                          }}
+                          style={{ backgroundColor: solidBg }}
+                          className={`w-[128px] h-[128px] relative overflow-hidden rounded-none border border-white/15 hover:border-white p-2 flex flex-col items-center justify-center cursor-pointer text-white transition-opacity duration-75 ${
+                            isLaunching ? "opacity-0" : ""
+                          }`}
                         >
-                          <motion.div
-                            animate={
-                              isLaunching
-                                ? { rotateY: 180, scale: [1, 1.07, 1.01] }
-                                : { rotateY: 0, scale: 1 }
-                            }
-                            transition={
-                              isLaunching
-                                ? { duration: 0.27, ease: [0.22, 1, 0.36, 1] }
-                                : { duration: 0.14 }
-                            }
-                            style={{ transformStyle: "preserve-3d" }}
-                            className="relative w-full h-full"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => launchAppWithFlip(app, flipKey)}
-                              onContextMenu={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setTileContextMenu({ x: e.clientX, y: e.clientY, tileId: app.id });
-                              }}
-                              style={{
-                                backgroundColor: solidBg,
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                              }}
-                              className="w-full h-full relative overflow-hidden rounded-none border border-white/15 hover:border-white p-2 flex flex-col items-center justify-center cursor-pointer text-white"
-                            >
-                              {renderStartMenuIcon(app, "medium")}
-                              <span className="absolute left-2.5 bottom-1.5 right-2.5 text-[12px] text-white truncate text-left">
-                                {app.label}
-                              </span>
-                            </button>
-                            <div
-                              aria-hidden="true"
-                              style={{
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                                transform: "rotateY(180deg)",
-                                backgroundColor: solidBg,
-                              }}
-                              className="absolute inset-0 w-full h-full border border-white flex flex-col items-center justify-center gap-1.5 overflow-hidden pointer-events-none"
-                            >
-                              {renderStartMenuIcon(app, "medium")}
-                              <span className="text-[12px] text-white px-2 truncate max-w-full">
-                                {app.label}
-                              </span>
-                            </div>
-                          </motion.div>
-                        </div>
+                          {renderStartMenuIcon(app, "medium")}
+                          <span className="absolute left-2.5 bottom-1.5 right-2.5 text-[12px] text-white truncate text-left">
+                            {app.label}
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -2004,74 +2110,49 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                       const flipKey = `channel:${ch.id}`;
                       const isLaunching = launchingKey === flipKey;
                       return (
-                        <div
+                        <button
                           key={ch.id}
-                          style={{ perspective: "900px" }}
-                          className={`w-[180px] h-[96px] relative ${isLaunching ? "z-30" : ""}`}
+                          type="button"
+                          data-win8-tile-id={`channel-${ch.id}`}
+                          onClick={(e) =>
+                            triggerFlipLaunch(
+                              flipKey,
+                              {
+                                bg: "#d24726",
+                                label: ch.name,
+                                channel: ch,
+                                sourceEl: e.currentTarget,
+                                tileIdHint: `channel-${ch.id}`,
+                              },
+                              () => {
+                                onSelectChannel(ch);
+                                onLaunchRoute(`/live-tv?channel=${ch.slug}`);
+                                onClose();
+                              },
+                            )
+                          }
+                          className={`w-[180px] h-[96px] bg-[#d24726] border border-white/20 hover:border-white p-3 flex items-center gap-3 rounded-none cursor-pointer text-left text-white overflow-hidden transition-opacity duration-75 ${
+                            isLaunching ? "opacity-0" : ""
+                          }`}
                         >
-                          <motion.div
-                            animate={
-                              isLaunching
-                                ? { rotateY: 180, scale: [1, 1.07, 1.01] }
-                                : { rotateY: 0, scale: 1 }
-                            }
-                            transition={
-                              isLaunching
-                                ? { duration: 0.27, ease: [0.22, 1, 0.36, 1] }
-                                : { duration: 0.14 }
-                            }
-                            style={{ transformStyle: "preserve-3d" }}
-                            className="relative w-full h-full"
-                          >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                triggerFlipLaunch(flipKey, () => {
-                                  onSelectChannel(ch);
-                                  onLaunchRoute(`/live-tv?channel=${ch.slug}`);
-                                  onClose();
-                                })
-                              }
-                              style={{
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                              }}
-                              className="w-full h-full bg-[#d24726] border border-white/20 hover:border-white p-3 flex items-center gap-3 rounded-none cursor-pointer text-left text-white overflow-hidden"
-                            >
-                              {ch.logo ? (
-                                <img
-                                  src={ch.logo}
-                                  alt={ch.name}
-                                  className="w-9 h-9 object-contain bg-white/90 p-1 shrink-0"
-                                />
-                              ) : (
-                                <Tv className="w-8 h-8 text-white shrink-0" />
-                              )}
-                              <div className="min-w-0">
-                                <div className="text-[13px] font-medium text-white truncate">
-                                  {ch.name}
-                                </div>
-                                <div className="text-[11px] text-white/85 truncate">
-                                  {ch.category || "Live TV"}
-                                </div>
-                              </div>
-                            </button>
-                            <div
-                              aria-hidden="true"
-                              style={{
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                                transform: "rotateY(180deg)",
-                                backgroundColor: "#d24726",
-                              }}
-                              className="absolute inset-0 w-full h-full border border-white flex items-center justify-center px-3 pointer-events-none"
-                            >
-                              <span className="text-[13px] font-medium text-white truncate">
-                                {ch.name}
-                              </span>
+                          {ch.logo ? (
+                            <img
+                              src={ch.logo}
+                              alt={ch.name}
+                              className="w-9 h-9 object-contain bg-white/90 p-1 shrink-0"
+                            />
+                          ) : (
+                            <Tv className="w-8 h-8 text-white shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-medium text-white truncate">
+                              {ch.name}
                             </div>
-                          </motion.div>
-                        </div>
+                            <div className="text-[11px] text-white/85 truncate">
+                              {ch.category || "Live TV"}
+                            </div>
+                          </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -2103,7 +2184,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                           <button
                             key={app.id}
                             type="button"
-                            onClick={() => launchAppWithFlip(app, flipKey)}
+                            onClick={(e) => {
+                              const iconTileEl =
+                                e.currentTarget.querySelector<HTMLElement>(
+                                  "[data-win8-allapp-id]",
+                                ) ?? e.currentTarget;
+                              launchAppWithFlip(app, flipKey, iconTileEl);
+                            }}
                             onContextMenu={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -2111,19 +2198,14 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                             }}
                             className="w-full px-2 py-1.5 flex items-center gap-3 hover:bg-white/15 active:bg-white/20 transition-colors cursor-pointer text-left border-none rounded-none bg-transparent text-white"
                           >
-                            <div style={{ perspective: "600px" }} className="w-9 h-9 shrink-0">
-                              <motion.div
-                                animate={
-                                  isLaunching
-                                    ? { rotateY: 180, scale: 1.1 }
-                                    : { rotateY: 0, scale: 1 }
-                                }
-                                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                                style={{ backgroundColor: solidBg, transformStyle: "preserve-3d" }}
-                                className="w-full h-full flex items-center justify-center border border-white/25"
-                              >
-                                {renderStartMenuIcon(app, "small")}
-                              </motion.div>
+                            <div
+                              data-win8-allapp-id={app.id}
+                              style={{ backgroundColor: solidBg }}
+                              className={`w-9 h-9 shrink-0 flex items-center justify-center border border-white/25 transition-opacity duration-75 ${
+                                isLaunching ? "opacity-0" : ""
+                              }`}
+                            >
+                              {renderStartMenuIcon(app, "small")}
                             </div>
                             <span className="text-[14px] font-normal text-white truncate">
                               {app.label}
@@ -2419,6 +2501,107 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           items={bgContextItems}
         />
       )}
+
+      {typeof document !== "undefined" &&
+        launchTransition &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            style={{ perspective: "1400px" }}
+            className="fixed inset-0 z-[99999] pointer-events-none overflow-hidden"
+          >
+            <motion.div
+              key={launchTransition.flipKey}
+              initial={{
+                left: launchTransition.rect.left,
+                top: launchTransition.rect.top,
+                width: launchTransition.rect.width,
+                height: launchTransition.rect.height,
+                rotateY: 0,
+              }}
+              animate={{
+                left: 0,
+                top: 0,
+                width: "100vw",
+                height: "100vh",
+                rotateY: 180,
+              }}
+              transition={{
+                duration: 0.4,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{
+                position: "fixed",
+                transformStyle: "preserve-3d",
+              }}
+            >
+              {/* Front Face (Tile face as it lifts off Start Screen) */}
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  backgroundColor: launchTransition.bg,
+                }}
+                className="absolute inset-0 border border-white flex flex-col items-center justify-center overflow-hidden"
+              >
+                {launchTransition.isDesktop ? (
+                  <Monitor className="w-10 h-10 text-white" />
+                ) : launchTransition.channel ? (
+                  launchTransition.channel.logo ? (
+                    <img
+                      src={launchTransition.channel.logo}
+                      alt={launchTransition.channel.name}
+                      className="w-12 h-12 object-contain bg-white/95 p-1.5"
+                    />
+                  ) : (
+                    <Tv className="w-10 h-10 text-white" />
+                  )
+                ) : launchTransition.app ? (
+                  renderStartMenuIcon(launchTransition.app, "medium")
+                ) : (
+                  <Monitor className="w-10 h-10 text-white" />
+                )}
+              </div>
+
+              {/* Back Face (Full-viewport Windows 8 Metro App Splash Screen) */}
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                  backgroundColor: launchTransition.bg,
+                }}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-5 overflow-hidden"
+              >
+                <div className="flex items-center justify-center">
+                  {launchTransition.isDesktop ? (
+                    <Monitor className="w-24 h-24 text-white" strokeWidth={1.4} />
+                  ) : launchTransition.channel ? (
+                    launchTransition.channel.logo ? (
+                      <img
+                        src={launchTransition.channel.logo}
+                        alt={launchTransition.channel.name}
+                        className="w-24 h-24 object-contain bg-white/95 p-2.5"
+                      />
+                    ) : (
+                      <Tv className="w-24 h-24 text-white" strokeWidth={1.4} />
+                    )
+                  ) : launchTransition.app ? (
+                    <div className="w-24 h-24 flex items-center justify-center [&_img]:!w-full [&_img]:!h-full [&_svg]:!w-full [&_svg]:!h-full [&_.fluent-3d-icon]:!w-full [&_.fluent-3d-icon]:!h-full">
+                      {launchTransition.app.renderIcon("w-24 h-24")}
+                    </div>
+                  ) : (
+                    <Monitor className="w-24 h-24 text-white" strokeWidth={1.4} />
+                  )}
+                </div>
+                <div className="text-[28px] sm:text-[34px] font-light tracking-[-0.01em] text-white px-6 text-center truncate max-w-[90vw]">
+                  {launchTransition.label}
+                </div>
+              </div>
+            </motion.div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 };

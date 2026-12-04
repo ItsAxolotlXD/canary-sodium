@@ -54,6 +54,7 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   radiusCornerTest: "RadiusCornerTest",
   webViewWidgetsExperience: "WebViewWidgetsExperience",
   startScreen: "StartScreen",
+  metroDialog: "MetroDialog",
   developerMode: "Developer mode",
   animatedBootScreen: "Animated boot screen",
   triangleExperiment: "Loading experiment",
@@ -278,6 +279,12 @@ export const Settings: React.FC<SettingsProps> = ({
     "boot screen",
     "khởi động",
     "video khởi động",
+    "MetroDialog",
+    "metro dialog",
+    "modal",
+    "dialog",
+    "windows 8",
+    getViveFeatureId("metroDialog"),
   ]);
   const matchesInterface = matchesSearch([
     "Appearance",
@@ -1134,6 +1141,73 @@ export const Settings: React.FC<SettingsProps> = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         triggerVelocityFeatureToggle("startScreen", !draftSettings.startScreen);
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1k. MetroDialog (Vive Feature) */}
+                {matchesSearch([
+                  "MetroDialog",
+                  "Metro Dialog",
+                  "Windows 8",
+                  "Metro",
+                  "modal",
+                  "dialog",
+                  "popup",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("metroDialog"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-metro-dialog"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle("metroDialog", !draftSettings.metroDialog)
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="metro-dialog-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>MetroDialog</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("metroDialog")}
+                        </span>
+                      </div>
+                      <p
+                        id="metro-dialog-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Updates all modal dialogs across Sodium OS to the Windows 8 Metro full-width
+                        purple horizontal band design.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-metro-dialog"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="metro-dialog-label"
+                      aria-describedby="metro-dialog-description"
+                      aria-checked={draftSettings.metroDialog}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle("metroDialog", !draftSettings.metroDialog);
                       }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"
                     >

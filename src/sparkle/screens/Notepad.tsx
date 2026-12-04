@@ -2805,6 +2805,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                   } fixed inset-0 z-[9998] flex items-center justify-center p-4`}
                 >
                   <motion.div
+                    data-metro-dialog-backdrop="true"
                     variants={modalBackdropVariants as unknown as Variants}
                     initial="initial"
                     animate="animate"
@@ -2819,6 +2820,7 @@ export const Notepad: React.FC<NotepadProps> = ({ navigate }) => {
                     exit="exit"
                     role="dialog"
                     aria-modal="true"
+                    data-metro-dialog="true"
                     aria-label={
                       explorerDialogMode === "save" ? "Save as" : "Open from File Explorer"
                     }

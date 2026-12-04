@@ -1788,10 +1788,12 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
             {newItemDialog && (
               <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4">
                 <div
+                  data-metro-dialog-backdrop="true"
                   onClick={() => setNewItemDialog(null)}
                   className="fixed inset-0 bg-black/45 backdrop-blur-xs"
                 />
                 <form
+                  data-metro-dialog="true"
                   onSubmit={handleCreateCustomItem}
                   className="relative w-full max-w-sm rounded-[10px] p-5 bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]"
                 >
@@ -1805,17 +1807,17 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     onChange={(e) => setNewItemDialog({ ...newItemDialog, name: e.target.value })}
                     className="mt-3 w-full h-9 px-3 rounded-[6px] bg-black/[0.04] dark:bg-black/25 border border-black/15 dark:border-white/15 outline-none focus:border-[#0078d4] text-[13px]"
                   />
-                  <div className="mt-4 flex justify-end gap-2">
+                  <div className="fluent-modal-footer mt-4 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setNewItemDialog(null)}
-                      className="h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
+                      className="fluent-btn-secondary h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
+                      className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
                     >
                       Create
                     </button>
@@ -1834,10 +1836,12 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
             {renameTarget && (
               <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4">
                 <div
+                  data-metro-dialog-backdrop="true"
                   onClick={() => setRenameTarget(null)}
                   className="fixed inset-0 bg-black/45 backdrop-blur-xs"
                 />
                 <form
+                  data-metro-dialog="true"
                   onSubmit={handleRenameSubmit}
                   className="relative w-full max-w-sm rounded-[10px] p-5 bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]"
                 >
@@ -1849,17 +1853,17 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     onChange={(e) => setRenameTarget({ ...renameTarget, draft: e.target.value })}
                     className="mt-3 w-full h-9 px-3 rounded-[6px] bg-black/[0.04] dark:bg-black/25 border border-black/15 dark:border-white/15 outline-none focus:border-[#0078d4] text-[13px]"
                   />
-                  <div className="mt-4 flex justify-end gap-2">
+                  <div className="fluent-modal-footer mt-4 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setRenameTarget(null)}
-                      className="h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
+                      className="fluent-btn-secondary h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
+                      className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
                     >
                       Save
                     </button>
@@ -1878,10 +1882,14 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
             {previewEntry && (
               <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4">
                 <div
+                  data-metro-dialog-backdrop="true"
                   onClick={() => setPreviewEntry(null)}
                   className="fixed inset-0 bg-black/50 backdrop-blur-xs"
                 />
-                <div className="relative w-full max-w-lg rounded-[10px] overflow-hidden bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]">
+                <div
+                  data-metro-dialog="true"
+                  className="relative w-full max-w-lg rounded-[10px] overflow-hidden bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]"
+                >
                   <div className="px-4 py-3 flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08]">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <EntryIcon kind={previewEntry.kind} />
@@ -1891,6 +1899,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     </div>
                     <button
                       type="button"
+                      data-metro-close="true"
                       onClick={() => setPreviewEntry(null)}
                       aria-label="Close preview"
                       className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer border-none bg-transparent"
@@ -1916,7 +1925,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                       <span>{previewEntry.sizeLabel || ""}</span>
                     </div>
                   </div>
-                  <div className="px-4 py-2.5 bg-black/[0.03] dark:bg-black/20 border-t border-black/[0.08] dark:border-white/[0.08] flex justify-end gap-2">
+                  <div className="fluent-modal-footer px-4 py-2.5 bg-black/[0.03] dark:bg-black/20 border-t border-black/[0.08] dark:border-white/[0.08] flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -1929,7 +1938,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="h-8 px-3 rounded-[6px] inline-flex items-center gap-1.5 border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
+                      className="fluent-btn-secondary h-8 px-3 rounded-[6px] inline-flex items-center gap-1.5 border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
@@ -1937,7 +1946,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     <button
                       type="button"
                       onClick={() => setPreviewEntry(null)}
-                      className="h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
+                      className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
                     >
                       Close
                     </button>
@@ -1956,10 +1965,14 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
             {isSettingsOpen && (
               <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4">
                 <div
+                  data-metro-dialog-backdrop="true"
                   onClick={() => setIsSettingsOpen(false)}
                   className="fixed inset-0 bg-black/45 backdrop-blur-xs"
                 />
-                <div className="relative w-full max-w-md rounded-[10px] overflow-hidden bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]">
+                <div
+                  data-metro-dialog="true"
+                  className="relative w-full max-w-md rounded-[10px] overflow-hidden bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]"
+                >
                   <div className="px-5 py-3.5 flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08]">
                     <div className="flex items-center gap-2">
                       <SettingsIcon className="w-4 h-4 text-[#0078d4] dark:text-[#4cc2ff]" />
@@ -1967,6 +1980,7 @@ export const FilesNew: React.FC<FilesNewProps> = ({ routeState }) => {
                     </div>
                     <button
                       type="button"
+                      data-metro-close="true"
                       onClick={() => setIsSettingsOpen(false)}
                       aria-label="Close settings"
                       className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer border-none bg-transparent"

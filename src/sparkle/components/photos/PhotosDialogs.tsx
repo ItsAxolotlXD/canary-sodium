@@ -118,6 +118,7 @@ export const PhotosPromptDialog: React.FC<PhotosPromptDialogProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          data-metro-dialog-backdrop="true"
           variants={modalBackdropVariants}
           initial="initial"
           animate="animate"
@@ -126,6 +127,7 @@ export const PhotosPromptDialog: React.FC<PhotosPromptDialogProps> = ({
           className="fixed inset-0 z-[10060] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <motion.div
+            data-metro-dialog="true"
             variants={modalDialogVariants}
             initial="initial"
             animate="animate"
@@ -145,6 +147,7 @@ export const PhotosPromptDialog: React.FC<PhotosPromptDialogProps> = ({
                 </div>
                 <button
                   type="button"
+                  data-metro-close="true"
                   onClick={onCancel}
                   className="p-1.5 rounded-[5px] hover:bg-black/5 dark:hover:bg-white/10 text-neutral-500 dark:text-neutral-300 cursor-pointer"
                   aria-label="Close"
@@ -162,18 +165,18 @@ export const PhotosPromptDialog: React.FC<PhotosPromptDialogProps> = ({
                 className="w-full h-9 px-3 rounded-[6px] text-[13px] bg-black/[0.04] dark:bg-black/30 border border-black/15 dark:border-white/15 border-b-2 focus:border-b-[#0067b8] dark:focus:border-b-[#4cc2ff] outline-none"
               />
 
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <div className="fluent-modal-footer flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="h-8 px-4 rounded-[5px] text-[12.5px] font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.13] transition-colors cursor-pointer"
+                  className="fluent-btn-secondary h-8 px-4 rounded-[5px] text-[12.5px] font-medium bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.13] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!value.trim()}
-                  className="h-8 px-4 rounded-[5px] text-[12.5px] font-semibold bg-[#0067b8] hover:bg-[#005aa0] dark:bg-[#4cc2ff] dark:hover:bg-[#38b6f7] text-white dark:text-[#0b1724] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="fluent-btn-primary h-8 px-4 rounded-[5px] text-[12.5px] font-semibold bg-[#0067b8] hover:bg-[#005aa0] dark:bg-[#4cc2ff] dark:hover:bg-[#38b6f7] text-white dark:text-[#0b1724] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   {confirmLabel}
                 </button>
@@ -238,6 +241,7 @@ export const PhotosMoveFolderDialog: React.FC<MoveFolderDialogProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          data-metro-dialog-backdrop="true"
           variants={modalBackdropVariants}
           initial="initial"
           animate="animate"
@@ -246,6 +250,7 @@ export const PhotosMoveFolderDialog: React.FC<MoveFolderDialogProps> = ({
           className="fixed inset-0 z-[10060] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <motion.div
+            data-metro-dialog="true"
             variants={modalDialogVariants}
             initial="initial"
             animate="animate"
@@ -262,6 +267,7 @@ export const PhotosMoveFolderDialog: React.FC<MoveFolderDialogProps> = ({
               </div>
               <button
                 type="button"
+                data-metro-close="true"
                 onClick={onClose}
                 className="p-1.5 rounded-[5px] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                 aria-label="Close"
@@ -310,7 +316,7 @@ export const PhotosMoveFolderDialog: React.FC<MoveFolderDialogProps> = ({
                 type="button"
                 disabled={!newName.trim() || creating}
                 onClick={() => void handleCreate()}
-                className="h-8 px-3 rounded-[5px] text-[12px] font-medium bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#0b1724] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                className="fluent-btn-primary h-8 px-3 rounded-[5px] text-[12px] font-medium bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#0b1724] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
               >
                 <FolderPlus className="w-3.5 h-3.5" />
                 <span>Create & Move</span>
@@ -355,6 +361,7 @@ export const PhotosAddAlbumDialog: React.FC<AddAlbumDialogProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          data-metro-dialog-backdrop="true"
           variants={modalBackdropVariants}
           initial="initial"
           animate="animate"
@@ -363,6 +370,7 @@ export const PhotosAddAlbumDialog: React.FC<AddAlbumDialogProps> = ({
           className="fixed inset-0 z-[10060] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <motion.div
+            data-metro-dialog="true"
             variants={modalDialogVariants}
             initial="initial"
             animate="animate"
@@ -379,6 +387,7 @@ export const PhotosAddAlbumDialog: React.FC<AddAlbumDialogProps> = ({
               </div>
               <button
                 type="button"
+                data-metro-close="true"
                 onClick={onClose}
                 className="p-1.5 rounded-[5px] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                 aria-label="Close"
@@ -429,7 +438,7 @@ export const PhotosAddAlbumDialog: React.FC<AddAlbumDialogProps> = ({
                   type="button"
                   disabled={!newName.trim()}
                   onClick={() => void handleCreate()}
-                  className="h-8 px-3 rounded-[5px] text-[12px] font-medium bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#0b1724] disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+                  className="fluent-btn-primary h-8 px-3 rounded-[5px] text-[12px] font-medium bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#0b1724] disabled:opacity-40 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -487,6 +496,7 @@ export const PhotosSettingsDialog: React.FC<PhotosSettingsDialogProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          data-metro-dialog-backdrop="true"
           variants={modalBackdropVariants}
           initial="initial"
           animate="animate"
@@ -495,6 +505,7 @@ export const PhotosSettingsDialog: React.FC<PhotosSettingsDialogProps> = ({
           className="fixed inset-0 z-[10060] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <motion.div
+            data-metro-dialog="true"
             variants={modalDialogVariants}
             initial="initial"
             animate="animate"
@@ -511,6 +522,7 @@ export const PhotosSettingsDialog: React.FC<PhotosSettingsDialogProps> = ({
               </div>
               <button
                 type="button"
+                data-metro-close="true"
                 onClick={onClose}
                 className="p-1.5 rounded-[6px] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                 aria-label="Close settings"
@@ -709,11 +721,11 @@ export const PhotosSettingsDialog: React.FC<PhotosSettingsDialogProps> = ({
               </div>
             </div>
 
-            <div className="px-6 py-3 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-end">
+            <div className="fluent-modal-footer px-6 py-3 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-end">
               <button
                 type="button"
                 onClick={onClose}
-                className="h-8 px-5 rounded-[6px] text-[12.5px] font-medium bg-black/[0.06] hover:bg-black/[0.1] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] flex items-center gap-1.5 cursor-pointer"
+                className="fluent-btn-secondary h-8 px-5 rounded-[6px] text-[12.5px] font-medium bg-black/[0.06] hover:bg-black/[0.1] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] flex items-center gap-1.5 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Done</span>

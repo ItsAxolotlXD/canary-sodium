@@ -2470,8 +2470,12 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
       {/* Add World City Modal */}
       <AnimatePresence>
         {isAddCityOpen && (
-          <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+          <div
+            data-metro-dialog-backdrop="true"
+            className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
+          >
             <motion.div
+              data-metro-dialog="true"
               initial={settings.reduceAllMotion ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={settings.reduceAllMotion ? undefined : { opacity: 0, scale: 0.96 }}
@@ -2485,6 +2489,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                 <h2 className="text-[15.5px] font-semibold">Add a new location</h2>
                 <button
                   type="button"
+                  data-metro-close="true"
                   onClick={() => setIsAddCityOpen(false)}
                   aria-label="Close"
                   className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 border-none bg-transparent cursor-pointer"
@@ -2551,8 +2556,12 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
       {/* Add / Edit Timer Modal */}
       <AnimatePresence>
         {timerModalOpen && (
-          <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+          <div
+            data-metro-dialog-backdrop="true"
+            className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
+          >
             <motion.div
+              data-metro-dialog="true"
               initial={settings.reduceAllMotion ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={settings.reduceAllMotion ? undefined : { opacity: 0, scale: 0.96 }}
@@ -2568,6 +2577,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                 </h2>
                 <button
                   type="button"
+                  data-metro-close="true"
                   onClick={() => setTimerModalOpen(false)}
                   aria-label="Close"
                   className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 border-none bg-transparent cursor-pointer"
@@ -2613,7 +2623,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="fluent-modal-footer flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setTimerModalOpen(false)}
@@ -2621,7 +2631,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                     backgroundColor: palette.buttonBg,
                     border: `1px solid ${palette.buttonBorder}`,
                   }}
-                  className="px-4 h-8 rounded-[5px] text-[12.5px] font-medium cursor-pointer"
+                  className="fluent-btn-secondary px-4 h-8 rounded-[5px] text-[12.5px] font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2629,7 +2639,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                   type="button"
                   onClick={handleSaveTimer}
                   style={{ backgroundColor: palette.accent, color: palette.accentText }}
-                  className="px-4 h-8 rounded-[5px] text-[12.5px] font-medium border-none cursor-pointer"
+                  className="fluent-btn-primary px-4 h-8 rounded-[5px] text-[12.5px] font-medium border-none cursor-pointer"
                 >
                   Save
                 </button>
@@ -2642,8 +2652,12 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
       {/* Add / Edit Alarm Modal */}
       <AnimatePresence>
         {alarmModalOpen && (
-          <div className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+          <div
+            data-metro-dialog-backdrop="true"
+            className="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
+          >
             <motion.div
+              data-metro-dialog="true"
               initial={settings.reduceAllMotion ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={settings.reduceAllMotion ? undefined : { opacity: 0, scale: 0.96 }}
@@ -2659,6 +2673,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                 </h2>
                 <button
                   type="button"
+                  data-metro-close="true"
                   onClick={() => setAlarmModalOpen(false)}
                   aria-label="Close"
                   className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 border-none bg-transparent cursor-pointer"
@@ -2765,7 +2780,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                 </select>
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="fluent-modal-footer flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setAlarmModalOpen(false)}
@@ -2773,7 +2788,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                     backgroundColor: palette.buttonBg,
                     border: `1px solid ${palette.buttonBorder}`,
                   }}
-                  className="px-4 h-8 rounded-[5px] text-[12.5px] font-medium cursor-pointer"
+                  className="fluent-btn-secondary px-4 h-8 rounded-[5px] text-[12.5px] font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2781,7 +2796,7 @@ export const Clock: React.FC<ClockProps> = ({ navigate, routeState }) => {
                   type="button"
                   onClick={handleSaveAlarm}
                   style={{ backgroundColor: palette.accent, color: palette.accentText }}
-                  className="px-4 h-8 rounded-[5px] text-[12.5px] font-medium border-none cursor-pointer"
+                  className="fluent-btn-primary px-4 h-8 rounded-[5px] text-[12.5px] font-medium border-none cursor-pointer"
                 >
                   Save
                 </button>

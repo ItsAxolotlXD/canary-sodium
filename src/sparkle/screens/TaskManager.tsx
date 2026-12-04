@@ -1893,10 +1893,12 @@ export const TaskManager: React.FC<TaskManagerProps> = ({
             {isRunModalOpen && (
               <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4">
                 <div
+                  data-metro-dialog-backdrop="true"
                   onClick={() => setIsRunModalOpen(false)}
                   className="fixed inset-0 bg-black/45 backdrop-blur-xs"
                 />
                 <form
+                  data-metro-dialog="true"
                   onSubmit={handleRunTask}
                   className="relative w-full max-w-md rounded-[10px] overflow-hidden bg-white dark:bg-[#25282e] border border-black/10 dark:border-white/15 shadow-2xl text-[#1a1a1a] dark:text-[#f3f3f3]"
                 >
@@ -1907,6 +1909,7 @@ export const TaskManager: React.FC<TaskManagerProps> = ({
                     </div>
                     <button
                       type="button"
+                      data-metro-close="true"
                       onClick={() => setIsRunModalOpen(false)}
                       className="w-7 h-7 rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer border-none bg-transparent"
                     >
@@ -1940,17 +1943,17 @@ export const TaskManager: React.FC<TaskManagerProps> = ({
                       ))}
                     </div>
                   </div>
-                  <div className="px-5 py-3 bg-black/[0.03] dark:bg-black/20 border-t border-black/[0.08] dark:border-white/[0.08] flex justify-end gap-2">
+                  <div className="fluent-modal-footer px-5 py-3 bg-black/[0.03] dark:bg-black/20 border-t border-black/[0.08] dark:border-white/[0.08] flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setIsRunModalOpen(false)}
-                      className="h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
+                      className="fluent-btn-secondary h-8 px-3.5 rounded-[6px] border border-black/15 dark:border-white/15 text-[12.5px] cursor-pointer bg-transparent"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
+                      className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-white text-[12.5px] font-medium cursor-pointer border-none"
                     >
                       OK
                     </button>

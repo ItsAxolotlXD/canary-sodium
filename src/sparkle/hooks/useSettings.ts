@@ -83,6 +83,8 @@ export interface SystemSettings {
   startScreenVersion?: number;
   startScreenDesktop?: boolean;
   startScreenMobile?: boolean;
+  metroDialog: boolean;
+  metroDialogVersion?: number;
   windowsWallpaper: string;
   wallpaperVersion?: number;
   spotlightInterval: SpotlightInterval;
@@ -177,6 +179,8 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   webViewWidgetsExperienceVersion: 1,
   startScreen: false,
   startScreenVersion: 1,
+  metroDialog: false,
+  metroDialogVersion: 1,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 2,
   spotlightInterval: "1m",
@@ -442,6 +446,11 @@ export const getStoredSettings = (): SystemSettings => {
         ...(typeof parsed.startScreenMobile === "boolean"
           ? { startScreenMobile: parsed.startScreenMobile }
           : {}),
+        metroDialog:
+          parsed.metroDialogVersion === 1 && typeof parsed.metroDialog === "boolean"
+            ? parsed.metroDialog
+            : false,
+        metroDialogVersion: 1,
         windowsWallpaper:
           parsed.wallpaperVersion === 2 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -573,6 +582,11 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("start-screen", isStartScreen);
   document.body?.classList.toggle("start-screen", isStartScreen);
   document.documentElement.dataset.startScreen = String(isStartScreen);
+
+  const isMetroDialog = Boolean(settings.metroDialog);
+  document.documentElement.classList.toggle("metro-dialog", isMetroDialog);
+  document.body?.classList.toggle("metro-dialog", isMetroDialog);
+  document.documentElement.dataset.metroDialog = String(isMetroDialog);
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
   document.documentElement.style.setProperty(
@@ -859,6 +873,7 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 1,
+    metroDialogVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };
@@ -931,6 +946,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 1,
+    metroDialogVersion: 1,
     wallpaperVersion: 2,
   };
   draftSettingsStore = { ...settingsStore };

@@ -90,3 +90,15 @@ describe("StartScreen Vive feature", () => {
     expect(DEFAULT_SETTINGS.startScreen).toBe(false);
   });
 });
+
+describe("MetroDialog Vive feature", () => {
+  it("is registered with an 8-digit ID", () => {
+    const id = getViveFeatureId("metroDialog");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("MetroDialog");
+  });
+
+  it("is disabled by default", () => {
+    expect(DEFAULT_SETTINGS.metroDialog).toBe(false);
+  });
+});

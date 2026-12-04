@@ -12589,3 +12589,593 @@ html [data-win8-context-menu="true"] [role="menuitem"]:focus-visible {
 html [data-win8-context-menu="true"] [role="menuitem"]:active {
   background-color: #c2c2c2 !important;
 }
+
+/* ==========================================================================
+   MetroDialog (Vive Feature): Windows 8 Metro MessageDialog Full-Width Band
+   ========================================================================== */
+html.metro-dialog
+  :is(
+    #welcome-modal-backdrop,
+    #discord-welcome-backdrop,
+    #under-construction-modal-backdrop,
+    #developer-mode-modal-backdrop,
+    #custom-stream-backdrop,
+    #help-modal-backdrop,
+    #news-summary-backdrop,
+    #spotlight-modal-backdrop,
+    #add-stream-backdrop,
+    #unsaved-settings-modal-backdrop,
+    #unsaved-note-modal-backdrop,
+    #light-mode-lock-backdrop,
+    [data-metro-dialog-backdrop="true"]
+  ),
+html.light-mode.metro-dialog
+  :is(
+    #welcome-modal-backdrop,
+    #discord-welcome-backdrop,
+    #under-construction-modal-backdrop,
+    #developer-mode-modal-backdrop,
+    #custom-stream-backdrop,
+    #help-modal-backdrop,
+    #news-summary-backdrop,
+    #spotlight-modal-backdrop,
+    #add-stream-backdrop,
+    #unsaved-settings-modal-backdrop,
+    #unsaved-note-modal-backdrop,
+    #light-mode-lock-backdrop,
+    [data-metro-dialog-backdrop="true"]
+  ),
+html.metro-dialog
+  .fixed:has(> :is(.fluent-modal-dialog, .spatial-glass-modal, [data-metro-dialog="true"]))
+  > .fixed.inset-0:not(.fluent-modal-dialog):not(.spatial-glass-modal):not(
+    [data-metro-dialog="true"]
+  ) {
+  background-color: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.metro-dialog
+  .fixed:has(> [data-metro-dialog="true"]):not(:has(> [data-metro-dialog-backdrop="true"])) {
+  background-color: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  ),
+html.light-mode.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  ) {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  max-height: 82vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  padding-top: 26px !important;
+  padding-bottom: 26px !important;
+  padding-left: max(16px, calc((100vw - 740px) / 2)) !important;
+  padding-right: max(16px, calc((100vw - 740px) / 2)) !important;
+  background-color: #1d0a54 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif !important;
+}
+
+/* MetroDialog crisp white text & headings in both Dark & Light mode */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(h1, h2, h3, h4, p, span, label, li, div, a, strong, b, em, code, kbd, pre, small),
+html.light-mode.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(h1, h2, h3, h4, p, span, label, li, div, a, strong, b, em, code, kbd, pre, small) {
+  color: #ffffff !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(h1, h2, h3) {
+  font-weight: 300 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  svg:not([data-preserve-color="true"]) {
+  color: #ffffff !important;
+}
+
+/* Unified seamless horizontal band: remove footer contrast bars & divider hairlines */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  .fluent-modal-footer {
+  background-color: transparent !important;
+  border-top: none !important;
+  border-color: transparent !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  > div.h-\[1px\].w-full {
+  display: none !important;
+}
+
+/* Flatten rounded inner boxes/cards inside MetroDialog */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(.fluent-input-box, input, textarea, select) {
+  border-radius: 0px !important;
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: none !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  .fluent-input-box
+  input {
+  border: none !important;
+  background-color: transparent !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(input, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Metro Secondary / Footer Action Buttons (sharp 0px, white outline, transparent fill) */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-secondary,
+    .sparkle-recovery-btn,
+    .fluent-modal-footer button:not([role="switch"]):not([data-metro-close="true"])
+  ),
+html.light-mode.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-secondary,
+    .sparkle-recovery-btn,
+    .fluent-modal-footer button:not([role="switch"]):not([data-metro-close="true"])
+  ) {
+  border-radius: 0px !important;
+  min-width: 92px !important;
+  height: 32px !important;
+  padding: 0 20px !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-secondary,
+    .sparkle-recovery-btn,
+    .fluent-modal-footer button:not([role="switch"]):not([data-metro-close="true"])
+  ):hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+/* Metro Primary Action Button (vivid #4625a0 purple fill, sharp 0px, white outline) */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-primary,
+    button[type="submit"],
+    button[class*="bg-[#0078d4]"],
+    button[class*="bg-[#4cc2ff]"]
+  ),
+html.light-mode.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-primary,
+    button[type="submit"],
+    button[class*="bg-[#0078d4]"],
+    button[class*="bg-[#4cc2ff]"]
+  ) {
+  border-radius: 0px !important;
+  min-width: 92px !important;
+  height: 32px !important;
+  padding: 0 20px !important;
+  background-color: #4625a0 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    .fluent-btn-primary,
+    button[type="submit"],
+    button[class*="bg-[#0078d4]"],
+    button[class*="bg-[#4cc2ff]"]
+  ):hover {
+  background-color: #5731bf !important;
+  color: #ffffff !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(.fluent-btn-primary, .fluent-btn-secondary)
+  :is(span, svg, path) {
+  color: #ffffff !important;
+  stroke: currentColor !important;
+}
+
+/* MetroDialog Close (X) button remains borderless & transparent */
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    [data-metro-close="true"],
+    button[title="Đóng"],
+    #btn-welcome-close-icon,
+    button:has(svg.lucide-x)
+  ) {
+  border: none !important;
+  min-width: 0 !important;
+  padding: 4px !important;
+  border-radius: 0px !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.metro-dialog
+  :is(
+    #welcome-modal-dialog,
+    #discord-welcome-dialog,
+    #under-construction-modal-dialog,
+    #developer-mode-modal-dialog,
+    #custom-stream-dialog,
+    #help-modal-dialog,
+    #news-summary-dialog,
+    #spotlight-popup-card,
+    #add-stream-dialog,
+    #unsaved-settings-modal-dialog,
+    #unsaved-note-modal-dialog,
+    #light-mode-lock-dialog,
+    .fluent-modal-dialog,
+    .spatial-glass-modal,
+    [data-metro-dialog="true"]
+  )
+  :is(
+    [data-metro-close="true"],
+    button[title="Đóng"],
+    #btn-welcome-close-icon,
+    button:has(svg.lucide-x)
+  ):hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.metro-dialog [data-metro-dialog="true"] > [data-metro-close="true"] {
+  right: max(16px, calc((100vw - 740px) / 2)) !important;
+  top: 20px !important;
+}

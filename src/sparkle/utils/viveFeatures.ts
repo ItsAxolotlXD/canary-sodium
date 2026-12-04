@@ -90,6 +90,12 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Replaces the Start menu with a full-screen Windows 8 Metro Start screen featuring live tiles, quad clusters, and an A–Z Apps view.",
   },
+  {
+    key: "metroDialog",
+    name: "MetroDialog",
+    description:
+      "Updates all modal dialogs across Sodium OS to the Windows 8 Metro full-width purple horizontal band design.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -109,6 +115,7 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   radiusCornerTest: "49281735",
   webViewWidgetsExperience: "58392041",
   startScreen: "64829173",
+  metroDialog: "72948105",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {

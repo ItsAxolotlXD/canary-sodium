@@ -234,6 +234,7 @@ export const SparkleRecoveryModal: React.FC<SparkleRecoveryModalProps> = ({
       >
         {/* Backdrop showing OOBE wallpaper behind */}
         <motion.div
+          data-metro-dialog-backdrop="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -248,6 +249,7 @@ export const SparkleRecoveryModal: React.FC<SparkleRecoveryModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
+          data-metro-dialog="true"
           className="relative z-10 w-full max-w-[620px] bg-[#2b2f36] text-white rounded-[10px] px-6 py-5 sm:px-8 sm:py-6 shadow-[0_24px_64px_rgba(0,0,0,0.85)] select-text border border-white/10"
           style={{
             backgroundColor: "#2b2f36",
