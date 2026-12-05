@@ -128,7 +128,45 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
     insertText: "/launch-legacy discord",
     description: "Launch Discord community",
   },
+  {
+    syntax: "/legacy-launch app-experience",
+    insertText: "/legacy-launch app-experience",
+    description: "Launch classic Sparkle App experience",
+  },
+  {
+    syntax: "/legacy-launch sodium-os",
+    insertText: "/legacy-launch sodium-os",
+    description: "Switch back to SodiumOS Desktop Mode",
+  },
+  {
+    syntax: "/task-run regedit",
+    insertText: "/task-run regedit",
+    description: "Open Registry Editor",
+  },
+  {
+    syntax: "/task-run secpol",
+    insertText: "/task-run secpol",
+    description: "Open Local Security Policy",
+  },
+  {
+    syntax: "/task-run cleanmgr",
+    insertText: "/task-run cleanmgr",
+    description: "Open Cleanup and Recover Drives",
+  },
+  {
+    syntax: "/task-run control",
+    insertText: "/task-run control",
+    description: "Open Classic Aero Control Panel",
+  },
+  {
+    syntax: "/task-run element-browser",
+    insertText: "/task-run element-browser",
+    description: "Launch Element Internet Browser",
+  },
 ];
+
+export type LegacyLaunchTargetWithExperience =
+  LegacyLaunchTarget | { kind: "experience"; mode: "app" | "os"; label: string };
 
 export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget | null => {
   const normalized = rawTarget.trim().toLowerCase().replace(/^\/+/, "");
@@ -179,6 +217,30 @@ export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget
   return null;
 };
 
+export const resolveLegacyCommandTarget = (
+  rawTarget: string,
+): LegacyLaunchTargetWithExperience | null => {
+  const normalized = rawTarget.trim().toLowerCase().replace(/^\/+/, "");
+  if (
+    normalized === "app-experience" ||
+    normalized === "app experience" ||
+    normalized === "appexperience" ||
+    normalized === "sparkle" ||
+    normalized === "sparkle-app"
+  ) {
+    return { kind: "experience", mode: "app", label: "App experience (Sparkle Classic)" };
+  }
+  if (
+    normalized === "sodium-os" ||
+    normalized === "sodiumos" ||
+    normalized === "windows-mode" ||
+    normalized === "desktop"
+  ) {
+    return { kind: "experience", mode: "os", label: "SodiumOS Desktop Mode" };
+  }
+  return resolveLegacyLaunchTarget(rawTarget);
+};
+
 const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   "files-new": { route: "/files-new", label: "Flow" },
   "files-new.exe": { route: "/files-new", label: "Flow" },
@@ -210,6 +272,20 @@ const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   "direct-command": { route: "/direct-command", label: "Direct Command" },
   cmd: { route: "/direct-command", label: "Direct Command" },
   "cmd.exe": { route: "/direct-command", label: "Direct Command" },
+  "element-browser": { route: "/element", label: "Element" },
+  browser: { route: "/element", label: "Element" },
+  "msedge.exe": { route: "/element", label: "Element" },
+  cleanmgr: { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
+  "cleanmgr.exe": { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
+  recovery: { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
+  "recoverydrive.exe": { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
+  regedit: { route: "/registry-editor", label: "Registry Editor" },
+  "regedit.exe": { route: "/registry-editor", label: "Registry Editor" },
+  secpol: { route: "/local-security-policy", label: "Local Security Policy" },
+  "secpol.msc": { route: "/local-security-policy", label: "Local Security Policy" },
+  control: { route: "/control-panel", label: "Control Panel" },
+  "control.exe": { route: "/control-panel", label: "Control Panel" },
+  "control-panel": { route: "/control-panel", label: "Control Panel" },
 };
 
 export interface DirectCommandExecContext {
@@ -298,8 +374,8 @@ export function executeDirectCommand(
           prefillCommand: "/vivetool /list",
         },
         {
-          text: "  /launch-legacy <app>                   Launch Legacy apps, Spotlight, or Discord",
-          prefillCommand: "/launch-legacy ",
+          text: "  /legacy-launch <app|app-experience>    Launch Legacy apps or classic App experience",
+          prefillCommand: "/legacy-launch app-experience",
         },
         {
           text: "  sodver                                 Open About Sodium window",
@@ -353,6 +429,7 @@ export function executeDirectCommand(
       targetLower === "shell" ||
       (targetLower === "explorer.exe" && rawTarget.toLowerCase() === "element.exe")
     ) {
+      updateSetting("windowsMode", true);
       window.dispatchEvent(new CustomEvent("sodium:restore-element-shell"));
       showAppToast("element.exe started — Sodium Desktop Shell restored", {
         appName: "Direct Command",
@@ -418,10 +495,10 @@ export function executeDirectCommand(
     };
   }
 
-  // /launch-legacy <photos|settings-1|settings-2|spotlight|discord>
-  if (cmd === "/launch-legacy") {
+  // /legacy-launch or /launch-legacy <photos|settings-1|settings-2|spotlight|discord|app-experience|sodium-os>
+  if (cmd === "/legacy-launch" || cmd === "/launch-legacy") {
     const targetArg = tokens.slice(1).join(" ");
-    const resolved = resolveLegacyLaunchTarget(targetArg);
+    const resolved = resolveLegacyCommandTarget(targetArg);
     if (!resolved) {
       return {
         lines: [
@@ -430,9 +507,29 @@ export function executeDirectCommand(
             tone: "error",
           },
           {
-            text: "Usage: /launch-legacy photos | settings-1 | settings-2 | spotlight | discord",
+            text: "Usage: /legacy-launch app-experience | sodium-os | photos | settings-1 | settings-2 | spotlight | discord",
             tone: "muted",
-            prefillCommand: "/launch-legacy settings-1",
+            prefillCommand: "/legacy-launch app-experience",
+          },
+        ],
+      };
+    }
+    if (resolved.kind === "experience") {
+      const nextWindowsMode = resolved.mode === "os";
+      updateSetting("windowsMode", nextWindowsMode);
+      if (!nextWindowsMode) {
+        dispatchRoute("/");
+      }
+      showAppToast(`Switched to ${resolved.label}`, { source: "settings" });
+      onCloseAfterLaunch?.();
+      return {
+        lines: [
+          {
+            text:
+              resolved.mode === "app"
+                ? "Switched to App experience (Sparkle Classic). Run /legacy-launch sodium-os or /task-run element.exe to return."
+                : "Switched back to SodiumOS Desktop Mode.",
+            tone: "success",
           },
         ],
       };
@@ -697,10 +794,38 @@ export function executeDirectCommand(
 
   // /session
   if (cmd === "/session") {
+    const target = (lowerTokens[1] || "").trim();
+    if (target === "app-experience" || target === "app") {
+      updateSetting("windowsMode", false);
+      dispatchRoute("/");
+      onCloseAfterLaunch?.();
+      return {
+        lines: [
+          {
+            text: "Switched session to App experience (Sparkle Classic).",
+            tone: "success",
+          },
+        ],
+      };
+    }
+    if (target === "sodiumos" || target === "sodium-os" || target === "os") {
+      updateSetting("windowsMode", true);
+      onCloseAfterLaunch?.();
+      return {
+        lines: [
+          {
+            text: "Switched session to SodiumOS Desktop Mode.",
+            tone: "success",
+          },
+        ],
+      };
+    }
     return {
       lines: [
         {
-          text: "App experience has been removed. SodiumOS is now the primary experience.",
+          text: settings.windowsMode
+            ? "Current session: SodiumOS. Run /legacy-launch app-experience to launch classic App experience."
+            : "Current session: App experience (Sparkle Classic). Run /legacy-launch sodium-os to return.",
           tone: "muted",
         },
       ],

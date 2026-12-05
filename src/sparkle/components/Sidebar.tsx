@@ -2232,6 +2232,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="truncate text-[13.5px]">PC Settings</span>
           </button>
 
+          {/* Return to SodiumOS Mode button (visible when launched via /legacy-launch app-experience) */}
+          {!settings.windowsMode && (
+            <button
+              type="button"
+              id={isMobile ? "mobile-nav-return-sodium-os" : "sidebar-nav-return-sodium-os"}
+              onClick={() => updateSetting("windowsMode", true)}
+              aria-label="Return to SodiumOS Mode"
+              className="sidebar-nav-item w-full h-[34px] flex items-center gap-3.5 px-3 cursor-pointer relative text-left rounded-[6px] transition-colors bg-[#0078d4]/10 text-[#0067b8] dark:text-[#4cc2ff] hover:bg-[#0078d4]/20 font-medium"
+            >
+              <PanelsTopLeft className="w-4 h-4 shrink-0" />
+              <span className="truncate text-[13px]">SodiumOS Mode</span>
+            </button>
+          )}
+
           {/* Bottom Settings Tab Item - icon thường khi dynamic */}
           <button
             type="button"
@@ -2940,6 +2954,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <FluentPcSettingsIcon className="w-5 h-5 text-[#111827] dark:text-white" />
                   )}
                 </button>
+
+                {!settings.windowsMode && (
+                  <button
+                    type="button"
+                    id="sidebar-collapsed-return-sodium-os"
+                    onClick={() => updateSetting("windowsMode", true)}
+                    onMouseEnter={(e) => showTooltip("SodiumOS Mode", e)}
+                    onMouseLeave={hideTooltip}
+                    aria-label="Return to SodiumOS Mode"
+                    className="sidebar-nav-item w-10 h-[34px] rounded-[6px] shrink-0 flex items-center justify-center relative transition-colors cursor-pointer bg-[#0078d4]/15 text-[#0067b8] dark:text-[#4cc2ff] hover:bg-[#0078d4]/25"
+                  >
+                    <PanelsTopLeft className="w-4 h-4" />
+                  </button>
+                )}
 
                 {/* Bottom Settings Icon */}
                 <button

@@ -364,6 +364,192 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Seamless windowed multitasking",
     ],
   },
+  "app-what-beats-rock": {
+    category: "Games",
+    publisher: "WhatBeatsRock",
+    sizeLabel: "18 MB",
+    version: "1.4.0",
+    tagline: "Endless creative AI rock-paper-scissors duel",
+    description:
+      "Test your creativity by typing anything that can defeat the current item and build the longest winning chain.",
+    highlights: [
+      "Instant web game inside Sodium window",
+      "Endless creative matchups",
+      "Fullscreen & quick reload toolbar",
+    ],
+  },
+  "app-yt-quicksaves": {
+    category: "Essentials",
+    publisher: "YTSave Tools",
+    sizeLabel: "22 MB",
+    version: "3.2.0",
+    tagline: "Fast online video & audio clip downloader",
+    description:
+      "Save supported video and audio streams quickly from URLs right inside a dedicated Sodium desktop tab.",
+    highlights: [
+      "Quick format selection",
+      "Embedded web tool with external fallback",
+      "Lightweight browser window",
+    ],
+  },
+  "app-infinite-crafts": {
+    category: "Games",
+    publisher: "Neal.fun",
+    sizeLabel: "28 MB",
+    version: "2.0.1",
+    tagline: "Combine elements endlessly to discover new creations",
+    description:
+      "Start with Earth, Water, Fire, and Wind and combine concepts infinitely to unlock first discoveries.",
+    highlights: [
+      "Infinite element combinations",
+      "First-discovery tracking",
+      "Fullscreen desktop play",
+    ],
+  },
+  "app-design-next-iphone": {
+    category: "Games",
+    publisher: "Neal.fun",
+    sizeLabel: "32 MB",
+    version: "1.2.0",
+    tagline: "Build, customize, and price your own next-gen iPhone",
+    description:
+      "Snap cameras, ports, pro dials, handles, and wild hardware onto an interactive 3D phone chassis and launch it on stage.",
+    highlights: [
+      "Interactive 3D phone builder",
+      "Dozens of playful hardware parts",
+      "Instant keynote reveal",
+    ],
+  },
+  "app-sandbox": {
+    category: "Essentials",
+    publisher: "Sodium Hypervisor",
+    sizeLabel: "256 MB",
+    version: "27.1 VM",
+    tagline: "Virtual machine running a full isolated Sodium OS session",
+    description:
+      "Boot a live Sodium OS guest virtual machine right inside a desktop window with pause, resume, restart, and power controls.",
+    highlights: [
+      "Full Sodium OS guest inside a VM window",
+      "Pause, reboot, and power controls",
+      "Nested virtualization guard built in",
+    ],
+    featured: true,
+    bannerTone: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #1e1b4b 100%)",
+  },
+  "app-spotify": {
+    category: "Entertainment",
+    publisher: "Spotify AB",
+    sizeLabel: "62 MB",
+    version: "Web Player",
+    tagline: "Stream music, playlists, and podcasts",
+    description:
+      "Access Spotify Web Player directly from Sodium OS with integrated window controls and one-click external browser handoff.",
+    highlights: [
+      "Quick access to playlists & podcasts",
+      "Embedded player & external window launch",
+      "Taskbar & Start menu pinning",
+    ],
+  },
+  "app-eaglercraft": {
+    category: "Games",
+    publisher: "Eaglercraft Web",
+    sizeLabel: "118 MB",
+    version: "1.8.8 / 1.12",
+    tagline: "Classic voxel sandbox survival & creative worlds in browser",
+    description:
+      "Jump straight into classic browser-powered block building, survival adventures, and local/server worlds.",
+    highlights: [
+      "Runs directly inside a Sodium window",
+      "Fullscreen mode for keyboard & mouse capture",
+      "Quick reload toolbar",
+    ],
+  },
+  "app-google-workspace": {
+    category: "Productivity",
+    publisher: "Google LLC",
+    sizeLabel: "45 MB",
+    version: "Cloud Suite",
+    tagline: "Docs, Sheets, Slides, Drive, and team collaboration hub",
+    description:
+      "Launch Google Workspace from Sodium OS to access cloud collaboration tools, documents, spreadsheets, and meetings.",
+    highlights: [
+      "Central hub for Workspace apps",
+      "Window toolbar with external tab handoff",
+      "Clean Fluent desktop integration",
+    ],
+  },
+  "app-element": {
+    category: "Essentials",
+    publisher: "Sodium Browser Team",
+    sizeLabel: "94 MB",
+    version: "128.0.2",
+    tagline: "WinUI 3 internet browser with Mica tabs, favorites, history, and downloads",
+    description:
+      "Browse the open web with integrated Mica titlebar tabs, omnibox search routing, favorites bar, browsing history, and privacy tracking prevention.",
+    highlights: [
+      "Edge-inspired WinUI 3 merged tab strip",
+      "Omnibox URL and multi-engine web search",
+      "Built-in Bookmarks, History, Downloads, and Settings",
+    ],
+    featured: true,
+    bannerTone: "linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #0f172a 100%)",
+  },
+  "app-cleanup-recovery": {
+    category: "Essentials",
+    publisher: "Sodium System",
+    sizeLabel: "29 MB",
+    version: "27.1.0",
+    tagline: "Unified Disk Cleanup, Recovery Drives, and System Restore utility",
+    description:
+      "Reclaim disk space from Recycle Trash and browser cache, build bootable Recovery Drives, and save or restore system checkpoints.",
+    highlights: [
+      "Real Recycle Trash & Element cache cleanup",
+      "Step-by-step Recovery Drive builder",
+      "Live System Restore snapshot checkpoints",
+    ],
+  },
+  "app-registry-editor": {
+    category: "Productivity",
+    publisher: "Sodium System",
+    sizeLabel: "19 MB",
+    version: "27.1.0",
+    tagline: "WinUI 3 registry key explorer, value editor, and live OS bridge",
+    description:
+      "Inspect and modify HKEY hives, edit REG_SZ and REG_DWORD values with instant personalization sync, and export .reg branches.",
+    highlights: [
+      "Full HKEY hive navigation tree",
+      "Live Personalization registry sync",
+      "Standard .reg branch export",
+    ],
+  },
+  "app-local-security-policy": {
+    category: "Productivity",
+    publisher: "Sodium System",
+    sizeLabel: "22 MB",
+    version: "27.1.0",
+    tagline: "Configure password, lockout, audit, and firewall baseline policies",
+    description:
+      "Manage account policies, local audit logs, user rights assignments, and Windows Defender Firewall profiles with policy explanations.",
+    highlights: [
+      "Editable baseline & security properties",
+      "Built-in Explain policy guidance tab",
+      "Export policy templates (.inf)",
+    ],
+  },
+  "app-control-panel": {
+    category: "Essentials",
+    publisher: "Sodium System",
+    sizeLabel: "35 MB",
+    version: "6.1.7601",
+    tagline: "Classic Windows Vista / 7 Aero Control Panel with full OS controls",
+    description:
+      "Configure wallpapers, programs, accounts, sound, network, updates, and ease of access using authentic glossy Windows 7 Aero chrome and icons.",
+    highlights: [
+      "Authentic Vista / Windows 7 Aero interface",
+      "Bespoke glossy Aero icon suite",
+      "Backed by live Sodium OS settings stores",
+    ],
+  },
   "app-winui3": {
     category: "Productivity",
     publisher: "Sodium UI Team",

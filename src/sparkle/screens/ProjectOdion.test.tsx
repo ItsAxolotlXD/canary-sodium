@@ -17,6 +17,7 @@ import {
 } from "../services/odionStorage";
 import { UNINSTALLED_APPS_STORAGE_KEY, resetInstalledApps } from "../services/appInstallStore";
 import { WIN8_PERSONALIZE_STORAGE_KEY } from "../services/win8PersonalizeStore";
+import { DEFAULT_WALLPAPER_ID, WINDOWS_WALLPAPERS } from "../constants/wallpapers";
 
 describe("ProjectOdion", () => {
   beforeEach(() => {
@@ -235,6 +236,15 @@ describe("ProjectOdion", () => {
     expect(await screen.findByRole("heading", { name: "Personalization" })).toBeTruthy();
     expect(screen.getByText("Desktop theme & background")).toBeTruthy();
     expect(screen.getByText("Start Screen")).toBeTruthy();
+
+    expect(DEFAULT_WALLPAPER_ID).toBe("placeholder");
+    expect(
+      WINDOWS_WALLPAPERS.some((w) => /^waves-/i.test(w.id) || /\bwaves\b/i.test(w.label)),
+    ).toBe(false);
+    expect(screen.getByRole("button", { name: "Desktop wallpaper Placeholder" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Desktop wallpaper Sodium Server 2027" }),
+    ).toBeTruthy();
 
     const wallpaperToggle = screen.getByRole("switch", {
       name: "Use desktop wallpaper as Start background",

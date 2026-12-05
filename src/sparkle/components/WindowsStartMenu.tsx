@@ -33,7 +33,10 @@ import {
 } from "./FlyoutDropdown";
 import { Fluent3DWatchPreviewIcon, Fluent3DNotesIcon, Fluent3DArticlesIcon } from "./Fluent3DIcons";
 import { FluentHomeIcon, FluentPersonFeedbackIcon, FluentSearchIcon } from "./FluentIcons";
+import { FluentAdaptiveIcon, FluentRegularBadgeIcon } from "./FluentRegularIcons";
 import { START_APP_ICONS } from "./StartAppIcons";
+import { searchViveFeatures } from "../utils/viveFeatures";
+import { showAppToast } from "../utils/toast";
 import {
   StartConceptTabs,
   StartConceptWidgets,
@@ -509,6 +512,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
       (q.length >= 3 && "sodver".startsWith(q)) ||
       (q.length >= 4 && "about sodium".includes(q))
     );
+  }, [isOpen, query]);
+
+  const matchedViveFeatures = useMemo(() => {
+    if (!isOpen) return [];
+    return searchViveFeatures(query);
   }, [isOpen, query]);
 
   const recommendedItems = useMemo(() => {
@@ -1002,7 +1010,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                         aria-label="Clear search"
                         className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 border-none bg-transparent cursor-pointer shrink-0"
                       >
-                        <X className="w-3 h-3" />
+                        <FluentAdaptiveIcon
+                          glyph="dismiss"
+                          legacy={<X className="w-3 h-3" />}
+                          className="w-3 h-3"
+                        />
                       </button>
                     )}
                   </form>
@@ -1021,7 +1033,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                             : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
                         }`}
                       >
-                        <Power className="w-4 h-4" />
+                        <FluentAdaptiveIcon
+                          glyph="power"
+                          legacy={<Power className="w-4 h-4" />}
+                          className="w-4 h-4"
+                        />
                       </button>
 
                       <AnimatePresence>
@@ -1060,7 +1076,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                                       className="w-full h-[36px] px-3 rounded-[6px] flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] border-none"
                                     >
                                       <span className="w-4 h-4 shrink-0 flex items-center justify-center text-black dark:text-white">
-                                        <Lock className="w-4 h-4" />
+                                        <FluentAdaptiveIcon
+                                          glyph="lock"
+                                          legacy={<Lock className="w-4 h-4" />}
+                                          className="w-4 h-4"
+                                        />
                                       </span>
                                       <span className="truncate flex-1">Lock session</span>
                                     </button>
@@ -1081,7 +1101,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                                     className="w-full h-[36px] px-3 rounded-[6px] flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] border-none"
                                   >
                                     <span className="w-4 h-4 shrink-0 flex items-center justify-center text-black dark:text-white">
-                                      <RotateCcw className="w-4 h-4" />
+                                      <FluentAdaptiveIcon
+                                        glyph="refresh"
+                                        legacy={<RotateCcw className="w-4 h-4" />}
+                                        className="w-4 h-4"
+                                      />
                                     </span>
                                     <span className="truncate flex-1">Restart session</span>
                                   </button>
@@ -1135,13 +1159,21 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                           >
                             {showAllApps ? (
                               <>
-                                <ChevronLeft className="w-3.5 h-3.5" />
+                                <FluentAdaptiveIcon
+                                  glyph="chevronLeft"
+                                  legacy={<ChevronLeft className="w-3.5 h-3.5" />}
+                                  className="w-3.5 h-3.5"
+                                />
                                 <span>Back</span>
                               </>
                             ) : (
                               <>
                                 <span>All apps</span>
-                                <ChevronRight className="w-3.5 h-3.5" />
+                                <FluentAdaptiveIcon
+                                  glyph="chevronRight"
+                                  legacy={<ChevronRight className="w-3.5 h-3.5" />}
+                                  className="w-3.5 h-3.5"
+                                />
                               </>
                             )}
                           </button>
@@ -1227,6 +1259,60 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                         </div>
                       ) : query.trim() ? (
                         <div className="space-y-2.5">
+                          {matchedViveFeatures.length > 0 && (
+                            <div className="space-y-1.5">
+                              <div className="px-1 text-[11.5px] font-semibold text-[#111827]/70 dark:text-white/65">
+                                Velocity Features
+                              </div>
+                              {matchedViveFeatures.map((feat) => {
+                                const enabled = Boolean(settings[feat.key]);
+                                const handleToggle = () => {
+                                  const nextVal = !enabled;
+                                  updateSetting(feat.key, nextVal);
+                                  showAppToast(
+                                    nextVal ? `Enable ${feat.name}` : `Disable ${feat.name}`,
+                                    { source: "search" },
+                                  );
+                                };
+                                return (
+                                  <div
+                                    key={`start-vive-${feat.id}`}
+                                    onClick={handleToggle}
+                                    className="w-full px-3 py-2 rounded-[6px] flex items-center gap-3 bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.11] transition-colors cursor-pointer text-left border border-black/[0.06] dark:border-white/[0.08]"
+                                  >
+                                    <FluentRegularBadgeIcon glyph="toggle" sizeClass="w-7 h-7" />
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        <span className="text-[13px] font-semibold text-[#111827] dark:text-white truncate">
+                                          {feat.name}
+                                        </span>
+                                        <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] bg-black/[0.07] dark:bg-white/[0.1] text-[#374151] dark:text-white/80">
+                                          {feat.id}
+                                        </span>
+                                      </div>
+                                      <div className="text-[11px] text-[#6b7280] dark:text-[#9ca3af] truncate">
+                                        {feat.description}
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      role="switch"
+                                      aria-checked={enabled}
+                                      aria-label={`Toggle ${feat.name}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleToggle();
+                                      }}
+                                      className="toggle-switch-btn shrink-0"
+                                      title={enabled ? "Turn off" : "Turn on"}
+                                    >
+                                      <span className="toggle-switch-thumb" />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
                           {matchedSodver && (
                             <button
                               type="button"
@@ -1251,36 +1337,45 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                               </div>
                             </button>
                           )}
-                          <div
-                            className={`grid grid-cols-4 ${isStartConcept ? "gap-y-3 gap-x-1.5" : "sm:grid-cols-6 gap-1.5"}`}
-                          >
-                            {filteredApps.map((app) => (
-                              <button
-                                key={app.id}
-                                type="button"
-                                draggable
-                                onDragStart={(e) =>
-                                  setSodiumDragData(e, {
-                                    kind: "app",
-                                    appId: app.id,
-                                    label: app.label,
-                                    route: app.route || "/",
-                                    externalUrl: app.externalUrl,
-                                  })
-                                }
-                                onClick={() => handleLaunchApp(app)}
-                                onContextMenu={(e) => openAppContextMenu(e, app)}
-                                className="group py-2.5 px-1.5 rounded-[6px] flex flex-col items-center justify-center gap-1.5 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer border-none"
-                              >
-                                <div className="w-9 h-9 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                  {app.renderIcon("w-8 h-8")}
-                                </div>
-                                <span className="text-[11.5px] font-normal text-center leading-tight line-clamp-1 max-w-full">
-                                  {app.label}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
+                          {filteredApps.length > 0 && (
+                            <div
+                              className={`grid grid-cols-4 ${isStartConcept ? "gap-y-3 gap-x-1.5" : "sm:grid-cols-6 gap-1.5"}`}
+                            >
+                              {filteredApps.map((app) => (
+                                <button
+                                  key={app.id}
+                                  type="button"
+                                  draggable
+                                  onDragStart={(e) =>
+                                    setSodiumDragData(e, {
+                                      kind: "app",
+                                      appId: app.id,
+                                      label: app.label,
+                                      route: app.route || "/",
+                                      externalUrl: app.externalUrl,
+                                    })
+                                  }
+                                  onClick={() => handleLaunchApp(app)}
+                                  onContextMenu={(e) => openAppContextMenu(e, app)}
+                                  className="group py-2.5 px-1.5 rounded-[6px] flex flex-col items-center justify-center gap-1.5 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer border-none"
+                                >
+                                  <div className="w-9 h-9 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                    {app.renderIcon("w-8 h-8")}
+                                  </div>
+                                  <span className="text-[11.5px] font-normal text-center leading-tight line-clamp-1 max-w-full">
+                                    {app.label}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {matchedViveFeatures.length === 0 &&
+                            !matchedSodver &&
+                            filteredApps.length === 0 && (
+                              <div className="py-8 text-center text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+                                No matching apps or Velocity features
+                              </div>
+                            )}
                         </div>
                       ) : (
                         <div
@@ -1686,7 +1781,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <User className="w-4 h-4" />
+                            <FluentAdaptiveIcon
+                              glyph="person"
+                              legacy={<User className="w-4 h-4" />}
+                              className="w-4 h-4"
+                            />
                           )}
                         </div>
                         <span className="text-[12.5px] font-medium">{displayAccountName}</span>
@@ -1711,7 +1810,15 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                         isMobileMode ? "w-10 h-10 rounded-[8px]" : "w-9 h-9 rounded-[6px]"
                       } flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
                     >
-                      <SettingsIcon className={isMobileMode ? "w-[18px] h-[18px]" : "w-4 h-4"} />
+                      <FluentAdaptiveIcon
+                        glyph="settings"
+                        legacy={
+                          <SettingsIcon
+                            className={isMobileMode ? "w-[18px] h-[18px]" : "w-4 h-4"}
+                          />
+                        }
+                        className={isMobileMode ? "w-[18px] h-[18px]" : "w-4 h-4"}
+                      />
                     </button>
 
                     {isMobileMode && (
@@ -1726,7 +1833,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                         title="Exit Mobile mode"
                         className="w-10 h-10 rounded-[8px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/[0.1] dark:active:bg-white/[0.14] transition-colors cursor-pointer border-none"
                       >
-                        <DoorOpen className="w-[18px] h-[18px]" />
+                        <FluentAdaptiveIcon
+                          glyph="signOut"
+                          legacy={<DoorOpen className="w-[18px] h-[18px]" />}
+                          className="w-[18px] h-[18px]"
+                        />
                       </button>
                     )}
 
@@ -1744,7 +1855,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                               : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
                           }`}
                         >
-                          <Power className="w-4 h-4" />
+                          <FluentAdaptiveIcon
+                            glyph="power"
+                            legacy={<Power className="w-4 h-4" />}
+                            className="w-4 h-4"
+                          />
                         </button>
 
                         <AnimatePresence>
@@ -1783,7 +1898,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                                         className="w-full h-[36px] px-3 rounded-[6px] flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] border-none"
                                       >
                                         <span className="w-4 h-4 shrink-0 flex items-center justify-center text-black dark:text-white">
-                                          <Lock className="w-4 h-4" />
+                                          <FluentAdaptiveIcon
+                                            glyph="lock"
+                                            legacy={<Lock className="w-4 h-4" />}
+                                            className="w-4 h-4"
+                                          />
                                         </span>
                                         <span className="truncate flex-1">Lock session</span>
                                       </button>
@@ -1804,7 +1923,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                                       className="w-full h-[36px] px-3 rounded-[6px] flex items-center gap-3 text-[13px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] border-none"
                                     >
                                       <span className="w-4 h-4 shrink-0 flex items-center justify-center text-black dark:text-white">
-                                        <RotateCcw className="w-4 h-4" />
+                                        <FluentAdaptiveIcon
+                                          glyph="refresh"
+                                          legacy={<RotateCcw className="w-4 h-4" />}
+                                          className="w-4 h-4"
+                                        />
                                       </span>
                                       <span className="truncate flex-1">Restart session</span>
                                     </button>
@@ -1880,7 +2003,11 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
                             aria-label="Close folder"
                             className="w-8 h-8 rounded-[6px] flex items-center justify-center hover:bg-black/[0.07] dark:hover:bg-white/[0.1] cursor-pointer border-0"
                           >
-                            <X className="w-4 h-4" />
+                            <FluentAdaptiveIcon
+                              glyph="dismiss"
+                              legacy={<X className="w-4 h-4" />}
+                              className="w-4 h-4"
+                            />
                           </button>
                         </div>
 

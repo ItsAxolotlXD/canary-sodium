@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveLegacyLaunchTarget } from "./DirectCommandFlyout";
+import { resolveLegacyCommandTarget } from "../utils/directCommandEngine";
 
 describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
   it("resolves photos variants to /gallery (Photos (Legacy))", () => {
@@ -69,6 +70,19 @@ describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
       kind: "external",
       url: "https://discord.gg/wcdjaDDayK",
       label: "Discord",
+    });
+  });
+
+  it("resolves app-experience and sodium-os in /legacy-launch command", () => {
+    expect(resolveLegacyCommandTarget("app-experience")).toEqual({
+      kind: "experience",
+      mode: "app",
+      label: "App experience (Sparkle Classic)",
+    });
+    expect(resolveLegacyCommandTarget("sodium-os")).toEqual({
+      kind: "experience",
+      mode: "os",
+      label: "SodiumOS Desktop Mode",
     });
   });
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findViveFeatureById, getViveFeatureId, getViveFeatures } from "./viveFeatures";
+import {
+  findViveFeatureById,
+  getViveFeatureId,
+  getViveFeatures,
+  searchViveFeatures,
+} from "./viveFeatures";
 import { DEFAULT_SETTINGS } from "../hooks/useSettings";
 
 describe("StartLayoutConcept Vive feature", () => {
@@ -86,8 +91,8 @@ describe("StartScreen Vive feature", () => {
     expect(findViveFeatureById(id ?? "")?.name).toBe("StartScreen");
   });
 
-  it("is disabled by default", () => {
-    expect(DEFAULT_SETTINGS.startScreen).toBe(false);
+  it("is enabled by default", () => {
+    expect(DEFAULT_SETTINGS.startScreen).toBe(true);
   });
 });
 
@@ -100,5 +105,33 @@ describe("MetroDialog Vive feature", () => {
 
   it("is disabled by default", () => {
     expect(DEFAULT_SETTINGS.metroDialog).toBe(false);
+  });
+});
+
+describe("NewFluentIcons Vive feature", () => {
+  it("is registered with an 8-digit ID", () => {
+    const id = getViveFeatureId("newFluentIcons");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("NewFluentIcons");
+  });
+
+  it("is disabled by default", () => {
+    expect(DEFAULT_SETTINGS.newFluentIcons).toBe(false);
+  });
+});
+
+describe("searchViveFeatures", () => {
+  it("finds Velocity features by name or partial name", () => {
+    const matches = searchViveFeatures("NewFluent");
+    expect(matches.some((f) => f.key === "newFluentIcons" && f.name === "NewFluentIcons")).toBe(
+      true,
+    );
+  });
+
+  it("finds Velocity features by 8-digit ID", () => {
+    const id = getViveFeatureId("newFluentIcons") ?? "";
+    const matches = searchViveFeatures(id);
+    expect(matches[0]?.key).toBe("newFluentIcons");
+    expect(matches[0]?.id).toBe(id);
   });
 });

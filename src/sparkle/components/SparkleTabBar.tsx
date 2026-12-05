@@ -68,6 +68,8 @@ import {
   Fluent3DDirectCommandIcon,
   Fluent3DTextDetectorIcon,
 } from "./Fluent3DIcons";
+import { FluentRegularGlyphs, type FluentRegularGlyphName } from "./FluentRegularIcons";
+import { START_APP_ICONS } from "./StartAppIcons";
 import { useSettings } from "../hooks/useSettings";
 
 export interface AppTab {
@@ -279,6 +281,72 @@ export const TabIcon: React.FC<{
     dynamicIcons !== undefined ? false : !isDynamicIcons && isFluentIcons;
 
   const iconClass = className;
+
+  if (route.startsWith("/control-panel")) {
+    return START_APP_ICONS["app-control-panel"](iconClass);
+  }
+
+  if (settings.newFluentIcons) {
+    const resolveRegularGlyph = (): FluentRegularGlyphName => {
+      if (route === "/" || route === "/home" || route === "/home-preview") return "home";
+      if (
+        route.startsWith("/news") ||
+        route.startsWith("/article") ||
+        route.startsWith("/updates")
+      ) {
+        return "news";
+      }
+      if (route.startsWith("/live-tv") || route.startsWith("/watch")) return "moviesAndTv";
+      if (route.startsWith("/photos")) return "image";
+      if (route.startsWith("/gallery")) return "imageMultiple";
+      if (route.startsWith("/draws")) return "drawShape";
+      if (
+        route.startsWith("/notes") ||
+        route.startsWith("/write") ||
+        route.startsWith("/present") ||
+        route.startsWith("/table")
+      ) {
+        return "notebook";
+      }
+      if (
+        route.startsWith("/vlc") ||
+        route.startsWith("/screenbox") ||
+        route.startsWith("/screenbug")
+      ) {
+        return "video";
+      }
+      if (route.startsWith("/camera")) return "camera";
+      if (route.startsWith("/calculator")) return "calculator";
+      if (route.startsWith("/weather")) return "weatherPartlyCloudy";
+      if (route.startsWith("/clock")) return "clock";
+      if (route.startsWith("/craftmine")) return "cube";
+      if (route.startsWith("/photopea")) return "paintBrush";
+      if (route.startsWith("/sandbox")) return "desktopMac";
+      if (route.startsWith("/notepad")) return "noteEdit";
+      if (route.startsWith("/html-writer")) return "code";
+      if (route.startsWith("/text-detector")) return "scanText";
+      if (route.startsWith("/winui-3")) return "shapes";
+      if (route.startsWith("/file-explorer")) return "folder";
+      if (route.startsWith("/files-new")) return "appFolder";
+      if (route.startsWith("/task-manager")) return "desktopPulse";
+      if (route.startsWith("/direct-command")) return "windowConsole";
+      if (route.startsWith("/pc-settings")) return "laptopSettings";
+      if (route.startsWith("/project-odion") || route.startsWith("/settings")) return "settings";
+      if (route.startsWith("/store")) return "shoppingBag";
+      if (route.startsWith("/feedback")) return "personFeedback";
+      if (route.startsWith("/search")) return "folderSearch";
+      if (route.startsWith("/channels") || route.startsWith("/test")) return "tv";
+      if (route.startsWith("/favorites")) return "heart";
+      if (route.startsWith("/sodver")) return "info";
+      if (route.startsWith("/element")) return "globe";
+      if (route.startsWith("/cleanup-recovery")) return "hardDrive";
+      if (route.startsWith("/registry-editor")) return "keyMultiple";
+      if (route.startsWith("/local-security-policy")) return "shieldKeyhole";
+      return "home";
+    };
+    const GlyphComp = FluentRegularGlyphs[resolveRegularGlyph()];
+    return <GlyphComp className={`${iconClass} text-[#111827] dark:text-white`} />;
+  }
 
   if (route === "/" || route === "/home" || route === "/home-preview") {
     return <FluentHomeIcon className={`${iconClass} text-black dark:text-white`} />;

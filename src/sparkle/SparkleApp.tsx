@@ -65,6 +65,12 @@ const Craftmine = React.lazy(() =>
 const Photopea = React.lazy(() =>
   import("./screens/Photopea").then((m) => ({ default: m.Photopea })),
 );
+const EmbeddedWebApp = React.lazy(() =>
+  import("./screens/EmbeddedWebApp").then((m) => ({ default: m.EmbeddedWebApp })),
+);
+const SandboxVm = React.lazy(() =>
+  import("./screens/SandboxVm").then((m) => ({ default: m.SandboxVm })),
+);
 const Photos = React.lazy(() => import("./screens/Photos").then((m) => ({ default: m.Photos })));
 const Gallery = React.lazy(() => import("./screens/Gallery").then((m) => ({ default: m.Gallery })));
 const Draws = React.lazy(() => import("./screens/Draws").then((m) => ({ default: m.Draws })));
@@ -106,6 +112,21 @@ const SodiumStore = React.lazy(() =>
   import("./screens/SodiumStore").then((m) => ({ default: m.SodiumStore })),
 );
 const Sodver = React.lazy(() => import("./screens/Sodver").then((m) => ({ default: m.Sodver })));
+const ElementBrowser = React.lazy(() =>
+  import("./screens/ElementBrowser").then((m) => ({ default: m.ElementBrowser })),
+);
+const CleanupRecovery = React.lazy(() =>
+  import("./screens/CleanupRecovery").then((m) => ({ default: m.CleanupRecovery })),
+);
+const RegistryEditor = React.lazy(() =>
+  import("./screens/RegistryEditor").then((m) => ({ default: m.RegistryEditor })),
+);
+const LocalSecurityPolicy = React.lazy(() =>
+  import("./screens/LocalSecurityPolicy").then((m) => ({ default: m.LocalSecurityPolicy })),
+);
+const ControlPanel = React.lazy(() =>
+  import("./screens/ControlPanel").then((m) => ({ default: m.ControlPanel })),
+);
 import { CHANNELS_DATA } from "./data/channels";
 import { NEWS_DATA } from "./data/news";
 import { Channel, NewsArticle } from "./types";
@@ -181,6 +202,14 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/notes") || route.startsWith("/write")) return "Notes";
   if (route.startsWith("/craftmine")) return "Craftmine";
   if (route.startsWith("/photopea")) return "Photopea";
+  if (route.startsWith("/what-beats-rock")) return "What Beats Rock";
+  if (route.startsWith("/yt-quicksaves")) return "YTQuickSaves";
+  if (route.startsWith("/infinite-crafts")) return "Infinite Crafts";
+  if (route.startsWith("/design-next-iphone")) return "Design the next iPhone";
+  if (route.startsWith("/sandbox")) return "Sandbox";
+  if (route.startsWith("/spotify")) return "Spotify";
+  if (route.startsWith("/eaglercraft")) return "Eaglercraft";
+  if (route.startsWith("/google-workspace")) return "Google Workspace";
   if (route.startsWith("/draws")) return "Ink Canvas";
   if (route.startsWith("/vlc")) return "Screenbox";
   if (route.startsWith("/camera")) return "Camera";
@@ -205,6 +234,11 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/search")) return "Search";
   if (route.startsWith("/about")) return "About";
   if (route.startsWith("/sodver")) return "About Sodium";
+  if (route.startsWith("/element")) return "Element";
+  if (route.startsWith("/cleanup-recovery")) return "Cleanup and Recover Drives";
+  if (route.startsWith("/registry-editor")) return "Registry Editor";
+  if (route.startsWith("/local-security-policy")) return "Local Security Policy";
+  if (route.startsWith("/control-panel")) return "Control Panel";
   if (route.startsWith("/text-detector")) return "Screensight";
   if (route.startsWith("/auth") || route.startsWith("/reset-password")) return "Account";
   const clean = route.replace(/^\//, "").split(/[/?#]/)[0];
@@ -220,6 +254,9 @@ export default function App() {
     discardDraftSettings,
     updateSetting,
   } = useSettings();
+  const isSandboxVm =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("sandboxVm") === "1";
 
   useSpotlightCollection();
   useSpotlightScheduler(
@@ -656,6 +693,7 @@ export default function App() {
   // Modals state
   const [oobeKey, setOobeKey] = useState(0);
   const [isOobeOpen, setIsOobeOpen] = useState<boolean>(() => {
+    if (isSandboxVm) return false;
     try {
       return !localStorage.getItem("sparkle_oobe_completed");
     } catch {
@@ -900,7 +938,7 @@ export default function App() {
   }, []);
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState(false);
   const [isBootVideoFinished, setIsBootVideoFinished] = useState(
-    () => !settings.animatedBootScreen,
+    () => isSandboxVm || !settings.animatedBootScreen,
   );
   const [isSplashFinished, setIsSplashFinished] = useState(false);
   const [bootRunId, setBootRunId] = useState(0);
@@ -921,10 +959,10 @@ export default function App() {
 
   const handleBootFinish = useCallback(() => {
     setIsSplashFinished(true);
-    if (!isOobeOpen) {
+    if (!isOobeOpen && !isSandboxVm) {
       setIsLockScreenOpen(true);
     }
-  }, [isOobeOpen]);
+  }, [isOobeOpen, isSandboxVm]);
 
   const startPowerTransitionWithBusyCursor = useCallback(
     (mode: "restarting") => {
@@ -2745,6 +2783,100 @@ export default function App() {
       case "/photopea":
         return <Photopea />;
 
+      case "/what-beats-rock":
+        return (
+          <EmbeddedWebApp
+            title="What Beats Rock"
+            url="https://www.whatbeatsrock.com/"
+            domainLabel="whatbeatsrock.com"
+            badge="Web Game"
+            accentColor="#d97706"
+            iconUrl="https://www.whatbeatsrock.com/icon.ico"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=www.whatbeatsrock.com&sz=128"
+          />
+        );
+
+      case "/yt-quicksaves":
+        return (
+          <EmbeddedWebApp
+            title="YTQuickSaves"
+            url="https://app.ytsave.to/en3/"
+            domainLabel="app.ytsave.to"
+            badge="Downloader"
+            accentColor="#dc2626"
+            iconUrl="https://app.ytsave.to/favicon.ico"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=app.ytsave.to&sz=128"
+          />
+        );
+
+      case "/infinite-crafts":
+        return (
+          <EmbeddedWebApp
+            title="Infinite Crafts"
+            url="https://neal.fun/infinite-craft/"
+            domainLabel="neal.fun/infinite-craft"
+            badge="Game"
+            accentColor="#059669"
+            iconUrl="https://neal.fun/favicons/infinite-craft.png"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
+          />
+        );
+
+      case "/design-next-iphone":
+        return (
+          <EmbeddedWebApp
+            title="Design the next iPhone"
+            url="https://neal.fun/design-the-next-iphone/"
+            domainLabel="neal.fun/design-the-next-iphone"
+            badge="Interactive"
+            accentColor="#334155"
+            iconUrl="https://neal.fun/favicons/design-the-next-iphone.png"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
+          />
+        );
+
+      case "/sandbox":
+        return <SandboxVm />;
+
+      case "/spotify":
+        return (
+          <EmbeddedWebApp
+            title="Spotify"
+            url="https://open.spotify.com/"
+            domainLabel="open.spotify.com"
+            badge="Music"
+            accentColor="#16a34a"
+            iconUrl="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=128"
+          />
+        );
+
+      case "/eaglercraft":
+        return (
+          <EmbeddedWebApp
+            title="Eaglercraft"
+            url="https://eaglercraft.com/"
+            domainLabel="eaglercraft.com"
+            badge="Voxel Game"
+            accentColor="#15803d"
+            iconUrl="https://eaglercraft.com/favicon.ico"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=eaglercraft.com&sz=128"
+          />
+        );
+
+      case "/google-workspace":
+        return (
+          <EmbeddedWebApp
+            title="Google Workspace"
+            url="https://workspace.google.com/"
+            domainLabel="workspace.google.com"
+            badge="Productivity"
+            accentColor="#2563eb"
+            iconUrl="https://www.gstatic.com/images/branding/googleg_gradient/1x/googleg_gradient_standard_20dp.png"
+            fallbackIconUrl="https://www.google.com/s2/favicons?domain=workspace.google.com&sz=128"
+          />
+        );
+
       case "/notepad":
         return <Notepad navigate={activeNav} routeState={activeState} />;
 
@@ -2816,6 +2948,26 @@ export default function App() {
       case "/sodver":
         return <Sodver navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />;
 
+      case "/element":
+        return (
+          <ElementBrowser
+            navigate={activeNav}
+            routeState={activeState as { initialUrl?: string } | null}
+          />
+        );
+
+      case "/cleanup-recovery":
+        return <CleanupRecovery navigate={activeNav} />;
+
+      case "/registry-editor":
+        return <RegistryEditor navigate={activeNav} />;
+
+      case "/local-security-policy":
+        return <LocalSecurityPolicy navigate={activeNav} />;
+
+      case "/control-panel":
+        return <ControlPanel navigate={activeNav} onRestartOobe={handleRestartOobe} />;
+
       default:
         return (
           <HomePreview
@@ -2852,8 +3004,8 @@ export default function App() {
         ) : (
           <WindowsBootScreen
             key={bootRunId}
-            bootDurationMs={5000}
-            blankDurationMs={3000}
+            bootDurationMs={isSandboxVm ? 1400 : 5000}
+            blankDurationMs={isSandboxVm ? 300 : 3000}
             ringSize={28}
             onFinish={handleBootFinish}
           />
@@ -3023,7 +3175,17 @@ export default function App() {
                 currentRoute === "/project-odion" ||
                 currentRoute.startsWith("/project-odion/") ||
                 currentRoute === "/direct-command" ||
-                currentRoute.startsWith("/direct-command/"))
+                currentRoute.startsWith("/direct-command/") ||
+                currentRoute === "/element" ||
+                currentRoute.startsWith("/element/") ||
+                currentRoute === "/cleanup-recovery" ||
+                currentRoute.startsWith("/cleanup-recovery/") ||
+                currentRoute === "/registry-editor" ||
+                currentRoute.startsWith("/registry-editor/") ||
+                currentRoute === "/local-security-policy" ||
+                currentRoute.startsWith("/local-security-policy/") ||
+                currentRoute === "/control-panel" ||
+                currentRoute.startsWith("/control-panel/"))
                 ? "h-screen overflow-hidden"
                 : "min-h-screen"
             } transition-[padding] duration-[160ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] ${
@@ -3281,6 +3443,14 @@ export default function App() {
                     isOfficeRoute ||
                     currentRoute === "/craftmine" ||
                     currentRoute === "/photopea" ||
+                    currentRoute === "/what-beats-rock" ||
+                    currentRoute === "/yt-quicksaves" ||
+                    currentRoute === "/infinite-crafts" ||
+                    currentRoute === "/design-next-iphone" ||
+                    currentRoute === "/sandbox" ||
+                    currentRoute === "/spotify" ||
+                    currentRoute === "/eaglercraft" ||
+                    currentRoute === "/google-workspace" ||
                     currentRoute === "/vlc" ||
                     currentRoute === "/screenbox" ||
                     currentRoute === "/screenbug" ||
@@ -3315,7 +3485,17 @@ export default function App() {
                     currentRoute === "/task-manager" ||
                     currentRoute.startsWith("/task-manager/") ||
                     currentRoute === "/direct-command" ||
-                    currentRoute.startsWith("/direct-command/")
+                    currentRoute.startsWith("/direct-command/") ||
+                    currentRoute === "/element" ||
+                    currentRoute.startsWith("/element/") ||
+                    currentRoute === "/cleanup-recovery" ||
+                    currentRoute.startsWith("/cleanup-recovery/") ||
+                    currentRoute === "/registry-editor" ||
+                    currentRoute.startsWith("/registry-editor/") ||
+                    currentRoute === "/local-security-policy" ||
+                    currentRoute.startsWith("/local-security-policy/") ||
+                    currentRoute === "/control-panel" ||
+                    currentRoute.startsWith("/control-panel/")
                       ? "p-0 max-w-none pt-0"
                       : "px-4 sm:px-6 md:px-8 py-5 max-w-7xl"
                   } ${

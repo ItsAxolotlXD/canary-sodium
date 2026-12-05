@@ -56,24 +56,32 @@ describe("SodiumStore", () => {
     expect(START_APPS.find((a) => a.id === "app-text-detector")?.label).toBe("Screensight");
   });
 
-  it("marks all 16 optional apps as not pre-installed by default while keeping core system apps installed", () => {
+  it("marks all 24 optional apps as not pre-installed by default while keeping core system apps installed", () => {
     const expectedNotPreinstalled = [
       "app-calculator",
       "app-camera",
       "app-clock",
       "app-craftmine",
+      "app-design-next-iphone",
+      "app-eaglercraft",
       "app-files-new",
+      "app-google-workspace",
       "app-html-writer",
+      "app-infinite-crafts",
       "app-draws",
       "app-notes",
       "app-notepad",
       "app-photopea",
       "app-photos",
+      "app-sandbox",
       "app-screenbox",
+      "app-spotify",
       "app-text-detector",
       "app-watch",
       "app-weather",
+      "app-what-beats-rock",
       "app-winui3",
+      "app-yt-quicksaves",
     ];
     expect(NOT_PREINSTALLED_APP_IDS).toEqual(expectedNotPreinstalled);
 
@@ -189,5 +197,45 @@ describe("SodiumStore", () => {
     expect(
       await screen.findByRole("button", { name: /Manage apps in Project Odion/i }),
     ).toBeTruthy();
+  });
+
+  it("registers the 8 new embedded web apps and Sandbox VM as Store-installable", async () => {
+    const expectedNewApps: Array<{ id: string; route: string }> = [
+      { id: "app-what-beats-rock", route: "/what-beats-rock" },
+      { id: "app-yt-quicksaves", route: "/yt-quicksaves" },
+      { id: "app-infinite-crafts", route: "/infinite-crafts" },
+      { id: "app-design-next-iphone", route: "/design-next-iphone" },
+      { id: "app-sandbox", route: "/sandbox" },
+      { id: "app-spotify", route: "/spotify" },
+      { id: "app-eaglercraft", route: "/eaglercraft" },
+      { id: "app-google-workspace", route: "/google-workspace" },
+    ];
+
+    for (const entry of expectedNewApps) {
+      expect(START_APPS.some((a) => a.id === entry.id && a.route === entry.route)).toBe(true);
+      expect(getStartAppIdForRoute(entry.route)).toBe(entry.id);
+      expect(isAppUninstalled(entry.id)).toBe(true);
+    }
+
+    expect(isSingleInstanceApp("/sandbox")).toBe(true);
+
+    const navigate = vi.fn();
+    render(<SodiumStore navigate={navigate} searchQuery="Sandbox" />);
+    expect(await screen.findByRole("button", { name: "Get Sandbox" })).toBeTruthy();
+  });
+
+  it("registers Element Browser, Cleanup & Recover Drives, Registry Editor, Local Security Policy, and Control Panel as preinstalled apps", () => {
+    const newSystemApps = [
+      { id: "app-element", route: "/element" },
+      { id: "app-cleanup-recovery", route: "/cleanup-recovery" },
+      { id: "app-registry-editor", route: "/registry-editor" },
+      { id: "app-local-security-policy", route: "/local-security-policy" },
+      { id: "app-control-panel", route: "/control-panel" },
+    ];
+    for (const app of newSystemApps) {
+      expect(START_APPS.some((a) => a.id === app.id && a.route === app.route)).toBe(true);
+      expect(getStartAppIdForRoute(app.route)).toBe(app.id);
+      expect(isAppUninstalled(app.id)).toBe(false);
+    }
   });
 });

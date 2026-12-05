@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Minus, Square, X, ArrowLeft, Menu } from "lucide-react";
 import { TabIcon, type AppTab } from "./SparkleTabBar";
+import { FluentAdaptiveIcon } from "./FluentRegularIcons";
 import { StartMenuRouteIcon } from "./StartAppIcons";
 import { SpinningRing } from "./SpinningRing";
 import {
@@ -55,7 +56,25 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
   if (base === "/weather" || base.startsWith("/weather/")) return true;
   if (base === "/clock" || base.startsWith("/clock/")) return true;
   if (base === "/camera" || base.startsWith("/camera/")) return true;
-  if (base === "/craftmine" || base === "/photopea") return true;
+  if (
+    base === "/craftmine" ||
+    base === "/photopea" ||
+    base === "/what-beats-rock" ||
+    base === "/yt-quicksaves" ||
+    base === "/infinite-crafts" ||
+    base === "/design-next-iphone" ||
+    base === "/sandbox" ||
+    base === "/spotify" ||
+    base === "/eaglercraft" ||
+    base === "/google-workspace" ||
+    base === "/element" ||
+    base === "/cleanup-recovery" ||
+    base === "/registry-editor" ||
+    base === "/local-security-policy" ||
+    base === "/control-panel"
+  ) {
+    return true;
+  }
   if (base === "/sodver" || base === "/sodver/") return true;
   if (base.startsWith("/sodver/")) return true;
   if (base === "/photos" || base.startsWith("/photos/")) return true;
@@ -356,7 +375,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/file-explorer" ||
     tab.route.startsWith("/file-explorer/") ||
     tab.route === "/notepad" ||
-    tab.route.startsWith("/notepad/");
+    tab.route.startsWith("/notepad/") ||
+    tab.route === "/element" ||
+    tab.route.startsWith("/element/");
   const isPhotosRoute = tab.route === "/photos" || tab.route.startsWith("/photos/");
   const isTitleBarlessRoute = tab.route === "/files-new" || tab.route.startsWith("/files-new/");
   const effectiveTitleBarHeight =
@@ -792,9 +813,25 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const isProjectOdionRoute =
     tab.route === "/project-odion" || tab.route.startsWith("/project-odion/");
 
-  const isCustomRouteFull =
+  const isEmbeddedOrFullWinRoute =
     tab.route === "/craftmine" ||
     tab.route === "/photopea" ||
+    tab.route === "/what-beats-rock" ||
+    tab.route === "/yt-quicksaves" ||
+    tab.route === "/infinite-crafts" ||
+    tab.route === "/design-next-iphone" ||
+    tab.route === "/sandbox" ||
+    tab.route === "/spotify" ||
+    tab.route === "/eaglercraft" ||
+    tab.route === "/google-workspace" ||
+    tab.route === "/element" ||
+    tab.route === "/cleanup-recovery" ||
+    tab.route === "/registry-editor" ||
+    tab.route === "/local-security-policy" ||
+    tab.route === "/control-panel";
+
+  const isCustomRouteFull =
+    isEmbeddedOrFullWinRoute ||
     tab.route === "/calculator" ||
     tab.route.startsWith("/calculator/") ||
     tab.route.startsWith("/draws/") ||
@@ -998,7 +1035,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 aria-label={isWinSidebarDrawerOpen ? "Close navigation" : "Open navigation"}
                 className="absolute left-1.5 top-1 w-7 h-6 rounded-[4px] flex items-center justify-center bg-black/25 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-black/45 transition-opacity cursor-pointer border-none"
               >
-                <Menu className="w-3.5 h-3.5" />
+                <FluentAdaptiveIcon
+                  glyph="navigation"
+                  legacy={<Menu className="w-3.5 h-3.5" />}
+                  className="w-3.5 h-3.5"
+                />
               </button>
             )}
             <span
@@ -1014,7 +1055,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               aria-label={`Close ${tab.title}`}
               className="absolute right-1.5 top-1 w-7 h-6 flex items-center justify-center bg-black/30 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-[#c42b1c] transition-opacity cursor-pointer border-none"
             >
-              <X className="w-3.5 h-3.5 stroke-[2]" />
+              <FluentAdaptiveIcon
+                glyph="dismiss"
+                legacy={<X className="w-3.5 h-3.5 stroke-[2]" />}
+                className="w-3.5 h-3.5"
+              />
             </button>
           </div>
         ) : isTitleBarlessRoute ? (
@@ -1036,7 +1081,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   aria-label={`Minimize ${tab.title}`}
                   className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
                 >
-                  <Minus className="w-3.5 h-3.5 stroke-[1.75]" />
+                  <FluentAdaptiveIcon
+                    glyph="subtract"
+                    legacy={<Minus className="w-3.5 h-3.5 stroke-[1.75]" />}
+                    className="w-3.5 h-3.5"
+                  />
                 </button>
               )}
 
@@ -1053,18 +1102,28 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
                 >
                   {effectiveIsMaximized ? (
-                    <svg
-                      className="w-3 h-3"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                    >
-                      <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
-                      <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
-                    </svg>
+                    <FluentAdaptiveIcon
+                      glyph="windowMultiple"
+                      legacy={
+                        <svg
+                          className="w-3 h-3"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        >
+                          <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
+                          <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
+                        </svg>
+                      }
+                      className="w-3.5 h-3.5"
+                    />
                   ) : (
-                    <Square className="w-3 h-3 stroke-[1.75]" />
+                    <FluentAdaptiveIcon
+                      glyph="square"
+                      legacy={<Square className="w-3 h-3 stroke-[1.75]" />}
+                      className="w-3.5 h-3.5"
+                    />
                   )}
                 </button>
               )}
@@ -1078,7 +1137,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 aria-label={`Close ${tab.title}`}
                 className={`${isMobileMode ? "w-[48px]" : "w-[44px]"} h-full flex items-center justify-center hover:bg-[#c42b1c] hover:text-white active:bg-[#b32619] active:text-white transition-colors cursor-pointer border-none`}
               >
-                <X className="w-3.5 h-3.5 stroke-[1.8]" />
+                <FluentAdaptiveIcon
+                  glyph="dismiss"
+                  legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
+                  className="w-3.5 h-3.5"
+                />
               </button>
             </div>
           </div>
@@ -1118,7 +1181,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   }
                   className="w-8 h-8 rounded-[5px] flex items-center justify-center hover:bg-black/[0.07] dark:hover:bg-white/[0.09] active:bg-black/10 dark:active:bg-white/15 text-current transition-colors cursor-pointer shrink-0 border-none"
                 >
-                  <Menu className="w-4 h-4 stroke-[1.75]" />
+                  <FluentAdaptiveIcon
+                    glyph="navigation"
+                    legacy={<Menu className="w-4 h-4 stroke-[1.75]" />}
+                    className="w-4 h-4"
+                  />
                 </motion.button>
               )}
               {canGoBack && onGoBack && (
@@ -1131,7 +1198,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   aria-label="Back in window"
                   className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-black/[0.07] dark:hover:bg-white/[0.09] text-current transition-colors cursor-pointer shrink-0 border-none"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <FluentAdaptiveIcon
+                    glyph="arrowLeft"
+                    legacy={<ArrowLeft className="w-3.5 h-3.5" />}
+                    className="w-3.5 h-3.5"
+                  />
                 </button>
               )}
               {hasMergedTabBar ? (
@@ -1166,7 +1237,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   aria-label={`Minimize ${tab.title}`}
                   className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
                 >
-                  <Minus className="w-3.5 h-3.5 stroke-[1.75]" />
+                  <FluentAdaptiveIcon
+                    glyph="subtract"
+                    legacy={<Minus className="w-3.5 h-3.5 stroke-[1.75]" />}
+                    className="w-3.5 h-3.5"
+                  />
                 </button>
               )}
 
@@ -1183,18 +1258,28 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
                 >
                   {effectiveIsMaximized ? (
-                    <svg
-                      className="w-3 h-3"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                    >
-                      <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
-                      <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
-                    </svg>
+                    <FluentAdaptiveIcon
+                      glyph="windowMultiple"
+                      legacy={
+                        <svg
+                          className="w-3 h-3"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        >
+                          <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
+                          <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
+                        </svg>
+                      }
+                      className="w-3.5 h-3.5"
+                    />
                   ) : (
-                    <Square className="w-3 h-3 stroke-[1.75]" />
+                    <FluentAdaptiveIcon
+                      glyph="square"
+                      legacy={<Square className="w-3 h-3 stroke-[1.75]" />}
+                      className="w-3.5 h-3.5"
+                    />
                   )}
                 </button>
               )}
@@ -1208,7 +1293,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 aria-label={`Close ${tab.title}`}
                 className={`${isMobileMode ? "w-[48px]" : "w-[44px]"} h-full flex items-center justify-center hover:bg-[#c42b1c] hover:text-white active:bg-[#b32619] active:text-white transition-colors cursor-pointer border-none`}
               >
-                <X className="w-3.5 h-3.5 stroke-[1.8]" />
+                <FluentAdaptiveIcon
+                  glyph="dismiss"
+                  legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
+                  className="w-3.5 h-3.5"
+                />
               </button>
             </div>
           </div>
@@ -1235,6 +1324,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               className={`window-content-area w-full h-full ${
                 hasMergedTabBar ||
                 isPhotosRoute ||
+                isEmbeddedOrFullWinRoute ||
                 tab.route === "/calculator" ||
                 tab.route.startsWith("/calculator/") ||
                 tab.route === "/sodver" ||
@@ -1259,6 +1349,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   className={`w-full ${
                     hasMergedTabBar ||
                     isPhotosRoute ||
+                    isEmbeddedOrFullWinRoute ||
                     tab.route === "/calculator" ||
                     tab.route.startsWith("/calculator/") ||
                     tab.route === "/sodver" ||
@@ -1280,8 +1371,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route === "/updates" ||
                     tab.route.startsWith("/notes") ||
                     tab.route === "/write" ||
-                    tab.route === "/craftmine" ||
-                    tab.route === "/photopea" ||
+                    isEmbeddedOrFullWinRoute ||
                     tab.route === "/vlc" ||
                     tab.route === "/screenbox" ||
                     tab.route === "/screenbug" ||

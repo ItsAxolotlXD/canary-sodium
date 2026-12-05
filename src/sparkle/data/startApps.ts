@@ -78,6 +78,54 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords: "photopea photoshop image editor",
   },
   {
+    id: "app-what-beats-rock",
+    label: "What Beats Rock",
+    route: "/what-beats-rock",
+    keywords: "what beats rock game paper scissors ai neal",
+  },
+  {
+    id: "app-yt-quicksaves",
+    label: "YTQuickSaves",
+    route: "/yt-quicksaves",
+    keywords: "ytquicksaves yt save youtube video audio downloader ytsave",
+  },
+  {
+    id: "app-infinite-crafts",
+    label: "Infinite Crafts",
+    route: "/infinite-crafts",
+    keywords: "infinite crafts craft neal fun alchemy elements game",
+  },
+  {
+    id: "app-design-next-iphone",
+    label: "Design the next iPhone",
+    route: "/design-next-iphone",
+    keywords: "design the next iphone neal fun apple custom phone game",
+  },
+  {
+    id: "app-sandbox",
+    label: "Sandbox",
+    route: "/sandbox",
+    keywords: "sandbox virtual machine vm may ao sodium os hyper-v isolated",
+  },
+  {
+    id: "app-spotify",
+    label: "Spotify",
+    route: "/spotify",
+    keywords: "spotify music streaming audio podcast songs nhac",
+  },
+  {
+    id: "app-eaglercraft",
+    label: "Eaglercraft",
+    route: "/eaglercraft",
+    keywords: "eaglercraft minecraft web browser voxel game",
+  },
+  {
+    id: "app-google-workspace",
+    label: "Google Workspace",
+    route: "/google-workspace",
+    keywords: "google workspace docs sheets slides drive gmail meet productivity",
+  },
+  {
     id: "app-file-explorer",
     label: "Flow Explorer",
     route: "/file-explorer",
@@ -123,6 +171,38 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/text-detector",
     keywords:
       "screensight text detector ocr screen capture scan copy find on screen snipping extract text trich xuat van ban man hinh",
+  },
+  {
+    id: "app-element",
+    label: "Element",
+    route: "/element",
+    keywords: "element browser internet web surf edge chrome firefox winui 3 tabs trinh duyet",
+  },
+  {
+    id: "app-cleanup-recovery",
+    label: "Cleanup and Recover Drives",
+    route: "/cleanup-recovery",
+    keywords:
+      "cleanup and recover drives cleanup and recover dives disk cleanup recovery drive system restore storage winui 3",
+  },
+  {
+    id: "app-registry-editor",
+    label: "Registry Editor",
+    route: "/registry-editor",
+    keywords: "registry editor regedit hkey local machine current user system config winui 3",
+  },
+  {
+    id: "app-local-security-policy",
+    label: "Local Security Policy",
+    route: "/local-security-policy",
+    keywords: "local security policy secpol gpo password lockout audit firewall security winui 3",
+  },
+  {
+    id: "app-control-panel",
+    label: "Control Panel",
+    route: "/control-panel",
+    keywords:
+      "control panel aero vista windows 7 classic settings system programs personalization accounts hardware sound",
   },
   {
     id: "app-channels",

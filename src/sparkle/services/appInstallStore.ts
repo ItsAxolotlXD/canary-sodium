@@ -3,10 +3,22 @@ import { START_APPS, type StartAppDef } from "../data/startApps";
 
 export const UNINSTALLED_APPS_STORAGE_KEY = "sparkle_uninstalled_apps_v1";
 export const PREINSTALLED_DEFAULTS_MIGRATED_KEY = "sparkle_preinstalled_defaults_v2";
+export const STORE_WEB_APPS_MIGRATED_KEY = "sparkle_store_web_apps_v1";
 export const INSTALLED_APPS_CHANGED_EVENT = "sparkle:installed-apps-updated";
 
 /** System apps that cannot be uninstalled from Project Odion or Sodium Store. */
 export const PROTECTED_APP_IDS: ReadonlySet<string> = new Set(["app-project-odion", "app-store"]);
+
+export const STORE_WEB_APP_IDS: readonly string[] = [
+  "app-design-next-iphone",
+  "app-eaglercraft",
+  "app-google-workspace",
+  "app-infinite-crafts",
+  "app-sandbox",
+  "app-spotify",
+  "app-what-beats-rock",
+  "app-yt-quicksaves",
+];
 
 /** Apps that are NOT pre-installed by default and can be installed via Sodium Store. */
 export const NOT_PREINSTALLED_APP_IDS: readonly string[] = [
@@ -14,18 +26,26 @@ export const NOT_PREINSTALLED_APP_IDS: readonly string[] = [
   "app-camera",
   "app-clock",
   "app-craftmine",
+  "app-design-next-iphone",
+  "app-eaglercraft",
   "app-files-new",
+  "app-google-workspace",
   "app-html-writer",
+  "app-infinite-crafts",
   "app-draws",
   "app-notes",
   "app-notepad",
   "app-photopea",
   "app-photos",
+  "app-sandbox",
   "app-screenbox",
+  "app-spotify",
   "app-text-detector",
   "app-watch",
   "app-weather",
+  "app-what-beats-rock",
   "app-winui3",
+  "app-yt-quicksaves",
 ];
 
 function sanitizeIds(ids: readonly unknown[]): string[] {
@@ -44,11 +64,13 @@ function readUninstalledAppIds(): string[] {
   try {
     const raw = localStorage.getItem(UNINSTALLED_APPS_STORAGE_KEY);
     const migrated = localStorage.getItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY) === "1";
+    const webAppsMigrated = localStorage.getItem(STORE_WEB_APPS_MIGRATED_KEY) === "1";
 
     if (!raw && !migrated) {
       const defaults = sanitizeIds(NOT_PREINSTALLED_APP_IDS);
       localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(defaults));
       localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
+      localStorage.setItem(STORE_WEB_APPS_MIGRATED_KEY, "1");
       return defaults;
     }
 
@@ -59,6 +81,14 @@ function readUninstalledAppIds(): string[] {
       const merged = sanitizeIds([...existing, ...NOT_PREINSTALLED_APP_IDS]);
       localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(merged));
       localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
+      localStorage.setItem(STORE_WEB_APPS_MIGRATED_KEY, "1");
+      return merged;
+    }
+
+    if (!webAppsMigrated) {
+      const merged = sanitizeIds([...existing, ...STORE_WEB_APP_IDS]);
+      localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(merged));
+      localStorage.setItem(STORE_WEB_APPS_MIGRATED_KEY, "1");
       return merged;
     }
 
@@ -84,6 +114,7 @@ function writeIds(nextIds: string[]): void {
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(PREINSTALLED_DEFAULTS_MIGRATED_KEY, "1");
+      localStorage.setItem(STORE_WEB_APPS_MIGRATED_KEY, "1");
       localStorage.setItem(UNINSTALLED_APPS_STORAGE_KEY, JSON.stringify(sanitized));
       window.dispatchEvent(new CustomEvent(INSTALLED_APPS_CHANGED_EVENT));
     } catch {

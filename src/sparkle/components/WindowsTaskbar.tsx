@@ -99,12 +99,14 @@ import {
   Fluent3DClockIcon,
 } from "./Fluent3DIcons";
 import { FluentHomeIcon, FluentSearchIcon } from "./FluentIcons";
+import { FluentAdaptiveIcon, FluentRegularBadgeIcon } from "./FluentRegularIcons";
 import { FluentEmojiText } from "./FluentEmoji";
 import { NEWS_DATA } from "../data/news";
 import { Channel } from "../types";
 import { DEFAULT_GALLERY_ITEMS, galleryDB, GalleryMediaItem } from "../services/galleryStorage";
 import { showAppToast } from "../utils/toast";
 import { useCityWeather } from "../hooks/useCityWeather";
+import { getViveFeatures } from "../utils/viveFeatures";
 import {
   usePinState,
   pinActions,
@@ -1701,80 +1703,27 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
         settingKey: "mobileMode",
         onSelect: () => updateSetting("mobileMode", !settings.mobileMode),
       },
-      {
-        id: "flag-float-bar",
-        title: "FloatBar (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "floatbar float bar floating taskbar rounded corners maximized vive velocity",
-        type: "setting-toggle",
-        settingKey: "floatBar",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-start-layout-concept",
-        title: "StartLayoutConcept (Vive)",
-        subtitle: "Vive Feature",
-        keywords:
-          "startlayoutconcept start layout concept start menu widgets recents vive velocity",
-        type: "setting-toggle",
-        settingKey: "startLayoutConcept",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-discover-functional",
-        title: "DiscoverFunctional (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "discoverfunctional discover functional guide handbook vive velocity",
-        type: "setting-toggle",
-        settingKey: "discoverFunctional",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-winui-dropdown-menus",
-        title: "WinUIDropdownMenus (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "winuidropdownmenus winui dropdown menus combobox flyout vive velocity",
-        type: "setting-toggle",
-        settingKey: "winUIDropdownMenus",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-updated-fluent-icons",
-        title: "UpdatedFluentIcons (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "updatedfluenticons updated fluent icons svg custom app icons vive velocity",
-        type: "setting-toggle",
-        settingKey: "updatedFluentIcons",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-radius-corner-test",
-        title: "RadiusCornerTest (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "radiuscornertest radius corner test rounded context menu bo goc vive velocity",
-        type: "setting-toggle",
-        settingKey: "radiusCornerTest",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-webview-widgets-experience",
-        title: "WebViewWidgetsExperience (Vive)",
-        subtitle: "Vive Feature",
-        keywords:
-          "webviewwidgetsexperience webview widgets experience dashboard blur acrylic vive velocity",
-        type: "setting-toggle",
-        settingKey: "webViewWidgetsExperience",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
-      {
-        id: "flag-start-screen",
-        title: "StartScreen (Vive)",
-        subtitle: "Vive Feature",
-        keywords: "startscreen start screen windows 8 metro live tiles vive velocity",
-        type: "setting-toggle",
-        settingKey: "startScreen",
-        onSelect: () => onLaunchRoute("/project-odion"),
-      },
+      ...getViveFeatures().map((feat) => {
+        const isEnabled = Boolean(settings[feat.key]);
+        return {
+          id: `vive-${String(feat.key)}`,
+          title: feat.name,
+          subtitle: `Velocity · ID ${feat.id} · ${isEnabled ? "Enabled" : "Disabled"}`,
+          keywords: `${feat.name} ${feat.id} ${String(feat.key)} ${feat.description} vive velocity vivetool feature flag`,
+          type: "setting-toggle" as const,
+          settingKey: feat.key,
+          onSelect: () => {
+            const nextVal = !settings[feat.key];
+            updateSetting(feat.key, nextVal);
+            showAppToast(
+              nextVal
+                ? `Enabled ${feat.name} (ID ${feat.id})`
+                : `Disabled ${feat.name} (ID ${feat.id})`,
+              { source: "search" },
+            );
+          },
+        };
+      }),
       {
         id: "tool-direct-command",
         title: "Direct Command",
@@ -2090,14 +2039,44 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
       }
     });
 
+    const compactQ = q.replace(/\s+/g, "");
     appAspects.forEach((item) => {
+      const titleLower = item.title.toLowerCase();
+      const keywordsLower = (item.keywords || "").toLowerCase();
+      const isVive = item.id.startsWith("vive-");
       if (
-        item.title.toLowerCase().includes(q) ||
-        (item.keywords && item.keywords.toLowerCase().includes(q))
+        titleLower.includes(q) ||
+        keywordsLower.includes(q) ||
+        (isVive &&
+          compactQ.length > 0 &&
+          (titleLower.replace(/\s+/g, "").includes(compactQ) ||
+            keywordsLower.replace(/\s+/g, "").includes(compactQ)))
       ) {
         matches.push(item);
       }
     });
+
+    // Prioritize exact/prefix Velocity feature name or ID matches right at the top
+    const exactViveMatches: SearchAspectItem[] = [];
+    const otherMatches: SearchAspectItem[] = [];
+    for (const m of matches) {
+      if (m.id.startsWith("vive-")) {
+        const titleCompact = m.title.toLowerCase().replace(/\s+/g, "");
+        const idMatch = m.subtitle.match(/ID\s+(\d{8})/)?.[1] || "";
+        if (
+          idMatch === q ||
+          idMatch.startsWith(q) ||
+          titleCompact === compactQ ||
+          titleCompact.startsWith(compactQ)
+        ) {
+          exactViveMatches.push(m);
+          continue;
+        }
+      }
+      otherMatches.push(m);
+    }
+    matches.length = 0;
+    matches.push(...exactViveMatches, ...otherMatches);
 
     if (q === "sodver" || q.startsWith("sodv") || q === "winver") {
       const sodverIdx = matches.findIndex((m) => m.id === "tool-sodver");
@@ -2194,6 +2173,9 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
       subtitle: item.subtitle,
     });
     item.onSelect();
+    if (item.id.startsWith("vive-")) {
+      return;
+    }
     setIsSearchOpen(false);
     setShowAllResults(false);
     setSearchQuery("");
@@ -2529,7 +2511,15 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
     if (item.type === "note") {
       return (
         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-          <Fluent3DNotesIcon className="w-7 h-7 drop-shadow-sm" />
+          {settings.newFluentIcons ? (
+            <FluentRegularBadgeIcon
+              glyph="notebook"
+              sizeClass="w-7 h-7"
+              accentClass="bg-amber-500/15 text-amber-600 dark:text-amber-400"
+            />
+          ) : (
+            <Fluent3DNotesIcon className="w-7 h-7 drop-shadow-sm" />
+          )}
         </div>
       );
     }
@@ -2537,7 +2527,15 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
     if (item.type === "gallery") {
       return (
         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-          <Fluent3DGalleryIcon className="w-7 h-7 drop-shadow-sm" />
+          {settings.newFluentIcons ? (
+            <FluentRegularBadgeIcon
+              glyph="imageMultiple"
+              sizeClass="w-7 h-7"
+              accentClass="bg-cyan-500/15 text-cyan-600 dark:text-cyan-400"
+            />
+          ) : (
+            <Fluent3DGalleryIcon className="w-7 h-7 drop-shadow-sm" />
+          )}
         </div>
       );
     }
@@ -2549,7 +2547,19 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
     ) {
       return (
         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-          <Fluent3DSettingsIcon className="w-7 h-7 drop-shadow-sm" />
+          {settings.newFluentIcons ? (
+            <FluentRegularBadgeIcon
+              glyph={item.id.startsWith("vive-") ? "beaker" : "settings"}
+              sizeClass="w-7 h-7"
+              accentClass={
+                item.id.startsWith("vive-")
+                  ? "bg-violet-500/15 text-violet-600 dark:text-violet-400"
+                  : undefined
+              }
+            />
+          ) : (
+            <Fluent3DSettingsIcon className="w-7 h-7 drop-shadow-sm" />
+          )}
         </div>
       );
     }
@@ -2557,7 +2567,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
     if (item.type === "news") {
       return (
         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-          <Fluent3DArticlesIcon className="w-7 h-7 drop-shadow-sm" />
+          {settings.newFluentIcons ? (
+            <FluentRegularBadgeIcon glyph="news" sizeClass="w-7 h-7" />
+          ) : (
+            <Fluent3DArticlesIcon className="w-7 h-7 drop-shadow-sm" />
+          )}
         </div>
       );
     }
@@ -2565,14 +2579,22 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
     if (item.type === "channel") {
       return (
         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-          <Fluent3DWatchPreviewIcon className="w-7 h-7 drop-shadow-sm" />
+          {settings.newFluentIcons ? (
+            <FluentRegularBadgeIcon glyph="moviesAndTv" sizeClass="w-7 h-7" />
+          ) : (
+            <Fluent3DWatchPreviewIcon className="w-7 h-7 drop-shadow-sm" />
+          )}
         </div>
       );
     }
 
     return (
       <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0">
-        <Fluent3DFolderSearchIcon className="w-7 h-7 drop-shadow-sm" />
+        {settings.newFluentIcons ? (
+          <FluentRegularBadgeIcon glyph="folderSearch" sizeClass="w-7 h-7" />
+        ) : (
+          <Fluent3DFolderSearchIcon className="w-7 h-7 drop-shadow-sm" />
+        )}
       </div>
     );
   };
@@ -2708,7 +2730,13 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                 className="taskbar-press-btn w-7 h-[28px] rounded-[7px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer border-none"
               >
                 <span className="taskbar-press-icon inline-flex items-center justify-center">
-                  <ChevronDown
+                  <FluentAdaptiveIcon
+                    glyph="chevronDown"
+                    legacy={
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
+                      />
+                    }
                     className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
                   />
                 </span>
@@ -2740,7 +2768,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                       }}
                       className="w-full h-10 px-3 rounded-[8px] flex items-center gap-2.5 text-[12.5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
                     >
-                      <Keyboard className="w-4 h-4" />
+                      <FluentAdaptiveIcon
+                        glyph="keyboard"
+                        legacy={<Keyboard className="w-4 h-4" />}
+                        className="w-4 h-4"
+                      />
                       <span>
                         {settings.nativeKeyboard ? "Hide touch keyboard" : "Touch keyboard"}
                       </span>
@@ -2753,7 +2785,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                       }}
                       className="w-full h-10 px-3 rounded-[8px] flex items-center gap-2.5 text-[12.5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
                     >
-                      <SettingsIcon className="w-4 h-4" />
+                      <FluentAdaptiveIcon
+                        glyph="settings"
+                        legacy={<SettingsIcon className="w-4 h-4" />}
+                        className="w-4 h-4"
+                      />
                       <span>SodiumOS Settings</span>
                     </button>
                     <button
@@ -2764,7 +2800,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                       }}
                       className="w-full h-10 px-3 rounded-[8px] flex items-center gap-2.5 text-[12.5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
                     >
-                      <Monitor className="w-4 h-4" />
+                      <FluentAdaptiveIcon
+                        glyph="desktop"
+                        legacy={<Monitor className="w-4 h-4" />}
+                        className="w-4 h-4"
+                      />
                       <span>Switch to Desktop mode</span>
                     </button>
                   </motion.div>
@@ -2791,14 +2831,30 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
             >
               <span className="taskbar-press-icon inline-flex items-center gap-2">
                 {pcQuickState.airplaneMode ? (
-                  <Plane className="w-3.5 h-3.5" />
+                  <FluentAdaptiveIcon
+                    glyph="wifiOff"
+                    legacy={<Plane className="w-3.5 h-3.5" />}
+                    className="w-3.5 h-3.5"
+                  />
                 ) : (
-                  <Wifi className="w-3.5 h-3.5" />
+                  <FluentAdaptiveIcon
+                    glyph="wifi"
+                    legacy={<Wifi className="w-3.5 h-3.5" />}
+                    className="w-3.5 h-3.5"
+                  />
                 )}
                 {isMuted ? (
-                  <VolumeX className="w-3.5 h-3.5" />
+                  <FluentAdaptiveIcon
+                    glyph="speakerMute"
+                    legacy={<VolumeX className="w-3.5 h-3.5" />}
+                    className="w-3.5 h-3.5"
+                  />
                 ) : (
-                  <Volume2 className="w-3.5 h-3.5" />
+                  <FluentAdaptiveIcon
+                    glyph="speaker"
+                    legacy={<Volume2 className="w-3.5 h-3.5" />}
+                    className="w-3.5 h-3.5"
+                  />
                 )}
               </span>
             </button>
@@ -2823,11 +2879,17 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
               }`}
             >
               <span className="taskbar-press-icon inline-flex items-center justify-center">
-                <img
-                  src="/assets/aistudio/direct_command_6240d59d.png"
-                  alt="Direct Command"
-                  draggable={false}
-                  className="w-[18px] h-[18px] object-contain select-none pointer-events-none"
+                <FluentAdaptiveIcon
+                  glyph="windowConsole"
+                  legacy={
+                    <img
+                      src="/assets/aistudio/direct_command_6240d59d.png"
+                      alt="Direct Command"
+                      draggable={false}
+                      className="w-[18px] h-[18px] object-contain select-none pointer-events-none"
+                    />
+                  }
+                  className="w-[18px] h-[18px] text-[#111827] dark:text-white"
                 />
               </span>
             </button>
@@ -3109,7 +3171,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                         aria-label="Clear search"
                         className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent"
                       >
-                        <X className="w-3 h-3" />
+                        <FluentAdaptiveIcon
+                          glyph="dismiss"
+                          legacy={<X className="w-3 h-3" />}
+                          className="w-3 h-3"
+                        />
                       </button>
                     ) : (
                       <div
@@ -3298,6 +3364,38 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                                         route: "/photopea",
                                         appId: "app-photopea",
                                       },
+                                      "page-what-beats-rock": {
+                                        route: "/what-beats-rock",
+                                        appId: "app-what-beats-rock",
+                                      },
+                                      "page-yt-quicksaves": {
+                                        route: "/yt-quicksaves",
+                                        appId: "app-yt-quicksaves",
+                                      },
+                                      "page-infinite-crafts": {
+                                        route: "/infinite-crafts",
+                                        appId: "app-infinite-crafts",
+                                      },
+                                      "page-design-next-iphone": {
+                                        route: "/design-next-iphone",
+                                        appId: "app-design-next-iphone",
+                                      },
+                                      "page-sandbox": {
+                                        route: "/sandbox",
+                                        appId: "app-sandbox",
+                                      },
+                                      "page-spotify": {
+                                        route: "/spotify",
+                                        appId: "app-spotify",
+                                      },
+                                      "page-eaglercraft": {
+                                        route: "/eaglercraft",
+                                        appId: "app-eaglercraft",
+                                      },
+                                      "page-google-workspace": {
+                                        route: "/google-workspace",
+                                        appId: "app-google-workspace",
+                                      },
                                       "page-photos": { route: "/photos", appId: "app-photos" },
                                       "page-draws": { route: "/draws", appId: "app-draws" },
                                       "page-notes": { route: "/notes", appId: "app-notes" },
@@ -3340,6 +3438,26 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                                       "page-project-odion": {
                                         route: "/project-odion",
                                         appId: "app-project-odion",
+                                      },
+                                      "page-element": {
+                                        route: "/element",
+                                        appId: "app-element",
+                                      },
+                                      "page-cleanup-recovery": {
+                                        route: "/cleanup-recovery",
+                                        appId: "app-cleanup-recovery",
+                                      },
+                                      "page-registry-editor": {
+                                        route: "/registry-editor",
+                                        appId: "app-registry-editor",
+                                      },
+                                      "page-local-security-policy": {
+                                        route: "/local-security-policy",
+                                        appId: "app-local-security-policy",
+                                      },
+                                      "page-control-panel": {
+                                        route: "/control-panel",
+                                        appId: "app-control-panel",
                                       },
                                       "trending-craftmine": {
                                         route: "/craftmine",
@@ -3829,11 +3947,17 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                   }`}
                 >
                   <span className="taskbar-press-icon inline-flex items-center justify-center">
-                    <img
-                      src="/assets/aistudio/new_taskview_b01f63c9.png"
-                      alt=""
-                      draggable={false}
-                      className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} object-contain select-none pointer-events-none`}
+                    <FluentAdaptiveIcon
+                      glyph="windowMultiple"
+                      legacy={
+                        <img
+                          src="/assets/aistudio/new_taskview_b01f63c9.png"
+                          alt=""
+                          draggable={false}
+                          className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} object-contain select-none pointer-events-none`}
+                        />
+                      }
+                      className={`${isMobileMode ? "w-[22px] h-[22px]" : appIconSizeClass} select-none pointer-events-none`}
                     />
                   </span>
                 </button>
@@ -4452,7 +4576,13 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                   className={`taskbar-press-btn ${isVertical ? "w-8 h-7" : "w-7 h-[34px]"} rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
                 >
                   <span className="taskbar-press-icon inline-flex items-center justify-center">
-                    <ChevronUp
+                    <FluentAdaptiveIcon
+                      glyph="chevronUp"
+                      legacy={
+                        <ChevronUp
+                          className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
+                        />
+                      }
                       className={`w-3.5 h-3.5 transition-transform ${isTrayOverflowOpen ? "rotate-180" : ""}`}
                     />
                   </span>
@@ -4496,7 +4626,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                         }}
                         className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
                       >
-                        <Keyboard className="w-3.5 h-3.5" />
+                        <FluentAdaptiveIcon
+                          glyph="keyboard"
+                          legacy={<Keyboard className="w-3.5 h-3.5" />}
+                          className="w-3.5 h-3.5"
+                        />
                         <span>
                           {settings.nativeKeyboard ? "Hide touch keyboard" : "Touch keyboard"}
                         </span>
@@ -4509,7 +4643,11 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                         }}
                         className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
                       >
-                        <SettingsIcon className="w-3.5 h-3.5" />
+                        <FluentAdaptiveIcon
+                          glyph="settings"
+                          legacy={<SettingsIcon className="w-3.5 h-3.5" />}
+                          className="w-3.5 h-3.5"
+                        />
                         <span>SodiumOS Settings</span>
                       </button>
                     </motion.div>
@@ -4539,12 +4677,24 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                     {pcQuickState.airplaneMode ? (
                       <Plane className="w-3.5 h-3.5" />
                     ) : (
-                      <Wifi className="w-3.5 h-3.5" />
+                      <FluentAdaptiveIcon
+                        glyph="wifi"
+                        legacy={<Wifi className="w-3.5 h-3.5" />}
+                        className="w-3.5 h-3.5"
+                      />
                     )}
                     {isMuted ? (
-                      <VolumeX className="w-3.5 h-3.5" />
+                      <FluentAdaptiveIcon
+                        glyph="speakerMute"
+                        legacy={<VolumeX className="w-3.5 h-3.5" />}
+                        className="w-3.5 h-3.5"
+                      />
                     ) : (
-                      <Volume2 className="w-3.5 h-3.5" />
+                      <FluentAdaptiveIcon
+                        glyph="speaker"
+                        legacy={<Volume2 className="w-3.5 h-3.5" />}
+                        className="w-3.5 h-3.5"
+                      />
                     )}
                   </span>
                 </button>
@@ -4588,11 +4738,17 @@ export const WindowsTaskbar: React.FC<WindowsTaskbarProps> = ({
                   }`}
                 >
                   <span className="taskbar-press-icon inline-flex items-center justify-center">
-                    <img
-                      src="/assets/aistudio/direct_command_6240d59d.png"
-                      alt="Direct Command"
-                      draggable={false}
-                      className={`${appIconSizeClass} object-contain select-none pointer-events-none`}
+                    <FluentAdaptiveIcon
+                      glyph="windowConsole"
+                      legacy={
+                        <img
+                          src="/assets/aistudio/direct_command_6240d59d.png"
+                          alt="Direct Command"
+                          draggable={false}
+                          className={`${appIconSizeClass} object-contain select-none pointer-events-none`}
+                        />
+                      }
+                      className={`${appIconSizeClass} select-none pointer-events-none`}
                     />
                   </span>
                 </button>

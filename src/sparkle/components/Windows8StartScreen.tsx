@@ -72,6 +72,9 @@ import {
   type LaunchTransitionState,
 } from "./MetroFlipLaunchOverlay";
 import { WindowsContextMenu, type WindowsContextMenuItem } from "./WindowsContextMenu";
+import { FluentAdaptiveIcon } from "./FluentRegularIcons";
+import { searchViveFeatures } from "../utils/viveFeatures";
+import { showAppToast } from "../utils/toast";
 import type { StartMenuAppItem } from "./WindowsStartMenu";
 
 export { WIN8_PERSONALIZE_STORAGE_KEY, WIN8_TILES_STORAGE_KEY };
@@ -145,6 +148,19 @@ export const DEFAULT_TILE_LAYOUT: Win8TileConfig[] = [
   { id: "app-text-detector", size: "medium", group: 2 },
   { id: "app-discord", size: "medium", group: 2 },
   { id: "app-insider", size: "medium", group: 2 },
+  { id: "app-sandbox", size: "wide", group: 2 },
+  { id: "app-spotify", size: "medium", group: 2 },
+  { id: "app-google-workspace", size: "medium", group: 2 },
+  { id: "app-eaglercraft", size: "small", group: 2 },
+  { id: "app-what-beats-rock", size: "small", group: 2 },
+  { id: "app-infinite-crafts", size: "small", group: 2 },
+  { id: "app-design-next-iphone", size: "small", group: 2 },
+  { id: "app-yt-quicksaves", size: "medium", group: 2 },
+  { id: "app-element", size: "wide", group: 2 },
+  { id: "app-control-panel", size: "medium", group: 2 },
+  { id: "app-cleanup-recovery", size: "medium", group: 2 },
+  { id: "app-registry-editor", size: "small", group: 2 },
+  { id: "app-local-security-policy", size: "small", group: 2 },
 ];
 
 const DEFAULT_GROUP_BY_ID = new Map<string, 1 | 2>(
@@ -158,6 +174,19 @@ const TILE_SIZE_LABELS: Record<Win8TileSize, string> = {
   medium: "M",
   wide: "W",
   large: "L",
+};
+
+export const LIVE_TILE_SCHEDULES: Record<string, { initialDelayMs: number; intervalMs: number }> = {
+  "app-photos": { initialDelayMs: 2400, intervalMs: 6100 },
+  "app-weather": { initialDelayMs: 3700, intervalMs: 7300 },
+  "app-notes": { initialDelayMs: 4600, intervalMs: 6700 },
+  "app-feed": { initialDelayMs: 5800, intervalMs: 7900 },
+  "app-task-manager": { initialDelayMs: 6900, intervalMs: 5300 },
+  "app-store": { initialDelayMs: 8100, intervalMs: 8300 },
+  "app-clock": { initialDelayMs: 9200, intervalMs: 8900 },
+  "app-watch": { initialDelayMs: 10300, intervalMs: 7100 },
+  "app-home": { initialDelayMs: 11400, intervalMs: 9700 },
+  "app-sodver": { initialDelayMs: 12600, intervalMs: 10100 },
 };
 
 function isValidTileSize(val: unknown): val is Win8TileSize {
@@ -483,11 +512,12 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   onOpenDirectCommand,
 }) => {
   const { startUnpinned, taskbarPins } = usePinState();
-  const { settings } = useSettings();
+  const { settings, updateSetting } = useSettings();
   const uninstalledAppIds = useUninstalledAppIds();
   const customTileColors = useCustomTileColors();
 
   const [viewMode, setViewMode] = useState<"tiles" | "all-apps">("tiles");
+  const [hasSwitchedView, setHasSwitchedView] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isPowerMenuOpen, setIsPowerMenuOpen] = useState(false);
@@ -514,7 +544,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const [bgContextMenu, setBgContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   const [now, setNow] = useState(() => new Date());
-  const [liveTick, setLiveTick] = useState(0);
+  const [liveTicks, setLiveTicks] = useState<Record<string, number>>({});
   const [noteSummary, setNoteSummary] = useState<LatestNoteSummary>(loadLatestNoteSummary);
   const [galleryItems, setGalleryItems] = useState<GalleryMediaItem[]>(DEFAULT_GALLERY_ITEMS);
 
@@ -525,14 +555,41 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
   const { data: weather } = useCityWeather("hanoi");
   const desktopWallpaperUrl = resolveDesktopWallpaper(settings).image;
 
+  const changeViewMode = (
+    next: "tiles" | "all-apps" | ((prev: "tiles" | "all-apps") => "tiles" | "all-apps"),
+  ) => {
+    setHasSwitchedView(true);
+    setViewMode(next);
+  };
+
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30000);
     return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
-    const id = window.setInterval(() => setLiveTick((prev) => prev + 1), 5000);
-    return () => window.clearInterval(id);
+    const timeoutIds: number[] = [];
+    const intervalIds: number[] = [];
+
+    for (const [tileId, schedule] of Object.entries(LIVE_TILE_SCHEDULES)) {
+      const bump = () =>
+        setLiveTicks((prev) => ({
+          ...prev,
+          [tileId]: (prev[tileId] ?? 0) + 1,
+        }));
+
+      const tId = window.setTimeout(() => {
+        bump();
+        const iId = window.setInterval(bump, schedule.intervalMs);
+        intervalIds.push(iId);
+      }, schedule.initialDelayMs);
+      timeoutIds.push(tId);
+    }
+
+    return () => {
+      timeoutIds.forEach((id) => window.clearTimeout(id));
+      intervalIds.forEach((id) => window.clearInterval(id));
+    };
   }, []);
 
   useEffect(() => {
@@ -642,7 +699,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         }
         if (viewMode === "all-apps") {
           e.stopPropagation();
-          setViewMode("tiles");
+          changeViewMode("tiles");
           return;
         }
         return;
@@ -810,6 +867,8 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     );
   }, [searchQuery]);
 
+  const matchedViveFeatures = useMemo(() => searchViveFeatures(searchQuery), [searchQuery]);
+
   const getFallbackTileRect = () => {
     const w = typeof window !== "undefined" ? window.innerWidth : 1280;
     const h = typeof window !== "undefined" ? window.innerHeight : 720;
@@ -935,20 +994,44 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
     );
   };
 
+  const getLiveTick = (tileId: string) => liveTicks[tileId] ?? 0;
+  const clockTick = getLiveTick("app-clock");
+  const weatherTick = getLiveTick("app-weather");
+  const feedTick = getLiveTick("app-feed");
+  const photosTick = getLiveTick("app-photos");
+  const storeTick = getLiveTick("app-store");
+  const taskMgrTick = getLiveTick("app-task-manager");
+  const notesTick = getLiveTick("app-notes");
+  const watchTick = getLiveTick("app-watch");
+  const homeTick = getLiveTick("app-home");
+  const sodverTick = getLiveTick("app-sodver");
+
   const featuredNews = NEWS_DATA.slice(0, 3);
-  const heroArticle = featuredNews[liveTick % featuredNews.length] ?? NEWS_DATA[0];
+  const feedHeroArticle = featuredNews[feedTick % featuredNews.length] ?? NEWS_DATA[0];
+  const homeHeroArticle = featuredNews[homeTick % featuredNews.length] ?? NEWS_DATA[0];
+  const photoGalleryItems = useMemo(
+    () => galleryItems.filter((item) => item.type === "image" || Boolean(item.thumbnailUrl)),
+    [galleryItems],
+  );
   const latestPhoto =
-    galleryItems.length > 0 ? galleryItems[liveTick % galleryItems.length] : undefined;
+    photoGalleryItems.length > 0
+      ? photoGalleryItems[photosTick % photoGalleryItems.length]
+      : undefined;
+  const latestPhotoSrc = latestPhoto
+    ? latestPhoto.type === "image"
+      ? latestPhoto.url
+      : (latestPhoto.thumbnailUrl ?? latestPhoto.url)
+    : undefined;
   const uninstalledAppsOnStart = allApps.filter((a) => isAppUninstalled(a.id, uninstalledAppIds));
   const storeSpotlightPool = uninstalledAppsOnStart.length > 0 ? uninstalledAppsOnStart : allApps;
   const storeSpotlightApp =
     storeSpotlightPool.length > 0
-      ? storeSpotlightPool[liveTick % storeSpotlightPool.length]
+      ? storeSpotlightPool[storeTick % storeSpotlightPool.length]
       : undefined;
-  const liveChannel = channels.length > 0 ? channels[liveTick % channels.length] : undefined;
-  const cpuLoadPct = 14 + ((liveTick * 7) % 19);
-  const memLoadPct = 38 + ((liveTick * 3) % 9);
-  const activeProcessesCount = 42 + ((liveTick * 2) % 7);
+  const liveChannel = channels.length > 0 ? channels[watchTick % channels.length] : undefined;
+  const cpuLoadPct = 14 + ((taskMgrTick * 7) % 19);
+  const memLoadPct = 38 + ((taskMgrTick * 3) % 9);
+  const activeProcessesCount = 42 + ((taskMgrTick * 2) % 7);
 
   const todayForecast = weather?.daily?.[0];
   const tomorrowForecast = weather?.daily?.[1];
@@ -1028,14 +1111,14 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         data-tile-stagger-index={staggerIndex}
         data-live-active={tileLive ? "true" : "false"}
         data-borderless-tile="true"
-        initial={reduceAllMotion ? false : { opacity: 0, x: 72 }}
+        initial={reduceAllMotion ? false : { opacity: 0, x: 180 }}
         animate={{ opacity: isLaunching ? 0 : 1, x: 0 }}
         transition={
           reduceAllMotion
             ? { duration: 0 }
             : {
-                duration: 0.34,
-                delay: Math.min(staggerIndex * 0.02, 0.46),
+                duration: 0.42,
+                delay: Math.min(staggerIndex * 0.022, 0.52),
                 ease: [0.16, 1, 0.3, 1],
               }
         }
@@ -1217,7 +1300,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
 
     // 2. Clock & Calendar Live Tile (matches Windows 8.1 Calendar/Clock wide tile)
     if (tileLive && tile.id === "app-clock" && tile.size !== "small") {
-      const clockPhase = liveTick % 2;
+      const clockPhase = clockTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
@@ -1305,7 +1388,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
 
     // 3. Weather Live Tile (solid color, NO gradient)
     if (tileLive && tile.id === "app-weather" && tile.size !== "small") {
-      const weatherPhase = liveTick % 2;
+      const weatherPhase = weatherTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
@@ -1421,7 +1504,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
 
     // 4. Update blogs Live Tile (large = 3 articles, wide/medium = featured cover + headline)
     if (tileLive && tile.id === "app-feed" && tile.size === "large") {
-      const feedOffset = featuredNews.length > 0 ? liveTick % featuredNews.length : 0;
+      const feedOffset = featuredNews.length > 0 ? feedTick % featuredNews.length : 0;
       const rotatedNews = [...featuredNews.slice(feedOffset), ...featuredNews.slice(0, feedOffset)];
       return wrapWithMetroFlip(
         <div
@@ -1504,7 +1587,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
       tileLive &&
       tile.id === "app-feed" &&
       (tile.size === "wide" || tile.size === "medium") &&
-      heroArticle
+      feedHeroArticle
     ) {
       return wrapWithMetroFlip(
         <div
@@ -1524,7 +1607,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 tileIdHint: tile.id,
               },
               () => {
-                onLaunchRoute(`/news/${heroArticle.slug}`);
+                onLaunchRoute(`/news/${feedHeroArticle.slug}`);
                 onClose();
               },
             );
@@ -1543,7 +1626,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                     tileIdHint: tile.id,
                   },
                   () => {
-                    onLaunchRoute(`/news/${heroArticle.slug}`);
+                    onLaunchRoute(`/news/${feedHeroArticle.slug}`);
                     onClose();
                   },
                 );
@@ -1558,16 +1641,16 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           className={borderlessInteractiveTileClass}
         >
           {customizeOverlay}
-          <MetroLiveSwap swapKey={`feed-${heroArticle.id}`} reduceAllMotion={reduceAllMotion}>
+          <MetroLiveSwap swapKey={`feed-${feedHeroArticle.id}`} reduceAllMotion={reduceAllMotion}>
             <img
-              src={heroArticle.coverImage}
-              alt={heroArticle.title.replace(/^#\s*/, "")}
+              src={feedHeroArticle.coverImage}
+              alt={feedHeroArticle.title.replace(/^#\s*/, "")}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-[#8b183a]/95 px-2.5 py-1.5 flex items-center gap-2">
               {tile.size === "wide" && renderStartMenuIcon(app, "small")}
               <span className="text-[11px] leading-tight text-white line-clamp-2 min-w-0">
-                {heroArticle.title.replace(/^#\s*/, "")}
+                {feedHeroArticle.title.replace(/^#\s*/, "")}
               </span>
             </div>
           </MetroLiveSwap>
@@ -1602,13 +1685,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           {customizeOverlay}
           {uninstalledCornerBadge}
           <MetroLiveSwap
-            swapKey={`photos-${latestPhoto?.id ?? liveTick}`}
+            swapKey={`photos-${latestPhoto?.id ?? photosTick}`}
             reduceAllMotion={reduceAllMotion}
           >
-            {latestPhoto?.url ? (
+            {latestPhotoSrc ? (
               <img
-                src={latestPhoto.url}
-                alt={latestPhoto.title}
+                src={latestPhotoSrc}
+                alt={latestPhoto?.title ?? "Photos"}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -1653,7 +1736,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         >
           {customizeOverlay}
           <MetroLiveSwap
-            swapKey={`store-${storeSpotlightApp?.id ?? liveTick}`}
+            swapKey={`store-${storeSpotlightApp?.id ?? storeTick}`}
             reduceAllMotion={reduceAllMotion}
             className="p-3 flex flex-col justify-between"
           >
@@ -1769,7 +1852,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
 
     // 8. Notes Live Tile (matches Mail/Notes teal live tile in Windows 8.1 reference)
     if (tileLive && tile.id === "app-notes" && tile.size !== "small") {
-      const notesPhase = liveTick % 2;
+      const notesPhase = notesTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
@@ -1854,7 +1937,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
           {customizeOverlay}
           {uninstalledCornerBadge}
           <MetroLiveSwap
-            swapKey={`watch-${liveChannel?.id ?? liveTick}`}
+            swapKey={`watch-${liveChannel?.id ?? watchTick}`}
             reduceAllMotion={reduceAllMotion}
             className="p-3 flex flex-col justify-between"
           >
@@ -1921,7 +2004,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         >
           {customizeOverlay}
           <MetroLiveSwap
-            swapKey={`home-${heroArticle?.id ?? liveTick}`}
+            swapKey={`home-${homeHeroArticle?.id ?? homeTick}`}
             reduceAllMotion={reduceAllMotion}
             className="p-3 flex flex-col justify-between"
           >
@@ -1931,7 +2014,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   Sodium Spotlight
                 </div>
                 <div className="text-[15px] font-light text-white mt-0.5 line-clamp-2 leading-snug">
-                  {heroArticle ? heroArticle.title.replace(/^#\s*/, "") : "Welcome to Sodium OS"}
+                  {homeHeroArticle
+                    ? homeHeroArticle.title.replace(/^#\s*/, "")
+                    : "Welcome to Sodium OS"}
                 </div>
               </div>
               {tile.size !== "medium" && (
@@ -1951,7 +2036,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
 
     // 11. About Sodium Live Tile
     if (tileLive && tile.id === "app-sodver" && tile.size !== "small") {
-      const sodverPhase = liveTick % 2;
+      const sodverPhase = sodverTick % 2;
       return wrapWithMetroFlip(
         <div
           {...commonTileProps}
@@ -2252,7 +2337,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         id: "win8-ctx-all-apps",
         label: viewMode === "all-apps" ? "Back to Start" : "All apps",
         icon: <LayoutGrid className="w-4 h-4" />,
-        onSelect: () => setViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles")),
+        onSelect: () => changeViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles")),
       },
       {
         id: "win8-ctx-reset-tiles",
@@ -2354,7 +2439,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             {viewMode === "all-apps" && (
               <button
                 type="button"
-                onClick={() => setViewMode("tiles")}
+                onClick={() => changeViewMode("tiles")}
                 className="mt-1 px-2.5 py-1 text-[12px] font-medium text-white bg-black/25 hover:bg-black/40 border border-white/30 rounded-none cursor-pointer transition-colors"
               >
                 Back to Start
@@ -2570,7 +2655,13 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   : "bg-transparent border-transparent hover:bg-white/15 hover:border-white/25"
               }`}
             >
-              <SlidersHorizontal className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />
+              <FluentAdaptiveIcon
+                glyph="toggle"
+                legacy={
+                  <SlidersHorizontal className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />
+                }
+                className="w-[18px] h-[18px] text-white"
+              />
             </button>
 
             {/* Search Icon Button */}
@@ -2585,7 +2676,11 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   : "bg-transparent border-transparent hover:bg-white/15 hover:border-white/25"
               }`}
             >
-              <Search className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />
+              <FluentAdaptiveIcon
+                glyph="search"
+                legacy={<Search className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />}
+                className="w-[18px] h-[18px] text-white"
+              />
             </button>
 
             {/* Settings Charmbar / Personalize Button */}
@@ -2604,7 +2699,11 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   : "bg-transparent border-transparent hover:bg-white/15 hover:border-white/25"
               }`}
             >
-              <Palette className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />
+              <FluentAdaptiveIcon
+                glyph="color"
+                legacy={<Palette className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />}
+                className="w-[18px] h-[18px] text-white"
+              />
             </button>
 
             {/* Power Menu Button (Windows 8 Sharp White Metro Menu, No Animation) */}
@@ -2625,7 +2724,11 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                     : "bg-transparent border-transparent hover:bg-white/15 hover:border-white/25"
                 }`}
               >
-                <Power className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />
+                <FluentAdaptiveIcon
+                  glyph="power"
+                  legacy={<Power className="w-[18px] h-[18px] text-white" strokeWidth={1.8} />}
+                  className="w-[18px] h-[18px] text-white"
+                />
               </button>
 
               {isPowerMenuOpen && (
@@ -2877,17 +2980,82 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 </div>
               )}
 
+              {matchedViveFeatures.length > 0 && (
+                <div className="mb-6">
+                  <div className="text-[13px] uppercase tracking-wider text-white/85 mb-2.5">
+                    Velocity Features
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-w-4xl">
+                    {matchedViveFeatures.map((feat) => {
+                      const enabled = Boolean(settings[feat.key]);
+                      const toggle = () => {
+                        const nextVal = !enabled;
+                        updateSetting(feat.key, nextVal);
+                        showAppToast(
+                          nextVal
+                            ? `Enabled ${feat.name} (ID ${feat.id})`
+                            : `Disabled ${feat.name} (ID ${feat.id})`,
+                          { source: "search" },
+                        );
+                      };
+                      return (
+                        <div
+                          key={feat.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={toggle}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              toggle();
+                            }
+                          }}
+                          className="px-4 py-3 bg-white/10 hover:bg-white/18 border border-white/25 hover:border-white rounded-none flex items-center justify-between gap-3 cursor-pointer transition-colors text-white select-none"
+                        >
+                          <div className="min-w-0 flex-1 text-left">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[14px] font-medium truncate">{feat.name}</span>
+                              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-white/15 text-white/90">
+                                ID {feat.id}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-white/75 mt-0.5 truncate">
+                              {feat.description}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-label={`Toggle ${feat.name}`}
+                            aria-checked={enabled}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggle();
+                            }}
+                            className="toggle-switch-btn shrink-0 border-none"
+                          >
+                            <span className="toggle-switch-thumb" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {filteredSearchApps.length === 0 &&
                 matchedChannels.length === 0 &&
+                matchedViveFeatures.length === 0 &&
                 !matchedSodver && (
                   <div className="py-12 text-[16px] font-light text-white">
-                    No apps or channels match &ldquo;{searchQuery.trim()}&rdquo;.
+                    No apps, channels, or Velocity features match &ldquo;{searchQuery.trim()}
+                    &rdquo;.
                   </div>
                 )}
             </div>
           ) : (
             <div className="relative flex-1 min-h-0 overflow-hidden">
-              <AnimatePresence initial={false}>
+              <AnimatePresence>
                 {viewMode === "all-apps" ? (
                   <motion.div
                     key="win8-view-all-apps"
@@ -2960,7 +3128,9 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                   <motion.div
                     key="win8-view-tiles"
                     data-win8-view="tiles"
-                    initial={reduceAllMotion ? false : { y: "100%", opacity: 0.35 }}
+                    initial={
+                      !reduceAllMotion && hasSwitchedView ? { y: "100%", opacity: 0.35 } : false
+                    }
                     animate={{ y: 0, opacity: 1 }}
                     {...(reduceAllMotion ? {} : { exit: { y: "100%", opacity: 0 } })}
                     transition={
@@ -3005,7 +3175,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
             <button
               type="button"
               id="btn-win8-all-apps"
-              onClick={() => setViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles"))}
+              onClick={() => changeViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles"))}
               aria-label={viewMode === "tiles" ? "View all apps" : "Back to Start tiles"}
               title={viewMode === "tiles" ? "All apps" : "Start tiles"}
               className="w-9 h-9 rounded-full border-2 border-white hover:bg-white/15 active:scale-95 flex items-center justify-center transition-all cursor-pointer bg-transparent text-white"
@@ -3059,7 +3229,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
                 type="button"
                 onClick={() => {
                   setCharmsBarOpen(false);
-                  setViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles"));
+                  changeViewMode((prev) => (prev === "tiles" ? "all-apps" : "tiles"));
                 }}
                 className="w-full py-2.5 flex flex-col items-center gap-1 hover:bg-white/10 cursor-pointer border-none bg-transparent text-white"
               >

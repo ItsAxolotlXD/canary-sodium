@@ -390,22 +390,6 @@ const SEEDED_SYSTEM_ENTRIES: ExplorerEntry[] = [
   },
   // Downloads
   {
-    id: "sys-dl-wallpaper-bloom",
-    parentId: "dir-downloads",
-    name: "Waves Ocean Light.jpg",
-    kind: "image",
-    sizeBytes: 685000,
-    modifiedAt: Date.now() - 1000 * 60 * 15,
-    locationLabel: "Downloads",
-    pathLabel: "C:\\Users\\Sodium\\Downloads\\Waves Ocean Light.jpg",
-    status: "synced",
-    thumbnailUrl: "/__l5e/assets-v1/a019a795-0bee-4577-9bf5-17b8a18c8165/light_60c42542.jpg",
-    mediaUrl: "/__l5e/assets-v1/a019a795-0bee-4577-9bf5-17b8a18c8165/light_60c42542.jpg",
-    mimeType: "image/jpeg",
-    dimensions: { width: 1400, height: 900 },
-    linkedSource: "system",
-  },
-  {
     id: "sys-dl-school-project",
     parentId: "dir-downloads",
     name: "School project",
@@ -469,23 +453,6 @@ const SEEDED_SYSTEM_ENTRIES: ExplorerEntry[] = [
     linkedSource: "system",
     textContent:
       "Research Paper Outline\n- Abstract\n- Methodology\n- Fluent UI Evaluation Metrics\n- Conclusion",
-  },
-  {
-    id: "sys-sub-insp-wave",
-    parentId: "dir-sub-inspiration",
-    name: "Waves Lavender Light.png",
-    kind: "image",
-    sizeBytes: 1240000,
-    modifiedAt: Date.now() - 1000 * 60 * 310,
-    locationLabel: "Inspiration",
-    pathLabel: "C:\\Users\\Sodium\\Downloads\\Inspiration\\Waves Lavender Light.png",
-    status: "synced",
-    thumbnailUrl:
-      "/__l5e/assets-v1/ff042012-d6db-428f-a541-9d00201531f4/01-Purple_LM-4K_e12d77d6.png",
-    mediaUrl: "/__l5e/assets-v1/ff042012-d6db-428f-a541-9d00201531f4/01-Purple_LM-4K_e12d77d6.png",
-    mimeType: "image/png",
-    dimensions: { width: 1920, height: 1080 },
-    linkedSource: "system",
   },
   // Desktop shortcuts & workspace items
   {
@@ -1949,7 +1916,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
     () => loadExplorerPrefs().showDetailsByDefault,
   );
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>("sys-dl-wallpaper-bloom");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [clipboard, setClipboard] = useState<{
     mode: "cut" | "copy";
     entryId: string;

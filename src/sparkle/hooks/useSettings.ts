@@ -75,6 +75,8 @@ export interface SystemSettings {
   winUIDropdownMenusVersion?: number;
   updatedFluentIcons: boolean;
   updatedFluentIconsVersion?: number;
+  newFluentIcons: boolean;
+  newFluentIconsVersion?: number;
   radiusCornerTest: boolean;
   radiusCornerTestVersion?: number;
   webViewWidgetsExperience: boolean;
@@ -161,7 +163,7 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   triangleExperimentVersion: 1,
   tabbedSparkle: false,
   windowsMode: getDefaultWindowsMode(),
-  windowsModeVersion: 1,
+  windowsModeVersion: 2,
   mobileMode: false,
   floatBar: true,
   floatBarVersion: 1,
@@ -173,16 +175,18 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   winUIDropdownMenusVersion: 1,
   updatedFluentIcons: false,
   updatedFluentIconsVersion: 1,
+  newFluentIcons: false,
+  newFluentIconsVersion: 1,
   radiusCornerTest: true,
   radiusCornerTestVersion: 1,
   webViewWidgetsExperience: true,
   webViewWidgetsExperienceVersion: 1,
-  startScreen: false,
-  startScreenVersion: 1,
+  startScreen: true,
+  startScreenVersion: 2,
   metroDialog: false,
   metroDialogVersion: 1,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
-  wallpaperVersion: 2,
+  wallpaperVersion: 3,
   spotlightInterval: "1m",
   spotlightTarget: "both",
   spotlightStaticWallpaper: DEFAULT_WALLPAPER_ID,
@@ -272,7 +276,10 @@ export const getStoredSettings = (): SystemSettings => {
       const parsed = JSON.parse(saved);
       const isTabbedSparkle =
         typeof parsed.tabbedSparkle === "boolean" ? parsed.tabbedSparkle : false;
-      const isWindowsMode = true;
+      const isWindowsMode =
+        parsed.windowsModeVersion === 2 && typeof parsed.windowsMode === "boolean"
+          ? parsed.windowsMode
+          : true;
       let fontScale =
         typeof parsed.fontScale === "number" ? parsed.fontScale : DEFAULT_SETTINGS.fontScale;
       // Auto-migrate from old 4-item scheme if needed
@@ -376,7 +383,7 @@ export const getStoredSettings = (): SystemSettings => {
         triangleExperimentVersion: 1,
         tabbedSparkle: isTabbedSparkle,
         windowsMode: isWindowsMode,
-        windowsModeVersion: 1,
+        windowsModeVersion: 2,
         mobileMode: typeof parsed.mobileMode === "boolean" ? parsed.mobileMode : false,
         floatBar:
           parsed.floatBarVersion === 1
@@ -413,6 +420,13 @@ export const getStoredSettings = (): SystemSettings => {
               : false
             : false,
         updatedFluentIconsVersion: 1,
+        newFluentIcons:
+          parsed.newFluentIconsVersion === 1
+            ? typeof parsed.newFluentIcons === "boolean"
+              ? parsed.newFluentIcons
+              : false
+            : false,
+        newFluentIconsVersion: 1,
         radiusCornerTest:
           parsed.radiusCornerTestVersion === 1
             ? typeof parsed.radiusCornerTest === "boolean"
@@ -432,15 +446,18 @@ export const getStoredSettings = (): SystemSettings => {
           if (isMobile) {
             return typeof parsed.startScreenMobile === "boolean" ? parsed.startScreenMobile : true;
           }
-          if (typeof parsed.startScreenDesktop === "boolean") {
-            return parsed.startScreenDesktop;
+          if (parsed.startScreenVersion === 2) {
+            if (typeof parsed.startScreenDesktop === "boolean") {
+              return parsed.startScreenDesktop;
+            }
+            if (typeof parsed.startScreen === "boolean") {
+              return parsed.startScreen;
+            }
           }
-          return parsed.startScreenVersion === 1 && typeof parsed.startScreen === "boolean"
-            ? parsed.startScreen
-            : false;
+          return true;
         })(),
-        startScreenVersion: 1,
-        ...(typeof parsed.startScreenDesktop === "boolean"
+        startScreenVersion: 2,
+        ...(parsed.startScreenVersion === 2 && typeof parsed.startScreenDesktop === "boolean"
           ? { startScreenDesktop: parsed.startScreenDesktop }
           : {}),
         ...(typeof parsed.startScreenMobile === "boolean"
@@ -452,15 +469,15 @@ export const getStoredSettings = (): SystemSettings => {
             : false,
         metroDialogVersion: 1,
         windowsWallpaper:
-          parsed.wallpaperVersion === 2 &&
+          parsed.wallpaperVersion === 3 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
             ? parsed.windowsWallpaper
             : DEFAULT_WALLPAPER_ID,
-        wallpaperVersion: 2,
+        wallpaperVersion: 3,
         spotlightInterval: normalizeSpotlightInterval(parsed.spotlightInterval),
         spotlightTarget: normalizeSpotlightTarget(parsed.spotlightTarget),
         spotlightStaticWallpaper:
-          parsed.wallpaperVersion === 2 &&
+          parsed.wallpaperVersion === 3 &&
           typeof parsed.spotlightStaticWallpaper === "string" &&
           parsed.spotlightStaticWallpaper !== SPOTLIGHT_COLLECTION_THEME_ID &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.spotlightStaticWallpaper)
@@ -564,6 +581,11 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("updated-fluent-icons", isUpdatedFluentIcons);
   document.body?.classList.toggle("updated-fluent-icons", isUpdatedFluentIcons);
   document.documentElement.dataset.updatedFluentIcons = String(isUpdatedFluentIcons);
+
+  const isNewFluentIcons = Boolean(settings.newFluentIcons);
+  document.documentElement.classList.toggle("new-fluent-icons", isNewFluentIcons);
+  document.body?.classList.toggle("new-fluent-icons", isNewFluentIcons);
+  document.documentElement.dataset.newFluentIcons = String(isNewFluentIcons);
 
   const isRadiusCornerTest = settings.radiusCornerTest !== false;
   document.documentElement.classList.toggle("radius-corner-test", isRadiusCornerTest);
@@ -841,13 +863,13 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     if (nextMobile) {
       extraUpdates.startScreenDesktop =
         settingsStore.startScreenDesktop ??
-        (settingsStore.mobileMode ? false : settingsStore.startScreen);
+        (settingsStore.mobileMode ? true : settingsStore.startScreen);
       extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
     } else {
       extraUpdates.startScreenMobile =
         settingsStore.startScreenMobile ??
         (settingsStore.mobileMode ? settingsStore.startScreen : true);
-      extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
+      extraUpdates.startScreen = settingsStore.startScreenDesktop ?? true;
     }
   }
   if (key === "startScreen") {
@@ -862,19 +884,18 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     ...settingsStore,
     [key]: value,
     ...extraUpdates,
-    windowsMode: true,
     fontScaleVersion: 2,
     spatialGlassVersion: 3,
     nativeKeyboardVersion: 3,
     pageLoadingVersion: 2,
-    windowsModeVersion: 1,
+    windowsModeVersion: 2,
     winUIDropdownMenusVersion: 1,
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
-    startScreenVersion: 1,
+    startScreenVersion: 2,
     metroDialogVersion: 1,
-    wallpaperVersion: 2,
+    wallpaperVersion: 3,
   };
   draftSettingsStore = { ...settingsStore };
   try {
@@ -907,7 +928,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     if (nextMobile) {
       extraUpdates.startScreenDesktop =
         settingsStore.startScreenDesktop ??
-        (settingsStore.mobileMode ? false : settingsStore.startScreen);
+        (settingsStore.mobileMode ? true : settingsStore.startScreen);
       if (typeof newSettings.startScreen !== "boolean") {
         extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
       }
@@ -916,7 +937,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
         settingsStore.startScreenMobile ??
         (settingsStore.mobileMode ? settingsStore.startScreen : true);
       if (typeof newSettings.startScreen !== "boolean") {
-        extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
+        extraUpdates.startScreen = settingsStore.startScreenDesktop ?? true;
       }
     }
   }
@@ -935,19 +956,18 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     ...settingsStore,
     ...newSettings,
     ...extraUpdates,
-    windowsMode: true,
     fontScaleVersion: 2,
     spatialGlassVersion: 3,
     nativeKeyboardVersion: 3,
     pageLoadingVersion: 2,
-    windowsModeVersion: 1,
+    windowsModeVersion: 2,
     winUIDropdownMenusVersion: 1,
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
-    startScreenVersion: 1,
+    startScreenVersion: 2,
     metroDialogVersion: 1,
-    wallpaperVersion: 2,
+    wallpaperVersion: 3,
   };
   draftSettingsStore = { ...settingsStore };
   try {

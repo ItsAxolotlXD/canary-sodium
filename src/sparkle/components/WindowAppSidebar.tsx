@@ -67,6 +67,7 @@ import {
   FluentUserIcon,
   FluentWifiIcon,
 } from "./FluentIcons";
+import { FluentAdaptiveIcon } from "./FluentRegularIcons";
 import { START_APP_ICONS } from "./StartAppIcons";
 import { DISCOVER_APPS_AZ } from "../data/discoverGuideData";
 import { useSettings } from "../hooks/useSettings";
@@ -369,7 +370,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "fb-create",
             label: "Create new",
-            icon: <SquarePen className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="edit"
+                legacy={<SquarePen className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "create",
             onClick: () => triggerSection("/feedback", { appSection: "create" }),
           },
@@ -378,7 +385,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "fb-community",
             label: "Community Feedback",
-            icon: <Globe className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="globe"
+                legacy={<Globe className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "community",
             onClick: () => triggerSection("/feedback", { appSection: "community" }),
           },
@@ -386,7 +399,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "fb-yours",
             label: "Your Feedback",
-            icon: <MessageSquare className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="chat"
+                legacy={<MessageSquare className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "yours",
             onClick: () => triggerSection("/feedback", { appSection: "yours" }),
           },
@@ -404,7 +423,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "hw-split",
             label: "Split studio",
-            icon: <Columns2 className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="windowMultiple"
+                legacy={<Columns2 className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "split",
             onClick: () => triggerSection("/html-writer", { appSection: "split" }),
           },
@@ -412,7 +437,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "hw-code",
             label: "Code editor",
-            icon: <Code2 className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="code"
+                legacy={<Code2 className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "code",
             onClick: () => triggerSection("/html-writer", { appSection: "code" }),
           },
@@ -420,7 +451,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "hw-preview",
             label: "Live preview",
-            icon: <Eye className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="window"
+                legacy={<Eye className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "preview",
             onClick: () => triggerSection("/html-writer", { appSection: "preview" }),
           },
@@ -429,7 +466,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "hw-templates",
             label: "Templates",
-            icon: <LayoutTemplate className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="grid"
+                legacy={<LayoutTemplate className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "templates",
             onClick: () => triggerSection("/html-writer", { appSection: "templates" }),
           },
@@ -437,7 +480,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "hw-files",
             label: "Saved files",
-            icon: <Files className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="document"
+                legacy={<Files className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "files",
             onClick: () => triggerSection("/html-writer", { appSection: "files" }),
           },
@@ -465,7 +514,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "store-games",
             label: "Games",
-            icon: <Gamepad2 className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="games"
+                legacy={<Gamepad2 className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "games",
             onClick: () => triggerSection("/store", { appSection: "games" }),
           },
@@ -473,7 +528,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "store-essentials",
             label: "Essentials",
-            icon: <Layers className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="appFolder"
+                legacy={<Layers className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "essentials",
             onClick: () => triggerSection("/store", { appSection: "essentials" }),
           },
@@ -481,7 +542,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "store-productivity",
             label: "Productivity",
-            icon: <Briefcase className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="apps"
+                legacy={<Briefcase className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "productivity",
             onClick: () => triggerSection("/store", { appSection: "productivity" }),
           },
@@ -489,7 +556,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "store-entertainment",
             label: "Entertainment",
-            icon: <Film className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="video"
+                legacy={<Film className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "entertainment",
             onClick: () => triggerSection("/store", { appSection: "entertainment" }),
           },
@@ -498,7 +571,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "store-updates",
             label: "Get app updates",
-            icon: <Download className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="download"
+                legacy={<Download className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "updates",
             onClick: () => triggerSection("/store", { appSection: "updates" }),
           },
@@ -536,7 +615,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-buttons",
             label: "Buttons",
-            icon: <MousePointerClick className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="shapes"
+                legacy={<MousePointerClick className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "buttons",
             onClick: () => triggerSection("/winui-3", { appSection: "buttons" }),
           },
@@ -544,7 +629,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-toggles",
             label: "Toggles",
-            icon: <ToggleRight className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="toggle"
+                legacy={<ToggleRight className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "toggles",
             onClick: () => triggerSection("/winui-3", { appSection: "toggles" }),
           },
@@ -552,7 +643,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-sliders",
             label: "Sliders",
-            icon: <SlidersHorizontal className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="toggle"
+                legacy={<SlidersHorizontal className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "sliders",
             onClick: () => triggerSection("/winui-3", { appSection: "sliders" }),
           },
@@ -560,7 +657,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-checkbox",
             label: "Checkbox",
-            icon: <CheckSquare className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="checkmark"
+                legacy={<CheckSquare className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "checkbox",
             onClick: () => triggerSection("/winui-3", { appSection: "checkbox" }),
           },
@@ -568,7 +671,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-radio",
             label: "Radio",
-            icon: <CircleDot className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="shapes"
+                legacy={<CircleDot className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "radio",
             onClick: () => triggerSection("/winui-3", { appSection: "radio" }),
           },
@@ -576,7 +685,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-dialogs",
             label: "Dialogs",
-            icon: <MessageSquare className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="chat"
+                legacy={<MessageSquare className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "dialogs",
             onClick: () => triggerSection("/winui-3", { appSection: "dialogs" }),
           },
@@ -584,7 +699,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-progress",
             label: "Progress throbber",
-            icon: <Loader2 className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="refresh"
+                legacy={<Loader2 className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "progress",
             onClick: () => triggerSection("/winui-3", { appSection: "progress" }),
           },
@@ -592,7 +713,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "winui-icons",
             label: "Fluent icons",
-            icon: <Shapes className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="shapes"
+                legacy={<Shapes className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "iconography",
             onClick: () => triggerSection("/winui-3", { appSection: "iconography" }),
           },
@@ -614,7 +741,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "watch-now",
           label: "Watch live",
-          icon: <Tv className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="tv"
+              legacy={<Tv className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active:
             !isAppSettingsOpen &&
             (base === "/live-tv" || base === "/watch-preview") &&
@@ -625,7 +758,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "watch-channels",
           label: "Channels",
-          icon: <LayoutGrid className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="grid"
+              legacy={<LayoutGrid className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && base === "/channels",
           onClick: () => triggerSection("/channels", {}),
         },
@@ -633,7 +772,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "watch-favorites",
           label: "Favorites",
-          icon: <Heart className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="heart"
+              legacy={<Heart className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && base === "/favorites",
           onClick: () => triggerSection("/favorites", {}),
         },
@@ -645,7 +790,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: `watch-cat-${cat}`,
             label: cat,
-            icon: <Tv className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="tv"
+                legacy={<Tv className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/live-tv" && activeCat === cat,
             onClick: () => triggerSection("/live-tv", { appCategory: cat }),
           });
@@ -664,7 +815,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "news-all",
             label: "All",
-            icon: <Newspaper className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="news"
+                legacy={<Newspaper className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/news" && activeTab === "All",
             onClick: () => triggerSection("/news", { appTab: "All" }),
           },
@@ -672,7 +829,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "news-insider",
             label: "Insider",
-            icon: <FlaskConical className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="beaker"
+                legacy={<FlaskConical className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/news" && activeTab === "Insider",
             onClick: () => triggerSection("/news", { appTab: "Insider" }),
           },
@@ -680,7 +843,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "news-releases",
             label: "Releases",
-            icon: <BookOpen className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="book"
+                legacy={<BookOpen className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/news" && activeTab === "Releases",
             onClick: () => triggerSection("/news", { appTab: "Releases" }),
           },
@@ -688,7 +857,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "news-others",
             label: "Others",
-            icon: <Megaphone className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="info"
+                legacy={<Megaphone className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/news" && activeTab === "Others",
             onClick: () => triggerSection("/news", { appTab: "Others" }),
           },
@@ -697,7 +872,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "news-updates",
             label: "Changelog",
-            icon: <RefreshCw className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="refresh"
+                legacy={<RefreshCw className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && base === "/updates",
             onClick: () => triggerSection("/updates", {}),
           },
@@ -715,7 +896,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-all",
             label: "All media",
-            icon: <LayoutGrid className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="grid"
+                legacy={<LayoutGrid className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "all",
             onClick: () => triggerSection("/gallery", { appFilter: "all", folderId: null }),
           },
@@ -723,7 +910,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-images",
             label: "Images",
-            icon: <ImageIcon className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="image"
+                legacy={<ImageIcon className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "image",
             onClick: () => triggerSection("/gallery", { appFilter: "image" }),
           },
@@ -731,7 +924,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-videos",
             label: "Videos",
-            icon: <Film className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="video"
+                legacy={<Film className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "video",
             onClick: () => triggerSection("/gallery", { appFilter: "video" }),
           },
@@ -739,7 +938,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-audio",
             label: "Audio",
-            icon: <Music className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="music"
+                legacy={<Music className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "audio",
             onClick: () => triggerSection("/gallery", { appFilter: "audio" }),
           },
@@ -747,7 +952,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-docs",
             label: "Documents",
-            icon: <FileText className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="document"
+                legacy={<FileText className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "document",
             onClick: () => triggerSection("/gallery", { appFilter: "document" }),
           },
@@ -756,7 +967,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-favorites",
             label: "Favorites",
-            icon: <Heart className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="heart"
+                legacy={<Heart className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "favorites",
             onClick: () => triggerSection("/gallery", { appFilter: "favorites" }),
           },
@@ -764,7 +981,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "gal-folders",
             label: "Folders",
-            icon: <Folder className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="folder"
+                legacy={<Folder className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && activeFilter === "folders",
             onClick: () => triggerSection("/gallery", { appFilter: "folders" }),
           },
@@ -798,7 +1021,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-system",
             label: "System",
-            icon: <Monitor className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="desktop"
+                legacy={<Monitor className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "system",
             onClick: () => selectPcCategory("system"),
           },
@@ -806,7 +1035,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-bluetooth",
             label: "Bluetooth & devices",
-            icon: <Bluetooth className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="bluetooth"
+                legacy={<Bluetooth className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "bluetooth",
             onClick: () => selectPcCategory("bluetooth"),
           },
@@ -814,7 +1049,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-network",
             label: "Network & internet",
-            icon: <Wifi className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="wifi"
+                legacy={<Wifi className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "network",
             onClick: () => selectPcCategory("network"),
           },
@@ -822,7 +1063,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-personalization",
             label: "Personalization",
-            icon: <Paintbrush className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="paintBrush"
+                legacy={<Paintbrush className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "personalization",
             onClick: () => selectPcCategory("personalization"),
           },
@@ -830,7 +1077,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-apps",
             label: "Apps",
-            icon: <LayoutGrid className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="apps"
+                legacy={<LayoutGrid className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "apps",
             onClick: () => selectPcCategory("apps"),
           },
@@ -838,7 +1091,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-accounts",
             label: "Accounts",
-            icon: <UserCheck className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="person"
+                legacy={<UserCheck className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "accounts",
             onClick: () => selectPcCategory("accounts"),
           },
@@ -846,7 +1105,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-time",
             label: "Time & language",
-            icon: <Clock className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="clock"
+                legacy={<Clock className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "time",
             onClick: () => selectPcCategory("time"),
           },
@@ -854,7 +1119,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-gaming",
             label: "Gaming",
-            icon: <Gamepad2 className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="games"
+                legacy={<Gamepad2 className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "gaming",
             onClick: () => selectPcCategory("gaming"),
           },
@@ -862,7 +1133,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-accessibility",
             label: "Accessibility",
-            icon: <Accessibility className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="accessibility"
+                legacy={<Accessibility className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "accessibility",
             onClick: () => selectPcCategory("accessibility"),
           },
@@ -870,7 +1147,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-privacy",
             label: "Privacy & security",
-            icon: <ShieldCheck className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="shieldCheckmark"
+                legacy={<ShieldCheck className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "privacy",
             onClick: () => selectPcCategory("privacy"),
           },
@@ -879,7 +1162,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "pc-update",
             label: "Sodium Update",
-            icon: <RefreshCw className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="sync"
+                legacy={<RefreshCw className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: activeCat === "update",
             onClick: () => selectPcCategory("update"),
           },
@@ -1014,7 +1303,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "set-experimental",
             label: "Experimental",
-            icon: <FlaskConical className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="beaker"
+                legacy={<FlaskConical className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "settings-section-experimental",
             onClick: () =>
               triggerSection("/settings", { appSection: "settings-section-experimental" }),
@@ -1023,7 +1318,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "set-interface",
             label: "Interface",
-            icon: <Palette className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="color"
+                legacy={<Palette className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "settings-section-interface",
             onClick: () =>
               triggerSection("/settings", { appSection: "settings-section-interface" }),
@@ -1032,7 +1333,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "set-keyboard",
             label: "Keyboard & input",
-            icon: <Keyboard className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="keyboard"
+                legacy={<Keyboard className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "settings-section-keyboard",
             onClick: () => triggerSection("/settings", { appSection: "settings-section-keyboard" }),
           },
@@ -1040,7 +1347,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "set-tools",
             label: "Tools",
-            icon: <Wrench className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="wrench"
+                legacy={<Wrench className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "settings-section-tools",
             onClick: () => triggerSection("/settings", { appSection: "settings-section-tools" }),
           },
@@ -1048,7 +1361,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "set-version",
             label: "Version & info",
-            icon: <Info className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="info"
+                legacy={<Info className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: active === "settings-section-version",
             onClick: () => triggerSection("/settings", { appSection: "settings-section-version" }),
           },
@@ -1066,7 +1385,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "about-overview",
             label: "Overview",
-            icon: <Info className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="info"
+                legacy={<Info className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "top",
             onClick: () => triggerSection("/about", { appSection: "top" }),
           },
@@ -1074,7 +1399,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "about-disclaimer",
             label: "Disclaimer",
-            icon: <Shield className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="shield"
+                legacy={<Shield className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "about-disclaimer-card",
             onClick: () => triggerSection("/about", { appSection: "about-disclaimer-card" }),
           },
@@ -1082,7 +1413,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "about-community",
             label: "Community",
-            icon: <Users className="w-4 h-4 shrink-0" />,
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="person"
+                legacy={<Users className="w-4 h-4 shrink-0" />}
+                className="w-4 h-4 shrink-0"
+              />
+            ),
             active: !isAppSettingsOpen && active === "about-community-card",
             onClick: () => triggerSection("/about", { appSection: "about-community-card" }),
           },
@@ -1102,7 +1439,11 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
         icon: renderIcon ? (
           renderIcon("w-4 h-4 shrink-0")
         ) : (
-          <LayoutGrid className="w-4 h-4 shrink-0" />
+          <FluentAdaptiveIcon
+            glyph="grid"
+            legacy={<LayoutGrid className="w-4 h-4 shrink-0" />}
+            className="w-4 h-4 shrink-0"
+          />
         ),
         active: !isAppSettingsOpen && activeHome === app.id,
         onClick: () => triggerSection("/", { appSection: app.id }),
@@ -1126,7 +1467,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-what-is-sodium",
           label: "What is Sodium?",
-          icon: <Info className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="info"
+              legacy={<Info className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "what-is-sodium",
           onClick: () => triggerSection("/", { appSection: "what-is-sodium" }),
         },
@@ -1135,7 +1482,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-basic-start-menu",
           label: "Start menu",
-          icon: <LayoutGrid className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="grid"
+              legacy={<LayoutGrid className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "basic-start-menu",
           onClick: () => triggerSection("/", { appSection: "basic-start-menu" }),
         },
@@ -1143,7 +1496,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-basic-taskbar",
           label: "Taskbar",
-          icon: <PanelBottom className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="windowApps"
+              legacy={<PanelBottom className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "basic-taskbar",
           onClick: () => triggerSection("/", { appSection: "basic-taskbar" }),
         },
@@ -1151,7 +1510,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-basic-search",
           label: "Search",
-          icon: <Search className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="search"
+              legacy={<Search className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "basic-search",
           onClick: () => triggerSection("/", { appSection: "basic-search" }),
         },
@@ -1159,7 +1524,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-basic-task-view",
           label: "Task View",
-          icon: <Layers className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="windowMultiple"
+              legacy={<Layers className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "basic-task-view",
           onClick: () => triggerSection("/", { appSection: "basic-task-view" }),
         },
@@ -1167,7 +1538,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-basic-control-center",
           label: "Control center",
-          icon: <SlidersHorizontal className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="toggle"
+              legacy={<SlidersHorizontal className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "basic-control-center",
           onClick: () => triggerSection("/", { appSection: "basic-control-center" }),
         },
@@ -1178,7 +1555,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-adv-design-principles",
           label: "Design principles",
-          icon: <Palette className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="color"
+              legacy={<Palette className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "adv-design-principles",
           onClick: () => triggerSection("/", { appSection: "adv-design-principles" }),
         },
@@ -1186,7 +1569,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           kind: "item",
           id: "discover-adv-insider-program",
           label: "Sodium Insider Program",
-          icon: <FlaskConical className="w-4 h-4 shrink-0" />,
+          icon: (
+            <FluentAdaptiveIcon
+              glyph="beaker"
+              legacy={<FlaskConical className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
+          ),
           active: !isAppSettingsOpen && activeHome === "adv-insider-program",
           onClick: () => triggerSection("/", { appSection: "adv-insider-program" }),
         },
@@ -1326,7 +1715,11 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             aria-label={searchPlaceholder || "Search"}
             className="sidebar-nav-item relative w-full h-[36px] flex items-center justify-center rounded-[6px] text-black/80 dark:text-white hover:bg-black/5 dark:hover:bg-white/[0.05] hover:text-black dark:hover:text-white transition-colors cursor-pointer border-none"
           >
-            <Search className="w-4 h-4 shrink-0" />
+            <FluentAdaptiveIcon
+              glyph="search"
+              legacy={<Search className="w-4 h-4 shrink-0" />}
+              className="w-4 h-4 shrink-0"
+            />
           </button>
         </div>
       );
@@ -1335,7 +1728,13 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
     return (
       <div className="px-2.5 pb-2.5 shrink-0">
         <div className="app-search-box relative flex items-center gap-2 px-2.5 h-[34px] bg-white/70 dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.09] focus-within:border-[#0067b8] dark:focus-within:border-[#4cc2ff] rounded-[6px] transition-colors">
-          <Search className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-300 shrink-0 pointer-events-none" />
+          <FluentAdaptiveIcon
+            glyph="search"
+            legacy={
+              <Search className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-300 shrink-0 pointer-events-none" />
+            }
+            className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-300 shrink-0 pointer-events-none"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -1366,7 +1765,11 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
               aria-label="Clear search"
               className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-neutral-500 dark:text-neutral-300 hover:text-[#18181b] dark:hover:text-white transition-colors cursor-pointer shrink-0 border-none bg-transparent"
             >
-              <X className="w-3.5 h-3.5" />
+              <FluentAdaptiveIcon
+                glyph="dismiss"
+                legacy={<X className="w-3.5 h-3.5" />}
+                className="w-3.5 h-3.5"
+              />
             </button>
           )}
         </div>
@@ -1449,7 +1852,11 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
                   aria-label="Close navigation"
                   className="w-8 h-8 rounded-[6px] flex items-center justify-center text-black dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent shrink-0"
                 >
-                  <X className="w-4 h-4 stroke-[1.75]" />
+                  <FluentAdaptiveIcon
+                    glyph="dismiss"
+                    legacy={<X className="w-4 h-4 stroke-[1.75]" />}
+                    className="w-4 h-4"
+                  />
                 </button>
               </div>
               {renderSidebarSearch(false)}

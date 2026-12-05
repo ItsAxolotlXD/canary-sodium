@@ -96,6 +96,12 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Updates all modal dialogs across Sodium OS to the Windows 8 Metro full-width purple horizontal band design.",
   },
+  {
+    key: "newFluentIcons",
+    name: "NewFluentIcons",
+    description:
+      "Updates Fluent icons and iconography across Sodium OS to the Microsoft Fluent UI System Icons Regular collection.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -116,6 +122,7 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   webViewWidgetsExperience: "58392041",
   startScreen: "64829173",
   metroDialog: "72948105",
+  newFluentIcons: "51428973",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {
@@ -195,4 +202,28 @@ export function getViveFeatureId(key: keyof SystemSettings): string | undefined 
 export function findViveFeatureById(id: string): ViveFeature | undefined {
   const cleanId = id.trim();
   return VIVE_FEATURES.find((f) => f.id === cleanId);
+}
+
+export function searchViveFeatures(query: string): ViveFeature[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const compactQ = q.replace(/\s+/g, "");
+  return VIVE_FEATURES.filter((feat) => {
+    const nameLower = feat.name.toLowerCase();
+    const compactName = nameLower.replace(/\s+/g, "");
+    const keyLower = String(feat.key).toLowerCase();
+    return (
+      feat.id.includes(q) ||
+      nameLower.includes(q) ||
+      compactName.includes(compactQ) ||
+      keyLower.includes(compactQ)
+    );
+  }).sort((a, b) => {
+    const score = (f: ViveFeature) => {
+      if (f.id === q || f.name.toLowerCase() === q) return 0;
+      if (f.id.startsWith(q) || f.name.toLowerCase().startsWith(q)) return 1;
+      return 2;
+    };
+    return score(a) - score(b);
+  });
 }

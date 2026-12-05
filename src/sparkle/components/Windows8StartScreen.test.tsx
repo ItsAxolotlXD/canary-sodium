@@ -531,17 +531,47 @@ describe("Windows8StartScreen", () => {
     expect(staggered.length).toBeGreaterThan(5);
     expect(staggered[0]?.getAttribute("data-tile-stagger-index")).toBe("0");
     expect(staggered[1]?.getAttribute("data-tile-stagger-index")).toBe("1");
+    // Tile entrance slide from right-to-left is not suppressed on mount
+    expect(staggered[0]?.style.transform).toContain("180px");
 
-    // 3. Live Tile swap key updates on liveTick interval (5000ms)
-    const initialSwap = notesTile?.querySelector<HTMLElement>('[data-live-swap-key^="notes-0-"]');
-    expect(initialSwap).toBeTruthy();
+    // 3. Live Tiles update at different staggered times (not all simultaneously)
+    const clockTile = container.querySelector<HTMLElement>('[data-win8-tile-id="app-clock"]');
+    const photosTile = container.querySelector<HTMLElement>('[data-win8-tile-id="app-photos"]');
+    const initialNotes = notesTile?.querySelector<HTMLElement>('[data-live-swap-key^="notes-0-"]');
+    const initialClock = clockTile?.querySelector<HTMLElement>('[data-live-swap-key^="clock-0-"]');
+    const initialPhotosKey = photosTile
+      ?.querySelector<HTMLElement>("[data-live-swap-key]")
+      ?.getAttribute("data-live-swap-key");
+    expect(initialNotes).toBeTruthy();
+    expect(initialClock).toBeTruthy();
+    expect(initialPhotosKey).toBe("photos-seed-halong-bay-dawn");
 
+    // Early tick (2450ms): photos updates first while notes & clock have not changed yet
     act(() => {
-      vi.advanceTimersByTime(5050);
+      vi.advanceTimersByTime(2450);
+    });
+    expect(
+      photosTile?.querySelector<HTMLElement>(
+        '[data-live-swap-key="photos-seed-hoian-lantern-night"]',
+      ),
+    ).toBeTruthy();
+    expect(notesTile?.querySelector<HTMLElement>('[data-live-swap-key^="notes-0-"]')).toBeTruthy();
+    expect(clockTile?.querySelector<HTMLElement>('[data-live-swap-key^="clock-0-"]')).toBeTruthy();
+
+    // Mid tick (total 5050ms): notes updates while clock still waits for its own later schedule
+    act(() => {
+      vi.advanceTimersByTime(2600);
     });
     const nextSwap = notesTile?.querySelector<HTMLElement>('[data-live-swap-key^="notes-1-"]');
     expect(nextSwap).toBeTruthy();
     expect(nextSwap?.textContent).toContain("Pinned Notes");
+    expect(clockTile?.querySelector<HTMLElement>('[data-live-swap-key^="clock-0-"]')).toBeTruthy();
+
+    // Later tick (total 9300ms): clock updates on its own later schedule
+    act(() => {
+      vi.advanceTimersByTime(4250);
+    });
+    expect(clockTile?.querySelector<HTMLElement>('[data-live-swap-key^="clock-1-"]')).toBeTruthy();
 
     // 4. Arrow button switches Start view to slide-down All Apps container and back
     expect(container.querySelector('[data-win8-view="tiles"]')).toBeTruthy();

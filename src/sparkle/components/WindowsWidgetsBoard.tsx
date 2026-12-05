@@ -1672,10 +1672,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
 
       case "photos": {
         const currentPhoto = galleryPhotos[photoIdx % Math.max(1, galleryPhotos.length)];
-        const imgSrc =
-          currentPhoto?.thumbnailUrl ||
-          currentPhoto?.url ||
-          "/__l5e/assets-v1/2c108608-55cb-41a9-a59b-78aae9df8baa/04-Pink_Orange_LM-4K_2ba4977f.png";
+        const imgSrc = currentPhoto?.thumbnailUrl || currentPhoto?.url || "/home-fluent.jpg";
         return (
           <div
             key="photos"

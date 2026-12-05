@@ -2569,7 +2569,7 @@ body.windows-mode #fixed-app-background-solid {
   background-color: #16161a !important;
   background-image: var(
     --windows-wallpaper-url,
-    url("/__l5e/assets-v1/b799ab58-166d-449a-9ee5-eadbe79e3900/03-Blue_Purple_LM-4K_9c94f17e.png")
+    url("/assets/aistudio/image_344aba46.png")
   ) !important;
   background-size: cover !important;
   background-position: center !important;

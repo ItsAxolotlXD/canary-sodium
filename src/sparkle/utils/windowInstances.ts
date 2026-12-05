@@ -32,6 +32,23 @@ export function getAppGroup(route: string): string {
   if (b === "/calculator" || b.startsWith("/calculator/")) return "calculator";
   if (b === "/weather" || b.startsWith("/weather/")) return "weather";
   if (b === "/clock" || b.startsWith("/clock/")) return "clock";
+  if (b === "/craftmine" || b.startsWith("/craftmine/")) return "craftmine";
+  if (b === "/photopea" || b.startsWith("/photopea/")) return "photopea";
+  if (b === "/what-beats-rock" || b.startsWith("/what-beats-rock/")) return "what-beats-rock";
+  if (b === "/yt-quicksaves" || b.startsWith("/yt-quicksaves/")) return "yt-quicksaves";
+  if (b === "/infinite-crafts" || b.startsWith("/infinite-crafts/")) return "infinite-crafts";
+  if (b === "/design-next-iphone" || b.startsWith("/design-next-iphone/"))
+    return "design-next-iphone";
+  if (b === "/sandbox" || b.startsWith("/sandbox/")) return "sandbox";
+  if (b === "/spotify" || b.startsWith("/spotify/")) return "spotify";
+  if (b === "/eaglercraft" || b.startsWith("/eaglercraft/")) return "eaglercraft";
+  if (b === "/google-workspace" || b.startsWith("/google-workspace/")) return "google-workspace";
+  if (b === "/element" || b.startsWith("/element/")) return "element";
+  if (b === "/cleanup-recovery" || b.startsWith("/cleanup-recovery/")) return "cleanup-recovery";
+  if (b === "/registry-editor" || b.startsWith("/registry-editor/")) return "registry-editor";
+  if (b === "/local-security-policy" || b.startsWith("/local-security-policy/"))
+    return "local-security-policy";
+  if (b === "/control-panel" || b.startsWith("/control-panel/")) return "control-panel";
   if (b === "/settings" || b.startsWith("/settings")) return "settings";
   if (b === "/sodver" || b.startsWith("/sodver/")) return "sodver";
   return b;
@@ -56,6 +73,21 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   calculator: "/calculator",
   weather: "/weather",
   clock: "/clock",
+  craftmine: "/craftmine",
+  photopea: "/photopea",
+  "what-beats-rock": "/what-beats-rock",
+  "yt-quicksaves": "/yt-quicksaves",
+  "infinite-crafts": "/infinite-crafts",
+  "design-next-iphone": "/design-next-iphone",
+  sandbox: "/sandbox",
+  spotify: "/spotify",
+  eaglercraft: "/eaglercraft",
+  "google-workspace": "/google-workspace",
+  element: "/element",
+  "cleanup-recovery": "/cleanup-recovery",
+  "registry-editor": "/registry-editor",
+  "local-security-policy": "/local-security-policy",
+  "control-panel": "/control-panel",
   settings: "/settings",
   sodver: "/sodver",
 };
@@ -74,6 +106,11 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "store",
   "sodver",
   "task-manager",
+  "sandbox",
+  "cleanup-recovery",
+  "registry-editor",
+  "local-security-policy",
+  "control-panel",
 ]);
 
 export function isSingleInstanceApp(route: string): boolean {
