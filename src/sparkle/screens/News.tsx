@@ -148,7 +148,7 @@ export const News: React.FC<NewsProps> = ({
     return (
       <AppSettingsPage
         appName="Update blogs"
-        versionLabel="Version: 27.26348.0 · Feed & Release Notes"
+        versionLabel="Version: 27.vNext.0 · Feed & Release Notes"
         className="px-6 sm:px-10 py-6 max-w-[760px] mx-auto"
         primaryCards={[
           {

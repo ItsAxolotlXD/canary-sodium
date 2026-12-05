@@ -97,6 +97,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Full physical keyboard support",
     ],
   },
+  "app-calculator-win32": {
+    category: "Essentials",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "4 MB",
+    version: "6.1.7601",
+    tagline: "Classic Windows 7 Win32 calc.exe design in parallel with WinUI",
+    description:
+      "Authentic beveled Win32 Calculator with View/Edit/Help menus, sunken LCD readout, Digit Grouping, History tape, and Standard & Scientific layouts.",
+    highlights: [
+      "Authentic Windows 7 calc.exe Win32 UI",
+      "Standard & Scientific classic modes",
+      "Memory keys and physical keyboard entry",
+    ],
+  },
   "app-camera": {
     category: "Essentials",
     publisher: "Sodium Media Lab",
@@ -189,7 +203,7 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     category: "Essentials",
     publisher: "Sodium System",
     sizeLabel: "16 MB",
-    version: "27.1.0",
+    version: "vNext",
     tagline: "System command shell, launcher, and ViVe feature CLI",
     description:
       "Execute `/task-run`, `/vivetool`, `/theme`, `/ui`, and shell recovery commands across multi-session tabs.",
@@ -197,6 +211,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Command autocomplete & history",
       "ViVe feature flag management",
       "Desktop shell recovery support",
+    ],
+  },
+  "app-direct-command-win32": {
+    category: "Essentials",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "3 MB",
+    version: "6.1.vNext",
+    tagline: "Classic Win32 cmd.exe console host with white-titlebar frame",
+    description:
+      "Traditional command-line host supporting `/launch-win32`, `/task-run`, `/vivetool`, Tab completion, and selectable console color palettes.",
+    highlights: [
+      "Classic raster console layout",
+      "Full Direct Command & /launch-win32 engine",
+      "Cmd Black, Navy, and Green CRT schemes",
     ],
   },
   "app-task-manager": {
@@ -274,20 +302,48 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     description: "Submit bug reports, feature ideas, and browse community feedback cards.",
     highlights: ["Create feedback posts", "Browse community topics", "Track your submissions"],
   },
+  "app-feedback-win32": {
+    category: "Essentials",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "4 MB",
+    version: "6.1.vNext",
+    tagline: "Classic Win32 Property Sheet for reporting issues and community votes",
+    description:
+      "Classic tabbed Win32 dialog for submitting bug reports, upvoting community posts, and attaching Build vNext diagnostic snapshots.",
+    highlights: [
+      "Shared storage with WinUI Feedback Hub",
+      "Classic Win32 Property Sheet tabs & ListView",
+      "One-click Build vNext diagnostics capture",
+    ],
+  },
   "app-sodver": {
     category: "Essentials",
     publisher: "Sodium System",
     sizeLabel: "8 MB",
-    version: "27M1",
+    version: "vNext",
     tagline: "View Sodium OS build and Insider evaluation info",
     description: "Displays current Sodium OS version, build number, and platform credits.",
-    highlights: ["Build 26348 details", "License & Insider status", "Quick system overview"],
+    highlights: ["Build vNext details", "License & Insider status", "Quick system overview"],
+  },
+  "app-sodver-win32": {
+    category: "Essentials",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "2 MB",
+    version: "6.1.vNext",
+    tagline: "Classic Win32 winver.exe About Sodium compatibility dialog",
+    description:
+      "Traditional Windows Win32 About dialog displaying Sodium 27 vNext build details, etched dividers, licensee ownership, and classic OK button.",
+    highlights: [
+      "Classic winver.exe Win32 dialog layout",
+      "Live synced Sodium licensee info",
+      "One-click version copy",
+    ],
   },
   "app-insider": {
     category: "Essentials",
     publisher: "Sodium Lab",
     sizeLabel: "12 MB",
-    version: "27M1-dev",
+    version: "vNext-dev",
     tagline: "Experimental developer channels and lab tools",
     description: "Access Insider testing streams and experimental preview capabilities.",
     highlights: ["Developer testing channels", "Lab preview toggles", "Insider diagnostics"],
@@ -307,6 +363,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     ],
     featured: true,
     bannerTone: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 52%, #1e293b 100%)",
+  },
+  "app-notepad-win32": {
+    category: "Productivity",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "3 MB",
+    version: "6.1.vNext",
+    tagline: "Classic Win32 notepad.exe plain text editor with white title bar",
+    description:
+      "Lightweight Win32 Slateboard featuring File/Edit/Format/View/Help menus, Find & Replace, F5 timestamps, Word Wrap, and crisp status bar.",
+    highlights: [
+      "Classic Win32 notepad.exe menu strip",
+      "F5 Time/Date, Word Wrap, and Font zoom",
+      "Export .txt and persistent drafts",
+    ],
   },
   "app-notes": {
     category: "Productivity",
@@ -508,6 +578,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Live System Restore snapshot checkpoints",
     ],
   },
+  "app-cleanup-recovery-win32": {
+    category: "Essentials",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "9 MB",
+    version: "6.1.7601",
+    tagline: "Classic Win32 Property Sheet for cleanmgr.exe, Recovery Drive & System Restore",
+    description:
+      "Classic Windows 7 Disk Cleanup Property Sheet with CheckedListBox, UAC system file toggle, green progress meter, Recovery Drive wizard, and System Restore table.",
+    highlights: [
+      "Authentic cleanmgr.exe & rstrui.exe Win32 tabs",
+      "Real Recycle Trash & Element cache purge",
+      "Shared restore points & recovery manifests",
+    ],
+  },
   "app-registry-editor": {
     category: "Productivity",
     publisher: "Sodium System",
@@ -564,6 +648,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Light and Dark Mica theme tests",
     ],
   },
+  "app-win32": {
+    category: "Productivity",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "12 MB",
+    version: "6.1.vNext",
+    tagline: "Win32 design principles, ComCtl32 controls, and custom element presets",
+    description:
+      "Interactive reference library storing Win32 design principles, color tokens, live ComCtl32 controls, MessageBoxW previews, and saved element presets.",
+    highlights: [
+      "Saved Win32 element presets persisted locally",
+      "Interactive ComCtl32 & ListView controls",
+      "Built-in Win32 app launcher directory",
+    ],
+  },
   "app-watch": {
     category: "Entertainment",
     publisher: "Sodium Media",
@@ -576,6 +674,20 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Multi-category channel guide",
       "Favorites and custom stream import",
       "Adaptive video player controls",
+    ],
+  },
+  "app-watch-win32": {
+    category: "Entertainment",
+    publisher: "Sodium Classic Win32",
+    sizeLabel: "8 MB",
+    version: "6.1.vNext",
+    tagline: "Classic Win32 TV Tuner with SysListView32 playlist & EPG schedule",
+    description:
+      "Stream live TV inside a crisp white-titlebar Win32 host featuring sunken channel playlists, category filters, and toggleable EPG schedule.",
+    highlights: [
+      "Classic Win32 TV tuner toolbar",
+      "Channel search and EPG schedule pane",
+      "Custom stream launch integration",
     ],
   },
   "app-screenbox": {

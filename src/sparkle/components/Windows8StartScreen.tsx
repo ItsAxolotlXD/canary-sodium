@@ -161,6 +161,14 @@ export const DEFAULT_TILE_LAYOUT: Win8TileConfig[] = [
   { id: "app-cleanup-recovery", size: "medium", group: 2 },
   { id: "app-registry-editor", size: "small", group: 2 },
   { id: "app-local-security-policy", size: "small", group: 2 },
+  { id: "app-calculator-win32", size: "small", group: 2 },
+  { id: "app-sodver-win32", size: "small", group: 2 },
+  { id: "app-cleanup-recovery-win32", size: "small", group: 2 },
+  { id: "app-win32", size: "medium", group: 2 },
+  { id: "app-notepad-win32", size: "small", group: 2 },
+  { id: "app-direct-command-win32", size: "small", group: 2 },
+  { id: "app-watch-win32", size: "small", group: 2 },
+  { id: "app-feedback-win32", size: "small", group: 2 },
 ];
 
 const DEFAULT_GROUP_BY_ID = new Map<string, 1 | 2>(

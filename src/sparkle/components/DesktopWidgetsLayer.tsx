@@ -78,7 +78,17 @@ function formatTimer(secs: number): string {
   return `${m}:${s}`;
 }
 
-export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
+const DesktopLiveClockFace: React.FC<{ mode: "analog" | "digital"; isLightMode: boolean }> =
+  React.memo(({ mode, isLightMode }) => {
+    const [clockNow, setClockNow] = useState(() => new Date());
+    useEffect(() => {
+      const id = window.setInterval(() => setClockNow(new Date()), 1000);
+      return () => window.clearInterval(id);
+    }, []);
+    return <ClockWidgetFace mode={mode} now={clockNow} isLightMode={isLightMode} compact />;
+  });
+
+const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
   onLaunchRoute,
   onClearMenus,
 }) => {
@@ -121,7 +131,7 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
   const [timerRunning, setTimerRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(1500);
   const [focusRunning, setFocusRunning] = useState(false);
-  const [clockNow, setClockNow] = useState(() => new Date());
+  const widgetElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     const sync = () => setWidgets(loadDesktopWidgets());
@@ -142,13 +152,6 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
       window.removeEventListener("storage", onStorage);
     };
   }, []);
-
-  useEffect(() => {
-    if (!widgets.some((w) => w.widgetId === "clock")) return;
-    setClockNow(new Date());
-    const id = window.setInterval(() => setClockNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, [widgets]);
 
   useEffect(() => {
     const el = layerRef.current;
@@ -213,9 +216,11 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
       const nextY = Math.max(12, Math.min(workspaceSize.height - 140, active.origY + dy));
       active.liveX = nextX;
       active.liveY = nextY;
-      setWidgets((prev) =>
-        prev.map((w) => (w.id === active.id ? { ...w, x: nextX, y: nextY } : w)),
-      );
+      const el = widgetElsRef.current[active.id];
+      if (el) {
+        el.style.left = `${nextX}px`;
+        el.style.top = `${nextY}px`;
+      }
     };
     const onPointerUp = () => {
       const active = dragRef.current;
@@ -635,7 +640,7 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
               &ldquo;Simplicity is about subtracting the obvious and adding the meaningful.&rdquo;
             </p>
             <div className="text-[10.5px]" style={mutedStyle}>
-              Build 26348 · Sodium Design Note
+              Build vNext · Sodium Design Note
             </div>
           </div>
         );
@@ -673,7 +678,7 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
                 })}
               </div>
             </div>
-            <ClockWidgetFace mode={mode} now={clockNow} isLightMode={isLightMode} compact />
+            <DesktopLiveClockFace mode={mode} isLightMode={isLightMode} />
           </div>
         );
       }
@@ -704,6 +709,9 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
           return (
             <div
               key={w.id}
+              ref={(node) => {
+                widgetElsRef.current[w.id] = node;
+              }}
               data-desktop-widget="true"
               style={{ left: w.x, top: w.y, width: 272 }}
               onPointerDown={(e) => {
@@ -779,3 +787,5 @@ export const DesktopWidgetsLayer: React.FC<DesktopWidgetsLayerProps> = ({
     </>
   );
 };
+
+export const DesktopWidgetsLayer = React.memo(DesktopWidgetsLayerInner);

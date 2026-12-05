@@ -131,8 +131,8 @@ export const AnimatedBootScreen: React.FC<AnimatedBootScreenProps> = ({
         className="absolute bottom-4 right-5 sm:bottom-6 sm:right-7 z-20 text-right select-none pointer-events-none text-white/60 text-[11px] sm:text-[12px] leading-[1.35] font-normal"
         style={{ fontFamily: "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif" }}
       >
-        <div>Sodium 27M1 Insider Preview</div>
-        <div>Evaluation copy. Build 26348.Milestone 1 (2027)</div>
+        <div>Sodium vNext Insider Preview</div>
+        <div>Evaluation copy. Build vNext (2027)</div>
       </div>
     </div>
   );

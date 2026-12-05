@@ -3,13 +3,20 @@ import { Check, Copy } from "lucide-react";
 import { useAuthSession } from "../services/authSession";
 import { resolveAccountProfile } from "../services/odionStorage";
 import { showAppToast } from "../utils/toast";
+import {
+  SODIUM_BUILD,
+  SODIUM_EDITION,
+  SODIUM_FULL_VERSION_TEXT,
+  SODIUM_VERSION_LINE,
+  SODIUM_WATERMARK_TITLE,
+} from "../constants/buildInfo";
 
 interface SodverProps {
   navigate?: (path: string, state?: unknown) => void;
   onClose?: () => void;
 }
 
-const SODIUM_VERSION_TEXT = "Sodium 27 (Milestone 1) — Version 27M1 (OS Build 26348.Milestone 1)";
+const SODIUM_VERSION_TEXT = SODIUM_FULL_VERSION_TEXT;
 
 export const Sodver: React.FC<SodverProps> = ({ navigate, onClose }) => {
   const session = useAuthSession();
@@ -101,7 +108,7 @@ export const Sodver: React.FC<SodverProps> = ({ navigate, onClose }) => {
       showAppToast("Copied Sodium version info", { appName: "About Sodium" });
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      showAppToast("Sodium 27 · Version 27M1 (Build 26348.Milestone 1)", {
+      showAppToast(`Sodium 27 · ${SODIUM_VERSION_LINE}`, {
         appName: "About Sodium",
       });
     }
@@ -136,11 +143,9 @@ export const Sodver: React.FC<SodverProps> = ({ navigate, onClose }) => {
       <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3.5 text-[13px] leading-[1.52] sidebar-scroller">
         <div className="space-y-0.5 select-text">
           <div className="text-[14px] font-semibold text-[#111827] dark:text-white">
-            Sodium 27 (Milestone 1)
+            {SODIUM_EDITION}
           </div>
-          <div className="text-[13px] text-black/80 dark:text-white/85">
-            Version 27M1 (OS Build 26348.Milestone 1)
-          </div>
+          <div className="text-[13px] text-black/80 dark:text-white/85">{SODIUM_VERSION_LINE}</div>
           <div className="text-[12px] text-black/60 dark:text-white/60 pt-0.5">
             © 2026–2027 Sodium Project. All rights reserved.
           </div>
@@ -167,25 +172,37 @@ export const Sodver: React.FC<SodverProps> = ({ navigate, onClose }) => {
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1 text-[11.5px] text-black/55 dark:text-white/55">
-          <span>Edition: Sodium Server 2027 Insider Preview</span>
-          <span className="font-mono">WinUI 3 · 26348</span>
+          <span>Edition: {SODIUM_WATERMARK_TITLE}</span>
+          <span className="font-mono">WinUI 3 · {SODIUM_BUILD}</span>
         </div>
       </div>
 
       {/* WinUI 3 Footer Action Bar */}
-      <div className="shrink-0 px-6 py-3.5 border-t border-black/[0.07] dark:border-white/[0.08] bg-black/[0.025] dark:bg-black/20 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={handleCopyVersion}
-          className="h-8 px-3 rounded-[5px] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1a1a1a] dark:text-[#f5f5f5] bg-white/75 dark:bg-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.11] active:bg-black/[0.07] dark:active:bg-white/[0.04] border border-black/[0.09] dark:border-white/[0.1] transition-colors cursor-pointer"
-        >
-          {copied ? (
-            <Check className="w-3.5 h-3.5 text-[#0f7b0f] dark:text-[#6ccb5f]" />
-          ) : (
-            <Copy className="w-3.5 h-3.5 opacity-75" />
+      <div className="shrink-0 px-6 py-3.5 border-t border-black/[0.07] dark:border-white/[0.08] bg-black/[0.025] dark:bg-black/20 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyVersion}
+            className="h-8 px-3 rounded-[5px] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1a1a1a] dark:text-[#f5f5f5] bg-white/75 dark:bg-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.11] active:bg-black/[0.07] dark:active:bg-white/[0.04] border border-black/[0.09] dark:border-white/[0.1] transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-[#0f7b0f] dark:text-[#6ccb5f]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 opacity-75" />
+            )}
+            <span>{copied ? "Copied" : "Copy"}</span>
+          </button>
+
+          {navigate && (
+            <button
+              type="button"
+              onClick={() => navigate("/sodver-win32")}
+              className="h-8 px-2.5 rounded-[5px] text-[12px] font-medium text-[#1a1a1a] dark:text-[#f5f5f5] bg-white/60 dark:bg-white/[0.05] hover:bg-black/[0.05] dark:hover:bg-white/[0.1] border border-black/[0.08] dark:border-white/[0.1] transition-colors cursor-pointer"
+            >
+              Win32 Classic ↗
+            </button>
           )}
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
+        </div>
 
         <button
           type="button"

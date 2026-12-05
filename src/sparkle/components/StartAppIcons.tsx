@@ -173,6 +173,23 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     (cls) => <Fluent3DHomeIcon className={cls} />,
   ),
   "app-watch": (cls = "w-8 h-8") => <Fluent3DWatchPreviewIcon className={cls} />,
+  "app-watch-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect
+        x="4"
+        y="6"
+        width="28"
+        height="20"
+        rx="1.5"
+        fill="#d8e3f0"
+        stroke="#4a6584"
+        strokeWidth="1.2"
+      />
+      <rect x="6" y="8" width="24" height="14" fill="#0b2a4a" />
+      <polygon points="15,11 23,15 15,19" fill="#f97316" />
+      <rect x="12" y="27" width="12" height="3" fill="#647c99" stroke="#4a6584" strokeWidth="0.9" />
+    </svg>
+  ),
   "app-feed": appImageIcon(
     "app-feed",
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-uZtj2tHC6HSOCvdUp8IAmfMmA9456S.png",
@@ -206,6 +223,34 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
   ),
   "app-camera": (cls = "w-8 h-8") => <Fluent3DCameraIcon className={cls} />,
   "app-calculator": (cls = "w-8 h-8") => <Fluent3DCalculatorIcon className={cls} />,
+  "app-calculator-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <defs>
+        <linearGradient id="start-calc32-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#edf4fc" />
+          <stop offset="100%" stopColor="#a7bdd6" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="6"
+        y="3"
+        width="24"
+        height="30"
+        rx="2.5"
+        fill="url(#start-calc32-body)"
+        stroke="#4a6584"
+        strokeWidth="1.2"
+      />
+      <rect x="9" y="6" width="18" height="7" rx="1" fill="#e6f2ff" stroke="#758ca8" />
+      <rect x="9" y="16" width="4" height="3.5" rx="0.5" fill="#ffffff" stroke="#758ca8" />
+      <rect x="15.5" y="16" width="4" height="3.5" rx="0.5" fill="#ffffff" stroke="#758ca8" />
+      <rect x="22" y="16" width="5" height="3.5" rx="0.5" fill="#d9e5f5" stroke="#647c99" />
+      <rect x="9" y="21.5" width="4" height="3.5" rx="0.5" fill="#ffffff" stroke="#758ca8" />
+      <rect x="15.5" y="21.5" width="4" height="3.5" rx="0.5" fill="#ffffff" stroke="#758ca8" />
+      <rect x="22" y="21.5" width="5" height="8.5" rx="0.5" fill="#639cd9" stroke="#366598" />
+      <rect x="9" y="26.5" width="10.5" height="3.5" rx="0.5" fill="#ffffff" stroke="#758ca8" />
+    </svg>
+  ),
   "app-weather": (cls = "w-8 h-8") => <Fluent3DWeatherIcon className={cls} />,
   "app-clock": (cls = "w-8 h-8") => <Fluent3DClockIcon className={cls} />,
   "app-craftmine": (cls = "w-8 h-8") => <Fluent3DCraftmineIcon className={cls} />,
@@ -262,7 +307,52 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
   "app-files-new": (cls = "w-8 h-8") => <Fluent3DFilesNewIcon className={cls} />,
   "app-task-manager": (cls = "w-8 h-8") => <Fluent3DTaskManagerIcon className={cls} />,
   "app-direct-command": (cls = "w-8 h-8") => <Fluent3DDirectCommandIcon className={cls} />,
+  "app-direct-command-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect
+        x="4"
+        y="6"
+        width="28"
+        height="24"
+        rx="1.5"
+        fill="#0c0c0c"
+        stroke="#5a6a7d"
+        strokeWidth="1.2"
+      />
+      <rect x="4.5" y="6.5" width="27" height="5" fill="#ffffff" />
+      <rect x="7" y="8" width="10" height="2" fill="#4a6584" />
+      <path
+        d="M9 16 L13.5 19 L9 22"
+        fill="none"
+        stroke="#cccccc"
+        strokeWidth="1.8"
+        strokeLinecap="square"
+      />
+      <rect x="15.5" y="21" width="7" height="1.8" fill="#cccccc" />
+    </svg>
+  ),
   "app-notepad": (cls = "w-8 h-8") => <Fluent3DNotepadIcon className={cls} />,
+  "app-notepad-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect
+        x="7"
+        y="5"
+        width="22"
+        height="27"
+        rx="1.5"
+        fill="#f8fbff"
+        stroke="#4a6584"
+        strokeWidth="1.2"
+      />
+      <rect x="7" y="5" width="22" height="5" fill="#3c7fb1" />
+      <line x1="11" y1="4" x2="11" y2="7" stroke="#264b73" strokeWidth="1.8" />
+      <line x1="18" y1="4" x2="18" y2="7" stroke="#264b73" strokeWidth="1.8" />
+      <line x1="25" y1="4" x2="25" y2="7" stroke="#264b73" strokeWidth="1.8" />
+      <line x1="11" y1="14" x2="25" y2="14" stroke="#7ea2c9" strokeWidth="1.5" />
+      <line x1="11" y1="18.5" x2="25" y2="18.5" stroke="#7ea2c9" strokeWidth="1.5" />
+      <line x1="11" y1="23" x2="21" y2="23" stroke="#7ea2c9" strokeWidth="1.5" />
+    </svg>
+  ),
   "app-html-writer": (cls = "w-8 h-8") => <Fluent3DHtmlWriterIcon className={cls} />,
   "app-text-detector": (cls = "w-8 h-8") => <Fluent3DTextDetectorIcon className={cls} />,
   "app-channels": (cls = "w-7 h-7") => (
@@ -280,12 +370,47 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     </div>
   ),
   "app-winui3": (cls = "w-7 h-7") => <Fluent3DWinUI3Icon className={cls} />,
+  "app-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect
+        x="4"
+        y="5"
+        width="28"
+        height="26"
+        rx="1"
+        fill="#f0f0f0"
+        stroke="#4a6584"
+        strokeWidth="1.2"
+      />
+      <rect x="4.5" y="5.5" width="27" height="5.5" fill="#ffffff" />
+      <rect x="25" y="7" width="4.5" height="2.5" fill="#e81123" />
+      <rect x="7" y="14" width="10" height="6" fill="#d9e7f5" stroke="#3c7fb1" strokeWidth="0.9" />
+      <rect x="19" y="14" width="10" height="6" fill="#ffffff" stroke="#707070" strokeWidth="0.9" />
+      <rect
+        x="7"
+        y="22.5"
+        width="22"
+        height="5"
+        fill="#ffffff"
+        stroke="#707070"
+        strokeWidth="0.9"
+      />
+      <rect x="8.5" y="24" width="13" height="2" fill="#27a827" />
+    </svg>
+  ),
   "app-search": (cls = "w-8 h-8") => <Fluent3DFolderSearchIcon className={cls} />,
   "app-feedback": appImageIcon(
     "app-feedback",
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-communication-96-5wEu3hOVRFfgq39AsZHYx0R9ZznwDJ.png",
     "Feedback",
     (cls) => <Fluent3DFeedbackIcon className={cls} />,
+  ),
+  "app-feedback-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <path d="M5 7 H31 V24 H15 L9 30 V24 H5 Z" fill="#fef3c7" stroke="#92400e" strokeWidth="1.2" />
+      <line x1="10" y1="13" x2="26" y2="13" stroke="#b45309" strokeWidth="1.6" />
+      <line x1="10" y1="17.5" x2="21" y2="17.5" stroke="#b45309" strokeWidth="1.6" />
+    </svg>
   ),
   "app-discord": (cls = "w-8 h-8") => <Fluent3DDiscordIcon className={cls} />,
   "app-pc-settings": appImageIcon(
@@ -305,6 +430,37 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     </div>
   ),
   "app-sodver": (cls = "w-8 h-8") => <Fluent3DSodverIcon className={cls} />,
+  "app-sodver-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect
+        x="4"
+        y="6"
+        width="28"
+        height="24"
+        rx="2.5"
+        fill="#f0f0f0"
+        stroke="#4f6d8f"
+        strokeWidth="1.2"
+      />
+      <rect x="5" y="7" width="26" height="8" rx="1.2" fill="#ffffff" />
+      <rect x="8" y="9" width="4" height="4" fill="#d93214" />
+      <rect x="13" y="9" width="4" height="4" fill="#4f9e18" />
+      <rect x="8" y="14" width="4" height="4" fill="#166cc9" />
+      <rect x="13" y="14" width="4" height="4" fill="#eba205" />
+      <rect x="19" y="10" width="9" height="2" rx="1" fill="#1b6ec2" />
+      <rect x="8" y="21" width="18" height="2" rx="1" fill="#6b7280" />
+      <rect
+        x="21"
+        y="25"
+        width="8"
+        height="3"
+        rx="0.8"
+        fill="#d7e4f4"
+        stroke="#3c7fb1"
+        strokeWidth="0.8"
+      />
+    </svg>
+  ),
   "app-element": (cls = "w-8 h-8") => (
     <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
       <defs>
@@ -344,6 +500,23 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  ),
+  "app-cleanup-recovery-win32": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <polygon points="7,10 29,10 32,22 4,22" fill="#dce5f0" stroke="#5a6a7d" strokeWidth="1.1" />
+      <rect
+        x="4"
+        y="22"
+        width="28"
+        height="6.5"
+        rx="1"
+        fill="#8b9ab0"
+        stroke="#4a586b"
+        strokeWidth="1.1"
+      />
+      <circle cx="27" cy="25" r="1.4" fill="#67e84b" />
+      <path d="M19 5 L29 14 L25 18 L15 9 Z" fill="#f3b233" stroke="#8a5a05" strokeWidth="1" />
     </svg>
   ),
   "app-registry-editor": (cls = "w-8 h-8") => (
@@ -412,6 +585,9 @@ export function getStartAppIdForRoute(route: string): string {
   if (cleanRoute === "/" || cleanRoute === "/home" || cleanRoute === "/home-preview") {
     return "app-home";
   }
+  if (cleanRoute === "/live-tv-win32" || cleanRoute.startsWith("/live-tv-win32/")) {
+    return "app-watch-win32";
+  }
   if (cleanRoute.startsWith("/live-tv") || cleanRoute.startsWith("/watch")) {
     return "app-watch";
   }
@@ -448,6 +624,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/camera")) {
     return "app-camera";
+  }
+  if (cleanRoute === "/calculator-win32" || cleanRoute.startsWith("/calculator-win32/")) {
+    return "app-calculator-win32";
   }
   if (cleanRoute.startsWith("/calculator")) {
     return "app-calculator";
@@ -497,8 +676,14 @@ export function getStartAppIdForRoute(route: string): string {
   if (cleanRoute.startsWith("/task-manager")) {
     return "app-task-manager";
   }
+  if (cleanRoute === "/direct-command-win32" || cleanRoute.startsWith("/direct-command-win32/")) {
+    return "app-direct-command-win32";
+  }
   if (cleanRoute.startsWith("/direct-command")) {
     return "app-direct-command";
+  }
+  if (cleanRoute === "/notepad-win32" || cleanRoute.startsWith("/notepad-win32/")) {
+    return "app-notepad-win32";
   }
   if (cleanRoute.startsWith("/notepad")) {
     return "app-notepad";
@@ -511,6 +696,12 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/element")) {
     return "app-element";
+  }
+  if (
+    cleanRoute === "/cleanup-recovery-win32" ||
+    cleanRoute.startsWith("/cleanup-recovery-win32/")
+  ) {
+    return "app-cleanup-recovery-win32";
   }
   if (cleanRoute.startsWith("/cleanup-recovery")) {
     return "app-cleanup-recovery";
@@ -530,11 +721,17 @@ export function getStartAppIdForRoute(route: string): string {
   if (cleanRoute.startsWith("/favorites")) {
     return "app-favorites";
   }
+  if (cleanRoute === "/win32" || cleanRoute.startsWith("/win32/")) {
+    return "app-win32";
+  }
   if (cleanRoute.startsWith("/winui-3") || cleanRoute.startsWith("/winui")) {
     return "app-winui3";
   }
   if (cleanRoute.startsWith("/search")) {
     return "app-search";
+  }
+  if (cleanRoute === "/feedback-win32" || cleanRoute.startsWith("/feedback-win32/")) {
+    return "app-feedback-win32";
   }
   if (cleanRoute.startsWith("/feedback")) {
     return "app-feedback";
@@ -553,6 +750,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/test")) {
     return "app-insider";
+  }
+  if (cleanRoute === "/sodver-win32" || cleanRoute.startsWith("/sodver-win32/")) {
+    return "app-sodver-win32";
   }
   if (cleanRoute.startsWith("/sodver")) {
     return "app-sodver";

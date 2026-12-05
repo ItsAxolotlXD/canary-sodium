@@ -163,6 +163,37 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
     insertText: "/task-run element-browser",
     description: "Launch Element Internet Browser",
   },
+  {
+    syntax: "/launch-win32 <app-name>",
+    insertText: "/launch-win32 ",
+    description:
+      "Launch a Win32 classic app (calculator, slateboard, direct-command, watch, feedback, sodver, cleanup, win32)",
+  },
+  {
+    syntax: "/launch-win32 slateboard",
+    insertText: "/launch-win32 slateboard",
+    description: "Launch Slateboard (Win32 classic Notepad)",
+  },
+  {
+    syntax: "/launch-win32 direct-command",
+    insertText: "/launch-win32 direct-command",
+    description: "Launch Direct Command (Win32 Console)",
+  },
+  {
+    syntax: "/launch-win32 watch",
+    insertText: "/launch-win32 watch",
+    description: "Launch Watch (Win32 TV Tuner)",
+  },
+  {
+    syntax: "/launch-win32 feedback",
+    insertText: "/launch-win32 feedback",
+    description: "Launch Feedback (Win32 Property Sheet)",
+  },
+  {
+    syntax: "/win32",
+    insertText: "/win32",
+    description: "Open Win32 Design Library",
+  },
 ];
 
 export type LegacyLaunchTargetWithExperience =
@@ -241,6 +272,107 @@ export const resolveLegacyCommandTarget = (
   return resolveLegacyLaunchTarget(rawTarget);
 };
 
+export interface Win32LaunchTarget {
+  route: string;
+  label: string;
+  key: string;
+}
+
+const WIN32_LAUNCH_TARGETS: ReadonlyArray<{
+  route: string;
+  label: string;
+  key: string;
+  aliases: string[];
+}> = [
+  {
+    route: "/win32",
+    label: "Win32",
+    key: "win32",
+    aliases: ["win32", "win32-library", "win32lib", "library", "design-library", "elements"],
+  },
+  {
+    route: "/calculator-win32",
+    label: "Calculator (Win32)",
+    key: "calculator",
+    aliases: ["calc", "calc.exe", "calculator", "calc-win32", "calculator-win32", "calc32"],
+  },
+  {
+    route: "/sodver-win32",
+    label: "About Sodium (Win32)",
+    key: "sodver",
+    aliases: ["sodver", "winver", "winver.exe", "about", "about-sodium", "sodver-win32"],
+  },
+  {
+    route: "/cleanup-recovery-win32",
+    label: "Cleanup and Recover Drives (Win32)",
+    key: "cleanup-recovery",
+    aliases: [
+      "cleanup",
+      "cleanmgr",
+      "cleanmgr.exe",
+      "recovery",
+      "cleanup-recovery",
+      "cleanup-recovery-win32",
+      "cleanmgr-win32",
+      "cleanmgr32",
+    ],
+  },
+  {
+    route: "/notepad-win32",
+    label: "Slateboard (Win32)",
+    key: "slateboard",
+    aliases: [
+      "slateboard",
+      "stateboard",
+      "notepad",
+      "notepad.exe",
+      "slateboard-win32",
+      "stateboard-win32",
+      "notepad-win32",
+      "notepad32",
+    ],
+  },
+  {
+    route: "/direct-command-win32",
+    label: "Direct Command (Win32)",
+    key: "direct-command",
+    aliases: [
+      "direct-command",
+      "directcommand",
+      "cmd",
+      "cmd.exe",
+      "console",
+      "terminal",
+      "direct-command-win32",
+      "cmd-win32",
+      "cmd32",
+    ],
+  },
+  {
+    route: "/live-tv-win32",
+    label: "Watch (Win32)",
+    key: "watch",
+    aliases: ["watch", "live-tv", "livetv", "tv", "wmplayer", "watch-win32", "live-tv-win32"],
+  },
+  {
+    route: "/feedback-win32",
+    label: "Feedback (Win32)",
+    key: "feedback",
+    aliases: ["feedback", "feedback-hub", "feedbackhub", "feedback-win32"],
+  },
+];
+
+export const resolveWin32LaunchTarget = (rawTarget: string): Win32LaunchTarget | null => {
+  const normalized = rawTarget.trim().toLowerCase().replace(/^\/+/, "").replace(/\s+/g, "-");
+  if (!normalized) return null;
+  for (const item of WIN32_LAUNCH_TARGETS) {
+    if (item.aliases.includes(normalized)) {
+      return { route: item.route, label: item.label, key: item.key };
+    }
+  }
+  return null;
+};
+
 const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   "files-new": { route: "/files-new", label: "Flow" },
   "files-new.exe": { route: "/files-new", label: "Flow" },
@@ -258,6 +390,9 @@ const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   calc: { route: "/calculator", label: "Calculator" },
   "calc.exe": { route: "/calculator", label: "Calculator" },
   calculator: { route: "/calculator", label: "Calculator" },
+  "calc-win32": { route: "/calculator-win32", label: "Calculator (Win32)" },
+  calc32: { route: "/calculator-win32", label: "Calculator (Win32)" },
+  "calc32.exe": { route: "/calculator-win32", label: "Calculator (Win32)" },
   "ms-settings:": { route: "/project-odion", label: "Project Odion" },
   "project-odion": { route: "/project-odion", label: "Project Odion" },
   store: { route: "/store", label: "Sodium Store" },
@@ -279,6 +414,17 @@ const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   "cleanmgr.exe": { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
   recovery: { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
   "recoverydrive.exe": { route: "/cleanup-recovery", label: "Cleanup and Recover Drives" },
+  "cleanmgr-win32": {
+    route: "/cleanup-recovery-win32",
+    label: "Cleanup and Recover Drives (Win32)",
+  },
+  cleanmgr32: {
+    route: "/cleanup-recovery-win32",
+    label: "Cleanup and Recover Drives (Win32)",
+  },
+  winver: { route: "/sodver-win32", label: "About Sodium (Win32)" },
+  "winver.exe": { route: "/sodver-win32", label: "About Sodium (Win32)" },
+  "sodver-win32": { route: "/sodver-win32", label: "About Sodium (Win32)" },
   regedit: { route: "/registry-editor", label: "Registry Editor" },
   "regedit.exe": { route: "/registry-editor", label: "Registry Editor" },
   secpol: { route: "/local-security-policy", label: "Local Security Policy" },
@@ -286,6 +432,17 @@ const TASK_RUN_ALIASES: Record<string, { route: string; label: string }> = {
   control: { route: "/control-panel", label: "Control Panel" },
   "control.exe": { route: "/control-panel", label: "Control Panel" },
   "control-panel": { route: "/control-panel", label: "Control Panel" },
+  win32: { route: "/win32", label: "Win32" },
+  "win32-library": { route: "/win32", label: "Win32" },
+  slateboard: { route: "/notepad-win32", label: "Slateboard (Win32)" },
+  "slateboard-win32": { route: "/notepad-win32", label: "Slateboard (Win32)" },
+  "notepad-win32": { route: "/notepad-win32", label: "Slateboard (Win32)" },
+  notepad32: { route: "/notepad-win32", label: "Slateboard (Win32)" },
+  "direct-command-win32": { route: "/direct-command-win32", label: "Direct Command (Win32)" },
+  cmd32: { route: "/direct-command-win32", label: "Direct Command (Win32)" },
+  "watch-win32": { route: "/live-tv-win32", label: "Watch (Win32)" },
+  "live-tv-win32": { route: "/live-tv-win32", label: "Watch (Win32)" },
+  "feedback-win32": { route: "/feedback-win32", label: "Feedback (Win32)" },
 };
 
 export interface DirectCommandExecContext {
@@ -401,6 +558,14 @@ export function executeDirectCommand(
           text: "  /direct-command                        Open Direct Command WinUI 3 app",
           prefillCommand: "/direct-command",
         },
+        {
+          text: "  /launch-win32 <app-name>               Launch a Win32 classic app (calc, slateboard, cmd, watch, feedback, sodver, cleanup, win32)",
+          prefillCommand: "/launch-win32 ",
+        },
+        {
+          text: "  /win32                                 Open Win32 Design Library",
+          prefillCommand: "/win32",
+        },
         { text: "  cls                                    Clear command output", tone: "muted" },
       ],
     };
@@ -454,7 +619,7 @@ export function executeDirectCommand(
       };
     }
 
-    if (targetLower === "sodver" || targetLower === "winver") {
+    if (targetLower === "sodver") {
       window.dispatchEvent(new CustomEvent("vplay:open-sodver"));
       onCloseAfterLaunch?.();
       return {
@@ -548,11 +713,50 @@ export function executeDirectCommand(
     };
   }
 
-  // sodver / /sodver / winver
-  if (cmd === "sodver" || cmd === "/sodver" || cmd === "winver" || cmd === "/winver") {
+  // /launch-win32 <app-name>
+  if (cmd === "/launch-win32" || cmd === "launch-win32") {
+    const targetArg = tokens.slice(1).join(" ").trim();
+    const resolved = resolveWin32LaunchTarget(targetArg);
+    if (!resolved) {
+      return {
+        lines: [
+          {
+            text: targetArg ? `Unknown Win32 app "${targetArg}".` : "Missing Win32 app target.",
+            tone: "error",
+          },
+          {
+            text: "Available: win32, calculator, sodver, cleanup-recovery, slateboard, direct-command, watch, feedback",
+            tone: "muted",
+            prefillCommand: "/launch-win32 slateboard",
+          },
+        ],
+      };
+    }
+    dispatchRoute(resolved.route);
+    showAppToast(`Launched ${resolved.label}`, { appName: "Direct Command" });
+    onCloseAfterLaunch?.();
+    return {
+      lines: [{ text: `Launched ${resolved.label} (${resolved.route}).`, tone: "success" }],
+    };
+  }
+
+  // /win32 / win32
+  if (cmd === "/win32" || cmd === "win32") {
+    dispatchRoute("/win32");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened Win32 Design Library (/win32).", tone: "success" }] };
+  }
+
+  // sodver / /sodver (WinUI 3) & winver / /winver (Win32)
+  if (cmd === "sodver" || cmd === "/sodver") {
     window.dispatchEvent(new CustomEvent("vplay:open-sodver"));
     onCloseAfterLaunch?.();
-    return { lines: [{ text: "Opened About Sodium (Version 27M1).", tone: "success" }] };
+    return { lines: [{ text: "Opened About Sodium (Version vNext).", tone: "success" }] };
+  }
+  if (cmd === "winver" || cmd === "/winver" || cmd === "winver.exe" || cmd === "sodver-win32") {
+    dispatchRoute("/sodver-win32");
+    onCloseAfterLaunch?.();
+    return { lines: [{ text: "Opened About Sodium (Win32).", tone: "success" }] };
   }
 
   // /text-detector / text-detector / screensight

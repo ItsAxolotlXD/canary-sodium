@@ -81,8 +81,8 @@ export const WindowsBootScreen: React.FC<WindowsBootScreenProps> = ({
             color: "#ffffff",
           }}
         >
-          <div style={{ color: "#ffffff" }}>Sodium 27M1 Insider Preview</div>
-          <div style={{ color: "#ffffff" }}>Evaluation copy. Build 26348.Milestone 1 (2027)</div>
+          <div style={{ color: "#ffffff" }}>Sodium vNext Insider Preview</div>
+          <div style={{ color: "#ffffff" }}>Evaluation copy. Build vNext (2027)</div>
         </div>
       )}
     </div>

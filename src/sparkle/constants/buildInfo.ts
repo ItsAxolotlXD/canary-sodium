@@ -1,0 +1,12 @@
+export const SODIUM_PRODUCT_SHORT = "Sodium 27";
+export const SODIUM_BRANCH = "vNext";
+export const SODIUM_BUILD = "vNext";
+export const SODIUM_VERSION = "vNext";
+export const SODIUM_EDITION = "Sodium 27 (vNext)";
+export const SODIUM_VERSION_LINE = "Version vNext (OS Build vNext)";
+export const SODIUM_FULL_VERSION_TEXT = "Sodium 27 (vNext) — Version vNext (OS Build vNext)";
+export const SODIUM_SDK_VERSION_LABEL = "Version: 27.vNext.0";
+export const SODIUM_WATERMARK_TITLE = "Sodium Server vNext Insider Preview";
+export const SODIUM_WATERMARK_BUILD = "Evaluation copy. Build vNext.rs_prerelease";
+export const SODIUM_BOOT_TITLE = "Sodium vNext Insider Preview";
+export const SODIUM_BOOT_SUBTITLE = "Evaluation copy. Build vNext (2027)";

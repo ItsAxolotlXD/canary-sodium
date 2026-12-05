@@ -195,7 +195,7 @@ export const DEFAULT_DESKTOP_ICONS: DesktopIconItem[] = [
     id: "desk-seed-welcome-txt",
     kind: "file",
     explorerEntryId: "sys-desk-welcome",
-    name: "Welcome to Build 26348.txt",
+    name: "Welcome to Build vNext.txt",
     gridCol: 0,
     gridRow: 5,
     fileKind: "text",
@@ -204,7 +204,7 @@ export const DEFAULT_DESKTOP_ICONS: DesktopIconItem[] = [
     modifiedAt: 1740000004000,
     linkedSource: "notepad",
     textContent:
-      "Sodium OS — Insider Preview Build 26348\n\nIncludes:\n- WinUI 3 Flow Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- Project Odion & Quick Controls\n- Universal Drag & Drop to Desktop and Device File Import",
+      "Sodium OS — Insider Preview Build vNext\n\nIncludes:\n- WinUI 3 Flow Explorer with Tabs & Details Pane\n- Mica Widgets Dashboard\n- HTML Writer Live Code Editor\n- Project Odion & Quick Controls\n- Universal Drag & Drop to Desktop and Device File Import",
   },
 ];
 

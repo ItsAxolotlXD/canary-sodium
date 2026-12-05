@@ -113,8 +113,8 @@ const DEFAULT_REGISTRY_KEYS: RegKeyNode[] = [
     name: "CurrentVersion",
     values: [
       { name: "ProductName", type: "REG_SZ", data: "Sodium 27 Workstation" },
-      { name: "CurrentBuild", type: "REG_SZ", data: "26348" },
-      { name: "DisplayVersion", type: "REG_SZ", data: "27H1" },
+      { name: "CurrentBuild", type: "REG_SZ", data: "vNext" },
+      { name: "DisplayVersion", type: "REG_SZ", data: "vNext" },
       { name: "SystemRoot", type: "REG_EXPAND_SZ", data: "%SystemRoot%\\Sodium" },
     ],
   },

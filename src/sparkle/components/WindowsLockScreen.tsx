@@ -72,7 +72,7 @@ const CITY_LABELS: Record<"hanoi" | "hcmc" | "danang", string> = {
 const SPOTLIGHT_CAPTIONS = [
   {
     location: "Sodium Desktop",
-    title: "With Sodium 27M1, enjoy live TV, notes, and Fluent apps in one place.",
+    title: "With Sodium vNext, enjoy live TV, notes, and Fluent apps in one place.",
   },
   {
     location: "Fluent Spotlight",

@@ -8,7 +8,7 @@ interface StickyNoteWidgetProps {
   onNavigateNotes?: () => void;
 }
 
-export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNotes }) => {
+const StickyNoteWidgetInner: React.FC<StickyNoteWidgetProps> = ({ onNavigateNotes }) => {
   const {
     noteTitle,
     setNoteTitle,
@@ -46,6 +46,11 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
     }
   }, [noteContent, isStickyMinimized]);
 
+  const livePosRef = useRef(stickyPosition);
+  const liveSizeRef = useRef(stickySize || { width: 320, height: 280 });
+  livePosRef.current = stickyPosition;
+  liveSizeRef.current = stickySize || { width: 320, height: 280 };
+
   // Handle Dragging
   const handlePointerDown = (e: React.PointerEvent) => {
     const target = e.target as HTMLElement;
@@ -60,6 +65,7 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
       x: clientX - stickyPosition.x,
       y: clientY - stickyPosition.y,
     };
+    livePosRef.current = stickyPosition;
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
 
@@ -74,16 +80,20 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
       const maxY = Math.max(0, window.innerHeight - currentH);
       const clampedX = Math.min(Math.max(5, newX), maxX);
       const clampedY = Math.min(Math.max(5, newY), maxY);
-      setStickyPosition({ x: clampedX, y: clampedY });
+      livePosRef.current = { x: clampedX, y: clampedY };
+      if (stickyRef.current) {
+        stickyRef.current.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
+      }
     },
-    [isDragging, isStickyMinimized, stickySize, setStickyPosition],
+    [isDragging, isStickyMinimized, stickySize],
   );
 
   const handlePointerUp = useCallback(() => {
     if (isDragging) {
       setIsDragging(false);
+      setStickyPosition(livePosRef.current);
     }
-  }, [isDragging]);
+  }, [isDragging, setStickyPosition]);
 
   useEffect(() => {
     if (isDragging) {
@@ -101,12 +111,15 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
     e.preventDefault();
     e.stopPropagation();
     setIsResizing(true);
+    const startW = stickySize?.width || 320;
+    const startH = stickySize?.height || 280;
     resizeStartRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      startW: stickySize?.width || 320,
-      startH: stickySize?.height || 280,
+      startW,
+      startH,
     };
+    liveSizeRef.current = { width: startW, height: startH };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
 
@@ -115,27 +128,39 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
       if (!isResizing) return;
       const deltaX = e.clientX - resizeStartRef.current.startX;
       const deltaY = e.clientY - resizeStartRef.current.startY;
-      const newW = Math.max(
-        220,
-        Math.min(window.innerWidth - stickyPosition.x - 10, resizeStartRef.current.startW + deltaX),
-      );
-      const newH = Math.max(
-        160,
-        Math.min(
-          window.innerHeight - stickyPosition.y - 10,
-          resizeStartRef.current.startH + deltaY,
+      const newW = Math.round(
+        Math.max(
+          220,
+          Math.min(
+            window.innerWidth - stickyPosition.x - 10,
+            resizeStartRef.current.startW + deltaX,
+          ),
         ),
       );
-      setStickySize({ width: Math.round(newW), height: Math.round(newH) });
+      const newH = Math.round(
+        Math.max(
+          160,
+          Math.min(
+            window.innerHeight - stickyPosition.y - 10,
+            resizeStartRef.current.startH + deltaY,
+          ),
+        ),
+      );
+      liveSizeRef.current = { width: newW, height: newH };
+      if (stickyRef.current) {
+        stickyRef.current.style.width = `${newW}px`;
+        stickyRef.current.style.height = `${newH}px`;
+      }
     },
-    [isResizing, stickyPosition, setStickySize],
+    [isResizing, stickyPosition],
   );
 
   const handleResizePointerUp = useCallback(() => {
     if (isResizing) {
       setIsResizing(false);
+      setStickySize(liveSizeRef.current);
     }
-  }, [isResizing]);
+  }, [isResizing, setStickySize]);
 
   useEffect(() => {
     if (isResizing) {
@@ -361,3 +386,5 @@ export const StickyNoteWidget: React.FC<StickyNoteWidgetProps> = ({ onNavigateNo
     </div>
   );
 };
+
+export const StickyNoteWidget = React.memo(StickyNoteWidgetInner);

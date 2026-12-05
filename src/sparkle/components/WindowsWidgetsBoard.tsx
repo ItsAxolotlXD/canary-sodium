@@ -2409,7 +2409,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
               &ldquo;Simplicity is about subtracting the obvious and adding the meaningful.&rdquo;
             </p>
             <span className="text-[11px] mt-2" style={mutedTextStyle}>
-              Build 26348 · Sodium Design Note
+              Build vNext · Sodium Design Note
             </span>
           </div>
         );
@@ -2892,7 +2892,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                             {
                               id: "evt-4",
                               time: "11:00",
-                              title: "Insider Build 26348 Retrospective",
+                              title: "Insider Build vNext Retrospective",
                               color: "#d97706",
                               recurring: true,
                             },
@@ -4400,7 +4400,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                                 label: "Terms of use",
                                 action: () =>
                                   showAppToast(
-                                    "Sodium Insider Preview · Build 26348 Terms",
+                                    "Sodium Insider Preview · Build vNext Terms",
                                     "info",
                                   ),
                               },

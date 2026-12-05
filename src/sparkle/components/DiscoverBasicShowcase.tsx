@@ -467,7 +467,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                       },
                       {
                         id: "rec-3",
-                        title: "Sodium 27 Milestone 1 Release Notes",
+                        title: "Sodium 27 vNext Release Notes",
                         sub: "Update blog",
                         icon: <Fluent3DArticlesIcon className="w-6 h-6 shrink-0" />,
                       },

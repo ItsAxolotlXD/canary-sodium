@@ -111,7 +111,7 @@ const ICON_CATALOG: IconEntry[] = [
     componentName: "Fluent3DHomeIcon",
     component: Fluent3DHomeIcon,
     is3D: true,
-    description: "Icon 3D Colore Trang chủ Sodium 27 (Milestone 1)",
+    description: "Icon 3D Colore Trang chủ Sodium 27 (vNext)",
   },
   {
     name: "3D Notes",
@@ -530,7 +530,7 @@ export const FullscreenDialog: React.FC<DialogProps> = ({
     return (
       <AppSettingsPage
         appName="WinUI 3 Gallery"
-        versionLabel="Version: 27.26348.0 · Fluent Design SDK 2.9"
+        versionLabel="Version: 27.vNext.0 · Fluent Design SDK 2.9"
         className="py-1 max-w-[760px] mx-auto"
         primaryCards={[
           {
@@ -657,6 +657,15 @@ export const FullscreenDialog: React.FC<DialogProps> = ({
                 >
                   SDK 2.9
                 </p>
+                {navigate && (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/win32")}
+                    className="mt-3 self-start px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-white/85 dark:bg-[#2c3037]/90 hover:bg-white dark:hover:bg-[#363b43] text-[#005fb8] dark:text-[#4cc2ff] border border-black/10 dark:border-white/15 shadow-xs cursor-pointer transition-colors"
+                  >
+                    Win32 Design Library ↗
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -834,7 +843,7 @@ export const FullscreenDialog: React.FC<DialogProps> = ({
                 </div>
                 <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-normal">
                   Các kiểu nút bấm Primary, Outline, Subtle và Disabled theo quy chuẩn Sodium 27
-                  (Milestone 1) Fluent Design.
+                  (vNext) Fluent Design.
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -1413,7 +1422,7 @@ export const FullscreenDialog: React.FC<DialogProps> = ({
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
                 Thư viện biểu tượng chuẩn Fluent MDL2 Icons, Fluent System Icons và Fluent 3D Colore
-                dành cho giao diện WinUI 3 & Sodium 27 (Milestone 1).
+                dành cho giao diện WinUI 3 & Sodium 27 (vNext).
               </p>
             </div>
           </div>

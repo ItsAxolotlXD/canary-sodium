@@ -124,8 +124,8 @@
 /* ===== Sparkle (Waves) original stylesheet ===== */
 
 .fluent-context-menu {
-  background-color: rgba(27, 31, 36, 0.62) !important;
-  backdrop-filter: blur(40px) saturate(180%) !important;
+  background-color: rgba(27, 31, 36, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
 }
 
 html.light-mode .fluent-context-menu {
@@ -984,6 +984,8 @@ html.light-mode
       #sparkle-oobe-debug-root *,
       #windows-start-menu[data-start-screen="true"],
       #windows-start-menu[data-start-screen="true"] *,
+      .win32-console-surface,
+      .win32-console-surface *,
       .fluent-btn-primary,
       .fluent-btn-primary *,
       #btn-discord-join,
@@ -1055,7 +1057,9 @@ html.light-mode
       #sparkle-oobe-debug-root,
       #sparkle-oobe-debug-root *,
       #windows-start-menu[data-start-screen="true"],
-      #windows-start-menu[data-start-screen="true"] *
+      #windows-start-menu[data-start-screen="true"] *,
+      .win32-console-surface,
+      .win32-console-surface *
     )
   ) {
   color: #000000 !important;
@@ -2596,50 +2600,50 @@ html.windows-mode.light-mode main.windows-desktop-workspace {
   min-height: 100%;
 }
 
-/* Windows Mode: Windows 11 Mica Effect (translucent enough for the backdrop blur to show) on floating windows */
+/* Windows Mode: Windows 11 Mica Effect (GPU-friendly blur on active window, solid Mica on inactive windows matching real Windows 11) */
 .windows-mica-frame,
 html.dark .windows-mica-frame,
 html:not(.light-mode) .windows-mica-frame {
-  background-color: rgba(30, 33, 38, 0.9) !important;
+  background-color: rgba(30, 33, 38, 0.92) !important;
   background-image: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.03) 0%,
     rgba(255, 255, 255, 0) 45%
   ) !important;
-  backdrop-filter: blur(40px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
 }
 
 .windows-mica-frame[data-window-active="false"],
 html.dark .windows-mica-frame[data-window-active="false"],
 html:not(.light-mode) .windows-mica-frame[data-window-active="false"] {
-  background-color: rgba(26, 29, 34, 0.9) !important;
+  background-color: #1c1f24 !important;
   background-image: none !important;
-  backdrop-filter: blur(28px) saturate(140%) !important;
+  backdrop-filter: none !important;
 }
 
 html.light-mode .windows-mica-frame {
-  background-color: rgba(243, 243, 243, 0.76) !important;
+  background-color: rgba(243, 243, 243, 0.86) !important;
   background-image: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.28) 0%,
     rgba(255, 255, 255, 0) 45%
   ) !important;
-  backdrop-filter: blur(40px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
 }
 
 html.light-mode .windows-mica-frame[data-window-active="false"] {
-  background-color: rgba(236, 236, 236, 0.8) !important;
+  background-color: #ebebeb !important;
   background-image: none !important;
-  backdrop-filter: blur(28px) saturate(140%) !important;
+  backdrop-filter: none !important;
 }
 
-/* App windows: 90% opaque base in dark mode (titlebar/sidebar 95% via overlay), 80% in light mode */
+/* App windows: 92% opaque base in dark mode, 86% in light mode */
 html:not(.light-mode) .windows-mica-frame[data-window-active="true"] {
-  background-color: rgba(30, 33, 38, 0.9) !important;
+  background-color: rgba(30, 33, 38, 0.92) !important;
 }
 
 html.light-mode .windows-mica-frame[data-window-active="true"] {
-  background-color: rgba(243, 243, 243, 0.8) !important;
+  background-color: rgba(243, 243, 243, 0.86) !important;
 }
 
 .windows-mica-frame[data-window-interacting="true"],
@@ -2649,15 +2653,76 @@ html.light-mode .windows-mica-frame[data-window-minimized="true"] {
   backdrop-filter: none !important;
 }
 
+/* During window drag/resize: disable all shell/window blur, transitions, and inner pointer hit-testing for 60fps */
+html.window-interacting .windows-mica-frame,
+html.window-interacting #windows-taskbar,
+html.window-interacting #windows-start-menu,
+html.window-interacting .fluent-context-menu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}
+
+html.window-interacting .window-content-area {
+  pointer-events: none !important;
+}
+
+.window-content-area {
+  contain: layout style paint;
+}
+
 html.windows-mode .window-content-area:not([data-has-embedded-sidebar="true"]),
-html.windows-mode .window-content-area > div,
-html.windows-mode .window-content-area main,
-html.windows-mode.light-mode .window-content-area main,
-html.windows-mode.dark .window-content-area main,
+html.windows-mode .window-content-area > div:not(.win32-classic-surface),
+html.windows-mode .window-content-area main:not(.win32-classic-surface),
+html.windows-mode.light-mode .window-content-area main:not(.win32-classic-surface),
+html.windows-mode.dark .window-content-area main:not(.win32-classic-surface),
 html.windows-mode .window-content-area .vlc-applet,
 html.windows-mode .window-content-area #camera-page {
   background-color: transparent !important;
   background-image: none !important;
+}
+
+html.windows-mode .window-content-area > .win32-classic-surface {
+  background-color: #f0f0f0 !important;
+  color: #111111 !important;
+}
+
+/* Dedicated Win32 window frame: opaque classic #f0f0f0 body + pure white titlebar, separate from WinUI Mica */
+.win32-window-frame,
+html.dark .win32-window-frame,
+html.light-mode .win32-window-frame,
+html:not(.light-mode) .win32-window-frame {
+  background-color: #f0f0f0 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #111111 !important;
+}
+
+.win32-window-frame [data-win32-titlebar="true"],
+html.dark .win32-window-frame [data-win32-titlebar="true"],
+html.light-mode .win32-window-frame [data-win32-titlebar="true"],
+html:not(.light-mode) .win32-window-frame [data-win32-titlebar="true"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.window-interacting .win32-window-frame {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}
+
+html.windows-mode .win32-window-frame .window-content-area > div:not(.win32-console-surface) {
+  background-color: #f0f0f0 !important;
+  color: #111111 !important;
+}
+
+html.windows-mode .win32-window-frame .window-content-area > .win32-console-surface {
+  background-color: #0c0c0c !important;
+  color: #cccccc !important;
 }
 
 html.windows-mode .window-content-area[data-has-embedded-sidebar="true"] {
@@ -5721,7 +5786,7 @@ html.dark .fluent-search-box {
 html:not(.light-mode) .fluent-input-box,
 html.dark .fluent-input-box {
   background-color: rgba(255, 255, 255, 0.1) !important;
-  backdrop-filter: blur(50px) !important;
+  backdrop-filter: blur(16px) !important;
   border-radius: 6px !important;
   box-shadow: none !important;
 }
@@ -11360,7 +11425,7 @@ html.light-mode:not(.winui-dropdown-menus) [role="menu"] {
 
 .fluent-context-menu,
 html.light-mode .fluent-context-menu {
-  backdrop-filter: blur(40px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
 }
 
 /* File Explorer address box & Start Menu search box: no outer outline, full-width bottom underline */
@@ -12383,8 +12448,8 @@ html.radius-corner-test [data-fe-context-menu="true"] .winui-flyout-surface {
   padding: 6px !important;
   background-color: rgba(24, 34, 46, 0.8) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  backdrop-filter: blur(42px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(42px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
   box-shadow:
     0 18px 44px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;

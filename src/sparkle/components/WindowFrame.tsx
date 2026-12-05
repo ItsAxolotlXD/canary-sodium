@@ -25,8 +25,19 @@ import {
 } from "../hooks/useSettings";
 import { getWindowMainContentSurfaceStyle, getWindowSidebarSurfaceStyle } from "./WindowAppSidebar";
 
+export function isWin32WindowRoute(route: string): boolean {
+  const base = (route || "/").split(/[?#]/)[0].toLowerCase();
+  return (
+    base === "/win32" ||
+    base.startsWith("/win32/") ||
+    base.endsWith("-win32") ||
+    base.includes("-win32/")
+  );
+}
+
 export function isWindowSidebarExcludedRoute(route: string): boolean {
   const base = (route || "/").split(/[?#]/)[0].toLowerCase();
+  if (isWin32WindowRoute(base)) return true;
   if (base === "/file-explorer" || base.startsWith("/file-explorer/")) return true;
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;
@@ -52,7 +63,14 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
   ) {
     return true;
   }
-  if (base === "/calculator" || base.startsWith("/calculator/")) return true;
+  if (
+    base === "/calculator" ||
+    base.startsWith("/calculator/") ||
+    base === "/calculator-win32" ||
+    base.startsWith("/calculator-win32/")
+  ) {
+    return true;
+  }
   if (base === "/weather" || base.startsWith("/weather/")) return true;
   if (base === "/clock" || base.startsWith("/clock/")) return true;
   if (base === "/camera" || base.startsWith("/camera/")) return true;
@@ -69,14 +87,22 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
     base === "/google-workspace" ||
     base === "/element" ||
     base === "/cleanup-recovery" ||
+    base === "/cleanup-recovery-win32" ||
     base === "/registry-editor" ||
     base === "/local-security-policy" ||
     base === "/control-panel"
   ) {
     return true;
   }
-  if (base === "/sodver" || base === "/sodver/") return true;
-  if (base.startsWith("/sodver/")) return true;
+  if (
+    base === "/sodver" ||
+    base === "/sodver/" ||
+    base.startsWith("/sodver/") ||
+    base === "/sodver-win32" ||
+    base.startsWith("/sodver-win32/")
+  ) {
+    return true;
+  }
   if (base === "/photos" || base.startsWith("/photos/")) return true;
   if (base === "/auth" || base === "/reset-password" || base === "/search") return true;
   return false;
@@ -167,7 +193,12 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const reduceMotion = settings.reduceAllMotion;
   const isMobileMode = Boolean(settings.mobileMode);
   const isMetroFullscreen = Boolean(windowState.isMetroFullscreen);
-  const isSodverRoute = tab.route === "/sodver" || tab.route.startsWith("/sodver/");
+  const isSodverRoute =
+    tab.route === "/sodver" ||
+    tab.route.startsWith("/sodver/") ||
+    tab.route === "/sodver-win32" ||
+    tab.route.startsWith("/sodver-win32/");
+  const isWin32Window = isWin32WindowRoute(tab.route);
   const canMaximize = !isMetroFullscreen && !isSodverRoute && !isMobileMode;
   const effectiveIsMaximized =
     isMetroFullscreen || isMobileMode ? true : canMaximize ? windowState.isMaximized : false;
@@ -181,8 +212,15 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         taskbarLocation,
       );
   const uiScaleMult = getWindowsUiScaleMultiplier(settings.windowsUiScale);
-  const titleBarHeight =
-    settings.windowsUiScale === "small" ? 38 : settings.windowsUiScale === "large" ? 48 : 42;
+  const titleBarHeight = isWin32Window
+    ? isMobileMode
+      ? 40
+      : 32
+    : settings.windowsUiScale === "small"
+      ? 38
+      : settings.windowsUiScale === "large"
+        ? 48
+        : 42;
 
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1280,
@@ -214,10 +252,14 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   }, [tab.route]);
 
   useLayoutEffect(() => {
+    if (reduceMotion) {
+      setShowLaunchSplash(false);
+      return;
+    }
     setShowLaunchSplash(true);
-    const timer = window.setTimeout(() => setShowLaunchSplash(false), 3000);
+    const timer = window.setTimeout(() => setShowLaunchSplash(false), 220);
     return () => window.clearTimeout(timer);
-  }, [tab.id]);
+  }, [tab.id, reduceMotion]);
 
   useEffect(() => {
     const onResize = () => {
@@ -264,6 +306,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         : settings.windowsMode
           ? viewport.height
           : viewport.height - taskbarThickness - floatingGap;
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const liveBoundsRef = useRef<Partial<AppWindowState> | null>(null);
 
   // Dragging state
   const dragRef = useRef<{
@@ -383,11 +428,13 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const effectiveTitleBarHeight =
     isMetroFullscreen || isTitleBarlessRoute
       ? 0
-      : isMobileMode
-        ? Math.max(titleBarHeight, 44)
-        : hasMergedTabBar
+      : isWin32Window
+        ? titleBarHeight
+        : isMobileMode
           ? Math.max(titleBarHeight, 44)
-          : titleBarHeight;
+          : hasMergedTabBar
+            ? Math.max(titleBarHeight, 44)
+            : titleBarHeight;
 
   const latestRef = useRef({
     windowState,
@@ -485,9 +532,20 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     };
   }, []);
 
-  // Global pointermove / pointerup listeners for smooth dragging & resizing even if pointer leaves frame
+  // Global pointermove / pointerup listeners for 60fps direct-DOM drag & resize without parent re-renders
   useEffect(() => {
     if (!isInteracting) return;
+
+    document.documentElement.classList.add("window-interacting");
+
+    const applySectionBoundsToDom = (bounds: Partial<AppWindowState>) => {
+      const el = sectionRef.current;
+      if (!el) return;
+      if (typeof bounds.x === "number") el.style.left = `${bounds.x}px`;
+      if (typeof bounds.y === "number") el.style.top = `${bounds.y}px`;
+      if (typeof bounds.width === "number") el.style.width = `${bounds.width}px`;
+      if (typeof bounds.height === "number") el.style.height = `${bounds.height}px`;
+    };
 
     const detectSnapZone = (
       clientX: number,
@@ -535,7 +593,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
           drag.startX = e.clientX;
           drag.startY = e.clientY;
           drag.hasUnmaximized = true;
-          updateBounds({
+          const unmaxBounds: Partial<AppWindowState> = {
             isMaximized: false,
             snappedSide: null,
             restoreBounds: null,
@@ -543,14 +601,19 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             y: newY,
             width: targetW,
             height: targetH,
-          });
+          };
+          liveBoundsRef.current = { x: newX, y: newY, width: targetW, height: targetH };
+          applySectionBoundsToDom(liveBoundsRef.current);
+          updateBounds(unmaxBounds);
           setSnapZone(detectSnapZone(e.clientX, e.clientY, minX, maxX, minY, canMax));
           return;
         }
 
-        const nextX = Math.max(minX - ws.width + 120, Math.min(drag.origX + dx, maxX - 120));
+        const activeW = liveBoundsRef.current?.width ?? ws.width;
+        const nextX = Math.max(minX - activeW + 120, Math.min(drag.origX + dx, maxX - 120));
         const nextY = Math.max(minY, Math.min(drag.origY + dy, maxY - 36));
-        updateBounds({ x: nextX, y: nextY });
+        liveBoundsRef.current = { ...liveBoundsRef.current, x: nextX, y: nextY };
+        applySectionBoundsToDom(liveBoundsRef.current);
         setSnapZone(detectSnapZone(e.clientX, e.clientY, minX, maxX, minY, canMax));
       }
 
@@ -586,14 +649,15 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
           nextH = clampedH;
         }
 
-        updateBounds({
+        liveBoundsRef.current = {
           x: nextX,
           y: nextY,
           width: nextW,
           height: nextH,
           snappedSide: null,
           restoreBounds: null,
-        });
+        };
+        applySectionBoundsToDom(liveBoundsRef.current);
       }
     };
 
@@ -601,24 +665,27 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
       const drag = dragRef.current;
       const resize = resizeRef.current;
       if (drag?.active || resize) {
+        const {
+          desktopMinX: minX,
+          desktopMaxX: maxX,
+          desktopMinY: minY,
+          desktopMaxY: maxY,
+          windowState: ws,
+          onUpdateBounds: updateBounds,
+        } = latestRef.current;
+        const pendingBounds = liveBoundsRef.current;
+        liveBoundsRef.current = null;
+
         if (drag?.active) {
           const zone = snapPreviewZoneRef.current;
           latestRef.current.updateSnapPreviewZone(null);
 
           if (zone && latestRef.current.canMaximize) {
-            const {
-              desktopMinX: minX,
-              desktopMaxX: maxX,
-              desktopMinY: minY,
-              desktopMaxY: maxY,
-              windowState: ws,
-              onUpdateBounds: updateBounds,
-            } = latestRef.current;
             const availW = Math.max(320, maxX - minX);
             const availH = Math.max(240, maxY - minY);
             const restoreBounds = ws.restoreBounds ?? {
-              x: Math.max(minX, Math.min(drag.origX, maxX - 160)),
-              y: Math.max(minY, Math.min(drag.origY, maxY - 80)),
+              x: Math.max(minX, Math.min(pendingBounds?.x ?? drag.origX, maxX - 160)),
+              y: Math.max(minY, Math.min(pendingBounds?.y ?? drag.origY, maxY - 80)),
               width: drag.restoredWidth,
               height: drag.restoredHeight,
             };
@@ -657,11 +724,16 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 height: availH,
               });
             }
+          } else if (pendingBounds) {
+            updateBounds(pendingBounds);
           }
           drag.active = false;
+        } else if (resize && pendingBounds) {
+          updateBounds(pendingBounds);
         }
         resizeRef.current = null;
         document.documentElement.classList.remove(
+          "window-interacting",
           "window-resizing-ns",
           "window-resizing-ew",
           "window-resizing-nwse",
@@ -677,6 +749,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     window.addEventListener("blur", onWindowPointerEnd);
     return () => {
       document.documentElement.classList.remove(
+        "window-interacting",
         "window-resizing-ns",
         "window-resizing-ew",
         "window-resizing-nwse",
@@ -814,6 +887,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/project-odion" || tab.route.startsWith("/project-odion/");
 
   const isEmbeddedOrFullWinRoute =
+    isWin32Window ||
     tab.route === "/craftmine" ||
     tab.route === "/photopea" ||
     tab.route === "/what-beats-rock" ||
@@ -826,6 +900,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/google-workspace" ||
     tab.route === "/element" ||
     tab.route === "/cleanup-recovery" ||
+    tab.route === "/cleanup-recovery-win32" ||
     tab.route === "/registry-editor" ||
     tab.route === "/local-security-policy" ||
     tab.route === "/control-panel";
@@ -834,6 +909,8 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     isEmbeddedOrFullWinRoute ||
     tab.route === "/calculator" ||
     tab.route.startsWith("/calculator/") ||
+    tab.route === "/calculator-win32" ||
+    tab.route.startsWith("/calculator-win32/") ||
     tab.route.startsWith("/draws/") ||
     tab.route === "/html-writer" ||
     tab.route.startsWith("/html-writer/") ||
@@ -880,6 +957,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
 
   return (
     <motion.section
+      ref={sectionRef}
       role="dialog"
       aria-label={tab.title}
       aria-hidden={effectiveIsMinimized || isHiddenOnDesktop}
@@ -997,18 +1075,29 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         data-window-interacting={isInteracting ? "true" : "false"}
         data-window-minimized={effectiveIsMinimized ? "true" : "false"}
         data-window-snapped={effectiveSnappedSide || "none"}
-        className={`windows-mica-frame relative w-full h-full flex flex-col overflow-hidden ${
+        data-window-frame-style={isWin32Window ? "win32" : "winui"}
+        className={`${
+          isWin32Window ? "win32-window-frame" : "windows-mica-frame"
+        } relative w-full h-full flex flex-col overflow-hidden ${
           isMetroFullscreen || effectiveIsMaximized || isMobileMode
             ? "rounded-none border-0"
-            : effectiveSnappedSide
-              ? "rounded-none border border-black/15 dark:border-white/[0.14]"
-              : "rounded-[10px] border border-black/15 dark:border-white/[0.14]"
+            : isWin32Window
+              ? isActive
+                ? "rounded-none border border-[#707070]"
+                : "rounded-none border border-[#aaaaaa]"
+              : effectiveSnappedSide
+                ? "rounded-none border border-black/15 dark:border-white/[0.14]"
+                : "rounded-[10px] border border-black/15 dark:border-white/[0.14]"
         } ${
           isMetroFullscreen
             ? "shadow-none"
-            : isActive
-              ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
-              : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
+            : isWin32Window
+              ? isActive
+                ? "shadow-[0_14px_34px_rgba(0,0,0,0.36)]"
+                : "shadow-[0_4px_14px_rgba(0,0,0,0.2)]"
+              : isActive
+                ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
+                : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
         } ${isInteracting ? "select-none" : "transition-[border-radius,box-shadow] duration-200"}`}
       >
         {/* Windows 8 Metro Full-Screen Top Pull-Down-to-Close Bar OR Windows 11 Title Bar */}
@@ -1142,6 +1231,125 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
                   className="w-3.5 h-3.5"
                 />
+              </button>
+            </div>
+          </div>
+        ) : isWin32Window ? (
+          <div
+            ref={titleBarRef}
+            data-win32-titlebar="true"
+            style={{
+              height: `${effectiveTitleBarHeight}px`,
+              backgroundColor: "#ffffff",
+            }}
+            className={`relative z-10 shrink-0 flex items-center justify-between pl-2.5 pr-0 border-b border-[#dadada] select-none cursor-default ${
+              isActive ? "text-[#111111]" : "text-[#7a7a7a]"
+            }`}
+          >
+            {/* Left: Classic Win32 16px App Icon + Optional Back + Crisp Title */}
+            <div className="flex items-center gap-2 min-w-0 flex-1 h-full pr-2">
+              {canGoBack && onGoBack && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onGoBack();
+                  }}
+                  aria-label="Back in window"
+                  className="w-6 h-6 rounded-none flex items-center justify-center hover:bg-[#e5e5e5] active:bg-[#cacacb] text-current transition-colors cursor-default shrink-0 border-none"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                <TabIcon
+                  route={tab.route}
+                  active={isActive}
+                  dynamicIcons={false}
+                  className="w-4 h-4 shrink-0"
+                />
+              </div>
+              <span className="text-[12px] font-normal truncate leading-none tracking-normal">
+                {tab.title}
+              </span>
+            </div>
+
+            {/* Right: Classic Win32 Sharp Rectangular Caption Buttons */}
+            <div className="flex items-stretch justify-end h-full shrink-0">
+              {!isMobileMode && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMinimize();
+                  }}
+                  aria-label={`Minimize ${tab.title}`}
+                  className="w-[46px] h-full rounded-none flex items-center justify-center text-current hover:bg-[#e5e5e5] active:bg-[#cacacb] transition-colors cursor-default border-none"
+                >
+                  <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" strokeWidth="1" />
+                  </svg>
+                </button>
+              )}
+
+              {canMaximize && !isMobileMode && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMaximize();
+                  }}
+                  aria-label={
+                    effectiveIsMaximized ? `Restore ${tab.title}` : `Maximize ${tab.title}`
+                  }
+                  className="w-[46px] h-full rounded-none flex items-center justify-center text-current hover:bg-[#e5e5e5] active:bg-[#cacacb] transition-colors cursor-default border-none"
+                >
+                  {effectiveIsMaximized ? (
+                    <svg
+                      className="w-2.5 h-2.5"
+                      viewBox="0 0 10 10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      aria-hidden="true"
+                    >
+                      <rect x="0.5" y="2.5" width="7" height="7" />
+                      <polyline points="2.5,2.5 2.5,0.5 9.5,0.5 9.5,7.5 7.5,7.5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="w-2.5 h-2.5"
+                      viewBox="0 0 10 10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      aria-hidden="true"
+                    >
+                      <rect x="0.5" y="0.5" width="9" height="9" />
+                    </svg>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose();
+                }}
+                aria-label={`Close ${tab.title}`}
+                className={`${isMobileMode ? "w-[48px]" : "w-[46px]"} h-full rounded-none flex items-center justify-center text-current hover:bg-[#e81123] hover:text-white active:bg-[#f1707a] active:text-white transition-colors cursor-default border-none`}
+              >
+                <svg
+                  className="w-2.5 h-2.5"
+                  viewBox="0 0 10 10"
+                  stroke="currentColor"
+                  strokeWidth="1.15"
+                  aria-hidden="true"
+                >
+                  <line x1="1" y1="1" x2="9" y2="9" />
+                  <line x1="9" y1="1" x2="1" y2="9" />
+                </svg>
               </button>
             </div>
           </div>
@@ -1455,7 +1663,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             aria-label={`Loading ${tab.title}`}
             className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-5"
             style={{
-              backgroundColor: settings.theme === "light" ? "#ffffff" : "#202020",
+              backgroundColor: isWin32Window || settings.theme === "light" ? "#ffffff" : "#202020",
               backgroundImage: "none",
               opacity: 1,
               isolation: "isolate",

@@ -120,7 +120,7 @@ const PC_SETTINGS_STORAGE_KEY = "sparkle_pc_settings_v1";
 
 const DEFAULT_PC_SETTINGS: PcSettingsState = {
   deviceName: "vm-w11-ssd",
-  deviceModel: "Sodium 27 (Milestone 1)",
+  deviceModel: "Sodium 27 (vNext)",
   userName: "Sodium User",
   userEmail: "Unregistered Account",
   userAvatar: "",
@@ -479,7 +479,7 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
     setUpdateResultMsg("Checking for updates...");
     setTimeout(() => {
       setIsCheckingUpdate(false);
-      setUpdateResultMsg("You're up to date — Sodium 27 (Milestone 1) Build 26348");
+      setUpdateResultMsg("You're up to date — Sodium 27 (vNext) Build vNext");
       updatePc("lastUpdateCheck", `Today, ${new Date().toLocaleTimeString()}`);
       showAppToast("Hệ thống đang ở phiên bản mới nhất", { appName: "Sodium Update" });
     }, 1500);

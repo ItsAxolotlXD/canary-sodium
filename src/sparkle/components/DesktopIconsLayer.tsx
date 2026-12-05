@@ -128,11 +128,17 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-task-manager" || r.startsWith("/task-manager")) {
     return <Fluent3DTaskManagerIcon className={cls} />;
   }
+  if (id === "app-direct-command-win32" || r.startsWith("/direct-command-win32")) {
+    return START_APP_ICONS["app-direct-command-win32"](cls);
+  }
   if (id === "app-direct-command" || r.startsWith("/direct-command")) {
     return <Fluent3DDirectCommandIcon className={cls} />;
   }
   if (id === "app-home" || r === "/" || r === "/home") {
     return <Fluent3DHomeIcon className={cls} />;
+  }
+  if (id === "app-watch-win32" || r.startsWith("/live-tv-win32")) {
+    return START_APP_ICONS["app-watch-win32"](cls);
   }
   if (
     id === "app-watch" ||
@@ -163,6 +169,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-camera" || r.startsWith("/camera")) {
     return <Fluent3DCameraIcon className={cls} />;
   }
+  if (id === "app-calculator-win32" || r.startsWith("/calculator-win32")) {
+    return START_APP_ICONS["app-calculator-win32"](cls);
+  }
   if (id === "app-calculator" || r.startsWith("/calculator")) {
     return <Fluent3DCalculatorIcon className={cls} />;
   }
@@ -177,6 +186,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   }
   if (id === "app-photopea" || r.startsWith("/photopea")) {
     return <Fluent3DPhotopeaIcon className={cls} />;
+  }
+  if (id === "app-notepad-win32" || r.startsWith("/notepad-win32")) {
+    return START_APP_ICONS["app-notepad-win32"](cls);
   }
   if (id === "app-notepad" || r.startsWith("/notepad")) {
     return <Fluent3DNotepadIcon className={cls} />;
@@ -202,11 +214,26 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-insider" || r.startsWith("/test")) {
     return <Fluent3DUpdatesIcon className={cls} />;
   }
+  if (id === "app-win32" || r === "/win32" || r.startsWith("/win32/")) {
+    return START_APP_ICONS["app-win32"](cls);
+  }
   if (id === "app-winui3" || r.startsWith("/winui-3") || r.startsWith("/winui")) {
     return <Fluent3DWinUI3Icon className={cls} />;
   }
+  if (id === "app-feedback-win32" || r.startsWith("/feedback-win32")) {
+    return START_APP_ICONS["app-feedback-win32"](cls);
+  }
   if (id === "app-feedback" || r.startsWith("/feedback")) {
     return <Fluent3DFeedbackIcon className={cls} />;
+  }
+  if (id === "app-cleanup-recovery-win32" || r.startsWith("/cleanup-recovery-win32")) {
+    return START_APP_ICONS["app-cleanup-recovery-win32"](cls);
+  }
+  if (id === "app-cleanup-recovery" || r.startsWith("/cleanup-recovery")) {
+    return START_APP_ICONS["app-cleanup-recovery"](cls);
+  }
+  if (id === "app-sodver-win32" || r.startsWith("/sodver-win32")) {
+    return START_APP_ICONS["app-sodver-win32"](cls);
   }
   if (id === "app-sodver" || r.startsWith("/sodver")) {
     return <Fluent3DSodverIcon className={cls} />;
@@ -409,7 +436,7 @@ function formatBytes(bytes?: number): string {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
-export const DesktopIconsLayer: React.FC<DesktopIconsLayerProps> = ({
+const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
   viewSize,
   sortBy,
   autoArrange,
@@ -2155,3 +2182,5 @@ export const DesktopIconsLayer: React.FC<DesktopIconsLayerProps> = ({
     </>
   );
 };
+
+export const DesktopIconsLayer = React.memo(DesktopIconsLayerInner);

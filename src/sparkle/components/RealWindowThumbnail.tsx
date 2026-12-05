@@ -118,8 +118,9 @@ function buildClonedWindowTree(source: HTMLElement, isLightMode: boolean): HTMLE
 }
 
 function syncScrollOffsets(source: HTMLElement, clone: HTMLElement) {
-  const origEls = source.querySelectorAll("*");
-  const cloneEls = clone.querySelectorAll("*");
+  const SCROLLABLE_SELECTOR = "div, main, section, aside, ul, ol, pre, textarea";
+  const origEls = source.querySelectorAll(SCROLLABLE_SELECTOR);
+  const cloneEls = clone.querySelectorAll(SCROLLABLE_SELECTOR);
   origEls.forEach((origEl, idx) => {
     if (origEl.scrollTop > 0 || origEl.scrollLeft > 0) {
       const target = cloneEls[idx];
@@ -137,7 +138,7 @@ export const RealWindowThumbnail: React.FC<RealWindowThumbnailProps> = React.mem
     route,
     title,
     isLightMode,
-    liveRefreshMs = 650,
+    liveRefreshMs = 2500,
     roundedClass = "rounded-[8px]",
   }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -171,7 +172,13 @@ export const RealWindowThumbnail: React.FC<RealWindowThumbnailProps> = React.mem
       let frameId: number | null = null;
 
       const capture = () => {
-        if (cancelled) return;
+        if (
+          cancelled ||
+          (typeof document !== "undefined" &&
+            (document.hidden || document.documentElement.classList.contains("window-interacting")))
+        ) {
+          return;
+        }
         const selector = `[data-window-id="${escapeAttrValue(windowId)}"] .windows-mica-frame`;
         const source = document.querySelector<HTMLElement>(selector);
         const mount = mountRef.current;

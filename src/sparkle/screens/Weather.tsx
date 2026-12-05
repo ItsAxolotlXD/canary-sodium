@@ -1182,7 +1182,7 @@ export const Weather: React.FC<WeatherProps> = ({ navigate }) => {
                         <div>
                           <div className="text-[13.5px] font-medium">Weather</div>
                           <div className="text-[11.5px] tabular-nums text-white/75">
-                            Version: 27.26348.0 · Live Open-Meteo Feed
+                            Version: 27.vNext.0 · Live Open-Meteo Feed
                           </div>
                         </div>
                       </div>

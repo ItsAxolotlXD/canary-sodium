@@ -569,24 +569,36 @@ export const Calculator: React.FC<CalculatorProps> = ({ navigate }) => {
         </div>
 
         {!isSettingsView && (
-          <button
-            type="button"
-            id="btn-calc-history"
-            onClick={() => {
-              setIsHistoryOpen((p) => !p);
-              setIsModeDrawerOpen(false);
-              setIsMemoryDrawerOpen(false);
-            }}
-            aria-label="History"
-            title="History"
-            className={`w-9 h-8 rounded-[5px] flex items-center justify-center transition-colors cursor-pointer border-none ${
-              isHistoryOpen
-                ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-            }`}
-          >
-            <History className="w-4 h-4 stroke-[1.75]" />
-          </button>
+          <div className="flex items-center gap-1">
+            {navigate && (
+              <button
+                type="button"
+                onClick={() => navigate("/calculator-win32")}
+                title="Open Classic Win32 Calculator"
+                className="h-7 px-2 rounded-[5px] text-[11px] font-medium hover:bg-black/[0.06] dark:hover:bg-white/[0.08] opacity-75 hover:opacity-100 transition-colors cursor-pointer border-none"
+              >
+                Win32 ↗
+              </button>
+            )}
+            <button
+              type="button"
+              id="btn-calc-history"
+              onClick={() => {
+                setIsHistoryOpen((p) => !p);
+                setIsModeDrawerOpen(false);
+                setIsMemoryDrawerOpen(false);
+              }}
+              aria-label="History"
+              title="History"
+              className={`w-9 h-8 rounded-[5px] flex items-center justify-center transition-colors cursor-pointer border-none ${
+                isHistoryOpen
+                  ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                  : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+              }`}
+            >
+              <History className="w-4 h-4 stroke-[1.75]" />
+            </button>
+          </div>
         )}
       </header>
 
@@ -653,7 +665,7 @@ export const Calculator: React.FC<CalculatorProps> = ({ navigate }) => {
                     <div className="min-w-0">
                       <div className="text-[13px] font-medium">Calculator</div>
                       <div className="text-[11px] tabular-nums text-black/60 dark:text-white/60">
-                        Version: 27.26348.0
+                        Version: 27.vNext.0
                       </div>
                     </div>
                   </div>

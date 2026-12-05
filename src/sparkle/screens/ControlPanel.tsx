@@ -450,7 +450,7 @@ export const ControlPanel: React.FC<{
   const [viewMode, setViewMode] = useState<ViewByMode>("category");
   const [searchQuery, setSearchQuery] = useState("");
   const [updateCheckStatus, setUpdateCheckStatus] = useState<string>(
-    "Sodium Update is up to date (Build 26348.Milestone 1).",
+    "Sodium Update is up to date (Build vNext).",
   );
   const [accountNameDraft, setAccountNameDraft] = useState<string>(
     () => loadOdionSettings().userName,
@@ -644,6 +644,13 @@ export const ControlPanel: React.FC<{
                   </button>
                   <button
                     type="button"
+                    onClick={() => navigate("/cleanup-recovery-win32")}
+                    className="block text-left text-[#0066cc] hover:underline cursor-pointer"
+                  >
+                    Disk Cleanup (Win32)
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => navigate("/local-security-policy")}
                     className="block text-left text-[#0066cc] hover:underline cursor-pointer"
                   >
@@ -671,7 +678,7 @@ export const ControlPanel: React.FC<{
           <div className="pt-3 border-t border-[#c9d8eb] text-[11px] text-[#4b5c74]">
             Sodium Aero Control Panel
             <br />
-            Build 26348 (NT 6.1 Compat)
+            Build vNext (NT 6.1 Compat)
           </div>
         </aside>
 
@@ -777,7 +784,7 @@ export const ControlPanel: React.FC<{
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <span className="text-[#59687a]">Operating System:</span>{" "}
-                    <strong>Sodium 27 Milestone 1</strong>
+                    <strong>Sodium 27 vNext</strong>
                   </div>
                   <div>
                     <span className="text-[#59687a]">Device Name:</span>{" "}
@@ -818,6 +825,9 @@ export const ControlPanel: React.FC<{
                     <>
                       <AeroButton onClick={() => navigate("/cleanup-recovery")}>
                         Open Cleanup & Recover Drives
+                      </AeroButton>
+                      <AeroButton onClick={() => navigate("/cleanup-recovery-win32")}>
+                        Disk Cleanup (Win32)
                       </AeroButton>
                       <AeroButton onClick={() => navigate("/local-security-policy")}>
                         Local Security Policy

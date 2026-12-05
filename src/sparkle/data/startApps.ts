@@ -20,6 +20,12 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords: "watch live tv channels truyen hinh",
   },
   {
+    id: "app-watch-win32",
+    label: "Watch (Win32)",
+    route: "/live-tv-win32",
+    keywords: "watch win32 classic live tv tuner channels wmplayer truyen hinh co dien",
+  },
+  {
     id: "app-feed",
     label: "Update blogs",
     route: "/news",
@@ -52,6 +58,12 @@ export const START_APPS: readonly StartAppDef[] = [
     label: "Calculator",
     route: "/calculator",
     keywords: "calculator calc may tinh standard scientific math toan",
+  },
+  {
+    id: "app-calculator-win32",
+    label: "Calculator (Win32)",
+    route: "/calculator-win32",
+    keywords: "calculator win32 classic calc.exe windows 7 may tinh co dien",
   },
   {
     id: "app-weather",
@@ -154,10 +166,22 @@ export const START_APPS: readonly StartAppDef[] = [
       "direct command cmd terminal console shell task-run element.exe vivetool winui 3 lenh",
   },
   {
+    id: "app-direct-command-win32",
+    label: "Direct Command (Win32)",
+    route: "/direct-command-win32",
+    keywords: "direct command win32 cmd.exe classic console command prompt co dien",
+  },
+  {
     id: "app-notepad",
     label: "Stateboard",
     route: "/notepad",
     keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
+  },
+  {
+    id: "app-notepad-win32",
+    label: "Slateboard (Win32)",
+    route: "/notepad-win32",
+    keywords: "slateboard stateboard notepad.exe win32 classic text editor ghi chu co dien",
   },
   {
     id: "app-html-writer",
@@ -184,6 +208,13 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/cleanup-recovery",
     keywords:
       "cleanup and recover drives cleanup and recover dives disk cleanup recovery drive system restore storage winui 3",
+  },
+  {
+    id: "app-cleanup-recovery-win32",
+    label: "Cleanup and Recover Drives (Win32)",
+    route: "/cleanup-recovery-win32",
+    keywords:
+      "cleanup and recover drives win32 classic cleanmgr.exe rstrui recoverydrive windows 7 co dien",
   },
   {
     id: "app-registry-editor",
@@ -217,8 +248,20 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/winui-3",
     keywords: "winui 3 gallery fluent design",
   },
+  {
+    id: "app-win32",
+    label: "Win32",
+    route: "/win32",
+    keywords: "win32 design principles gallery library comctl32 classic controls ui",
+  },
   { id: "app-search", label: "Search", route: "/search", keywords: "search spotlight tim kiem" },
   { id: "app-feedback", label: "Feedback", route: "/feedback", keywords: "feedback gop y" },
+  {
+    id: "app-feedback-win32",
+    label: "Feedback (Win32)",
+    route: "/feedback-win32",
+    keywords: "feedback win32 classic property sheet bug report gop y co dien",
+  },
   {
     id: "app-discord",
     label: "Discord",
@@ -258,6 +301,12 @@ export const START_APPS: readonly StartAppDef[] = [
     label: "About Sodium",
     route: "/sodver",
     keywords: "about sodium sodver winver version build os info",
+  },
+  {
+    id: "app-sodver-win32",
+    label: "About Sodium (Win32)",
+    route: "/sodver-win32",
+    keywords: "about sodium sodver winver win32 classic build os info",
   },
   {
     id: "app-insider",

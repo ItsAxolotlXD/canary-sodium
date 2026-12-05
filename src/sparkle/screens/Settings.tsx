@@ -506,9 +506,9 @@ export const Settings: React.FC<SettingsProps> = ({
                           id="tabbed-sparkle-description"
                           className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
                         >
-                          Transforms the top bar into a multi-tab bar like Sodium 27 (Milestone 1)
-                          File Explorer. Search box moves to the sidebar for easy multitasking
-                          across tabs.
+                          Transforms the top bar into a multi-tab bar like Sodium 27 (vNext) File
+                          Explorer. Search box moves to the sidebar for easy multitasking across
+                          tabs.
                         </p>
                       </div>
                     </div>
@@ -2914,9 +2914,8 @@ export const Settings: React.FC<SettingsProps> = ({
                   "Branch",
                   "Channel",
                   "Insider Preview",
-                  "Milestone 1 (2027)",
-                  "26348",
-                  "27M1",
+                  "vNext (2027)",
+                  "vNext",
                 ]) && (
                   <motion.div
                     variants={slideUpVariant}
@@ -2927,15 +2926,15 @@ export const Settings: React.FC<SettingsProps> = ({
                   >
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-[#111827] dark:text-white">Update version</span>
-                      <span className="font-semibold text-[#9CA3AF]">27M1</span>
+                      <span className="font-semibold text-[#9CA3AF]">vNext</span>
                     </div>
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-[#111827] dark:text-white">Build number</span>
-                      <span className="font-semibold text-[#9CA3AF]">26348</span>
+                      <span className="font-semibold text-[#9CA3AF]">vNext</span>
                     </div>
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-[#111827] dark:text-white">Branch</span>
-                      <span className="font-semibold text-[#9CA3AF]">Milestone 1 (2027)</span>
+                      <span className="font-semibold text-[#9CA3AF]">vNext (2027)</span>
                     </div>
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-[#111827] dark:text-white">Channel</span>

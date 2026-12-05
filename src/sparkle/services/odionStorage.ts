@@ -60,7 +60,7 @@ export const DEFAULT_ODION_SETTINGS: OdionSettingsState = {
   meteredConnection: false,
   bluetoothEnabled: true,
   deviceName: "vm-w11-ssd",
-  deviceModel: "Sodium 27 (Milestone 1)",
+  deviceModel: "Sodium 27 (vNext)",
   userName: "Sodium User",
   userNameCustomized: false,
   userEmail: "Unregistered Account",

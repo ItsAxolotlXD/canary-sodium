@@ -1,5 +1,5 @@
 // @ts-nocheck -- ported as-is from the original Sparkle project, which was not written for this strict TypeScript setup.
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { cascadeFrom, getAppGroup, isSingleInstanceApp } from "./utils/windowInstances";
@@ -84,7 +84,22 @@ const Feedback = React.lazy(() =>
   import("./screens/Feedback").then((m) => ({ default: m.Feedback })),
 );
 const WinUI3 = React.lazy(() => import("./screens/WinUI3").then((m) => ({ default: m.WinUI3 })));
+const Win32Gallery = React.lazy(() =>
+  import("./screens/Win32Gallery").then((m) => ({ default: m.Win32Gallery })),
+);
 const Notepad = React.lazy(() => import("./screens/Notepad").then((m) => ({ default: m.Notepad })));
+const SlateboardWin32 = React.lazy(() =>
+  import("./screens/SlateboardWin32").then((m) => ({ default: m.SlateboardWin32 })),
+);
+const DirectCommandWin32 = React.lazy(() =>
+  import("./screens/DirectCommandWin32").then((m) => ({ default: m.DirectCommandWin32 })),
+);
+const WatchWin32 = React.lazy(() =>
+  import("./screens/WatchWin32").then((m) => ({ default: m.WatchWin32 })),
+);
+const FeedbackWin32 = React.lazy(() =>
+  import("./screens/FeedbackWin32").then((m) => ({ default: m.FeedbackWin32 })),
+);
 const HtmlWriter = React.lazy(() =>
   import("./screens/HtmlWriter").then((m) => ({ default: m.HtmlWriter })),
 );
@@ -103,6 +118,9 @@ const TaskManager = React.lazy(() =>
 const Calculator = React.lazy(() =>
   import("./screens/Calculator").then((m) => ({ default: m.Calculator })),
 );
+const CalculatorWin32 = React.lazy(() =>
+  import("./screens/CalculatorWin32").then((m) => ({ default: m.CalculatorWin32 })),
+);
 const Weather = React.lazy(() => import("./screens/Weather").then((m) => ({ default: m.Weather })));
 const Clock = React.lazy(() => import("./screens/Clock").then((m) => ({ default: m.Clock })));
 const ProjectOdion = React.lazy(() =>
@@ -112,11 +130,17 @@ const SodiumStore = React.lazy(() =>
   import("./screens/SodiumStore").then((m) => ({ default: m.SodiumStore })),
 );
 const Sodver = React.lazy(() => import("./screens/Sodver").then((m) => ({ default: m.Sodver })));
+const SodverWin32 = React.lazy(() =>
+  import("./screens/SodverWin32").then((m) => ({ default: m.SodverWin32 })),
+);
 const ElementBrowser = React.lazy(() =>
   import("./screens/ElementBrowser").then((m) => ({ default: m.ElementBrowser })),
 );
 const CleanupRecovery = React.lazy(() =>
   import("./screens/CleanupRecovery").then((m) => ({ default: m.CleanupRecovery })),
+);
+const CleanupRecoveryWin32 = React.lazy(() =>
+  import("./screens/CleanupRecoveryWin32").then((m) => ({ default: m.CleanupRecoveryWin32 })),
 );
 const RegistryEditor = React.lazy(() =>
   import("./screens/RegistryEditor").then((m) => ({ default: m.RegistryEditor })),
@@ -214,27 +238,35 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/vlc")) return "Screenbox";
   if (route.startsWith("/camera")) return "Camera";
   if (route.startsWith("/settings")) return "Settings (Legacy)";
+  if (route === "/win32" || route.startsWith("/win32/")) return "Win32";
   if (route.startsWith("/winui-3") || route.startsWith("/winui")) return "WinUI 3";
+  if (route.startsWith("/notepad-win32")) return "Slateboard (Win32)";
   if (route.startsWith("/notepad")) return "Stateboard";
   if (route.startsWith("/html-writer")) return "HTML Writer";
   if (route.startsWith("/pc-settings")) return "Settings (Legacy 2)";
   if (route.startsWith("/file-explorer")) return "Flow Explorer";
   if (route.startsWith("/files-new")) return "Flow";
   if (route.startsWith("/task-manager")) return "Task Manager";
+  if (route.startsWith("/direct-command-win32")) return "Direct Command (Win32)";
   if (route.startsWith("/direct-command")) return "Direct Command";
+  if (route.startsWith("/live-tv-win32")) return "Watch (Win32)";
+  if (route.startsWith("/calculator-win32")) return "Calculator (Win32)";
   if (route.startsWith("/calculator")) return "Calculator";
   if (route.startsWith("/weather")) return "Weather";
   if (route.startsWith("/clock")) return "Clock";
   if (route.startsWith("/project-odion")) return "Project Odion";
   if (route.startsWith("/store")) return "Sodium Store";
+  if (route.startsWith("/feedback-win32")) return "Feedback (Win32)";
   if (route.startsWith("/feedback")) return "Feedback";
   if (route.startsWith("/channels")) return "Channels";
   if (route.startsWith("/favorites")) return "Favorites";
   if (route.startsWith("/test")) return "Test Channels";
   if (route.startsWith("/search")) return "Search";
   if (route.startsWith("/about")) return "About";
+  if (route.startsWith("/sodver-win32")) return "About Sodium (Win32)";
   if (route.startsWith("/sodver")) return "About Sodium";
   if (route.startsWith("/element")) return "Element";
+  if (route.startsWith("/cleanup-recovery-win32")) return "Cleanup and Recover Drives (Win32)";
   if (route.startsWith("/cleanup-recovery")) return "Cleanup and Recover Drives";
   if (route.startsWith("/registry-editor")) return "Registry Editor";
   if (route.startsWith("/local-security-policy")) return "Local Security Policy";
@@ -244,6 +276,214 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   const clean = route.replace(/^\//, "").split(/[/?#]/)[0];
   return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "Home";
 }
+
+interface DesktopWindowSlotProps {
+  tab: AppTab;
+  windowState: AppWindowState;
+  isActive: boolean;
+  isTaskbarFloating: boolean;
+  isHiddenOnDesktop: boolean;
+  isTaskViewOpen: boolean;
+  channels: Channel[];
+  winChannel: Channel;
+  searchQuery: string;
+  onWindowGoBack: (tabId: string) => void;
+  onFocusWindow: (tabId: string) => void;
+  onCloseTab: (tabId: string) => void;
+  onMinimizeWindow: (tabId: string) => void;
+  onToggleMaximizeWindow: (tabId: string) => void;
+  onUpdateWindowBounds: (tabId: string, bounds: Partial<AppWindowState>) => void;
+  onNavigateInWindow: (tabId: string, path: string, state?: any) => void;
+  onRouteSearchChange: (route: string, query: string) => void;
+  renderWindowContent: (opts: {
+    activeRoute: string;
+    activeState: any;
+    activeNav: (path: string, state?: any) => void;
+    activeChannel: Channel;
+    activeSearchQuery: string;
+    onActiveSearchChange: (query: string) => void;
+    onCloseWindow: () => void;
+  }) => React.ReactNode;
+}
+
+const DesktopWindowSlot = React.memo<DesktopWindowSlotProps>(
+  ({
+    tab,
+    windowState,
+    isActive,
+    isTaskbarFloating,
+    isHiddenOnDesktop,
+    isTaskViewOpen,
+    channels,
+    winChannel,
+    searchQuery,
+    onWindowGoBack,
+    onFocusWindow,
+    onCloseTab,
+    onMinimizeWindow,
+    onToggleMaximizeWindow,
+    onUpdateWindowBounds,
+    onNavigateInWindow,
+    onRouteSearchChange,
+    renderWindowContent,
+  }) => {
+    const winBaseRoute = useMemo(
+      () => (tab.route.includes("?") ? tab.route.split("?")[0] : tab.route),
+      [tab.route],
+    );
+    const winLowerRoute = winBaseRoute.toLowerCase();
+    const isSubAppSettings =
+      (tab.routeState as { appSection?: string } | undefined)?.appSection === "settings" &&
+      !winLowerRoute.startsWith("/settings") &&
+      !winLowerRoute.startsWith("/pc-settings");
+    const winSearchPlaceholder = isSubAppSettings
+      ? undefined
+      : winLowerRoute === "/pc-settings" || winLowerRoute.startsWith("/pc-settings/")
+        ? "Find a setting"
+        : winLowerRoute === "/settings" || winLowerRoute.startsWith("/settings/")
+          ? "Search settings"
+          : winLowerRoute === "/store" || winLowerRoute.startsWith("/store/")
+            ? "Search on store"
+            : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
+              ? "Search Watch"
+              : winLowerRoute === "/channels"
+                ? "Search Channels"
+                : winLowerRoute === "/favorites"
+                  ? "Search Favorites"
+                  : winLowerRoute === "/test"
+                    ? "Search Insider Flags"
+                    : winLowerRoute === "/news" || winLowerRoute.startsWith("/updates")
+                      ? "Search for articles"
+                      : winLowerRoute === "/gallery" || winLowerRoute.startsWith("/gallery/")
+                        ? "Search for photos or files"
+                        : winLowerRoute === "/" ||
+                            winLowerRoute === "/home" ||
+                            winLowerRoute === "/home-preview"
+                          ? "Search Sodium guide"
+                          : undefined;
+
+    const handleGoBack = useCallback(() => onWindowGoBack(tab.id), [onWindowGoBack, tab.id]);
+    const handleFocus = useCallback(() => onFocusWindow(tab.id), [onFocusWindow, tab.id]);
+    const handleClose = useCallback(() => onCloseTab(tab.id), [onCloseTab, tab.id]);
+    const handleMinimize = useCallback(() => onMinimizeWindow(tab.id), [onMinimizeWindow, tab.id]);
+    const handleToggleMaximize = useCallback(
+      () => onToggleMaximizeWindow(tab.id),
+      [onToggleMaximizeWindow, tab.id],
+    );
+    const handleUpdateBounds = useCallback(
+      (bounds: Partial<AppWindowState>) => onUpdateWindowBounds(tab.id, bounds),
+      [onUpdateWindowBounds, tab.id],
+    );
+    const handleNavigate = useCallback(
+      (p: string, s?: any) => onNavigateInWindow(tab.id, p, s),
+      [onNavigateInWindow, tab.id],
+    );
+    const handleSearchChange = useCallback(
+      (q: string) => onRouteSearchChange(winBaseRoute, q),
+      [onRouteSearchChange, winBaseRoute],
+    );
+
+    const renderWindowSidebar = useCallback(
+      ({
+        isCompactWindow,
+        isDrawerOpen,
+        onCloseDrawer,
+        isCollapsed,
+        onToggleCollapse,
+      }: {
+        isCompactWindow: boolean;
+        isDrawerOpen: boolean;
+        onCloseDrawer: () => void;
+        isCollapsed: boolean;
+        onToggleCollapse: () => void;
+      }) => (
+        <WindowAppSidebar
+          currentRoute={winBaseRoute}
+          routeState={tab.routeState}
+          appTitle={tab.title}
+          navigate={handleNavigate}
+          canGoBack={(tab.history?.length || 0) > 1}
+          onGoBack={handleGoBack}
+          isCompactWindow={isCompactWindow}
+          isCollapsed={isCollapsed}
+          onToggleCollapse={onToggleCollapse}
+          isMobileOpen={isDrawerOpen}
+          onCloseMobile={onCloseDrawer}
+          channels={channels}
+          searchQuery={searchQuery}
+          searchPlaceholder={winSearchPlaceholder}
+          onSearchChange={handleSearchChange}
+        />
+      ),
+      [
+        winBaseRoute,
+        tab.routeState,
+        tab.title,
+        tab.history,
+        handleNavigate,
+        handleGoBack,
+        channels,
+        searchQuery,
+        winSearchPlaceholder,
+        handleSearchChange,
+      ],
+    );
+
+    const renderBody = useCallback(
+      () => (
+        <React.Suspense
+          fallback={
+            <div className="w-full h-full flex items-center justify-center p-8 text-xs opacity-60">
+              Loading...
+            </div>
+          }
+        >
+          {renderWindowContent({
+            activeRoute: winBaseRoute,
+            activeState: tab.routeState,
+            activeNav: handleNavigate,
+            activeChannel: winChannel,
+            activeSearchQuery: searchQuery,
+            onActiveSearchChange: handleSearchChange,
+            onCloseWindow: handleClose,
+          })}
+        </React.Suspense>
+      ),
+      [
+        renderWindowContent,
+        winBaseRoute,
+        tab.routeState,
+        handleNavigate,
+        winChannel,
+        searchQuery,
+        handleSearchChange,
+        handleClose,
+      ],
+    );
+
+    return (
+      <WindowFrame
+        tab={tab}
+        windowState={windowState}
+        isActive={isActive}
+        sidebarOffset={0}
+        isRightSidebar={false}
+        isTaskbarFloating={isTaskbarFloating}
+        isHiddenOnDesktop={isHiddenOnDesktop}
+        isTaskViewOpen={isTaskViewOpen}
+        canGoBack={(tab.history?.length || 0) > 1}
+        onGoBack={handleGoBack}
+        onFocus={handleFocus}
+        onClose={handleClose}
+        onMinimize={handleMinimize}
+        onToggleMaximize={handleToggleMaximize}
+        onUpdateBounds={handleUpdateBounds}
+        renderWindowSidebar={renderWindowSidebar}
+        renderBody={renderBody}
+      />
+    );
+  },
+);
 
 export default function App() {
   const {
@@ -505,6 +745,24 @@ export default function App() {
       const minY = taskbarLocation === "top" ? taskbarThickness : 0;
       const availW = Math.max(320, vw - (isVerticalTaskbar ? taskbarThickness : 0));
       const availH = Math.max(240, vh - (!isVerticalTaskbar ? taskbarThickness : 0));
+      const isSodverWin32Route = Boolean(
+        routePath && (routePath === "/sodver-win32" || routePath.startsWith("/sodver-win32/")),
+      );
+      if (isSodverWin32Route) {
+        const sodW = Math.min(468, availW);
+        const sodH = Math.min(440, availH);
+        const sodX = Math.max(minX, Math.round(minX + (availW - sodW) / 2));
+        const sodY = Math.max(minY, Math.round(minY + (availH - sodH) / 2));
+        return {
+          x: sodX,
+          y: sodY,
+          width: sodW,
+          height: sodH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
       const isSodverRoute = Boolean(
         routePath && (routePath === "/sodver" || routePath.startsWith("/sodver/")),
       );
@@ -534,6 +792,25 @@ export default function App() {
           zIndex,
         };
       }
+      const isCalculatorWin32Route = Boolean(
+        routePath &&
+        (routePath === "/calculator-win32" || routePath.startsWith("/calculator-win32/")),
+      );
+      if (isCalculatorWin32Route) {
+        const calcW = Math.min(340, availW);
+        const calcH = Math.min(430, availH);
+        const calcX = Math.max(minX, Math.round(minX + (availW - calcW) / 2));
+        const calcY = Math.max(minY, Math.round(minY + (availH - calcH) / 2));
+        return {
+          x: calcX,
+          y: calcY,
+          width: calcW,
+          height: calcH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
       const isCalculatorRoute = Boolean(
         routePath && (routePath === "/calculator" || routePath.startsWith("/calculator/")),
       );
@@ -547,6 +824,74 @@ export default function App() {
           y: calcY,
           width: calcW,
           height: calcH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
+      const isCleanupWin32Route = Boolean(
+        routePath &&
+        (routePath === "/cleanup-recovery-win32" ||
+          routePath.startsWith("/cleanup-recovery-win32/")),
+      );
+      if (isCleanupWin32Route) {
+        const clnW = Math.min(540, availW);
+        const clnH = Math.min(580, availH);
+        const clnX = Math.max(minX, Math.round(minX + (availW - clnW) / 2));
+        const clnY = Math.max(minY, Math.round(minY + (availH - clnH) / 2));
+        return {
+          x: clnX,
+          y: clnY,
+          width: clnW,
+          height: clnH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
+      if (
+        routePath &&
+        (routePath === "/feedback-win32" || routePath.startsWith("/feedback-win32/"))
+      ) {
+        const fbW = Math.min(720, availW);
+        const fbH = Math.min(560, availH);
+        return {
+          x: Math.max(minX, Math.round(minX + (availW - fbW) / 2)),
+          y: Math.max(minY, Math.round(minY + (availH - fbH) / 2)),
+          width: fbW,
+          height: fbH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
+      if (
+        routePath &&
+        (routePath === "/notepad-win32" || routePath.startsWith("/notepad-win32/"))
+      ) {
+        const npW = Math.min(780, availW);
+        const npH = Math.min(540, availH);
+        return {
+          x: Math.max(minX, Math.round(minX + (availW - npW) / 2)),
+          y: Math.max(minY, Math.round(minY + (availH - npH) / 2)),
+          width: npW,
+          height: npH,
+          isMinimized: false,
+          isMaximized: false,
+          zIndex,
+        };
+      }
+      if (
+        routePath &&
+        (routePath === "/direct-command-win32" || routePath.startsWith("/direct-command-win32/"))
+      ) {
+        const cmdW = Math.min(820, availW);
+        const cmdH = Math.min(520, availH);
+        return {
+          x: Math.max(minX, Math.round(minX + (availW - cmdW) / 2)),
+          y: Math.max(minY, Math.round(minY + (availH - cmdH) / 2)),
+          width: cmdW,
+          height: cmdH,
           isMinimized: false,
           isMaximized: false,
           zIndex,
@@ -1008,13 +1353,6 @@ export default function App() {
   const [isFindWordsOpen, setIsFindWordsOpen] = useState(false);
   const [isAddStreamOpen, setIsAddStreamOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const handleOpenOfficeTool = (tool: string) => {
-    if (tool === "notes" || tool === "write" || tool === "present" || tool === "table") {
-      navigate("/notes");
-    } else {
-      navigate(`/${tool}`);
-    }
-  };
   const [articleFontSize, setArticleFontSize] = useState<number>(() => {
     try {
       const saved = localStorage.getItem("vplay_font_size");
@@ -1499,7 +1837,11 @@ export default function App() {
       const currentTabs = tabsRef.current;
       const targetTab = currentTabs.find((t) => t.id === tabId);
       const isSodverTab = Boolean(
-        targetTab && (targetTab.route === "/sodver" || targetTab.route.startsWith("/sodver/")),
+        targetTab &&
+        (targetTab.route === "/sodver" ||
+          targetTab.route.startsWith("/sodver/") ||
+          targetTab.route === "/sodver-win32" ||
+          targetTab.route.startsWith("/sodver-win32/")),
       );
       setActiveTabId(tabId);
       setWindowStates((prevWs) => {
@@ -1556,14 +1898,14 @@ export default function App() {
         focusWindow(tabId);
         return;
       }
-      const ws = windowStates[tabId];
+      const ws = windowStatesRef.current[tabId];
       if (tabId === activeTabId && ws && !ws.isMinimized) {
         handleMinimizeWindow(tabId);
       } else {
         focusWindow(tabId);
       }
     },
-    [isMobileMode, windowStates, activeTabId, handleMinimizeWindow, focusWindow],
+    [isMobileMode, activeTabId, handleMinimizeWindow, focusWindow],
   );
 
   const handleShowDesktop = useCallback(() => {
@@ -2559,195 +2901,85 @@ export default function App() {
     }
   };
 
-  // Render Page Content based on route (supports both single-page mode and multi-window mode)
-  const renderContent = (
-    routeOverride?: string,
-    stateOverride?: any,
-    navigateOverride?: (path: string, state?: any) => void,
-    channelOverride?: Channel,
-    onCloseWindow?: () => void,
-  ) => {
-    const activeRoute = routeOverride ?? currentRoute;
-    const activeState = stateOverride !== undefined ? stateOverride : routeState;
-    const activeNav = navigateOverride ?? navigate;
-    const activeChannel = channelOverride ?? currentChannel;
-    const activeSearchQuery = tabSearchQueries[activeRoute] || "";
-    const onActiveSearchChange = (query: string) => {
-      setTabSearchQueries((prev) => ({
-        ...prev,
-        [activeRoute]: query,
-      }));
-    };
+  const handleOpenOfficeTool = useCallback(
+    (tool: string) => {
+      if (tool === "notes" || tool === "write" || tool === "present" || tool === "table") {
+        navigate("/notes");
+      } else {
+        navigate(`/${tool}`);
+      }
+    },
+    [navigate],
+  );
 
-    if (activeRoute.startsWith("/draws/")) return <Draws navigate={activeNav} />;
-    if (activeRoute.startsWith("/notes/")) {
-      return (
-        <NotesApp
-          navigate={activeNav}
-          onEnterEditor={() => setIsSidebarCollapsed(true)}
-          onRegisterUnsavedNote={setUnsavedNoteState}
-        />
-      );
-    }
-    if (activeRoute === "/pc-settings" || activeRoute.startsWith("/pc-settings/")) {
-      const subCat = activeRoute.startsWith("/pc-settings/")
-        ? activeRoute.replace("/pc-settings/", "").split(/[/?#]/)[0]
-        : undefined;
-      return (
-        <PcSettings
-          navigate={activeNav}
-          routeState={activeState}
-          searchQuery={activeSearchQuery}
-          onSearchChange={onActiveSearchChange}
-          initialCategory={
-            (activeState as { initialCategory?: any } | null)?.initialCategory ||
-            (subCat as any) ||
-            undefined
-          }
-        />
-      );
-    }
+  const handleRouteSearchChange = useCallback((route: string, query: string) => {
+    setTabSearchQueries((prev) => ({
+      ...prev,
+      [route]: query,
+    }));
+  }, []);
 
-    // Route matching for news detail: /news/:slug
-    if (activeRoute.startsWith("/news/")) {
-      const slug = activeRoute.replace("/news/", "");
-      return <Article slug={slug} navigate={activeNav} fontSize={articleFontSize} />;
-    }
+  const handleLaunchNewAppWindow = useCallback(
+    (r: string, st?: any) => openNewAppWindow(r, st),
+    [openNewAppWindow],
+  );
+  const handleLaunchOrFocusAppWindow = useCallback(
+    (r: string, st?: any) => openOrFocusAppWindow(r, st),
+    [openOrFocusAppWindow],
+  );
+  const handleClearDesktopMenus = useCallback(() => {
+    setIsStartMenuOpen(false);
+    setDesktopContextMenu(null);
+  }, []);
+  const handleCloseStartMenu = useCallback(() => setIsStartMenuOpen(false), []);
+  const handleToggleStartMenu = useCallback(() => {
+    setIsDirectCommandOpen(false);
+    setIsStartMenuOpen((prev) => !prev);
+  }, []);
+  const handleCloseDirectCommand = useCallback(() => setIsDirectCommandOpen(false), []);
+  const handleToggleDirectCommand = useCallback(() => {
+    setIsStartMenuOpen(false);
+    setIsDirectCommandOpen((prev) => !prev);
+  }, []);
+  const handleLockScreen = useCallback(() => {
+    setIsStartMenuOpen(false);
+    setIsLockScreenOpen(true);
+  }, []);
+  const handleOpenDirectCommandFromStart = useCallback(() => {
+    setIsStartMenuOpen(false);
+    setIsDirectCommandOpen(true);
+  }, []);
+  const handleCreateDefaultTab = useCallback(
+    (r?: string) => handleCreateTab(r || "/"),
+    [handleCreateTab],
+  );
+  const handleLaunchNewTabRoute = useCallback(
+    (r: string) => openNewAppWindow(r),
+    [openNewAppWindow],
+  );
+  const handleNavigateNotes = useCallback(() => navigate("/notes"), [navigate]);
 
-    switch (activeRoute) {
-      case "/":
-      case "/home":
-      case "/home-preview":
-        return (
-          <HomePreview
-            channels={channels}
-            onSelectChannel={setCurrentChannel}
-            navigate={activeNav}
-            routeState={activeState}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            onClose={onCloseWindow || (() => activeNav("/live-tv"))}
-          />
-        );
-
-      case "/live-tv":
-      case "/watch-preview":
-        return (
-          <LiveTV
-            currentChannel={activeChannel}
-            onSelectChannel={(ch) => {
-              setCurrentChannel(ch);
-            }}
-            channels={channels}
-            onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            navigate={activeNav}
-            onUpdateChannel={handleUpdateChannel}
-            onRemoveChannel={handleRemoveChannel}
-            onAddChannel={handleAddCustomChannel}
-            routeState={activeState}
-          />
-        );
-
-      case "/test":
-        return (
-          <TestChannels
-            currentChannel={activeChannel}
-            onSelectChannel={setCurrentChannel}
-            channels={channels}
-            onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            navigate={activeNav}
-            routeState={activeState}
-          />
-        );
-
-      case "/news":
-      case "/updates":
-        return (
-          <News
-            navigate={activeNav}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            onOpenUpdate={() => setIsUpdating(true)}
-            routeState={activeState}
-          />
-        );
-
-      case "/channels":
-        return (
-          <Channels
-            channels={channels}
-            onSelectChannel={setCurrentChannel}
-            navigate={activeNav}
-            onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            routeState={activeState}
-          />
-        );
-
-      case "/favorites":
-        return (
-          <Favorites
-            channels={channels}
-            onSelectChannel={setCurrentChannel}
-            navigate={activeNav}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            routeState={activeState}
-          />
-        );
-
-      case "/about":
-        return <About navigate={activeNav} routeState={activeState} />;
-
-      case "/auth":
-        return <Auth navigate={activeNav} />;
-
-      case "/reset-password":
-        return <ResetPassword navigate={activeNav} />;
-
-      case "/feedback":
-        return <Feedback navigate={activeNav} routeState={activeState} />;
-
-      case "/winui-3":
-        return <WinUI3 navigate={activeNav} routeState={activeState} />;
-
-      case "/settings":
-        return (
-          <Settings
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            onOpenUpdate={() => setIsUpdating(true)}
-            onOpenOfficeTool={handleOpenOfficeTool}
-            navigate={activeNav}
-            onRestartOobe={handleRestartOobe}
-            routeState={activeState}
-          />
-        );
-
-      case "/search":
-        return (
-          <ImmersiveSearch
-            navigate={activeNav}
-            onSelectChannel={setCurrentChannel}
-            onClose={() => {
-              const target =
-                previousRouteRef.current && previousRouteRef.current !== "/search"
-                  ? previousRouteRef.current
-                  : "/";
-              activeNav(target);
-            }}
-          />
-        );
-
-      case "/notes":
-      case "/write":
-      case "/present":
-      case "/table":
+  // Render Page Content based on route (memoized so per-window slots keep stable renders)
+  const renderWindowContent = useCallback(
+    ({
+      activeRoute,
+      activeState,
+      activeNav,
+      activeChannel,
+      activeSearchQuery,
+      onActiveSearchChange,
+      onCloseWindow,
+    }: {
+      activeRoute: string;
+      activeState: any;
+      activeNav: (path: string, state?: any) => void;
+      activeChannel: Channel;
+      activeSearchQuery: string;
+      onActiveSearchChange: (query: string) => void;
+      onCloseWindow?: () => void;
+    }) => {
+      if (activeRoute.startsWith("/draws/")) return <Draws navigate={activeNav} />;
+      if (activeRoute.startsWith("/notes/")) {
         return (
           <NotesApp
             navigate={activeNav}
@@ -2755,135 +2987,8 @@ export default function App() {
             onRegisterUnsavedNote={setUnsavedNoteState}
           />
         );
-
-      case "/photos":
-        return (
-          <Photos navigate={activeNav} searchQuery={activeSearchQuery} routeState={activeState} />
-        );
-
-      case "/gallery":
-        return (
-          <Gallery navigate={activeNav} searchQuery={activeSearchQuery} routeState={activeState} />
-        );
-
-      case "/draws":
-        return <Draws navigate={activeNav} />;
-
-      case "/screenbug":
-      case "/screenbox":
-      case "/vlc":
-        return <VLC navigate={activeNav} routeState={activeState} />;
-
-      case "/camera":
-        return <Camera navigate={activeNav} />;
-
-      case "/craftmine":
-        return <Craftmine />;
-
-      case "/photopea":
-        return <Photopea />;
-
-      case "/what-beats-rock":
-        return (
-          <EmbeddedWebApp
-            title="What Beats Rock"
-            url="https://www.whatbeatsrock.com/"
-            domainLabel="whatbeatsrock.com"
-            badge="Web Game"
-            accentColor="#d97706"
-            iconUrl="https://www.whatbeatsrock.com/icon.ico"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=www.whatbeatsrock.com&sz=128"
-          />
-        );
-
-      case "/yt-quicksaves":
-        return (
-          <EmbeddedWebApp
-            title="YTQuickSaves"
-            url="https://app.ytsave.to/en3/"
-            domainLabel="app.ytsave.to"
-            badge="Downloader"
-            accentColor="#dc2626"
-            iconUrl="https://app.ytsave.to/favicon.ico"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=app.ytsave.to&sz=128"
-          />
-        );
-
-      case "/infinite-crafts":
-        return (
-          <EmbeddedWebApp
-            title="Infinite Crafts"
-            url="https://neal.fun/infinite-craft/"
-            domainLabel="neal.fun/infinite-craft"
-            badge="Game"
-            accentColor="#059669"
-            iconUrl="https://neal.fun/favicons/infinite-craft.png"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
-          />
-        );
-
-      case "/design-next-iphone":
-        return (
-          <EmbeddedWebApp
-            title="Design the next iPhone"
-            url="https://neal.fun/design-the-next-iphone/"
-            domainLabel="neal.fun/design-the-next-iphone"
-            badge="Interactive"
-            accentColor="#334155"
-            iconUrl="https://neal.fun/favicons/design-the-next-iphone.png"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
-          />
-        );
-
-      case "/sandbox":
-        return <SandboxVm />;
-
-      case "/spotify":
-        return (
-          <EmbeddedWebApp
-            title="Spotify"
-            url="https://open.spotify.com/"
-            domainLabel="open.spotify.com"
-            badge="Music"
-            accentColor="#16a34a"
-            iconUrl="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=128"
-          />
-        );
-
-      case "/eaglercraft":
-        return (
-          <EmbeddedWebApp
-            title="Eaglercraft"
-            url="https://eaglercraft.com/"
-            domainLabel="eaglercraft.com"
-            badge="Voxel Game"
-            accentColor="#15803d"
-            iconUrl="https://eaglercraft.com/favicon.ico"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=eaglercraft.com&sz=128"
-          />
-        );
-
-      case "/google-workspace":
-        return (
-          <EmbeddedWebApp
-            title="Google Workspace"
-            url="https://workspace.google.com/"
-            domainLabel="workspace.google.com"
-            badge="Productivity"
-            accentColor="#2563eb"
-            iconUrl="https://www.gstatic.com/images/branding/googleg_gradient/1x/googleg_gradient_standard_20dp.png"
-            fallbackIconUrl="https://www.google.com/s2/favicons?domain=workspace.google.com&sz=128"
-          />
-        );
-
-      case "/notepad":
-        return <Notepad navigate={activeNav} routeState={activeState} />;
-
-      case "/html-writer":
-        return <HtmlWriter navigate={activeNav} routeState={activeState} />;
-
-      case "/pc-settings": {
+      }
+      if (activeRoute === "/pc-settings" || activeRoute.startsWith("/pc-settings/")) {
         const subCat = activeRoute.startsWith("/pc-settings/")
           ? activeRoute.replace("/pc-settings/", "").split(/[/?#]/)[0]
           : undefined;
@@ -2902,85 +3007,442 @@ export default function App() {
         );
       }
 
-      case "/file-explorer":
-        return <FileExplorer navigate={activeNav} routeState={activeState} />;
+      // Route matching for news detail: /news/:slug
+      if (activeRoute.startsWith("/news/")) {
+        const slug = activeRoute.replace("/news/", "");
+        return <Article slug={slug} navigate={activeNav} fontSize={articleFontSize} />;
+      }
 
-      case "/files-new":
-        return <FilesNew navigate={activeNav} routeState={activeState} />;
+      switch (activeRoute) {
+        case "/":
+        case "/home":
+        case "/home-preview":
+          return (
+            <HomePreview
+              channels={channels}
+              onSelectChannel={setCurrentChannel}
+              navigate={activeNav}
+              routeState={activeState}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              onClose={onCloseWindow || (() => activeNav("/live-tv"))}
+            />
+          );
 
-      case "/task-manager":
-        return (
-          <TaskManager
-            navigate={activeNav}
-            openTabs={tabs.map((t) => ({ id: t.id, title: t.title, route: t.route }))}
-            onCloseAppTab={handleCloseTab}
-            onFocusAppTab={focusWindow}
-            isElementRunning={!isElementShellCrashed}
-            onKillElementShell={handleKillElementShell}
-          />
-        );
+        case "/live-tv-win32":
+          return (
+            <WatchWin32
+              currentChannel={activeChannel}
+              onSelectChannel={setCurrentChannel}
+              channels={channels}
+              onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
+              navigate={activeNav}
+            />
+          );
 
-      case "/direct-command":
-        return <DirectCommandApp navigate={activeNav} />;
+        case "/live-tv":
+        case "/watch-preview":
+          return (
+            <LiveTV
+              currentChannel={activeChannel}
+              onSelectChannel={(ch) => {
+                setCurrentChannel(ch);
+              }}
+              channels={channels}
+              onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              navigate={activeNav}
+              onUpdateChannel={handleUpdateChannel}
+              onRemoveChannel={handleRemoveChannel}
+              onAddChannel={handleAddCustomChannel}
+              routeState={activeState}
+            />
+          );
 
-      case "/calculator":
-        return <Calculator navigate={activeNav} />;
+        case "/test":
+          return (
+            <TestChannels
+              currentChannel={activeChannel}
+              onSelectChannel={setCurrentChannel}
+              channels={channels}
+              onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              navigate={activeNav}
+              routeState={activeState}
+            />
+          );
 
-      case "/weather":
-        return <Weather navigate={activeNav} />;
+        case "/news":
+        case "/updates":
+          return (
+            <News
+              navigate={activeNav}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              onOpenUpdate={() => setIsUpdating(true)}
+              routeState={activeState}
+            />
+          );
 
-      case "/clock":
-        return <Clock navigate={activeNav} routeState={activeState} />;
+        case "/channels":
+          return (
+            <Channels
+              channels={channels}
+              onSelectChannel={setCurrentChannel}
+              navigate={activeNav}
+              onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              routeState={activeState}
+            />
+          );
 
-      case "/project-odion":
-        return <ProjectOdion navigate={activeNav} routeState={activeState} />;
+        case "/favorites":
+          return (
+            <Favorites
+              channels={channels}
+              onSelectChannel={setCurrentChannel}
+              navigate={activeNav}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              routeState={activeState}
+            />
+          );
 
-      case "/store":
-        return (
-          <SodiumStore
-            navigate={activeNav}
-            routeState={activeState}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-          />
-        );
+        case "/about":
+          return <About navigate={activeNav} routeState={activeState} />;
 
-      case "/sodver":
-        return <Sodver navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />;
+        case "/auth":
+          return <Auth navigate={activeNav} />;
 
-      case "/element":
-        return (
-          <ElementBrowser
-            navigate={activeNav}
-            routeState={activeState as { initialUrl?: string } | null}
-          />
-        );
+        case "/reset-password":
+          return <ResetPassword navigate={activeNav} />;
 
-      case "/cleanup-recovery":
-        return <CleanupRecovery navigate={activeNav} />;
+        case "/feedback-win32":
+          return <FeedbackWin32 navigate={activeNav} />;
 
-      case "/registry-editor":
-        return <RegistryEditor navigate={activeNav} />;
+        case "/feedback":
+          return <Feedback navigate={activeNav} routeState={activeState} />;
 
-      case "/local-security-policy":
-        return <LocalSecurityPolicy navigate={activeNav} />;
+        case "/win32":
+          return <Win32Gallery navigate={activeNav} />;
 
-      case "/control-panel":
-        return <ControlPanel navigate={activeNav} onRestartOobe={handleRestartOobe} />;
+        case "/winui-3":
+          return <WinUI3 navigate={activeNav} routeState={activeState} />;
 
-      default:
-        return (
-          <HomePreview
-            channels={channels}
-            onSelectChannel={setCurrentChannel}
-            navigate={activeNav}
-            searchQuery={activeSearchQuery}
-            onSearchChange={onActiveSearchChange}
-            onClose={onCloseWindow || (() => activeNav("/live-tv"))}
-          />
-        );
-    }
-  };
+        case "/settings":
+          return (
+            <Settings
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              onOpenUpdate={() => setIsUpdating(true)}
+              onOpenOfficeTool={handleOpenOfficeTool}
+              navigate={activeNav}
+              onRestartOobe={handleRestartOobe}
+              routeState={activeState}
+            />
+          );
+
+        case "/search":
+          return (
+            <ImmersiveSearch
+              navigate={activeNav}
+              onSelectChannel={setCurrentChannel}
+              onClose={() => {
+                const target =
+                  previousRouteRef.current && previousRouteRef.current !== "/search"
+                    ? previousRouteRef.current
+                    : "/";
+                activeNav(target);
+              }}
+            />
+          );
+
+        case "/notes":
+        case "/write":
+        case "/present":
+        case "/table":
+          return (
+            <NotesApp
+              navigate={activeNav}
+              onEnterEditor={() => setIsSidebarCollapsed(true)}
+              onRegisterUnsavedNote={setUnsavedNoteState}
+            />
+          );
+
+        case "/photos":
+          return (
+            <Photos navigate={activeNav} searchQuery={activeSearchQuery} routeState={activeState} />
+          );
+
+        case "/gallery":
+          return (
+            <Gallery
+              navigate={activeNav}
+              searchQuery={activeSearchQuery}
+              routeState={activeState}
+            />
+          );
+
+        case "/draws":
+          return <Draws navigate={activeNav} />;
+
+        case "/screenbug":
+        case "/screenbox":
+        case "/vlc":
+          return <VLC navigate={activeNav} routeState={activeState} />;
+
+        case "/camera":
+          return <Camera navigate={activeNav} />;
+
+        case "/craftmine":
+          return <Craftmine />;
+
+        case "/photopea":
+          return <Photopea />;
+
+        case "/what-beats-rock":
+          return (
+            <EmbeddedWebApp
+              title="What Beats Rock"
+              url="https://www.whatbeatsrock.com/"
+              domainLabel="whatbeatsrock.com"
+              badge="Web Game"
+              accentColor="#d97706"
+              iconUrl="https://www.whatbeatsrock.com/icon.ico"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=www.whatbeatsrock.com&sz=128"
+            />
+          );
+
+        case "/yt-quicksaves":
+          return (
+            <EmbeddedWebApp
+              title="YTQuickSaves"
+              url="https://app.ytsave.to/en3/"
+              domainLabel="app.ytsave.to"
+              badge="Downloader"
+              accentColor="#dc2626"
+              iconUrl="https://app.ytsave.to/favicon.ico"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=app.ytsave.to&sz=128"
+            />
+          );
+
+        case "/infinite-crafts":
+          return (
+            <EmbeddedWebApp
+              title="Infinite Crafts"
+              url="https://neal.fun/infinite-craft/"
+              domainLabel="neal.fun/infinite-craft"
+              badge="Game"
+              accentColor="#059669"
+              iconUrl="https://neal.fun/favicons/infinite-craft.png"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
+            />
+          );
+
+        case "/design-next-iphone":
+          return (
+            <EmbeddedWebApp
+              title="Design the next iPhone"
+              url="https://neal.fun/design-the-next-iphone/"
+              domainLabel="neal.fun/design-the-next-iphone"
+              badge="Interactive"
+              accentColor="#334155"
+              iconUrl="https://neal.fun/favicons/design-the-next-iphone.png"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=neal.fun&sz=128"
+            />
+          );
+
+        case "/sandbox":
+          return <SandboxVm />;
+
+        case "/spotify":
+          return (
+            <EmbeddedWebApp
+              title="Spotify"
+              url="https://open.spotify.com/"
+              domainLabel="open.spotify.com"
+              badge="Music"
+              accentColor="#16a34a"
+              iconUrl="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=128"
+            />
+          );
+
+        case "/eaglercraft":
+          return (
+            <EmbeddedWebApp
+              title="Eaglercraft"
+              url="https://eaglercraft.com/"
+              domainLabel="eaglercraft.com"
+              badge="Voxel Game"
+              accentColor="#15803d"
+              iconUrl="https://eaglercraft.com/favicon.ico"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=eaglercraft.com&sz=128"
+            />
+          );
+
+        case "/google-workspace":
+          return (
+            <EmbeddedWebApp
+              title="Google Workspace"
+              url="https://workspace.google.com/"
+              domainLabel="workspace.google.com"
+              badge="Productivity"
+              accentColor="#2563eb"
+              iconUrl="https://www.gstatic.com/images/branding/googleg_gradient/1x/googleg_gradient_standard_20dp.png"
+              fallbackIconUrl="https://www.google.com/s2/favicons?domain=workspace.google.com&sz=128"
+            />
+          );
+
+        case "/notepad-win32":
+          return <SlateboardWin32 navigate={activeNav} />;
+
+        case "/notepad":
+          return <Notepad navigate={activeNav} routeState={activeState} />;
+
+        case "/html-writer":
+          return <HtmlWriter navigate={activeNav} routeState={activeState} />;
+
+        case "/pc-settings": {
+          const subCat = activeRoute.startsWith("/pc-settings/")
+            ? activeRoute.replace("/pc-settings/", "").split(/[/?#]/)[0]
+            : undefined;
+          return (
+            <PcSettings
+              navigate={activeNav}
+              routeState={activeState}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              initialCategory={
+                (activeState as { initialCategory?: any } | null)?.initialCategory ||
+                (subCat as any) ||
+                undefined
+              }
+            />
+          );
+        }
+
+        case "/file-explorer":
+          return <FileExplorer navigate={activeNav} routeState={activeState} />;
+
+        case "/files-new":
+          return <FilesNew navigate={activeNav} routeState={activeState} />;
+
+        case "/task-manager":
+          return (
+            <TaskManager
+              navigate={activeNav}
+              openTabs={tabs.map((t) => ({ id: t.id, title: t.title, route: t.route }))}
+              onCloseAppTab={handleCloseTab}
+              onFocusAppTab={focusWindow}
+              isElementRunning={!isElementShellCrashed}
+              onKillElementShell={handleKillElementShell}
+            />
+          );
+
+        case "/direct-command-win32":
+          return <DirectCommandWin32 navigate={activeNav} />;
+
+        case "/direct-command":
+          return <DirectCommandApp navigate={activeNav} />;
+
+        case "/calculator-win32":
+          return <CalculatorWin32 navigate={activeNav} />;
+
+        case "/calculator":
+          return <Calculator navigate={activeNav} />;
+
+        case "/weather":
+          return <Weather navigate={activeNav} />;
+
+        case "/clock":
+          return <Clock navigate={activeNav} routeState={activeState} />;
+
+        case "/project-odion":
+          return <ProjectOdion navigate={activeNav} routeState={activeState} />;
+
+        case "/store":
+          return (
+            <SodiumStore
+              navigate={activeNav}
+              routeState={activeState}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+            />
+          );
+
+        case "/sodver-win32":
+          return (
+            <SodverWin32 navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />
+          );
+
+        case "/sodver":
+          return <Sodver navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />;
+
+        case "/element":
+          return (
+            <ElementBrowser
+              navigate={activeNav}
+              routeState={activeState as { initialUrl?: string } | null}
+            />
+          );
+
+        case "/cleanup-recovery-win32":
+          return <CleanupRecoveryWin32 navigate={activeNav} />;
+
+        case "/cleanup-recovery":
+          return <CleanupRecovery navigate={activeNav} />;
+
+        case "/registry-editor":
+          return <RegistryEditor navigate={activeNav} />;
+
+        case "/local-security-policy":
+          return <LocalSecurityPolicy navigate={activeNav} />;
+
+        case "/control-panel":
+          return <ControlPanel navigate={activeNav} onRestartOobe={handleRestartOobe} />;
+
+        default:
+          return (
+            <HomePreview
+              channels={channels}
+              onSelectChannel={setCurrentChannel}
+              navigate={activeNav}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+              onClose={onCloseWindow || (() => activeNav("/live-tv"))}
+            />
+          );
+      }
+    },
+    [
+      articleFontSize,
+      channels,
+      handleAddCustomChannel,
+      handleCloseTab,
+      handleKillElementShell,
+      handleOpenOfficeTool,
+      handleRemoveChannel,
+      handleRestartOobe,
+      handleUpdateChannel,
+      isElementShellCrashed,
+      focusWindow,
+      tabs,
+    ],
+  );
+
+  const renderContent = () =>
+    renderWindowContent({
+      activeRoute: currentRoute,
+      activeState: routeState,
+      activeNav: navigate,
+      activeChannel: currentChannel,
+      activeSearchQuery: currentTabSearchQuery,
+      onActiveSearchChange: handleTabSearchChange,
+    });
 
   const isOfficeRoute = currentRoute.startsWith("/notes") || currentRoute === "/write";
 
@@ -3176,10 +3638,22 @@ export default function App() {
                 currentRoute.startsWith("/project-odion/") ||
                 currentRoute === "/direct-command" ||
                 currentRoute.startsWith("/direct-command/") ||
+                currentRoute === "/direct-command-win32" ||
+                currentRoute.startsWith("/direct-command-win32/") ||
+                currentRoute === "/notepad-win32" ||
+                currentRoute.startsWith("/notepad-win32/") ||
+                currentRoute === "/live-tv-win32" ||
+                currentRoute.startsWith("/live-tv-win32/") ||
+                currentRoute === "/feedback-win32" ||
+                currentRoute.startsWith("/feedback-win32/") ||
+                currentRoute === "/win32" ||
+                currentRoute.startsWith("/win32/") ||
                 currentRoute === "/element" ||
                 currentRoute.startsWith("/element/") ||
                 currentRoute === "/cleanup-recovery" ||
                 currentRoute.startsWith("/cleanup-recovery/") ||
+                currentRoute === "/cleanup-recovery-win32" ||
+                currentRoute.startsWith("/cleanup-recovery-win32/") ||
                 currentRoute === "/registry-editor" ||
                 currentRoute.startsWith("/registry-editor/") ||
                 currentRoute === "/local-security-policy" ||
@@ -3246,22 +3720,16 @@ export default function App() {
                     taskbarLocation={taskbarLocation}
                     taskbarThickness={taskbarThickness}
                     isTaskbarFloating={isTaskbarFloating}
-                    onLaunchRoute={(r, st) => openNewAppWindow(r, st)}
+                    onLaunchRoute={handleLaunchNewAppWindow}
                     onSelectChannel={setCurrentChannel}
                     channels={channels}
-                    onClearMenus={() => {
-                      setIsStartMenuOpen(false);
-                      setDesktopContextMenu(null);
-                    }}
+                    onClearMenus={handleClearDesktopMenus}
                   />
                 )}
                 {isSplashFinished && !isMobileMode && (
                   <DesktopWidgetsLayer
-                    onLaunchRoute={(r, st) => openNewAppWindow(r, st)}
-                    onClearMenus={() => {
-                      setIsStartMenuOpen(false);
-                      setDesktopContextMenu(null);
-                    }}
+                    onLaunchRoute={handleLaunchNewAppWindow}
+                    onClearMenus={handleClearDesktopMenus}
                   />
                 )}
                 <AnimatePresence>
@@ -3284,105 +3752,27 @@ export default function App() {
                     const winChannel = tab.channelId
                       ? channels.find((c) => c.id === tab.channelId) || currentChannel
                       : currentChannel;
-                    const winLowerRoute = winBaseRoute.toLowerCase();
-                    const isSubAppSettings =
-                      (tab.routeState as { appSection?: string } | undefined)?.appSection ===
-                        "settings" &&
-                      !winLowerRoute.startsWith("/settings") &&
-                      !winLowerRoute.startsWith("/pc-settings");
-                    const winSearchPlaceholder = isSubAppSettings
-                      ? undefined
-                      : winLowerRoute === "/pc-settings" ||
-                          winLowerRoute.startsWith("/pc-settings/")
-                        ? "Find a setting"
-                        : winLowerRoute === "/settings" || winLowerRoute.startsWith("/settings/")
-                          ? "Search settings"
-                          : winLowerRoute === "/store" || winLowerRoute.startsWith("/store/")
-                            ? "Search on store"
-                            : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
-                              ? "Search Watch"
-                              : winLowerRoute === "/channels"
-                                ? "Search Channels"
-                                : winLowerRoute === "/favorites"
-                                  ? "Search Favorites"
-                                  : winLowerRoute === "/test"
-                                    ? "Search Insider Flags"
-                                    : winLowerRoute === "/news" ||
-                                        winLowerRoute.startsWith("/updates")
-                                      ? "Search for articles"
-                                      : winLowerRoute === "/gallery" ||
-                                          winLowerRoute.startsWith("/gallery/")
-                                        ? "Search for photos or files"
-                                        : winLowerRoute === "/" ||
-                                            winLowerRoute === "/home" ||
-                                            winLowerRoute === "/home-preview"
-                                          ? "Search Sodium guide"
-                                          : undefined;
                     return (
-                      <WindowFrame
+                      <DesktopWindowSlot
                         key={tab.id}
                         tab={tab}
                         windowState={ws}
                         isActive={!isHiddenOnDesktop && tab.id === activeTabId && !ws.isMinimized}
-                        sidebarOffset={0}
-                        isRightSidebar={false}
                         isTaskbarFloating={isTaskbarFloating}
                         isHiddenOnDesktop={isHiddenOnDesktop}
                         isTaskViewOpen={isTaskViewOpen}
-                        canGoBack={(tab.history?.length || 0) > 1}
-                        onGoBack={() => handleWindowGoBack(tab.id)}
-                        onFocus={() => focusWindow(tab.id)}
-                        onClose={() => handleCloseTab(tab.id)}
-                        onMinimize={() => handleMinimizeWindow(tab.id)}
-                        onToggleMaximize={() => handleToggleMaximizeWindow(tab.id)}
-                        onUpdateBounds={(bounds) => handleUpdateWindowBounds(tab.id, bounds)}
-                        renderWindowSidebar={({
-                          isCompactWindow,
-                          isDrawerOpen,
-                          onCloseDrawer,
-                          isCollapsed,
-                          onToggleCollapse,
-                        }) => (
-                          <WindowAppSidebar
-                            currentRoute={winBaseRoute}
-                            routeState={tab.routeState}
-                            appTitle={tab.title}
-                            navigate={(p, s) => navigateInWindow(tab.id, p, s)}
-                            canGoBack={(tab.history?.length || 0) > 1}
-                            onGoBack={() => handleWindowGoBack(tab.id)}
-                            isCompactWindow={isCompactWindow}
-                            isCollapsed={isCollapsed}
-                            onToggleCollapse={onToggleCollapse}
-                            isMobileOpen={isDrawerOpen}
-                            onCloseMobile={onCloseDrawer}
-                            channels={channels}
-                            searchQuery={tabSearchQueries[winBaseRoute] || ""}
-                            searchPlaceholder={winSearchPlaceholder}
-                            onSearchChange={(q) =>
-                              setTabSearchQueries((prev) => ({
-                                ...prev,
-                                [winBaseRoute]: q,
-                              }))
-                            }
-                          />
-                        )}
-                        renderBody={() => (
-                          <React.Suspense
-                            fallback={
-                              <div className="w-full h-full flex items-center justify-center p-8 text-xs opacity-60">
-                                Loading...
-                              </div>
-                            }
-                          >
-                            {renderContent(
-                              winBaseRoute,
-                              tab.routeState,
-                              (p, s) => navigateInWindow(tab.id, p, s),
-                              winChannel,
-                              () => handleCloseTab(tab.id),
-                            )}
-                          </React.Suspense>
-                        )}
+                        channels={channels}
+                        winChannel={winChannel}
+                        searchQuery={tabSearchQueries[winBaseRoute] || ""}
+                        onWindowGoBack={handleWindowGoBack}
+                        onFocusWindow={focusWindow}
+                        onCloseTab={handleCloseTab}
+                        onMinimizeWindow={handleMinimizeWindow}
+                        onToggleMaximizeWindow={handleToggleMaximizeWindow}
+                        onUpdateWindowBounds={handleUpdateWindowBounds}
+                        onNavigateInWindow={navigateInWindow}
+                        onRouteSearchChange={handleRouteSearchChange}
+                        renderWindowContent={renderWindowContent}
                       />
                     );
                   })}
@@ -3462,8 +3852,12 @@ export default function App() {
                     currentRoute === "/camera" ||
                     currentRoute === "/calculator" ||
                     currentRoute.startsWith("/calculator/") ||
+                    currentRoute === "/calculator-win32" ||
+                    currentRoute.startsWith("/calculator-win32/") ||
                     currentRoute === "/sodver" ||
                     currentRoute.startsWith("/sodver/") ||
+                    currentRoute === "/sodver-win32" ||
+                    currentRoute.startsWith("/sodver-win32/") ||
                     currentRoute === "/weather" ||
                     currentRoute.startsWith("/weather/") ||
                     currentRoute === "/clock" ||
@@ -3474,6 +3868,14 @@ export default function App() {
                     currentRoute.startsWith("/store/") ||
                     currentRoute === "/notepad" ||
                     currentRoute.startsWith("/notepad/") ||
+                    currentRoute === "/notepad-win32" ||
+                    currentRoute.startsWith("/notepad-win32/") ||
+                    currentRoute === "/win32" ||
+                    currentRoute.startsWith("/win32/") ||
+                    currentRoute === "/live-tv-win32" ||
+                    currentRoute.startsWith("/live-tv-win32/") ||
+                    currentRoute === "/feedback-win32" ||
+                    currentRoute.startsWith("/feedback-win32/") ||
                     currentRoute === "/html-writer" ||
                     currentRoute.startsWith("/html-writer/") ||
                     currentRoute === "/pc-settings" ||
@@ -3486,10 +3888,14 @@ export default function App() {
                     currentRoute.startsWith("/task-manager/") ||
                     currentRoute === "/direct-command" ||
                     currentRoute.startsWith("/direct-command/") ||
+                    currentRoute === "/direct-command-win32" ||
+                    currentRoute.startsWith("/direct-command-win32/") ||
                     currentRoute === "/element" ||
                     currentRoute.startsWith("/element/") ||
                     currentRoute === "/cleanup-recovery" ||
                     currentRoute.startsWith("/cleanup-recovery/") ||
+                    currentRoute === "/cleanup-recovery-win32" ||
+                    currentRoute.startsWith("/cleanup-recovery-win32/") ||
                     currentRoute === "/registry-editor" ||
                     currentRoute.startsWith("/registry-editor/") ||
                     currentRoute === "/local-security-policy" ||
@@ -3532,20 +3938,14 @@ export default function App() {
             <>
               <WindowsStartMenu
                 isOpen={isStartMenuOpen}
-                onClose={() => setIsStartMenuOpen(false)}
-                onLaunchRoute={(r, st) => openNewAppWindow(r, st)}
+                onClose={handleCloseStartMenu}
+                onLaunchRoute={handleLaunchNewAppWindow}
                 channels={channels}
                 onSelectChannel={setCurrentChannel}
                 onRestartOobe={handleRestartOobe}
                 onRestartSystem={handleRestartSystem}
-                onLockScreen={() => {
-                  setIsStartMenuOpen(false);
-                  setIsLockScreenOpen(true);
-                }}
-                onOpenDirectCommand={() => {
-                  setIsStartMenuOpen(false);
-                  setIsDirectCommandOpen(true);
-                }}
+                onLockScreen={handleLockScreen}
+                onOpenDirectCommand={handleOpenDirectCommandFromStart}
                 isTaskbarFloating={isTaskbarFloating}
               />
               <WindowsTaskbar
@@ -3555,22 +3955,16 @@ export default function App() {
                 isDesktopRevealed={!isLockScreenOpen && !isOobeOpen && isSplashFinished}
                 isHiddenByMetroFullscreen={hasActiveMetroFullscreenWindow}
                 isStartMenuOpen={isStartMenuOpen}
-                onToggleStartMenu={() => {
-                  setIsDirectCommandOpen(false);
-                  setIsStartMenuOpen((prev) => !prev);
-                }}
-                onCloseStartMenu={() => setIsStartMenuOpen(false)}
+                onToggleStartMenu={handleToggleStartMenu}
+                onCloseStartMenu={handleCloseStartMenu}
                 isDirectCommandOpen={isDirectCommandOpen}
-                onToggleDirectCommand={() => {
-                  setIsStartMenuOpen(false);
-                  setIsDirectCommandOpen((prev) => !prev);
-                }}
-                onCloseDirectCommand={() => setIsDirectCommandOpen(false)}
+                onToggleDirectCommand={handleToggleDirectCommand}
+                onCloseDirectCommand={handleCloseDirectCommand}
                 onTaskbarWindowClick={handleTaskbarWindowClick}
                 onFocusWindow={focusWindow}
-                onLaunchRoute={(r, st) => openOrFocusAppWindow(r, st)}
-                onLaunchNewWindow={(r) => openNewAppWindow(r)}
-                onCreateNewWindow={(r) => handleCreateTab(r || "/")}
+                onLaunchRoute={handleLaunchOrFocusAppWindow}
+                onLaunchNewWindow={handleLaunchNewTabRoute}
+                onCreateNewWindow={handleCreateDefaultTab}
                 onCloseWindow={handleCloseTab}
                 onCloseAllWindows={handleCloseAllWindows}
                 onMinimizeWindow={handleMinimizeWindow}
@@ -3970,7 +4364,7 @@ export default function App() {
           />
 
           {/* Floating Movable Sticky Note Widget */}
-          {!isGalleryViewerOpen && <StickyNoteWidget onNavigateNotes={() => navigate("/notes")} />}
+          {!isGalleryViewerOpen && <StickyNoteWidget onNavigateNotes={handleNavigateNotes} />}
 
           {/* Windows 11 Fluent In-App Custom Scroller Bar (only needed outside Windows Mode) */}
           {!isWindowsMode && (

@@ -147,7 +147,7 @@ function reconcileStartLayout(
   return result;
 }
 
-export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
+const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
   isOpen,
   onClose,
   onLaunchRoute,
@@ -2247,3 +2247,5 @@ export const WindowsStartMenu: React.FC<WindowsStartMenuProps> = ({
     </>
   );
 };
+
+export const WindowsStartMenu = React.memo(WindowsStartMenuInner);

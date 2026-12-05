@@ -133,7 +133,7 @@ export const Article: React.FC<ArticleProps> = ({ slug, navigate, fontSize = 16 
     article.title.match(/Build\s+([A-Za-z0-9.]+)/i) || article.id.match(/\b(26\d+)\b/);
   const isRtm = /RTM/i.test(article.title);
   const versionMatch = article.title.match(/\b(26\.\d+|27M\d+)\b/);
-  const articleVersion = versionMatch ? versionMatch[1] : "27M1";
+  const articleVersion = versionMatch ? versionMatch[1] : "vNext";
   const bigThumbnailTitle = buildMatch
     ? `${articleVersion} ${isRtm ? "RTM" : "Insider Preview"} - Build ${buildMatch[1]}`
     : article.title.replace(/^#\s*/, "");

@@ -258,7 +258,7 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
       <div ref={rootRef} className="w-full min-h-full">
         <AppSettingsPage
           appName="Discover"
-          versionLabel="Version: 27.26348.0 · Sodium User Guide"
+          versionLabel="Version: 27.vNext.0 · Sodium User Guide"
           className="px-4 sm:px-6 py-5 max-w-[760px] mx-auto"
           primaryCards={[
             {
@@ -594,7 +594,7 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
                           {START_APP_ICONS["app-home"]?.("w-10 h-10")}
                         </div>
                         <span className="mt-2.5 text-[11.5px] text-black/55 dark:text-white/55 tabular-nums">
-                          Build 26348 · WinUI 3
+                          Build vNext · WinUI 3
                         </span>
                       </div>
                     </div>

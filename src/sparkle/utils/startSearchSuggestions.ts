@@ -113,7 +113,7 @@ const DEFAULT_WORKSPACE_FILES: Array<{
   },
   {
     id: "sys-desk-welcome",
-    name: "Welcome to Build 26348.txt",
+    name: "Welcome to Build vNext.txt",
     location: "Desktop",
     targetDirId: "dir-desktop",
     ext: "TXT",

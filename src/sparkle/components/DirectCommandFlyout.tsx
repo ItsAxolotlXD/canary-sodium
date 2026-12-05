@@ -38,7 +38,7 @@ const COMMAND_SUGGESTIONS = DIRECT_COMMAND_SUGGESTIONS;
 const WELCOME_ENTRY: ConsoleEntry = {
   id: "welcome",
   lines: [
-    { text: "Sodium Direct Command [Version 26348.Milestone 1]", tone: "accent" },
+    { text: "Sodium Direct Command [Version vNext]", tone: "accent" },
     { text: "Type /help for a list of commands. Press Tab to autocomplete.", tone: "muted" },
   ],
 };

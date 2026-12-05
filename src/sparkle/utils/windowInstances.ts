@@ -7,6 +7,7 @@ const baseOf = (route: string): string => route.split("?")[0] ?? route;
 export function getAppGroup(route: string): string {
   const b = baseOf(route);
   if (b === "/" || b === "/home" || b === "/home-preview") return "home";
+  if (b === "/live-tv-win32" || b.startsWith("/live-tv-win32/")) return "watch-win32";
   if (b === "/live-tv" || b === "/watch-preview" || b.startsWith("/watch")) return "watch";
   if (b === "/news" || b === "/updates" || b.startsWith("/news/") || b.startsWith("/article"))
     return "news";
@@ -20,6 +21,7 @@ export function getAppGroup(route: string): string {
     return "notes";
   if (b === "/vlc" || b === "/screenbox" || b === "/screenbug") return "screenbox";
   if (b === "/draws" || b.startsWith("/draws/")) return "draws";
+  if (b === "/notepad-win32" || b.startsWith("/notepad-win32/")) return "notepad-win32";
   if (b === "/notepad" || b.startsWith("/notepad/")) return "notepad";
   if (b === "/html-writer" || b.startsWith("/html-writer/")) return "html-writer";
   if (b === "/pc-settings" || b.startsWith("/pc-settings/")) return "pc-settings";
@@ -28,7 +30,14 @@ export function getAppGroup(route: string): string {
   if (b === "/file-explorer" || b.startsWith("/file-explorer/")) return "file-explorer";
   if (b === "/files-new" || b.startsWith("/files-new/")) return "files-new";
   if (b === "/task-manager" || b.startsWith("/task-manager/")) return "task-manager";
+  if (b === "/direct-command-win32" || b.startsWith("/direct-command-win32/")) {
+    return "direct-command-win32";
+  }
   if (b === "/direct-command" || b.startsWith("/direct-command/")) return "direct-command";
+  if (b === "/win32" || b.startsWith("/win32/")) return "win32";
+  if (b === "/feedback-win32" || b.startsWith("/feedback-win32/")) return "feedback-win32";
+  if (b === "/feedback" || b.startsWith("/feedback/")) return "feedback";
+  if (b === "/calculator-win32" || b.startsWith("/calculator-win32/")) return "calculator-win32";
   if (b === "/calculator" || b.startsWith("/calculator/")) return "calculator";
   if (b === "/weather" || b.startsWith("/weather/")) return "weather";
   if (b === "/clock" || b.startsWith("/clock/")) return "clock";
@@ -44,12 +53,16 @@ export function getAppGroup(route: string): string {
   if (b === "/eaglercraft" || b.startsWith("/eaglercraft/")) return "eaglercraft";
   if (b === "/google-workspace" || b.startsWith("/google-workspace/")) return "google-workspace";
   if (b === "/element" || b.startsWith("/element/")) return "element";
+  if (b === "/cleanup-recovery-win32" || b.startsWith("/cleanup-recovery-win32/")) {
+    return "cleanup-recovery-win32";
+  }
   if (b === "/cleanup-recovery" || b.startsWith("/cleanup-recovery/")) return "cleanup-recovery";
   if (b === "/registry-editor" || b.startsWith("/registry-editor/")) return "registry-editor";
   if (b === "/local-security-policy" || b.startsWith("/local-security-policy/"))
     return "local-security-policy";
   if (b === "/control-panel" || b.startsWith("/control-panel/")) return "control-panel";
   if (b === "/settings" || b.startsWith("/settings")) return "settings";
+  if (b === "/sodver-win32" || b.startsWith("/sodver-win32/")) return "sodver-win32";
   if (b === "/sodver" || b.startsWith("/sodver/")) return "sodver";
   return b;
 }
@@ -57,11 +70,13 @@ export function getAppGroup(route: string): string {
 const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   home: "/",
   watch: "/live-tv",
+  "watch-win32": "/live-tv-win32",
   news: "/news",
   notes: "/notes",
   screenbox: "/screenbox",
   draws: "/draws",
   notepad: "/notepad",
+  "notepad-win32": "/notepad-win32",
   "html-writer": "/html-writer",
   "pc-settings": "/pc-settings",
   "project-odion": "/project-odion",
@@ -70,7 +85,12 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "files-new": "/files-new",
   "task-manager": "/task-manager",
   "direct-command": "/direct-command",
+  "direct-command-win32": "/direct-command-win32",
+  win32: "/win32",
+  "feedback-win32": "/feedback-win32",
+  feedback: "/feedback",
   calculator: "/calculator",
+  "calculator-win32": "/calculator-win32",
   weather: "/weather",
   clock: "/clock",
   craftmine: "/craftmine",
@@ -85,11 +105,13 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "google-workspace": "/google-workspace",
   element: "/element",
   "cleanup-recovery": "/cleanup-recovery",
+  "cleanup-recovery-win32": "/cleanup-recovery-win32",
   "registry-editor": "/registry-editor",
   "local-security-policy": "/local-security-policy",
   "control-panel": "/control-panel",
   settings: "/settings",
   sodver: "/sodver",
+  "sodver-win32": "/sodver-win32",
 };
 
 /** The route a fresh window of this app starts on (its home screen, not the current page). */
@@ -105,12 +127,17 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "project-odion",
   "store",
   "sodver",
+  "sodver-win32",
   "task-manager",
   "sandbox",
   "cleanup-recovery",
+  "cleanup-recovery-win32",
   "registry-editor",
   "local-security-policy",
   "control-panel",
+  "win32",
+  "watch-win32",
+  "feedback-win32",
 ]);
 
 export function isSingleInstanceApp(route: string): boolean {

@@ -94,7 +94,7 @@ function loadRecoveryHistory(): CreatedRecoveryDrive[] {
 
 export const CleanupRecovery: React.FC<{
   navigate?: (path: string, state?: unknown) => void;
-}> = () => {
+}> = ({ navigate }) => {
   const { settings } = useSettings();
   const isDark = settings.theme !== "light";
   const { isInsideWindowFrame } = useContext(WindowTitleBarPortalContext);
@@ -153,7 +153,7 @@ export const CleanupRecovery: React.FC<{
       {
         id: "win-update-cleanup",
         label: "Previous Sodium Build Backups",
-        description: "Superseded update files kept after upgrading to Sodium 27 Milestone 1.",
+        description: "Superseded update files kept after upgrading to Sodium 27 vNext.",
         bytes: 1.42 * 1024 * 1024 * 1024,
         selected: false,
         systemOnly: true,
@@ -286,7 +286,7 @@ export const CleanupRecovery: React.FC<{
         includeSystemFiles: backupSystemFiles,
         sizeGb: backupSystemFiles ? 8.4 : 1.2,
         createdAt: Date.now(),
-        buildTag: "Sodium 27 (Build 26348)",
+        buildTag: "Sodium 27 (Build vNext)",
       };
       setRecoveryHistory((prev) => [entry, ...prev].slice(0, 8));
       setRecoveryProgress(100);
@@ -367,31 +367,42 @@ export const CleanupRecovery: React.FC<{
           </div>
         </div>
 
-        <div className="inline-flex p-1 rounded-[8px] bg-black/[0.05] dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.06]">
-          <button
-            type="button"
-            onClick={() => setActiveTab("cleanup")}
-            className={`h-8 px-3.5 rounded-[6px] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === "cleanup"
-                ? "bg-white dark:bg-[#323741] text-[#0078d4] dark:text-[#4cc2ff] shadow-xs"
-                : "opacity-75 hover:opacity-100"
-            }`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Disk Cleanup</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("recovery")}
-            className={`h-8 px-3.5 rounded-[6px] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
-              activeTab === "recovery"
-                ? "bg-white dark:bg-[#323741] text-[#0078d4] dark:text-[#4cc2ff] shadow-xs"
-                : "opacity-75 hover:opacity-100"
-            }`}
-          >
-            <Usb className="w-3.5 h-3.5" />
-            <span>Recovery Drives</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {navigate && (
+            <button
+              type="button"
+              onClick={() => navigate("/cleanup-recovery-win32")}
+              className="h-8 px-2.5 rounded-[7px] text-xs font-medium bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.07] cursor-pointer transition-colors"
+            >
+              Win32 Classic ↗
+            </button>
+          )}
+          <div className="inline-flex p-1 rounded-[8px] bg-black/[0.05] dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.06]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("cleanup")}
+              className={`h-8 px-3.5 rounded-[6px] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === "cleanup"
+                  ? "bg-white dark:bg-[#323741] text-[#0078d4] dark:text-[#4cc2ff] shadow-xs"
+                  : "opacity-75 hover:opacity-100"
+              }`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Disk Cleanup</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("recovery")}
+              className={`h-8 px-3.5 rounded-[6px] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === "recovery"
+                  ? "bg-white dark:bg-[#323741] text-[#0078d4] dark:text-[#4cc2ff] shadow-xs"
+                  : "opacity-75 hover:opacity-100"
+              }`}
+            >
+              <Usb className="w-3.5 h-3.5" />
+              <span>Recovery Drives</span>
+            </button>
+          </div>
         </div>
       </div>
 

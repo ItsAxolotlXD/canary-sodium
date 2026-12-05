@@ -43,7 +43,7 @@ function createWelcomeEntry(isRecoveryMode?: boolean): DirectCommandEntry {
     id: `welcome-${Date.now()}`,
     lines: isRecoveryMode
       ? [
-          { text: "Sodium Direct Command [Recovery Console · Version 27M1]", tone: "accent" },
+          { text: "Sodium Direct Command [Recovery Console · Version vNext]", tone: "accent" },
           {
             text: "Sodium Desktop Shell (element.exe) is not responding or has been terminated.",
             tone: "error",
@@ -55,7 +55,7 @@ function createWelcomeEntry(isRecoveryMode?: boolean): DirectCommandEntry {
           },
         ]
       : [
-          { text: "Sodium Direct Command [Version 26348.Milestone 1]", tone: "accent" },
+          { text: "Sodium Direct Command [Version vNext]", tone: "accent" },
           {
             text: "Type /help for available commands, or /task-run element.exe to manage the desktop shell.",
             tone: "muted",

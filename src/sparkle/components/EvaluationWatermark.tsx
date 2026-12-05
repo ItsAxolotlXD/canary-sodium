@@ -5,6 +5,7 @@ import {
   FLOAT_BAR_BOTTOM_GAP_PX,
   MOBILE_TASKBAR_HEIGHT_PX,
 } from "../hooks/useSettings";
+import { SODIUM_WATERMARK_BUILD, SODIUM_WATERMARK_TITLE } from "../constants/buildInfo";
 
 interface EvaluationWatermarkProps {
   className?: string;
@@ -63,10 +64,8 @@ export const EvaluationWatermark: React.FC<EvaluationWatermarkProps> = ({
         textShadow: "none",
       }}
     >
-      <div style={{ color: "#ffffff", textShadow: "none" }}>Sodium Server 2027 Insider Preview</div>
-      <div style={{ color: "#ffffff", textShadow: "none" }}>
-        Evaluation copy. Build 26348_sod27M1.rs_prerelease.2511c
-      </div>
+      <div style={{ color: "#ffffff", textShadow: "none" }}>{SODIUM_WATERMARK_TITLE}</div>
+      <div style={{ color: "#ffffff", textShadow: "none" }}>{SODIUM_WATERMARK_BUILD}</div>
     </div>
   );
 };
