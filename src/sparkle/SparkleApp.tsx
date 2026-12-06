@@ -31,6 +31,7 @@ import { AppScrollbar } from "./components/AppScrollbar";
 import { GlobalToast } from "./components/GlobalToast";
 import { EvaluationWatermark } from "./components/EvaluationWatermark";
 import { TextDetectorOverlay } from "./components/TextDetectorOverlay";
+import { CustomMouseCursor } from "./components/CustomMouseCursor";
 import { showAppToast } from "./utils/toast";
 import { HomePreview } from "./screens/HomePreview";
 import { DirectCommandApp } from "./screens/DirectCommandApp";
@@ -261,7 +262,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/channels")) return "Channels";
   if (route.startsWith("/favorites")) return "Favorites";
   if (route.startsWith("/test")) return "Test Channels";
-  if (route.startsWith("/search")) return "Search";
+  if (route.startsWith("/search")) return "Advanced Search Features";
   if (route.startsWith("/about")) return "About";
   if (route.startsWith("/sodver-win32")) return "About Sodium (Win32)";
   if (route.startsWith("/sodver")) return "About Sodium";
@@ -3149,7 +3150,9 @@ export default function App() {
           return (
             <ImmersiveSearch
               navigate={activeNav}
+              onLaunchNewWindow={handleLaunchNewTabRoute}
               onSelectChannel={setCurrentChannel}
+              routeState={activeState}
               onClose={() => {
                 const target =
                   previousRouteRef.current && previousRouteRef.current !== "/search"
@@ -3901,7 +3904,9 @@ export default function App() {
                     currentRoute === "/local-security-policy" ||
                     currentRoute.startsWith("/local-security-policy/") ||
                     currentRoute === "/control-panel" ||
-                    currentRoute.startsWith("/control-panel/")
+                    currentRoute.startsWith("/control-panel/") ||
+                    currentRoute === "/search" ||
+                    currentRoute.startsWith("/search/")
                       ? "p-0 max-w-none pt-0"
                       : "px-4 sm:px-6 md:px-8 py-5 max-w-7xl"
                   } ${
@@ -4497,6 +4502,7 @@ export default function App() {
             )}
 
           <MetroFlipLaunchOverlay transition={globalFlipTransition} />
+          <CustomMouseCursor enabled={Boolean(settings.customMouseCursor)} />
         </div>
       </NotesProvider>
     </NativeKeyboardProvider>

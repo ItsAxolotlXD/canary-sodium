@@ -618,7 +618,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                   alt=""
                   className="w-3.5 h-3.5 object-contain"
                 />
-                <span className="text-[11.5px] opacity-80 truncate flex-1">Start search</span>
+                <span className="text-[11.5px] opacity-80 truncate flex-1">Search</span>
                 <div className="w-[30px] h-[18px] rounded-full overflow-hidden shrink-0">
                   <img
                     src="/__l5e/assets-v1/8a5b6632-d756-4612-9389-90cdf9883685/image_4ca107ee.png"
@@ -871,7 +871,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                     alt=""
                     className="w-3.5 h-3.5 object-contain"
                   />
-                  <span className="text-[11.5px] opacity-80 truncate flex-1">Start search</span>
+                  <span className="text-[11.5px] opacity-80 truncate flex-1">Search</span>
                   <div className="w-[30px] h-[18px] rounded-full overflow-hidden shrink-0">
                     <img
                       src="/__l5e/assets-v1/8a5b6632-d756-4612-9389-90cdf9883685/image_4ca107ee.png"
@@ -1134,7 +1134,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
                 className="w-3.5 h-3.5 object-contain"
               />
               <span className="text-[11.5px] font-medium truncate flex-1">
-                {searchQuery || "Start search"}
+                {searchQuery || "Search"}
               </span>
               <div className="w-[30px] h-[18px] rounded-full overflow-hidden shrink-0">
                 <img

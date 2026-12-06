@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectOdion } from "./ProjectOdion";
 import { START_APPS } from "../data/startApps";
 import { getStartAppIdForRoute } from "../components/StartAppIcons";
-import { isWindowSidebarExcludedRoute } from "../components/WindowFrame";
+import {
+  isWindowSidebarExcludedRoute,
+  WindowTitleBarPortalContext,
+} from "../components/WindowFrame";
 import {
   getWindowMainContentSurfaceStyle,
   getWindowSidebarSurfaceStyle,
@@ -285,6 +288,42 @@ describe("ProjectOdion", () => {
       fireEvent.click(screen.getByRole("button", { name: label }));
       expect(await screen.findByRole("heading", { name: label })).toBeTruthy();
       expect(await screen.findByText("Under construction")).toBeTruthy();
+    }
+  }, 15000);
+
+  it("renders centered search box inside the window title bar portal and jumps to matched settings", async () => {
+    const navigate = vi.fn();
+    const titleBarCenterSlotEl = document.createElement("div");
+    titleBarCenterSlotEl.setAttribute("data-window-titlebar-center", "true");
+    document.body.appendChild(titleBarCenterSlotEl);
+
+    try {
+      render(
+        <WindowTitleBarPortalContext.Provider
+          value={{
+            titleBarSlotEl: null,
+            titleBarCenterSlotEl,
+            isInsideWindowFrame: true,
+          }}
+        >
+          <ProjectOdion navigate={navigate} />
+        </WindowTitleBarPortalContext.Provider>,
+      );
+
+      const searchInput = titleBarCenterSlotEl.querySelector(
+        'input[aria-label="Search Settings"]',
+      ) as HTMLInputElement | null;
+      expect(searchInput).not.toBeNull();
+
+      fireEvent.focus(searchInput!);
+      fireEvent.change(searchInput!, { target: { value: "Night light" } });
+
+      const suggestions = await screen.findAllByRole("option", { name: /Night light/i });
+      fireEvent.click(suggestions[0]!);
+
+      expect(await screen.findByRole("slider", { name: "Display brightness" })).toBeTruthy();
+    } finally {
+      titleBarCenterSlotEl.remove();
     }
   }, 15000);
 });

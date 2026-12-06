@@ -19,8 +19,11 @@ import {
   DESKTOP_WIDGETS_UPDATED_EVENT,
   loadDesktopWidgets,
   moveDesktopWidget,
+  resizeDesktopWidget,
+  setDesktopWidgetSizePreset,
   unpinDesktopWidget,
   type DesktopPinnedWidget,
+  type DesktopWidgetSize,
 } from "../services/desktopStore";
 import { showAppToast } from "../utils/toast";
 import { WindowsContextMenu } from "./WindowsContextMenu";
@@ -117,6 +120,20 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
     origY: number;
     liveX: number;
     liveY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const [resizingId, setResizingId] = useState<string | null>(null);
+  const resizeRef = useRef<{
+    id: string;
+    dir: "e" | "s" | "se";
+    startClientX: number;
+    startClientY: number;
+    origW: number;
+    origH: number;
+    liveW: number;
+    liveH: number;
   } | null>(null);
 
   // Shared live widget states
@@ -163,6 +180,7 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
       }
     };
     measure();
+    if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
@@ -208,12 +226,38 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
+      const activeResize = resizeRef.current;
+      if (activeResize) {
+        const dx = e.clientX - activeResize.startClientX;
+        const dy = e.clientY - activeResize.startClientY;
+        const nextW =
+          activeResize.dir === "e" || activeResize.dir === "se"
+            ? Math.max(220, Math.min(580, Math.round(activeResize.origW + dx)))
+            : activeResize.origW;
+        const nextH =
+          activeResize.dir === "s" || activeResize.dir === "se"
+            ? Math.max(136, Math.min(620, Math.round(activeResize.origH + dy)))
+            : activeResize.origH;
+        activeResize.liveW = nextW;
+        activeResize.liveH = nextH;
+        const el = widgetElsRef.current[activeResize.id];
+        if (el) {
+          el.style.width = `${nextW}px`;
+          if (activeResize.dir === "s" || activeResize.dir === "se") {
+            el.style.height = `${nextH}px`;
+          }
+        }
+        return;
+      }
+
       const active = dragRef.current;
       if (!active) return;
       const dx = e.clientX - active.startClientX;
       const dy = e.clientY - active.startClientY;
-      const nextX = Math.max(12, Math.min(workspaceSize.width - 280, active.origX + dx));
-      const nextY = Math.max(12, Math.min(workspaceSize.height - 140, active.origY + dy));
+      const maxX = Math.max(12, workspaceSize.width - active.width - 12);
+      const maxY = Math.max(12, workspaceSize.height - Math.min(active.height, 240));
+      const nextX = Math.max(12, Math.min(maxX, active.origX + dx));
+      const nextY = Math.max(12, Math.min(maxY, active.origY + dy));
       active.liveX = nextX;
       active.liveY = nextY;
       const el = widgetElsRef.current[active.id];
@@ -223,6 +267,21 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
       }
     };
     const onPointerUp = () => {
+      const activeResize = resizeRef.current;
+      if (activeResize) {
+        resizeRef.current = null;
+        setResizingId(null);
+        const saved = resizeDesktopWidget(
+          activeResize.id,
+          activeResize.liveW,
+          activeResize.dir === "s" || activeResize.dir === "se" ? activeResize.liveH : undefined,
+          workspaceSize.width,
+          workspaceSize.height,
+        );
+        setWidgets(saved);
+        return;
+      }
+
       const active = dragRef.current;
       if (!active) return;
       dragRef.current = null;
@@ -322,7 +381,7 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
           currentPhoto?.url ||
           "/banners/chao_buoi_sang_vtv1_2026.webp";
         return (
-          <div className="relative h-[188px] rounded-[11px] overflow-hidden flex flex-col justify-between">
+          <div className="relative h-full min-h-[188px] rounded-[11px] overflow-hidden flex flex-col justify-between">
             <img
               src={imgSrc}
               alt={currentPhoto?.title || "Gallery photo"}
@@ -706,6 +765,29 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
       >
         {widgets.map((w) => {
           const cat = WIDGET_CATALOG.find((c) => c.id === w.widgetId);
+          const widgetWidth = w.width ?? 272;
+          const startResize = (dir: "e" | "s" | "se", e: React.PointerEvent<HTMLDivElement>) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            onClearMenus?.();
+            setContextMenu(null);
+            const el = widgetElsRef.current[w.id];
+            const rect = el?.getBoundingClientRect();
+            const origW = rect && rect.width > 0 ? rect.width : widgetWidth;
+            const origH = rect && rect.height > 0 ? rect.height : (w.height ?? 188);
+            setResizingId(w.id);
+            resizeRef.current = {
+              id: w.id,
+              dir,
+              startClientX: e.clientX,
+              startClientY: e.clientY,
+              origW,
+              origH,
+              liveW: origW,
+              liveH: origH,
+            };
+          };
           return (
             <div
               key={w.id}
@@ -713,14 +795,22 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
                 widgetElsRef.current[w.id] = node;
               }}
               data-desktop-widget="true"
-              style={{ left: w.x, top: w.y, width: 272 }}
+              data-widget-size={w.size ?? "medium"}
+              style={{
+                left: w.x,
+                top: w.y,
+                width: widgetWidth,
+                ...(typeof w.height === "number" ? { height: w.height } : {}),
+              }}
               onPointerDown={(e) => {
                 if (e.button !== 0) return;
                 const t = e.target as HTMLElement | null;
-                if (t?.closest("button, a, input, textarea, select")) return;
+                if (t?.closest("button, a, input, textarea, select, [data-widget-resize]")) return;
                 e.stopPropagation();
                 onClearMenus?.();
                 setContextMenu(null);
+                const el = widgetElsRef.current[w.id];
+                const rect = el?.getBoundingClientRect();
                 setDraggingId(w.id);
                 dragRef.current = {
                   id: w.id,
@@ -730,6 +820,8 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
                   origY: w.y,
                   liveX: w.x,
                   liveY: w.y,
+                  width: rect && rect.width > 0 ? rect.width : widgetWidth,
+                  height: rect && rect.height > 0 ? rect.height : (w.height ?? 160),
                 };
               }}
               onMouseDown={(e) => {
@@ -744,11 +836,43 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
               className={`pointer-events-auto absolute ${surfaceClass} ${
                 draggingId === w.id
                   ? "cursor-grabbing ring-2 ring-[#4cc2ff]/70 scale-[1.01]"
-                  : "cursor-grab"
-              } transition-shadow`}
-              title={`${cat?.title || w.widgetId} — Drag to move or right-click to unpin`}
+                  : resizingId === w.id
+                    ? "ring-2 ring-[#4cc2ff]/70"
+                    : "cursor-grab"
+              } transition-shadow overflow-hidden`}
+              title={`${cat?.title || w.widgetId} — Drag to move, drag edges to resize, or right-click for options`}
             >
-              {renderWidgetBody(w)}
+              <div className="w-full h-full overflow-y-auto no-scrollbar">
+                {renderWidgetBody(w)}
+              </div>
+              <div
+                data-widget-resize="e"
+                aria-hidden="true"
+                onPointerDown={(e) => startResize("e", e)}
+                className="absolute top-2 bottom-3 right-0 w-2 z-20 cursor-ew-resize"
+              />
+              <div
+                data-widget-resize="s"
+                aria-hidden="true"
+                onPointerDown={(e) => startResize("s", e)}
+                className="absolute left-2 right-3 bottom-0 h-2 z-20 cursor-ns-resize"
+              />
+              <div
+                data-widget-resize="se"
+                aria-label={`Resize ${cat?.title || w.widgetId} widget`}
+                title="Drag to resize widget"
+                onPointerDown={(e) => startResize("se", e)}
+                className="absolute right-0.5 bottom-0.5 w-3.5 h-3.5 z-20 cursor-nwse-resize flex items-end justify-end p-0.5 opacity-55 hover:opacity-100 transition-opacity"
+              >
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true">
+                  <path
+                    d="M7 1L1 7M7 4.5L4.5 7"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </div>
           );
         })}
@@ -762,6 +886,21 @@ const DesktopWidgetsLayerInner: React.FC<DesktopWidgetsLayerProps> = ({
           ariaLabel="Desktop widget options"
           onClose={() => setContextMenu(null)}
           items={[
+            ...(["small", "medium", "large"] as DesktopWidgetSize[]).map((sz) => ({
+              id: `desk-widget-size-${sz}`,
+              label: `Size: ${sz[0]?.toUpperCase()}${sz.slice(1)}`,
+              checked: (contextMenu.item.size ?? "medium") === sz,
+              onSelect: () => {
+                const next = setDesktopWidgetSizePreset(
+                  contextMenu.item.id,
+                  sz,
+                  workspaceSize.width,
+                  workspaceSize.height,
+                );
+                setWidgets(next);
+              },
+            })),
+            { id: "desk-widget-div-1", divider: true },
             {
               id: "desk-widget-open-board",
               label: "Open Widgets board",

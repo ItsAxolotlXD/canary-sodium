@@ -110,6 +110,7 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
 
 export const WindowTitleBarPortalContext = createContext<{
   titleBarSlotEl: HTMLDivElement | null;
+  titleBarCenterSlotEl: HTMLDivElement | null;
   isInsideWindowFrame: boolean;
   isCompactWindow?: boolean;
   isWindowSidebarCollapsed?: boolean;
@@ -118,6 +119,7 @@ export const WindowTitleBarPortalContext = createContext<{
   onCloseWindowSidebarDrawer?: () => void;
 }>({
   titleBarSlotEl: null,
+  titleBarCenterSlotEl: null,
   isInsideWindowFrame: false,
 });
 
@@ -415,6 +417,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   }, []);
 
   const [titleBarSlotEl, setTitleBarSlotEl] = useState<HTMLDivElement | null>(null);
+  const [titleBarCenterSlotEl, setTitleBarCenterSlotEl] = useState<HTMLDivElement | null>(null);
   const titleBarRef = useRef<HTMLDivElement | null>(null);
   const hasMergedTabBar =
     tab.route === "/file-explorer" ||
@@ -424,6 +427,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/element" ||
     tab.route.startsWith("/element/");
   const isPhotosRoute = tab.route === "/photos" || tab.route.startsWith("/photos/");
+  const isSearchRoute = tab.route === "/search" || tab.route.startsWith("/search/");
   const isTitleBarlessRoute = tab.route === "/files-new" || tab.route.startsWith("/files-new/");
   const effectiveTitleBarHeight =
     isMetroFullscreen || isTitleBarlessRoute
@@ -927,6 +931,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/direct-command" ||
     tab.route.startsWith("/direct-command/") ||
     isPhotosRoute ||
+    isSearchRoute ||
     isFeedbackRoute ||
     isWeatherRoute ||
     isClockRoute ||
@@ -1360,12 +1365,16 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               height: `${effectiveTitleBarHeight}px`,
               ...getWindowSidebarSurfaceStyle(settings.theme),
             }}
-            className={`relative z-10 shrink-0 flex items-center justify-between pl-2.5 pr-0 select-none cursor-default ${
+            className={`relative z-30 shrink-0 flex items-center justify-between pl-2.5 pr-0 select-none cursor-default ${
               isActive ? "text-[#111827] dark:text-white" : "text-[#6b7280] dark:text-[#9ca3af]"
             }`}
           >
             {/* Left: Hamburger (left edge) + optional Back + Merged Tab Bar OR App Icon + Title */}
-            <div className="flex items-center gap-1.5 min-w-0 flex-1 h-full pr-2">
+            <div
+              className={`flex items-center gap-1.5 min-w-0 h-full pr-2 ${
+                isCompactWindow ? "shrink-0 max-w-[44%]" : "flex-1"
+              }`}
+            >
               {showTitleBarHamburger && (
                 <motion.button
                   type="button"
@@ -1432,6 +1441,19 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 </>
               )}
             </div>
+
+            {/* Optional Center Title Bar Portal Slot (e.g., Settings centered search box) */}
+            {!hasMergedTabBar && (
+              <div
+                ref={setTitleBarCenterSlotEl}
+                data-window-titlebar-center="true"
+                className={
+                  isCompactWindow
+                    ? "empty:hidden flex-1 min-w-0 max-w-[260px] mx-1.5 flex items-center justify-center"
+                    : "empty:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(360px,calc(100%-320px))] flex items-center justify-center z-20"
+                }
+              />
+            )}
 
             {/* Right: Windows 11 Caption Controls (Mobile mode hides Minimize & Maximize/Restore) */}
             <div className="flex items-stretch justify-end h-full shrink-0">
@@ -1532,6 +1554,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               className={`window-content-area w-full h-full ${
                 hasMergedTabBar ||
                 isPhotosRoute ||
+                isSearchRoute ||
                 isEmbeddedOrFullWinRoute ||
                 tab.route === "/calculator" ||
                 tab.route.startsWith("/calculator/") ||
@@ -1557,6 +1580,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   className={`w-full ${
                     hasMergedTabBar ||
                     isPhotosRoute ||
+                    isSearchRoute ||
                     isEmbeddedOrFullWinRoute ||
                     tab.route === "/calculator" ||
                     tab.route.startsWith("/calculator/") ||
@@ -1584,6 +1608,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route === "/screenbox" ||
                     tab.route === "/screenbug" ||
                     isPhotosRoute ||
+                    isSearchRoute ||
                     tab.route === "/gallery" ||
                     tab.route === "/draws" ||
                     tab.route.startsWith("/draws/") ||
@@ -1618,6 +1643,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   <WindowTitleBarPortalContext.Provider
                     value={{
                       titleBarSlotEl,
+                      titleBarCenterSlotEl,
                       isInsideWindowFrame: true,
                       isCompactWindow,
                       isWindowSidebarCollapsed: isWinSidebarCollapsed,

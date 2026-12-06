@@ -1,7 +1,12 @@
 // @ts-nocheck -- ported as-is from the original Sparkle project, which was not written for this strict TypeScript setup.
 /* eslint-disable no-constant-binary-expression -- Retired controls remain hidden until their backing features are restored. */
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext, useMemo } from "react";
 import { Type, X, RotateCcw, AlertCircle, Tv, ChevronDown, Sun, Moon, Play } from "lucide-react";
+import { WindowTitleBarPortalContext } from "../components/WindowFrame";
+import {
+  SettingsTitleBarSearch,
+  type SettingsSearchEntry,
+} from "../components/SettingsTitleBarSearch";
 import { AnimatedBootScreen } from "../components/AnimatedBootScreen";
 import { SparkleRecoveryModal } from "../components/SparkleRecoveryModal";
 import { VelocityActivationModal } from "../components/VelocityActivationModal";
@@ -47,6 +52,8 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   immersiveSearch: "Immersive search",
   refreshedSearchIcon: "Refreshed Search Icon",
   floatBar: "FloatBar",
+  splitTaskbar: "Split taskbar",
+  customMouseCursor: "CustomMouseCursor",
   startLayoutConcept: "StartLayoutConcept",
   discoverFunctional: "DiscoverFunctional",
   winUIDropdownMenus: "WinUIDropdownMenus",
@@ -93,7 +100,8 @@ const slideUpVariant = {
 };
 
 export const Settings: React.FC<SettingsProps> = ({
-  searchQuery = "",
+  searchQuery: externalSearchQuery,
+  onSearchChange,
   onOpenUpdate,
   onOpenOfficeTool,
   navigate,
@@ -101,7 +109,11 @@ export const Settings: React.FC<SettingsProps> = ({
   routeState,
 }) => {
   const pageRef = useRef<HTMLDivElement | null>(null);
+  const { isInsideWindowFrame, titleBarCenterSlotEl } = useContext(WindowTitleBarPortalContext);
   const { draftSettings, updateDraftSetting } = useSettings();
+  const [localSearchQuery, setLocalSearchQuery] = useState("");
+  const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : localSearchQuery;
+  const setSearchQuery = onSearchChange || setLocalSearchQuery;
 
   const [showApplyToast, setShowApplyToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -286,6 +298,12 @@ export const Settings: React.FC<SettingsProps> = ({
     "dialog",
     "windows 8",
     getViveFeatureId("metroDialog"),
+    "CustomMouseCursor",
+    "custom mouse cursor",
+    "mouse pointer",
+    "hand cursor",
+    "normal cursor",
+    getViveFeatureId("customMouseCursor"),
   ]);
   const matchesInterface = matchesSearch([
     "Appearance",
@@ -310,6 +328,11 @@ export const Settings: React.FC<SettingsProps> = ({
     "open settings",
     "tab mới",
     "new tab",
+    "Split taskbar",
+    "split taskbar",
+    "taskbar",
+    "floatbar",
+    "floating taskbar",
   ]);
   const matchesAccessibility = matchesSearch(["Accessibility", "trợ năng", "hover to expand"]);
   const matchesKeyboard = matchesSearch([
@@ -345,6 +368,64 @@ export const Settings: React.FC<SettingsProps> = ({
     matchesTools ||
     matchesVersion;
 
+  const legacySearchEntries = useMemo<SettingsSearchEntry[]>(
+    () => [
+      {
+        id: "legacy-sec-experimental",
+        title: "Vive Features (Velocity)",
+        sectionLabel: "Settings (Legacy)",
+        description: "Experimental feature flags, CustomMouseCursor, FloatBar, Fluent icons",
+        keywords: "vive velocity flags vivetool custommousecursor floatbar tabbed",
+        onSelect: () => {
+          setSearchQuery("Vive");
+          document
+            .getElementById("settings-section-experimental")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      },
+      {
+        id: "legacy-sec-interface",
+        title: "Appearance & Taskbar",
+        sectionLabel: "Settings (Legacy)",
+        description: "Theme, Spatial Glass, Super Dark Mode, Split taskbar, Font scaling",
+        keywords: "appearance interface light dark spatial glass split taskbar floatbar font",
+        onSelect: () => {
+          setSearchQuery("Appearance");
+          document
+            .getElementById("settings-section-interface")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      },
+      {
+        id: "legacy-sec-keyboard",
+        title: "Keyboard and Mouse",
+        sectionLabel: "Settings (Legacy)",
+        description: "Touch keyboard, number row, clipboard, keyboard sound, keybinds",
+        keywords: "keyboard mouse touch native keybinds shortcuts sound clipboard",
+        onSelect: () => {
+          setSearchQuery("Keyboard");
+          document
+            .getElementById("settings-section-keyboard")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      },
+      {
+        id: "legacy-sec-version",
+        title: "Updates & Recovery",
+        sectionLabel: "Settings (Legacy)",
+        description: "Check for updates, Test Sodium, Sodium Recovery",
+        keywords: "updates version build recovery reset oobe",
+        onSelect: () => {
+          setSearchQuery("Updates");
+          document
+            .getElementById("settings-section-version")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      },
+    ],
+    [setSearchQuery],
+  );
+
   // Global staggered element counter for cascading animation
   let elementIndex = 0;
 
@@ -357,6 +438,16 @@ export const Settings: React.FC<SettingsProps> = ({
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="settings-page-wrapper w-full max-w-5xl mx-auto pb-28 pt-2 px-4 sm:px-6 select-none space-y-6"
     >
+      {isInsideWindowFrame && titleBarCenterSlotEl && (
+        <SettingsTitleBarSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Find a setting"
+          ariaLabel="Search Settings (Legacy)"
+          entries={legacySearchEntries}
+          portalTarget={titleBarCenterSlotEl}
+        />
+      )}
       {/* Top Header with updated description */}
       <motion.div
         variants={slideUpVariant}
@@ -1000,6 +1091,78 @@ export const Settings: React.FC<SettingsProps> = ({
                         triggerVelocityFeatureToggle(
                           "newFluentIcons",
                           !draftSettings.newFluentIcons,
+                        );
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1g3. CustomMouseCursor (Vive Feature) */}
+                {matchesSearch([
+                  "CustomMouseCursor",
+                  "Custom Mouse Cursor",
+                  "mouse cursor",
+                  "pointer",
+                  "hand cursor",
+                  "normal cursor",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("customMouseCursor"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-custom-mouse-cursor"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle(
+                        "customMouseCursor",
+                        !draftSettings.customMouseCursor,
+                      )
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="custom-mouse-cursor-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>CustomMouseCursor</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("customMouseCursor")}
+                        </span>
+                      </div>
+                      <p
+                        id="custom-mouse-cursor-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Replaces the default device pointer with custom Sodium normal arrow and hand
+                        select cursors across the OS.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-custom-mouse-cursor"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="custom-mouse-cursor-label"
+                      aria-describedby="custom-mouse-cursor-description"
+                      aria-checked={draftSettings.customMouseCursor}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle(
+                          "customMouseCursor",
+                          !draftSettings.customMouseCursor,
                         );
                       }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"
@@ -2174,6 +2337,50 @@ export const Settings: React.FC<SettingsProps> = ({
                       onClick={() =>
                         updateDraft("openSettingsInNewTab", !draftSettings.openSettingsInNewTab)
                       }
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {matchesSearch([
+                  "Split taskbar",
+                  "split",
+                  "taskbar",
+                  "floatbar",
+                  "floating taskbar",
+                  "weather",
+                  "tray",
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-split-taskbar"
+                    onClick={() => updateDraft("splitTaskbar", !draftSettings.splitTaskbar)}
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 transition-colors cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2">
+                        <span>Split taskbar</span>
+                      </div>
+                      <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-normal">
+                        Splits the floating taskbar into separate Weather, App icons, and Tray icons
+                        islands instead of one joined bar.
+                      </div>
+                    </div>
+                    <button
+                      id="toggle-split-taskbar"
+                      type="button"
+                      role="switch"
+                      aria-label="Split taskbar"
+                      aria-checked={draftSettings.splitTaskbar}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateDraft("splitTaskbar", !draftSettings.splitTaskbar);
+                      }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"
                     >
                       <span className="toggle-switch-thumb" />

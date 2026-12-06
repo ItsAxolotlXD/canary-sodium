@@ -39,6 +39,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveDesktopWallpaper, useSettings } from "../hooks/useSettings";
 import { WindowTitleBarPortalContext } from "../components/WindowFrame";
 import { WindowAppSidebar, getWindowMainContentSurfaceStyle } from "../components/WindowAppSidebar";
+import {
+  SettingsTitleBarSearch,
+  type SettingsSearchEntry,
+} from "../components/SettingsTitleBarSearch";
 import { WinUISelect } from "../components/WinUISelect";
 import { Fluent3DProjectOdionIcon } from "../components/Fluent3DIcons";
 import {
@@ -213,7 +217,7 @@ const WinUISlider: React.FC<{
 export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState }) => {
   const { settings, updateSetting } = useSettings();
   const isDark = settings.theme !== "light";
-  const { isInsideWindowFrame } = useContext(WindowTitleBarPortalContext);
+  const { isInsideWindowFrame, titleBarCenterSlotEl } = useContext(WindowTitleBarPortalContext);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const session = useAuthSession();
   const spotlight = useSpotlightCollection();
@@ -241,7 +245,8 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   const [isRenamePcOpen, setIsRenamePcOpen] = useState(false);
   const [renamePcDraft, setRenamePcDraft] = useState("");
 
-  // Apps tab filter state
+  // Title bar search + Apps tab filter state
+  const [titleSearchQuery, setTitleSearchQuery] = useState("");
   const [appsSearchQuery, setAppsSearchQuery] = useState("");
   const [appsFilter, setAppsFilter] = useState<"all" | "installed" | "uninstalled">("all");
   const win8Personalize = useWin8PersonalizeState();
@@ -407,6 +412,199 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     () => getOsAppCatalog({ includeDevOnly: Boolean(settings.developerMode) }),
     [settings.developerMode],
   );
+
+  const odionSearchEntries = useMemo<SettingsSearchEntry[]>(() => {
+    const jumpTo = (section: OdionNavSection, label: string) => {
+      selectPage(section);
+      setTitleSearchQuery("");
+      showAppToast(`Opened ${label}`, { appName: "Project Odion" });
+    };
+
+    const baseEntries: SettingsSearchEntry[] = [
+      {
+        id: "odion-sec-home",
+        title: "Home",
+        sectionLabel: "Settings page",
+        description: "Device overview, recommended settings & quick controls",
+        keywords: "home overview device rename pc bluetooth cloud apps",
+        onSelect: () => jumpTo("home", "Home"),
+      },
+      {
+        id: "odion-sec-system",
+        title: "System",
+        sectionLabel: "Settings page",
+        description: "Display brightness, sound volume, energy saver, night light",
+        keywords: "system display audio sound brightness power energy battery",
+        onSelect: () => jumpTo("system", "System"),
+      },
+      {
+        id: "odion-sys-brightness",
+        title: "Display brightness",
+        sectionLabel: "System",
+        description: "Adjust brightness of the built-in display",
+        keywords: "brightness screen backlight display monitor slider",
+        onSelect: () => jumpTo("system", "Display brightness"),
+      },
+      {
+        id: "odion-sys-volume",
+        title: "Sound output volume",
+        sectionLabel: "System",
+        description: "Speakers volume and mute control",
+        keywords: "sound audio volume speaker mute realtek",
+        onSelect: () => jumpTo("system", "Sound output volume"),
+      },
+      {
+        id: "odion-sys-energy",
+        title: "Energy saver",
+        sectionLabel: "System",
+        description: "Extend battery life by limiting background activity",
+        keywords: "energy saver battery power efficiency",
+        onSelect: () => jumpTo("system", "Energy saver"),
+      },
+      {
+        id: "odion-sys-nightlight",
+        title: "Night light",
+        sectionLabel: "System",
+        description: "Use warmer colors to help block blue light",
+        keywords: "night light blue light warm display eye comfort",
+        onSelect: () => jumpTo("system", "Night light"),
+      },
+      {
+        id: "odion-sec-network",
+        title: "Network and connection",
+        sectionLabel: "Settings page",
+        description: "Wi-Fi, Ethernet, Bluetooth devices, airplane mode",
+        keywords: "network wifi ethernet bluetooth hotspot airplane metered devices",
+        onSelect: () => jumpTo("network", "Network and connection"),
+      },
+      {
+        id: "odion-net-bluetooth",
+        title: "Bluetooth & paired devices",
+        sectionLabel: "Network and connection",
+        description: "Printers, mouse, keyboard, cameras, mobile devices",
+        keywords: "bluetooth pair printers scanners mouse touchpad keyboard cameras mobile",
+        onSelect: () => jumpTo("network", "Bluetooth devices"),
+      },
+      {
+        id: "odion-net-hotspot",
+        title: "Mobile hotspot",
+        sectionLabel: "Network and connection",
+        description: "Share internet connection with other devices",
+        keywords: "hotspot tethering wifi share internet",
+        onSelect: () => jumpTo("network", "Mobile hotspot"),
+      },
+      {
+        id: "odion-net-airplane",
+        title: "Airplane mode",
+        sectionLabel: "Network and connection",
+        description: "Stop all wireless communication",
+        keywords: "airplane flight mode wireless offline",
+        onSelect: () => jumpTo("network", "Airplane mode"),
+      },
+      {
+        id: "odion-sec-personalization",
+        title: "Personalization",
+        sectionLabel: "Settings page",
+        description: "Desktop wallpaper, color mode, and Start Screen appearance",
+        keywords: "personalization theme wallpaper background color mode light dark start screen",
+        onSelect: () => jumpTo("personalization", "Personalization"),
+      },
+      {
+        id: "odion-pers-theme",
+        title: "Color mode (Light / Dark)",
+        sectionLabel: "Personalization",
+        description: "Switch between Light and Dark theme across Sodium OS",
+        keywords: "theme light dark color mode appearance",
+        onSelect: () => jumpTo("personalization", "Color mode"),
+      },
+      {
+        id: "odion-pers-wallpaper",
+        title: "Desktop theme & background",
+        sectionLabel: "Personalization",
+        description: "Choose desktop wallpaper or Windows Spotlight collection",
+        keywords: "wallpaper background spotlight desktop photo theme",
+        onSelect: () => jumpTo("personalization", "Desktop theme & background"),
+      },
+      {
+        id: "odion-pers-startscreen",
+        title: "Start Screen layout & Live Tiles",
+        sectionLabel: "Personalization",
+        description: "Start background color, pattern, Live Tiles, full-screen apps",
+        keywords: "start screen live tiles pattern background color metro windows 8 reset layout",
+        onSelect: () => jumpTo("personalization", "Start Screen"),
+      },
+      {
+        id: "odion-sec-apps",
+        title: "Apps and Features",
+        sectionLabel: "Settings page",
+        description: "View, search, uninstall, and reinstall OS applications",
+        keywords: "apps features installed uninstalled remove reinstall software",
+        onSelect: () => jumpTo("apps", "Apps and Features"),
+      },
+      {
+        id: "odion-sec-accounts",
+        title: "Accounts",
+        sectionLabel: "Settings page",
+        description: "Manage running account display name, email, and avatar",
+        keywords: "account profile picture avatar display name email user sign in",
+        onSelect: () => jumpTo("accounts", "Accounts"),
+      },
+      {
+        id: "odion-home-rename",
+        title: "Rename your PC",
+        sectionLabel: "Home",
+        description: `Current name: ${odionState.deviceName}`,
+        keywords: "rename pc computer device name hostname",
+        onSelect: () => {
+          setTitleSearchQuery("");
+          setRenamePcDraft(odionState.deviceName);
+          setIsRenamePcOpen(true);
+        },
+      },
+      {
+        id: "odion-sec-datetime",
+        title: "Date and time",
+        sectionLabel: "Settings page",
+        description: "Time zone, calendar format, and clock sync",
+        keywords: "date time clock timezone calendar",
+        onSelect: () => jumpTo("datetime", "Date and time"),
+      },
+      {
+        id: "odion-sec-accessibility",
+        title: "Accessibility",
+        sectionLabel: "Settings page",
+        description: "Text scaling, contrast, and assistive controls",
+        keywords: "accessibility contrast text scaling vision assistive",
+        onSelect: () => jumpTo("accessibility", "Accessibility"),
+      },
+      {
+        id: "odion-sec-about",
+        title: "About Sodium",
+        sectionLabel: "Settings page",
+        description: "Device specifications, Sodium build diagnostics, release info",
+        keywords: "about sodium version build specs system info sodver",
+        onSelect: () => jumpTo("about-sodium", "About Sodium"),
+      },
+    ];
+
+    const appEntries: SettingsSearchEntry[] = osAppCatalog.map((app) => ({
+      id: `odion-app-${app.id}`,
+      title: app.label,
+      sectionLabel: "Apps and Features",
+      description: isAppUninstalled(app.id, uninstalledAppIds)
+        ? "Uninstalled app · Reinstall"
+        : "Installed app · Manage",
+      keywords: `app ${app.keywords} ${app.route || ""}`,
+      onSelect: () => {
+        setAppsFilter("all");
+        setAppsSearchQuery(app.label);
+        setTitleSearchQuery("");
+        selectPage("apps");
+      },
+    }));
+
+    return [...baseEntries, ...appEntries];
+  }, [odionState.deviceName, osAppCatalog, selectPage, uninstalledAppIds]);
 
   const installedWorkspaceQuickApps = useMemo(
     () =>
@@ -2146,6 +2344,21 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             "'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', 'Be Vietnam Pro', system-ui, sans-serif",
         }}
       >
+        {titleBarCenterSlotEl && (
+          <SettingsTitleBarSearch
+            value={titleSearchQuery}
+            onChange={(next) => {
+              setTitleSearchQuery(next);
+              if (activePage === "apps") {
+                setAppsSearchQuery(next);
+              }
+            }}
+            placeholder="Find a setting"
+            ariaLabel="Search Settings"
+            entries={odionSearchEntries}
+            portalTarget={titleBarCenterSlotEl}
+          />
+        )}
         {renderPageContent()}
         {renamePcDialog}
       </div>
@@ -2168,18 +2381,37 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         style={{
           backgroundColor: isDark ? "rgba(30, 33, 38, 0.95)" : "rgba(255, 255, 255, 0.8)",
         }}
-        className="h-11 px-2.5 border-b border-black/[0.06] dark:border-white/[0.06] backdrop-blur-xl flex items-center gap-2 shrink-0"
+        className="relative h-11 px-2.5 border-b border-black/[0.06] dark:border-white/[0.06] backdrop-blur-xl flex items-center justify-between gap-2 shrink-0 z-30"
       >
-        <button
-          type="button"
-          onClick={() => setIsStandaloneSidebarCollapsed((v) => !v)}
-          aria-label={isStandaloneSidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
-          className="w-8 h-8 rounded-[5px] flex items-center justify-center hover:bg-black/[0.07] dark:hover:bg-white/[0.09] text-current transition-colors cursor-pointer border-none bg-transparent shrink-0"
-        >
-          <Menu className="w-4 h-4 stroke-[1.75]" />
-        </button>
-        <Fluent3DProjectOdionIcon className="w-4 h-4 shrink-0" />
-        <span className="text-[13px] font-semibold">Project Odion</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsStandaloneSidebarCollapsed((v) => !v)}
+            aria-label={isStandaloneSidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+            className="w-8 h-8 rounded-[5px] flex items-center justify-center hover:bg-black/[0.07] dark:hover:bg-white/[0.09] text-current transition-colors cursor-pointer border-none bg-transparent shrink-0"
+          >
+            <Menu className="w-4 h-4 stroke-[1.75]" />
+          </button>
+          <Fluent3DProjectOdionIcon className="w-4 h-4 shrink-0" />
+          <span className="text-[13px] font-semibold">Project Odion</span>
+        </div>
+
+        <div className="flex-1 max-w-[360px] flex justify-center mx-auto">
+          <SettingsTitleBarSearch
+            value={titleSearchQuery}
+            onChange={(next) => {
+              setTitleSearchQuery(next);
+              if (activePage === "apps") {
+                setAppsSearchQuery(next);
+              }
+            }}
+            placeholder="Find a setting"
+            ariaLabel="Search Settings"
+            entries={odionSearchEntries}
+          />
+        </div>
+
+        <div className="w-8 sm:w-[110px] shrink-0" aria-hidden="true" />
       </header>
 
       <div className="flex-1 min-h-0 flex relative overflow-hidden">

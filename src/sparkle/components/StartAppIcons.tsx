@@ -35,6 +35,7 @@ import {
 } from "./Fluent3DIcons";
 import { FluentHomeIcon } from "./FluentIcons";
 import { FluentRegularBadgeIcon, START_APP_FLUENT_REGULAR_META } from "./FluentRegularIcons";
+import { RefreshedSearchAppIcon } from "./RefreshedSearchAppIcon";
 
 export type StartAppIconRenderer = (sizeClass?: string) => React.ReactNode;
 
@@ -398,7 +399,7 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
       <rect x="8.5" y="24" width="13" height="2" fill="#27a827" />
     </svg>
   ),
-  "app-search": (cls = "w-8 h-8") => <Fluent3DFolderSearchIcon className={cls} />,
+  "app-search": (cls = "w-8 h-8") => <RefreshedSearchAppIcon className={cls} />,
   "app-feedback": appImageIcon(
     "app-feedback",
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/icons8-communication-96-5wEu3hOVRFfgq39AsZHYx0R9ZznwDJ.png",
@@ -575,7 +576,9 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
 export const START_APP_ICONS: Record<string, StartAppIconRenderer> = Object.fromEntries(
   Object.entries(RAW_START_APP_ICONS).map(([appId, renderer]) => [
     appId,
-    START_APP_FLUENT_REGULAR_META[appId] ? withNewFluentRegular(appId, renderer) : renderer,
+    appId !== "app-search" && START_APP_FLUENT_REGULAR_META[appId]
+      ? withNewFluentRegular(appId, renderer)
+      : renderer,
   ]),
 );
 

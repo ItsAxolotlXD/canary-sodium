@@ -54,6 +54,10 @@ import {
   type SpotlightTarget,
 } from "../services/spotlightService";
 import { WindowTitleBarPortalContext } from "../components/WindowFrame";
+import {
+  SettingsTitleBarSearch,
+  type SettingsSearchEntry,
+} from "../components/SettingsTitleBarSearch";
 import { FluentHomeIcon } from "../components/FluentIcons";
 
 type PcCategoryId =
@@ -305,7 +309,7 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
   onSearchChange,
 }) => {
   const { settings, updateSetting } = useSettings();
-  const { isInsideWindowFrame } = useContext(WindowTitleBarPortalContext);
+  const { isInsideWindowFrame, titleBarCenterSlotEl } = useContext(WindowTitleBarPortalContext);
   const spotlight = useSpotlightCollection();
   const isLightMode = settings.theme === "light";
 
@@ -534,11 +538,37 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
   const rowClass =
     "rounded-[8px] bg-white/85 dark:bg-[#2b2f36]/85 border border-black/[0.07] dark:border-white/[0.08] px-4 py-3.5 flex items-center justify-between gap-3";
 
+  const pcTitleSearchEntries = useMemo<SettingsSearchEntry[]>(
+    () =>
+      CATEGORIES.map((cat) => ({
+        id: `pc-cat-${cat.id}`,
+        title: cat.label,
+        sectionLabel: "Settings (Legacy 2)",
+        description: cat.keywords,
+        keywords: cat.keywords,
+        onSelect: () => {
+          selectCategory(cat.id);
+          setSearchQuery("");
+        },
+      })),
+    [selectCategory],
+  );
+
   return (
     <div
       id="pc-settings-page"
       className="w-full h-full flex flex-col md:flex-row overflow-hidden bg-transparent text-[#1b1b1b] dark:text-[#f3f3f3] select-none"
     >
+      {isInsideWindowFrame && titleBarCenterSlotEl && (
+        <SettingsTitleBarSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Find a setting"
+          ariaLabel="Search Settings (Legacy 2)"
+          entries={pcTitleSearchEntries}
+          portalTarget={titleBarCenterSlotEl}
+        />
+      )}
       {/* Left Navigation Sidebar (shown only outside WindowFrame; inside WindowFrame it uses WindowAppSidebar) */}
       {!isInsideWindowFrame && (
         <motion.aside
@@ -1629,6 +1659,19 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                 <WinSwitch
                   checked={pcState.taskbarCentered}
                   onToggle={() => updatePc("taskbarCentered", !pcState.taskbarCentered)}
+                />
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Split taskbar</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Separate floating taskbar into Weather, App icons, and Tray icons
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.splitTaskbar)}
+                  onToggle={() => updateSetting("splitTaskbar", !settings.splitTaskbar)}
                 />
               </div>
 

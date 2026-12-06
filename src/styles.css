@@ -537,12 +537,13 @@ html.light-mode .winui3 .text-white\/30 {
 
 /* ==========================================================================
    APP-WIDE CURSOR SPECIFICATION:
-   "Toàn bộ element app (trừ các ô kênh, các ô files/media trong gallery,
-   các block và toggles trong settings) ko sử dụng cursor hand (pointer)
-   mà sử dụng cursor point thường (default)"
+/* ==========================================================================
+   GLOBAL CURSOR POLICY
+   Plain surfaces use default arrow cursor; all OS buttons and interactive
+   controls transition to hand selected pointer (cursor: pointer) on hover.
    ========================================================================== */
 
-/* 1. Global default: ALL elements across the app use standard arrow cursor (default) */
+/* 1. Global default: plain non-interactive surfaces use standard arrow cursor (default) */
 html,
 body,
 *,
@@ -551,100 +552,122 @@ body,
   cursor: default;
 }
 
-/* 2. Explicitly prevent hand cursor (pointer) on buttons, links, tabs, menus, cards, and cursor-pointer utilities */
-button,
-a,
-summary,
-select,
-label,
-[role="button"],
-[role="tab"],
-[role="menuitem"],
-[role="option"],
-[role="checkbox"],
-[role="radio"],
-.cursor-pointer,
-[class*="cursor-pointer"],
-.fluent-reveal-item,
-.news-card,
-.onair-card:not(.channel-card),
-.sidebar-nav-item,
-.dock-item,
-.topbar-item,
-[tabindex] {
-  cursor: default !important;
+/* 2. All OS buttons, links, switches, tabs, menuitems, and interactive controls use hand pointer */
+html:not(.custom-mouse-cursor) button:not(:disabled):not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) button:not(:disabled):not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) a[href],
+html:not(.custom-mouse-cursor) a[href] *,
+html:not(.custom-mouse-cursor) summary,
+html:not(.custom-mouse-cursor) summary *,
+html:not(.custom-mouse-cursor) select:not(:disabled),
+html:not(.custom-mouse-cursor) [role="button"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="button"]:not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) [role="switch"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="switch"]:not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) [role="menuitem"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="menuitem"]:not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) [role="tab"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="tab"]:not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) [role="option"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="option"]:not([aria-disabled="true"]) *,
+html:not(.custom-mouse-cursor) [role="checkbox"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [role="radio"]:not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) input[type="button"]:not(:disabled),
+html:not(.custom-mouse-cursor) input[type="submit"]:not(:disabled),
+html:not(.custom-mouse-cursor) input[type="reset"]:not(:disabled),
+html:not(.custom-mouse-cursor) input[type="checkbox"]:not(:disabled),
+html:not(.custom-mouse-cursor) input[type="radio"]:not(:disabled),
+html:not(.custom-mouse-cursor) input[type="range"]:not(:disabled),
+html:not(.custom-mouse-cursor) .cursor-pointer:not(:disabled):not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) [class*="cursor-pointer"]:not(:disabled):not([aria-disabled="true"]),
+html:not(.custom-mouse-cursor) .sidebar-nav-item,
+html:not(.custom-mouse-cursor) .sidebar-nav-item *,
+html:not(.custom-mouse-cursor) .dock-item,
+html:not(.custom-mouse-cursor) .dock-item *,
+html:not(.custom-mouse-cursor) .topbar-item,
+html:not(.custom-mouse-cursor) .topbar-item * {
+  cursor: pointer !important;
 }
 
 /* 3. Text inputs, search fields, textareas, and contenteditable retain text selection beam */
-input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not(
+html:not(.custom-mouse-cursor)
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not(
     [type="radio"]
   ):not([type="range"]),
-textarea,
-[contenteditable="true"],
-[contenteditable="true"] * {
+html:not(.custom-mouse-cursor) textarea,
+html:not(.custom-mouse-cursor) [contenteditable="true"],
+html:not(.custom-mouse-cursor) [contenteditable="true"] * {
   cursor: text !important;
 }
 
-/* 4. Resizing controls and disabled elements retain functional cursors */
-[data-window-resize="n"],
-[data-window-resize="s"],
-[style*="cursor: ns-resize"],
-.cursor-ns-resize {
+/* 4. Resizing controls, grab surfaces, and disabled elements retain functional cursors */
+html:not(.custom-mouse-cursor) [data-window-resize="n"],
+html:not(.custom-mouse-cursor) [data-window-resize="s"],
+html:not(.custom-mouse-cursor) [data-widget-resize="n"],
+html:not(.custom-mouse-cursor) [data-widget-resize="s"],
+html:not(.custom-mouse-cursor) [style*="cursor: ns-resize"],
+html:not(.custom-mouse-cursor) .cursor-ns-resize {
   cursor: ns-resize !important;
 }
-[data-window-resize="e"],
-[data-window-resize="w"],
-[style*="cursor: ew-resize"],
-.cursor-ew-resize {
+html:not(.custom-mouse-cursor) [data-window-resize="e"],
+html:not(.custom-mouse-cursor) [data-window-resize="w"],
+html:not(.custom-mouse-cursor) [data-widget-resize="e"],
+html:not(.custom-mouse-cursor) [data-widget-resize="w"],
+html:not(.custom-mouse-cursor) [style*="cursor: ew-resize"],
+html:not(.custom-mouse-cursor) .cursor-ew-resize {
   cursor: ew-resize !important;
 }
-[data-window-resize="nw"],
-[data-window-resize="se"],
-[style*="cursor: nwse-resize"],
-.cursor-nwse-resize {
+html:not(.custom-mouse-cursor) [data-window-resize="nw"],
+html:not(.custom-mouse-cursor) [data-window-resize="se"],
+html:not(.custom-mouse-cursor) [data-widget-resize="nw"],
+html:not(.custom-mouse-cursor) [data-widget-resize="se"],
+html:not(.custom-mouse-cursor) [style*="cursor: nwse-resize"],
+html:not(.custom-mouse-cursor) .cursor-nwse-resize {
   cursor: nwse-resize !important;
 }
-[data-window-resize="ne"],
-[data-window-resize="sw"],
-[style*="cursor: nesw-resize"],
-.cursor-nesw-resize {
+html:not(.custom-mouse-cursor) [data-window-resize="ne"],
+html:not(.custom-mouse-cursor) [data-window-resize="sw"],
+html:not(.custom-mouse-cursor) [data-widget-resize="ne"],
+html:not(.custom-mouse-cursor) [data-widget-resize="sw"],
+html:not(.custom-mouse-cursor) [style*="cursor: nesw-resize"],
+html:not(.custom-mouse-cursor) .cursor-nesw-resize {
   cursor: nesw-resize !important;
 }
-html.window-resizing-ns,
-html.window-resizing-ns * {
+html:not(.custom-mouse-cursor).window-resizing-ns,
+html:not(.custom-mouse-cursor).window-resizing-ns * {
   cursor: ns-resize !important;
 }
-html.window-resizing-ew,
-html.window-resizing-ew * {
+html:not(.custom-mouse-cursor).window-resizing-ew,
+html:not(.custom-mouse-cursor).window-resizing-ew * {
   cursor: ew-resize !important;
 }
-html.window-resizing-nwse,
-html.window-resizing-nwse * {
+html:not(.custom-mouse-cursor).window-resizing-nwse,
+html:not(.custom-mouse-cursor).window-resizing-nwse * {
   cursor: nwse-resize !important;
 }
-html.window-resizing-nesw,
-html.window-resizing-nesw * {
+html:not(.custom-mouse-cursor).window-resizing-nesw,
+html:not(.custom-mouse-cursor).window-resizing-nesw * {
   cursor: nesw-resize !important;
 }
-[style*="cursor: col-resize"],
-.cursor-col-resize {
+html:not(.custom-mouse-cursor) [style*="cursor: col-resize"],
+html:not(.custom-mouse-cursor) .cursor-col-resize {
   cursor: col-resize !important;
 }
-[style*="cursor: row-resize"],
-.cursor-row-resize {
+html:not(.custom-mouse-cursor) [style*="cursor: row-resize"],
+html:not(.custom-mouse-cursor) .cursor-row-resize {
   cursor: row-resize !important;
 }
-[style*="cursor: grab"],
-.cursor-grab {
+html:not(.custom-mouse-cursor) [style*="cursor: grab"],
+html:not(.custom-mouse-cursor) .cursor-grab {
   cursor: grab !important;
 }
-[style*="cursor: grabbing"],
-.cursor-grabbing {
+html:not(.custom-mouse-cursor) [style*="cursor: grabbing"],
+html:not(.custom-mouse-cursor) .cursor-grabbing {
   cursor: grabbing !important;
 }
-:disabled,
-[aria-disabled="true"],
-button:disabled {
+html:not(.custom-mouse-cursor) :disabled,
+html:not(.custom-mouse-cursor) [aria-disabled="true"],
+html:not(.custom-mouse-cursor) button:disabled {
   cursor: not-allowed !important;
 }
 
@@ -4465,117 +4488,18 @@ button[role="switch"] span:hover,
   background-image: none !important;
 }
 
-/* Sidebar and Modal Dialogs: Standard point cursor (default arrow cursor) instead of pointer hand */
+/* Sidebar and Modal Dialog non-interactive containers use default cursor while buttons keep pointer */
 #waves-desktop-sidebar,
-#waves-desktop-sidebar *,
-#waves-desktop-sidebar button,
-#waves-desktop-sidebar button *,
-#waves-desktop-sidebar a,
-#waves-desktop-sidebar a *,
-#waves-desktop-sidebar [role="button"],
-#waves-desktop-sidebar [role="button"] *,
 #waves-mobile-sidebar,
-#waves-mobile-sidebar *,
-#waves-mobile-sidebar button,
-#waves-mobile-sidebar button *,
-#waves-mobile-sidebar a,
-#waves-mobile-sidebar a *,
-#waves-mobile-sidebar [role="button"],
-#waves-mobile-sidebar [role="button"] *,
-aside#waves-desktop-sidebar,
-aside#waves-desktop-sidebar *,
-.sidebar-nav-item,
-.sidebar-nav-item *,
-[id^="sidebar-nav-"],
-[id^="sidebar-nav-"] *,
-[id^="sidebar-collapsed-"],
-[id^="sidebar-collapsed-"] *,
-[id^="mobile-nav-"],
-[id^="mobile-nav-"] *,
-[id^="nav-item-"],
-[id^="nav-item-"] *,
-[id^="mobile-nav-item-"],
-[id^="mobile-nav-item-"] *,
-.tools-flyout-container,
-.tools-flyout-container *,
-.signin-flyout-container,
-.signin-flyout-container *,
-.sidebar-context-menu,
-.sidebar-context-menu *,
 .fluent-modal-dialog,
-.fluent-modal-dialog *,
-[role="dialog"] .fluent-modal-dialog,
-[role="dialog"] .fluent-modal-dialog *,
-.fluent-modal-dialog button,
-.fluent-modal-dialog button *,
-.fluent-modal-dialog a,
-.fluent-modal-dialog a *,
-.fluent-modal-dialog [role="button"],
-.fluent-modal-dialog [role="button"] *,
-.fluent-modal-dialog label,
-.fluent-modal-dialog label *,
-.fluent-modal-dialog input[type="button"],
-.fluent-modal-dialog input[type="submit"],
-.fluent-modal-dialog input[type="reset"],
-.fluent-modal-dialog input[type="checkbox"],
-.fluent-modal-dialog input[type="radio"],
-.fluent-modal-dialog select,
-.fluent-modal-dialog .cursor-pointer,
-.fluent-modal-footer,
-.fluent-modal-footer *,
-.fluent-modal-footer button,
-.fluent-modal-footer button *,
-.fluent-btn-primary,
-.fluent-btn-secondary,
-#welcome-modal-dialog,
-#welcome-modal-dialog *,
-#discord-welcome-dialog,
-#discord-welcome-dialog *,
-#under-construction-modal-dialog,
-#under-construction-modal-dialog *,
-#developer-mode-modal-dialog,
-#developer-mode-modal-dialog *,
-#custom-stream-dialog,
-#custom-stream-dialog *,
-#help-modal-dialog,
-#help-modal-dialog *,
-#news-summary-dialog,
-#news-summary-dialog *,
-#unsaved-settings-modal-dialog,
-#unsaved-settings-modal-dialog *,
-#add-stream-dialog,
-#add-stream-dialog *,
-#spotlight-popup-card,
-#spotlight-popup-card *,
 .spatial-glass-modal,
-.spatial-glass-modal *,
 [role="dialog"],
-[role="dialog"] *,
 dialog,
-dialog *,
 [aria-modal="true"],
-[aria-modal="true"] *,
 [id$="-modal-backdrop"],
 [id$="-modal-container"],
-[id$="-dialog"],
-[id$="-dialog"] * {
-  cursor: default !important;
-}
-
-/* Hover and active states for Sidebar and Modal Dialogs: strictly cursor: default */
-#waves-desktop-sidebar *:hover,
-#waves-desktop-sidebar *:active,
-#waves-mobile-sidebar *:hover,
-#waves-mobile-sidebar *:active,
-.sidebar-nav-item:hover,
-.sidebar-nav-item:active,
-.fluent-modal-dialog *:hover,
-.fluent-modal-dialog *:active,
-[role="dialog"] *:hover,
-[role="dialog"] *:active,
-.spatial-glass-modal *:hover,
-.spatial-glass-modal *:active {
-  cursor: default !important;
+[id$="-dialog"] {
+  cursor: default;
 }
 
 /* Sidebar and Modal text inputs keep text editing cursor */
@@ -4780,28 +4704,7 @@ html:not(.light-mode) .signin-flyout-panel {
   transform-origin: bottom center !important;
 }
 
-#waves-desktop-sidebar button:hover,
-#waves-desktop-sidebar button:hover *,
-#waves-desktop-sidebar a:hover,
-#waves-desktop-sidebar [role="button"]:hover,
-#waves-desktop-sidebar svg:hover,
-#waves-desktop-sidebar span:hover,
-#waves-mobile-sidebar button:hover,
-#waves-mobile-sidebar button:hover *,
-#waves-mobile-sidebar a:hover,
-#waves-mobile-sidebar [role="button"]:hover,
-#waves-mobile-sidebar svg:hover,
-#waves-mobile-sidebar span:hover,
-.sidebar-nav-item:hover,
-.sidebar-nav-item:hover *,
-[id^="sidebar-nav-"]:hover,
-[id^="sidebar-nav-"]:hover *,
-[id^="mobile-nav-"]:hover,
-[id^="mobile-nav-"]:hover *,
-[id^="nav-item-"]:hover,
-[id^="mobile-nav-item-"]:hover {
-  cursor: default !important;
-}
+/* Sidebar navigation items keep static non-scaling layout while buttons retain pointer cursor */
 #waves-desktop-sidebar button:active,
 #waves-desktop-sidebar a:active,
 #waves-desktop-sidebar [role="button"]:active,
@@ -8127,17 +8030,14 @@ html:not(.light-mode) #vplay-tools-dropdown-card svg.fill-current {
   fill: #ffffff !important;
 }
 
-/* Native Keyboard: Strict No Zoom/Scale on Hover & Default Cursor across all keys */
+/* Native Keyboard: Strict No Zoom/Scale on Hover across all keys */
 #vplay-native-keyboard,
-#vplay-native-keyboard *,
-#native-keyboard,
-#native-keyboard * {
-  cursor: default !important;
+#native-keyboard {
+  cursor: default;
 }
 
 #vplay-native-keyboard button,
 #native-keyboard button {
-  cursor: default !important;
   transition:
     transform 0.07s cubic-bezier(0.2, 0, 0, 1),
     box-shadow 0.07s ease,
@@ -8151,7 +8051,6 @@ html:not(.light-mode) #vplay-tools-dropdown-card svg.fill-current {
   transform: none !important;
   scale: 1 !important;
   zoom: 1 !important;
-  cursor: default !important;
 }
 
 /* Key pressed-down tactile shrink animation (animation shrink nhỏ lại khi nhấn các phím, không nổi 3D) */
@@ -11381,16 +11280,27 @@ html.light-mode #windows-taskbar [role="button"]:active {
   box-shadow: none !important;
 }
 
-#windows-taskbar.windows-taskbar-floating {
+#windows-taskbar.windows-taskbar-floating:not(.windows-taskbar-split),
+.windows-taskbar-split-island {
   border: none !important;
   outline: none !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36) !important;
 }
 
-html.light-mode #windows-taskbar.windows-taskbar-floating {
+html.light-mode #windows-taskbar.windows-taskbar-floating:not(.windows-taskbar-split),
+html.light-mode .windows-taskbar-split-island {
   border: none !important;
   outline: none !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14) !important;
+}
+
+#windows-taskbar.windows-taskbar-floating.windows-taskbar-split,
+html.light-mode #windows-taskbar.windows-taskbar-floating.windows-taskbar-split {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
 }
 
 #windows-start-menu input,
@@ -13243,4 +13153,20 @@ html.metro-dialog
 html.metro-dialog [data-metro-dialog="true"] > [data-metro-close="true"] {
   right: max(16px, calc((100vw - 740px) / 2)) !important;
   top: 20px !important;
+}
+
+/* ===== CustomMouseCursor (Vive Feature) ===== */
+@media (pointer: fine) {
+  html.custom-mouse-cursor,
+  html.custom-mouse-cursor body,
+  html.custom-mouse-cursor *,
+  html.custom-mouse-cursor *::before,
+  html.custom-mouse-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+html.custom-mouse-cursor,
+html.custom-mouse-cursor body {
+  cursor: none !important;
 }

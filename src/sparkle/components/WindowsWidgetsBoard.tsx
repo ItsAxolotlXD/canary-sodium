@@ -41,13 +41,6 @@ import {
   Star,
   Maximize2,
   Minimize2,
-  Wifi,
-  Bluetooth,
-  Signal,
-  BatteryCharging,
-  Repeat,
-  Thermometer,
-  Cloud,
 } from "lucide-react";
 import {
   useSettings,
@@ -94,6 +87,8 @@ export type WidgetId =
   | "sports"
   | "events"
   | "todays-moment";
+
+export type WidgetSize = "small" | "medium" | "large";
 
 export interface CityWeather {
   id: string;
@@ -195,6 +190,8 @@ export const CITY_WEATHER_DATA: CityWeather[] = [
 
 export interface WidgetsPreferences {
   enabledWidgets: WidgetId[];
+  widgetSizes?: Partial<Record<WidgetId, WidgetSize>>;
+  widgetHeights?: Partial<Record<WidgetId, number>>;
   discoverEnabled: boolean;
   openOnHover: boolean;
   selectedCityId: string;
@@ -222,6 +219,8 @@ export const DEFAULT_WIDGETS_PREFS: WidgetsPreferences = {
     "daily-wonder",
     "daily-discovery",
   ],
+  widgetSizes: {},
+  widgetHeights: {},
   discoverEnabled: true,
   openOnHover: false,
   selectedCityId: "hanoi",
@@ -249,6 +248,22 @@ export function loadWidgetsPrefs(): WidgetsPreferences {
         enabledWidgets.splice(weatherIdx >= 0 ? weatherIdx + 1 : 0, 0, "clock");
         clockSeeded = true;
       }
+      const widgetSizes: Partial<Record<WidgetId, WidgetSize>> = {};
+      if (parsed.widgetSizes && typeof parsed.widgetSizes === "object") {
+        for (const [k, v] of Object.entries(parsed.widgetSizes)) {
+          if (v === "small" || v === "medium" || v === "large") {
+            widgetSizes[k as WidgetId] = v;
+          }
+        }
+      }
+      const widgetHeights: Partial<Record<WidgetId, number>> = {};
+      if (parsed.widgetHeights && typeof parsed.widgetHeights === "object") {
+        for (const [k, v] of Object.entries(parsed.widgetHeights)) {
+          if (typeof v === "number" && Number.isFinite(v) && v >= 140 && v <= 640) {
+            widgetHeights[k as WidgetId] = Math.round(v);
+          }
+        }
+      }
       return {
         ...DEFAULT_WIDGETS_PREFS,
         ...parsed,
@@ -258,6 +273,8 @@ export function loadWidgetsPrefs(): WidgetsPreferences {
         clockMode: parsed.clockMode === "digital" ? "digital" : "analog",
         clockSeeded,
         enabledWidgets,
+        widgetSizes,
+        widgetHeights,
         notificationsEnabled: {
           ...DEFAULT_WIDGETS_PREFS.notificationsEnabled,
           ...(parsed.notificationsEnabled || {}),
@@ -1051,39 +1068,29 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
   const [showBoardSplash, setShowBoardSplash] = useState(true);
   const [clockNow, setClockNow] = useState(() => new Date());
 
-  // WebViewWidgetsExperience states
+  // WebViewWidgetsExperience & board resize states
   const isWebViewWidgetsExperience = settings.webViewWidgetsExperience !== false;
   const [isExpandedBoard, setIsExpandedBoard] = useState(false);
-  const [radarLayer, setRadarLayer] = useState<"temp" | "rain" | "cloud" | "wind">("temp");
-  const [watchlistPage, setWatchlistPage] = useState<0 | 1>(0);
-  const [phoneSynced, setPhoneSynced] = useState(true);
-  const [phoneSyncing, setPhoneSyncing] = useState(false);
-  const [phoneNotifCount, setPhoneNotifCount] = useState(0);
-  const [calendarDay, setCalendarDay] = useState<1 | 2 | 3>(1);
-  const [todoFilter, setTodoFilter] = useState<"My Day" | "All Tasks">("My Day");
-  const [isAddingTodo, setIsAddingTodo] = useState(false);
-  const [newTodoTitle, setNewTodoTitle] = useState("");
-  const [todoItems, setTodoItems] = useState<
-    Array<{
-      id: string;
-      title: string;
-      list: string;
-      when: string;
-      due: string;
-      done: boolean;
-      starred: boolean;
-    }>
-  >([
-    {
-      id: "todo-1",
-      title: "Duolingo lesson",
-      list: "Tasks",
-      when: "Today",
-      due: "Jul 1",
-      done: false,
-      starred: false,
-    },
-  ]);
+  const [resizingWidgetId, setResizingWidgetId] = useState<WidgetId | null>(null);
+  const [resizePreview, setResizePreview] = useState<{
+    id: WidgetId;
+    width: number;
+    height: number;
+    size: WidgetSize;
+  } | null>(null);
+  const resizeBoardRef = useRef<{
+    id: WidgetId;
+    dir: "e" | "s" | "se";
+    startX: number;
+    startY: number;
+    origW: number;
+    origH: number;
+    liveW: number;
+    liveH: number;
+    liveSize: WidgetSize;
+    didMove: boolean;
+  } | null>(null);
+  const boardCardElsRef = useRef<Partial<Record<WidgetId, HTMLDivElement | null>>>({});
 
   const boardRef = useRef<HTMLDivElement>(null);
   const navRailRef = useRef<HTMLElement>(null);
@@ -1171,6 +1178,60 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     }, 1000);
     return () => clearInterval(t);
   }, [focusRunning]);
+
+  // Interactive board widget resize listener
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerMove = (e: PointerEvent) => {
+      const r = resizeBoardRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) r.didMove = true;
+      const nextW =
+        r.dir === "e" || r.dir === "se"
+          ? Math.max(180, Math.min(720, Math.round(r.origW + dx)))
+          : r.origW;
+      const nextH =
+        r.dir === "s" || r.dir === "se"
+          ? Math.max(150, Math.min(620, Math.round(r.origH + dy)))
+          : r.origH;
+      const nextSize: WidgetSize =
+        nextW >= 360 || nextH >= 380 ? "large" : nextW <= 220 && nextH <= 210 ? "small" : "medium";
+      r.liveW = nextW;
+      r.liveH = nextH;
+      r.liveSize = nextSize;
+      setResizePreview({ id: r.id, width: nextW, height: nextH, size: nextSize });
+    };
+    const onPointerUp = () => {
+      const r = resizeBoardRef.current;
+      if (!r) return;
+      resizeBoardRef.current = null;
+      setResizingWidgetId(null);
+      setResizePreview(null);
+      if (r.didMove) {
+        updatePrefs((p) => {
+          const nextHeights = { ...(p.widgetHeights || {}) };
+          if (r.dir === "s" || r.dir === "se") {
+            nextHeights[r.id] = Math.max(150, Math.min(620, Math.round(r.liveH)));
+          }
+          return {
+            ...p,
+            widgetSizes: { ...(p.widgetSizes || {}), [r.id]: r.liveSize },
+            widgetHeights: nextHeights,
+          };
+        });
+      }
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [isOpen]);
 
   // Outside click & Escape handling
   useEffect(() => {
@@ -1406,6 +1467,55 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     });
   };
 
+  const getWidgetSize = (id: WidgetId): WidgetSize => prefs.widgetSizes?.[id] || "medium";
+
+  const setWidgetSize = (id: WidgetId, size: WidgetSize, customHeight?: number) => {
+    updatePrefs((p) => {
+      const nextHeights = { ...(p.widgetHeights || {}) };
+      if (typeof customHeight === "number" && Number.isFinite(customHeight)) {
+        nextHeights[id] = Math.max(150, Math.min(620, Math.round(customHeight)));
+      } else {
+        delete nextHeights[id];
+      }
+      return {
+        ...p,
+        widgetSizes: { ...(p.widgetSizes || {}), [id]: size },
+        widgetHeights: nextHeights,
+      };
+    });
+    setOpenMenuWidget(null);
+  };
+
+  const startBoardWidgetResize = (
+    wId: WidgetId,
+    dir: "e" | "s" | "se",
+    e: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = boardCardElsRef.current[wId];
+    const rect = el?.getBoundingClientRect();
+    const currentSize = getWidgetSize(wId);
+    const fallbackW = currentSize === "large" ? 500 : currentSize === "small" ? 210 : 260;
+    const fallbackH = prefs.widgetHeights?.[wId] ?? (wId === "weather" ? 360 : 220);
+    const origW = rect && rect.width > 0 ? rect.width : fallbackW;
+    const origH = rect && rect.height > 0 ? rect.height : fallbackH;
+    setResizingWidgetId(wId);
+    resizeBoardRef.current = {
+      id: wId,
+      dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      origW,
+      origH,
+      liveW: origW,
+      liveH: origH,
+      liveSize: currentSize,
+      didMove: false,
+    };
+  };
+
   const formatTimer = (secs: number) => {
     const m = Math.floor(secs / 60)
       .toString()
@@ -1414,8 +1524,9 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     return `${m}:${s}`;
   };
 
-  const cardSurfaceClass =
-    "rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.06] transition-colors";
+  const cardSurfaceClass = isWebViewWidgetsExperience
+    ? "rounded-[12px] border border-black/[0.08] dark:border-white/[0.12] bg-white/80 dark:bg-[#1f242d]/72 shadow-xs transition-colors"
+    : "rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.06] transition-colors";
 
   const linkTextStyle: React.CSSProperties = {
     color: isLightMode ? "#0067c0" : "#4cc2ff",
@@ -1435,6 +1546,8 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
         </span>
       );
     }
+
+    const activeSize = getWidgetSize(id);
 
     return (
       <div className="relative shrink-0" onMouseDown={(e) => e.stopPropagation()}>
@@ -1460,8 +1573,34 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                 <div
                   role="menu"
                   style={flyoutPanelStyle}
-                  className={`w-[176px] ${flyoutPanelClassName} fluent-context-menu shadow-none`}
+                  className={`w-[196px] ${flyoutPanelClassName} fluent-context-menu shadow-none`}
                 >
+                  <div className="px-2 pt-1 pb-1 text-[10.5px] font-semibold uppercase tracking-wide opacity-60">
+                    Size
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 px-1.5 pb-1.5">
+                    {(["small", "medium", "large"] as WidgetSize[]).map((sz) => {
+                      const selected = activeSize === sz;
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          onClick={() => setWidgetSize(id, sz)}
+                          className={`h-7 rounded-[4px] text-[11px] font-medium cursor-pointer border transition-colors ${
+                            selected
+                              ? "bg-[#0078d4] text-white border-[#0078d4]"
+                              : "bg-black/[0.04] dark:bg-white/[0.06] border-black/10 dark:border-white/10 hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
+                          }`}
+                        >
+                          {sz[0]?.toUpperCase()}
+                          {sz.slice(1)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="h-[1px] my-1 bg-black/10 dark:bg-white/10" />
                   <button
                     type="button"
                     role="menuitem"
@@ -1512,13 +1651,13 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     );
   };
 
-  const renderWidgetCard = (id: WidgetId, isPreview = false) => {
+  const renderWidgetCard = (id: WidgetId, isPreview = false, size: WidgetSize = "medium") => {
     switch (id) {
       case "weather":
         return (
           <div
             key="weather"
-            className={`${cardSurfaceClass} h-full p-4 flex flex-col justify-between ${isPreview ? "" : "md:row-span-2"}`}
+            className={`${cardSurfaceClass} h-full ${size === "small" ? "p-3" : "p-4"} flex flex-col justify-between`}
           >
             <div>
               {/* City Header */}
@@ -1599,31 +1738,33 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                 ))}
               </div>
 
-              {/* 5-day Strip */}
-              <div className="grid grid-cols-5 gap-1 text-center pt-3 pb-2">
-                {activeWeather.daily.map((d) => (
-                  <div key={d.day} className="flex flex-col items-center gap-1.5">
-                    <span className="text-[11.5px] font-medium">{d.day}</span>
-                    <FluentWeatherIcon type={d.icon} className="w-7 h-7" />
-                    <div className="flex flex-col leading-tight tabular-nums">
-                      <span className="text-[12px] font-semibold">{d.high}°</span>
-                      <span className="text-[11px]" style={mutedTextStyle}>
-                        {d.low}°
+              {/* 5-day Strip (shown for Medium / Large sizes) */}
+              {size !== "small" && (
+                <div className="grid grid-cols-5 gap-1 text-center pt-3 pb-2">
+                  {activeWeather.daily.map((d) => (
+                    <div key={d.day} className="flex flex-col items-center gap-1.5">
+                      <span className="text-[11.5px] font-medium">{d.day}</span>
+                      <FluentWeatherIcon type={d.icon} className="w-7 h-7" />
+                      <div className="flex flex-col leading-tight tabular-nums">
+                        <span className="text-[12px] font-semibold">{d.high}°</span>
+                        <span className="text-[11px]" style={mutedTextStyle}>
+                          {d.low}°
+                        </span>
+                      </div>
+                      <span
+                        className="inline-flex items-center gap-0.5 text-[10.5px] tabular-nums"
+                        style={mutedTextStyle}
+                      >
+                        <Droplets
+                          className="w-2.5 h-2.5 fluent-3d-icon"
+                          style={{ color: "#0284c7" }}
+                        />
+                        {d.rain}%
                       </span>
                     </div>
-                    <span
-                      className="inline-flex items-center gap-0.5 text-[10.5px] tabular-nums"
-                      style={mutedTextStyle}
-                    >
-                      <Droplets
-                        className="w-2.5 h-2.5 fluent-3d-icon"
-                        style={{ color: "#0284c7" }}
-                      />
-                      {d.rain}%
-                    </span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               {/* Expandable Extra Forecast Details */}
               <AnimatePresence>
@@ -1676,7 +1817,13 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
         return (
           <div
             key="photos"
-            className={`${cardSurfaceClass} overflow-hidden relative min-h-[240px] flex flex-col justify-between group`}
+            className={`${cardSurfaceClass} overflow-hidden relative ${
+              size === "small"
+                ? "min-h-[168px]"
+                : size === "large"
+                  ? "min-h-[290px]"
+                  : "min-h-[220px]"
+            } h-full flex flex-col justify-between group`}
           >
             <img
               src={imgSrc}
@@ -2767,1098 +2914,227 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
             >
               {/* TAB 1: WIDGETS */}
               {activeNav === "widgets" &&
-                (isWebViewWidgetsExperience ? (
-                  <div className="flex-1 flex flex-col min-h-0 relative">
-                    <div className="flex-1 overflow-y-auto px-5 pb-16 pt-1 space-y-3.5">
-                      {(() => {
-                        const watchlistRows =
-                          watchlistPage === 0
-                            ? [
-                                {
-                                  ticker: "NETV",
-                                  sub: "Net Visi Media Tbk PT",
-                                  pct: "-4,14%",
-                                  price: "162,00",
-                                  up: false,
-                                },
-                                {
-                                  ticker: "GOTO",
-                                  sub: "PT GoTo Gojek Tokopedia",
-                                  pct: "-3,51%",
-                                  price: "110,00",
-                                  up: false,
-                                },
-                                {
-                                  ticker: "AAPL",
-                                  sub: "Rising fast",
-                                  pct: "+2,31%",
-                                  price: "193,97",
-                                  up: true,
-                                  spark: "M2 18 L9 14 L15 16 L22 9 L29 11 L36 4",
-                                },
-                                {
-                                  ticker: "META",
-                                  sub: "Rising fast",
-                                  pct: "+1,94%",
-                                  price: "286,98",
-                                  up: true,
-                                  spark: "M2 17 L8 15 L14 8 L21 12 L28 5 L36 7",
-                                },
-                                {
-                                  ticker: "SCMA",
-                                  sub: "PT Surya Citra Media Tbk",
-                                  pct: "+1,48%",
-                                  price: "188,00",
-                                  up: true,
-                                  spark: "M2 15 L9 17 L15 10 L22 14 L29 8 L36 6",
-                                },
-                              ]
-                            : [
-                                {
-                                  ticker: "S&P 500",
-                                  sub: "US Large Cap Index",
-                                  pct: "+0,42%",
-                                  price: "5,482.10",
-                                  up: true,
-                                  spark: "M2 16 L10 14 L18 12 L26 9 L36 5",
-                                },
-                                {
-                                  ticker: "NASDAQ",
-                                  sub: "Tech Composite",
-                                  pct: "+0,88%",
-                                  price: "17,720.40",
-                                  up: true,
-                                  spark: "M2 18 L10 15 L18 11 L26 8 L36 4",
-                                },
-                                {
-                                  ticker: "DOW",
-                                  sub: "Industrial Average",
-                                  pct: "-0,31%",
-                                  price: "39,142.80",
-                                  up: false,
-                                },
-                                {
-                                  ticker: "NVDA",
-                                  sub: "Rising fast",
-                                  pct: "+3,12%",
-                                  price: "131,45",
-                                  up: true,
-                                  spark: "M2 19 L10 13 L18 14 L26 7 L36 3",
-                                },
-                                {
-                                  ticker: "VN-INDEX",
-                                  sub: "Ho Chi Minh Stock Index",
-                                  pct: "+0,65%",
-                                  price: "1,284.50",
-                                  up: true,
-                                  spark: "M2 16 L10 15 L18 13 L26 10 L36 6",
-                                },
-                              ];
-
-                        const calendarEventsMap: Record<
-                          1 | 2 | 3,
-                          Array<{
-                            id: string;
-                            time: string;
-                            title: string;
-                            color: string;
-                            recurring?: boolean;
-                          }>
-                        > = {
-                          1: [
-                            {
-                              id: "evt-1",
-                              time: "All day",
-                              title: "Naomi Payton's Birthday",
-                              color: "#7c3aed",
-                              recurring: true,
-                            },
-                          ],
-                          2: [
-                            {
-                              id: "evt-2",
-                              time: "09:30",
-                              title: "Design sync with Windows Team",
-                              color: "#0078d4",
-                            },
-                            {
-                              id: "evt-3",
-                              time: "14:00",
-                              title: "Q3 Feature Review",
-                              color: "#059669",
-                            },
-                          ],
-                          3: [
-                            {
-                              id: "evt-4",
-                              time: "11:00",
-                              title: "Insider Build vNext Retrospective",
-                              color: "#d97706",
-                              recurring: true,
-                            },
-                          ],
-                        };
-                        const dayEvents = calendarEventsMap[calendarDay];
-
-                        const radarGradientMap: Record<typeof radarLayer, string> = {
-                          temp: "linear-gradient(135deg, #f59e0b 0%, #fbbf24 38%, #ea580c 78%, #9a3412 100%)",
-                          rain: "linear-gradient(135deg, #0284c7 0%, #0ea5e9 45%, #14b8a6 82%, #0f766e 100%)",
-                          cloud: "linear-gradient(135deg, #64748b 0%, #94a3b8 48%, #475569 100%)",
-                          wind: "linear-gradient(135deg, #059669 0%, #34d399 48%, #0284c7 100%)",
-                        };
-
-                        const visibleTodos =
-                          todoFilter === "My Day"
-                            ? todoItems.filter((t) => t.when === "Today")
-                            : todoItems;
-
-                        const extraWidgets = prefs.enabledWidgets.filter(
-                          (wId) =>
-                            wId !== "weather" &&
-                            wId !== "markets" &&
-                            wId !== "phone-link" &&
-                            wId !== "events",
-                        );
-
-                        return (
-                          <>
+                (() => {
+                  const renderWidgetsGrid = (gridColsClass: string) =>
+                    prefs.enabledWidgets.length === 0 ? (
+                      <div className={`${cardSurfaceClass} p-8 text-center space-y-3`}>
+                        <p className="text-[14px] font-medium">
+                          No widgets pinned to your board yet.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setIsAddModalOpen(true)}
+                          className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-[13px] font-medium cursor-pointer border-none"
+                          style={{ color: "#ffffff" }}
+                        >
+                          + Add widget
+                        </button>
+                      </div>
+                    ) : (
+                      <div className={`grid grid-cols-1 ${gridColsClass} gap-3.5 items-stretch`}>
+                        {prefs.enabledWidgets.map((wId) => {
+                          const catTitle = WIDGET_CATALOG.find((c) => c.id === wId)?.title || wId;
+                          const isDragging = draggingWidgetId === wId;
+                          const isResizing = resizingWidgetId === wId;
+                          const isDragTarget = dragOverWidgetId === wId && draggingWidgetId !== wId;
+                          const effectiveSize =
+                            resizePreview?.id === wId ? resizePreview.size : getWidgetSize(wId);
+                          const customHeight =
+                            resizePreview?.id === wId
+                              ? resizePreview.height
+                              : prefs.widgetHeights?.[wId];
+                          const spanClass =
+                            wId === "weather"
+                              ? effectiveSize === "large"
+                                ? "md:col-span-2 md:row-span-2"
+                                : effectiveSize === "small"
+                                  ? ""
+                                  : "md:row-span-2"
+                              : effectiveSize === "large"
+                                ? "md:col-span-2"
+                                : "";
+                          return (
                             <div
-                              className={`grid grid-cols-1 ${
-                                isExpandedBoard ? "md:grid-cols-3" : "md:grid-cols-2"
-                              } gap-3.5 items-stretch`}
-                            >
-                              {/* LEFT COLUMN: Weather Radar + Watchlist Movers */}
-                              <div className="flex flex-col gap-3.5 min-w-0">
-                                {/* Blue Gradient Weather Radar Card */}
-                                <section
-                                  aria-label="Weather"
-                                  style={{
-                                    background:
-                                      "linear-gradient(160deg, rgba(37, 117, 212, 0.90) 0%, rgba(22, 84, 168, 0.92) 55%, rgba(14, 58, 128, 0.95) 100%)",
-                                    backdropFilter: "blur(24px)",
-                                    color: "#ffffff",
-                                  }}
-                                  className="rounded-[12px] border border-white/20 p-3.5 text-white shadow-sm flex flex-col justify-between"
-                                >
-                                  <div>
-                                    {/* City Header */}
-                                    <div className="flex items-center justify-between gap-2 mb-2.5 relative">
-                                      <button
-                                        type="button"
-                                        onClick={() => setIsCityPickerOpen((v) => !v)}
-                                        className="flex items-center gap-1.5 text-[12.5px] font-medium text-white hover:bg-white/15 px-2 py-1 -ml-2 rounded-[6px] transition-colors cursor-pointer border-none bg-transparent"
-                                      >
-                                        <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                                        <span className="truncate text-white">
-                                          {activeWeather.city}
-                                        </span>
-                                        <ChevronDown className="w-3.5 h-3.5 text-white/85 shrink-0" />
-                                      </button>
-
-                                      <div className="flex items-center gap-0.5 text-white">
-                                        <button
-                                          type="button"
-                                          aria-label="Pin Weather to desktop"
-                                          title="Pin to desktop"
-                                          onClick={() => pinWidgetOutToDesktop("weather")}
-                                          className="w-7 h-7 rounded-[6px] flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer border-none bg-transparent"
-                                        >
-                                          <Pin className="w-3.5 h-3.5" />
-                                        </button>
-                                        {renderWidgetMenu("weather", false)}
-                                      </div>
-
-                                      <AnimatePresence>
-                                        {isCityPickerOpen && (
-                                          <motion.div
-                                            initial={{ opacity: 0, y: -4 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -4 }}
-                                            className="absolute left-0 top-8 w-[195px] rounded-[8px] border border-white/20 bg-[#10386e]/95 backdrop-blur-2xl p-1 shadow-xl z-40 text-white"
-                                          >
-                                            {CITY_WEATHER_DATA.map((c) => (
-                                              <button
-                                                key={c.id}
-                                                type="button"
-                                                onClick={() => {
-                                                  updatePrefs((p) => ({
-                                                    ...p,
-                                                    selectedCityId: c.id,
-                                                  }));
-                                                  setIsCityPickerOpen(false);
-                                                }}
-                                                className="w-full h-8 px-2.5 rounded-[5px] flex items-center justify-between text-[12px] hover:bg-white/10 cursor-pointer border-none bg-transparent text-white"
-                                              >
-                                                <span>{c.city}</span>
-                                                <span className="tabular-nums font-medium">
-                                                  {c.temp}°C
-                                                </span>
-                                              </button>
-                                            ))}
-                                          </motion.div>
-                                        )}
-                                      </AnimatePresence>
-                                    </div>
-
-                                    {/* Current Temperature Hero */}
-                                    <div className="flex items-center justify-between gap-2 mb-3">
-                                      <div className="flex items-center gap-2.5">
-                                        <FluentWeatherIcon
-                                          type={activeWeather.condition}
-                                          className="w-11 h-11"
-                                        />
-                                        <div className="flex items-start leading-none">
-                                          <span className="text-[34px] font-light tabular-nums tracking-tight">
-                                            {activeWeather.temp}
-                                          </span>
-                                          <span className="text-[13px] font-medium mt-1 ml-0.5">
-                                            °C
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <div className="text-right text-[11.5px] leading-snug">
-                                        <div className="font-medium text-white/95">
-                                          {activeWeather.conditionLabel}
-                                        </div>
-                                        <div className="inline-flex items-center gap-1 text-white/75 tabular-nums">
-                                          <Droplets className="w-3 h-3 text-sky-300" />
-                                          <span>{activeWeather.humidity}%</span>
-                                        </div>
-                                      </div>
-                                    </div>
-
-                                    {/* Interactive Weather Radar Map */}
-                                    <div
-                                      style={{ background: radarGradientMap[radarLayer] }}
-                                      className="relative h-[126px] rounded-[10px] overflow-hidden border border-white/15 mb-3 shadow-inner"
-                                    >
-                                      <svg
-                                        viewBox="0 0 320 126"
-                                        className="absolute inset-0 w-full h-full opacity-55 pointer-events-none"
-                                        preserveAspectRatio="none"
-                                      >
-                                        <path
-                                          d="M0 24 Q68 38 124 22 T256 32 L320 18"
-                                          fill="none"
-                                          stroke="#1e293b"
-                                          strokeWidth="1.2"
-                                        />
-                                        <path
-                                          d="M12 68 Q92 48 164 76 T310 64"
-                                          fill="none"
-                                          stroke="#334155"
-                                          strokeWidth="1"
-                                        />
-                                        <path
-                                          d="M84 0 L118 52 L175 72 L242 126"
-                                          fill="none"
-                                          stroke="#475569"
-                                          strokeWidth="0.9"
-                                          strokeDasharray="3 2"
-                                        />
-                                      </svg>
-
-                                      {/* Map City Labels */}
-                                      <span className="absolute left-11 top-5 text-[11px] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-                                        {activeWeather.city}
-                                      </span>
-                                      <span className="absolute right-12 top-5 text-[10px] font-medium text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-                                        Central
-                                      </span>
-                                      <span className="absolute left-12 bottom-6 text-[10px] font-medium text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-                                        South Basin
-                                      </span>
-                                      <span className="absolute right-11 bottom-3 text-[10px] font-medium text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-                                        East Ridge
-                                      </span>
-                                      <span
-                                        className="absolute left-[51%] top-[54%] w-2.5 h-2.5 rounded-full bg-white border-2 border-[#0f172a] shadow"
-                                        title={activeWeather.city}
-                                      />
-
-                                      {/* Vertical Layer Controls */}
-                                      <div className="absolute left-1.5 top-1.5 bottom-1.5 w-7 rounded-[7px] bg-black/50 backdrop-blur-md p-0.5 flex flex-col justify-between border border-white/10">
-                                        {(
-                                          [
-                                            {
-                                              id: "temp",
-                                              label: "Temperature layer",
-                                              Icon: Thermometer,
-                                            },
-                                            {
-                                              id: "rain",
-                                              label: "Precipitation layer",
-                                              Icon: Droplets,
-                                            },
-                                            {
-                                              id: "cloud",
-                                              label: "Cloud cover layer",
-                                              Icon: Cloud,
-                                            },
-                                            { id: "wind", label: "Wind layer", Icon: Wind },
-                                          ] as const
-                                        ).map((layer) => {
-                                          const active = radarLayer === layer.id;
-                                          return (
-                                            <button
-                                              key={layer.id}
-                                              type="button"
-                                              aria-label={layer.label}
-                                              title={layer.label}
-                                              onClick={() => setRadarLayer(layer.id)}
-                                              className={`w-6 h-6 rounded-[5px] flex items-center justify-center transition-colors cursor-pointer border-none ${
-                                                active
-                                                  ? "bg-amber-400/25 text-amber-300"
-                                                  : "bg-transparent text-white/75 hover:text-white hover:bg-white/10"
-                                              }`}
-                                            >
-                                              <layer.Icon className="w-3.5 h-3.5" />
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-
-                                      {/* Map Expand Button */}
-                                      <button
-                                        type="button"
-                                        aria-label="Expand forecast details"
-                                        onClick={() => setShowFullForecast((v) => !v)}
-                                        className="absolute right-2 bottom-2 w-7 h-7 rounded-[6px] bg-black/55 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer border border-white/15"
-                                      >
-                                        <Maximize2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-
-                                    {/* 5-Column Hourly Forecast Sub-Cards */}
-                                    <div className="grid grid-cols-5 gap-1.5 text-center">
-                                      {activeWeather.hourly.map((h) => (
-                                        <div
-                                          key={h.time}
-                                          className="rounded-[8px] bg-white/[0.11] py-2 px-1 flex flex-col items-center gap-1"
-                                        >
-                                          <span className="text-[10.5px] text-white/80 tabular-nums">
-                                            {h.time}
-                                          </span>
-                                          <FluentWeatherIcon
-                                            type={h.rain > 35 ? "rain" : activeWeather.condition}
-                                            className="w-6 h-6"
-                                          />
-                                          <span className="text-[12px] font-semibold tabular-nums">
-                                            {h.temp}°
-                                          </span>
-                                          <span className="inline-flex items-center gap-0.5 text-[10px] text-white/75 tabular-nums">
-                                            <Droplets className="w-2.5 h-2.5 text-sky-300" />
-                                            {h.rain}%
-                                          </span>
-                                        </div>
-                                      ))}
-                                    </div>
-
-                                    <AnimatePresence>
-                                      {showFullForecast && (
-                                        <motion.div
-                                          initial={{ height: 0, opacity: 0 }}
-                                          animate={{ height: "auto", opacity: 1 }}
-                                          exit={{ height: 0, opacity: 0 }}
-                                          className="overflow-hidden"
-                                        >
-                                          <div className="mt-2.5 p-2.5 rounded-[8px] bg-black/25 text-[11px] space-y-1.5 border border-white/10">
-                                            <div className="flex items-center justify-between">
-                                              <span className="text-white/75">Wind</span>
-                                              <span className="font-medium tabular-nums">
-                                                {activeWeather.wind}
-                                              </span>
-                                            </div>
-                                            <div className="flex items-center justify-between">
-                                              <span className="text-white/75">Air quality</span>
-                                              <span className="font-medium">
-                                                {activeWeather.aqi}
-                                              </span>
-                                            </div>
-                                            <div className="grid grid-cols-5 gap-1 pt-1.5 border-t border-white/10 text-center">
-                                              {activeWeather.daily.map((d) => (
-                                                <div key={d.day} className="space-y-0.5">
-                                                  <div className="text-[10px] text-white/80">
-                                                    {d.day}
-                                                  </div>
-                                                  <div className="text-[11px] font-semibold tabular-nums">
-                                                    {d.high}°/{d.low}°
-                                                  </div>
-                                                </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        </motion.div>
-                                      )}
-                                    </AnimatePresence>
-                                  </div>
-
-                                  <div className="mt-3 flex items-center justify-between">
-                                    <span className="w-6" />
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowFullForecast((v) => !v)}
-                                      className="text-[11.5px] font-medium text-white/90 hover:text-white hover:underline cursor-pointer border-none bg-transparent"
-                                    >
-                                      {showFullForecast
-                                        ? "Hide full forecast"
-                                        : "See full forecast"}
-                                    </button>
-                                    <span className="w-6 h-6 rounded-full bg-white/15 border border-white/20 flex items-center justify-center text-[10px] text-white/80">
-                                      <Sun className="w-3 h-3 text-amber-300" />
-                                    </span>
-                                  </div>
-                                </section>
-
-                                {/* Watchlist Movers Card */}
-                                <section
-                                  aria-label="Watchlist movers"
-                                  style={{
-                                    background:
-                                      "linear-gradient(145deg, rgba(244, 235, 249, 0.92), rgba(237, 244, 253, 0.92), rgba(229, 247, 243, 0.92))",
-                                  }}
-                                  className="relative rounded-[12px] border border-white/70 p-3.5 text-[#111827] shadow-sm flex flex-col gap-2"
-                                >
-                                  <div className="flex items-center justify-between gap-2 mb-0.5">
-                                    <div className="flex items-center gap-2">
-                                      <svg
-                                        className="w-4 h-4 shrink-0"
-                                        viewBox="0 0 20 20"
-                                        fill="none"
-                                      >
-                                        <path
-                                          d="M3 14L8 9L11.5 12L17 6"
-                                          stroke="#16A34A"
-                                          strokeWidth="2.2"
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                        />
-                                        <path
-                                          d="M13 6H17V10"
-                                          stroke="#16A34A"
-                                          strokeWidth="2.2"
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                        />
-                                      </svg>
-                                      <span className="text-[13px] font-semibold">
-                                        {watchlistPage === 0
-                                          ? "Watchlist movers"
-                                          : "Global markets"}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      <button
-                                        type="button"
-                                        aria-label="Pin Watchlist to desktop"
-                                        title="Pin to desktop"
-                                        onClick={() => pinWidgetOutToDesktop("markets")}
-                                        className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#374151] hover:bg-black/[0.06] transition-colors cursor-pointer border-none bg-transparent"
-                                      >
-                                        <Pin className="w-3.5 h-3.5" />
-                                      </button>
-                                      {renderWidgetMenu("markets", false)}
-                                    </div>
-                                  </div>
-
-                                  <div className="relative space-y-1.5">
-                                    <button
-                                      type="button"
-                                      aria-label="Previous watchlist page"
-                                      onClick={() => setWatchlistPage((p) => (p === 0 ? 1 : 0))}
-                                      className="absolute -left-2 top-1/2 -translate-y-1/2 z-10 w-5 h-7 rounded-[5px] bg-white/90 hover:bg-white shadow border border-black/10 flex items-center justify-center cursor-pointer text-[#374151]"
-                                    >
-                                      <ChevronLeft className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label="Next watchlist page"
-                                      onClick={() => setWatchlistPage((p) => (p === 0 ? 1 : 0))}
-                                      className="absolute -right-2 top-1/2 -translate-y-1/2 z-10 w-5 h-7 rounded-[5px] bg-white/90 hover:bg-white shadow border border-black/10 flex items-center justify-center cursor-pointer text-[#374151]"
-                                    >
-                                      <ChevronRight className="w-3.5 h-3.5" />
-                                    </button>
-
-                                    {watchlistRows.map((row) => (
-                                      <div
-                                        key={row.ticker}
-                                        className="rounded-[8px] bg-white/90 px-3 py-2 flex items-center justify-between gap-2 shadow-2xs"
-                                      >
-                                        <div className="min-w-0 flex-1">
-                                          <div className="text-[12.5px] font-semibold flex items-center gap-1">
-                                            <span>{row.ticker}</span>
-                                            {row.up && row.sub === "Rising fast" && (
-                                              <span className="text-[#16a34a] text-[10px]">↗</span>
-                                            )}
-                                          </div>
-                                          <div
-                                            className={`text-[10.5px] truncate ${
-                                              row.sub === "Rising fast"
-                                                ? "text-[#16a34a] font-medium"
-                                                : "text-[#6b7280]"
-                                            }`}
-                                          >
-                                            {row.sub}
-                                          </div>
-                                        </div>
-
-                                        {row.spark && (
-                                          <svg
-                                            viewBox="0 0 38 22"
-                                            className="w-10 h-6 shrink-0"
-                                            fill="none"
-                                          >
-                                            <line
-                                              x1="0"
-                                              y1="14"
-                                              x2="38"
-                                              y2="14"
-                                              stroke="#16a34a"
-                                              strokeOpacity="0.4"
-                                              strokeDasharray="2 2"
-                                            />
-                                            <path
-                                              d={row.spark}
-                                              stroke="#16a34a"
-                                              strokeWidth="1.6"
-                                              strokeLinecap="round"
-                                              strokeLinejoin="round"
-                                            />
-                                          </svg>
-                                        )}
-
-                                        <div className="text-right tabular-nums shrink-0">
-                                          <div
-                                            className="text-[12px] font-semibold"
-                                            style={{ color: row.up ? "#15803d" : "#dc2626" }}
-                                          >
-                                            {row.pct}
-                                          </div>
-                                          <div className="text-[10.5px] font-medium text-[#4b5563]">
-                                            {row.price}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </section>
-                              </div>
-
-                              {/* RIGHT COLUMN: Phone Link + Outlook Calendar + To Do */}
-                              <div className="flex flex-col gap-3.5 min-w-0">
-                                {/* Phone Link Card */}
-                                <section
-                                  aria-label="Phone Link"
-                                  className="rounded-[12px] bg-white/85 backdrop-blur-md border border-white/70 p-3.5 text-[#111827] shadow-sm flex flex-col gap-2.5"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      <svg
-                                        className="w-4 h-4 shrink-0"
-                                        viewBox="0 0 20 20"
-                                        fill="none"
-                                      >
-                                        <rect
-                                          x="5"
-                                          y="2"
-                                          width="10"
-                                          height="16"
-                                          rx="2"
-                                          fill="#0284C7"
-                                        />
-                                        <rect
-                                          x="6.5"
-                                          y="4"
-                                          width="7"
-                                          height="10.5"
-                                          rx="1"
-                                          fill="#BAE6FD"
-                                        />
-                                      </svg>
-                                      <span className="text-[13px] font-semibold">Phone Link</span>
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      <button
-                                        type="button"
-                                        aria-label="Pin Phone Link to desktop"
-                                        title="Pin to desktop"
-                                        onClick={() => pinWidgetOutToDesktop("phone-link")}
-                                        className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#374151] hover:bg-black/[0.06] transition-colors cursor-pointer border-none bg-transparent"
-                                      >
-                                        <Pin className="w-3.5 h-3.5" />
-                                      </button>
-                                      {renderWidgetMenu("phone-link", false)}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-3.5 px-1">
-                                    <div className="w-9 h-14 rounded-[6px] bg-[#0f172a] p-[2px] shadow-xs shrink-0 flex flex-col">
-                                      <div className="w-full h-full rounded-[4px] bg-gradient-to-b from-[#0284c7] via-[#0ea5e9] to-[#2563eb]" />
-                                    </div>
-                                    <div className="min-w-0 flex-1 space-y-1.5">
-                                      <div className="text-[13.5px] font-semibold leading-none">
-                                        Pixel 3a
-                                      </div>
-                                      <div className="flex items-center flex-wrap gap-2 text-[#4b5563]">
-                                        <button
-                                          type="button"
-                                          aria-label="Sync status"
-                                          onClick={() => {
-                                            setPhoneSynced((s) => !s);
-                                            showAppToast(
-                                              phoneSynced
-                                                ? "Phone Link paused sync"
-                                                : "Pixel 3a connected",
-                                              "info",
-                                            );
-                                          }}
-                                          className={`w-5 h-5 rounded-full flex items-center justify-center cursor-pointer border-none ${
-                                            phoneSynced
-                                              ? "bg-[#15803d] text-white"
-                                              : "bg-black/15 text-[#374151]"
-                                          }`}
-                                        >
-                                          <Check className="w-3 h-3" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          aria-label="Refresh Phone Link"
-                                          onClick={() => {
-                                            setPhoneSyncing(true);
-                                            setTimeout(() => {
-                                              setPhoneSyncing(false);
-                                              setPhoneNotifCount((c) => (c === 0 ? 2 : c));
-                                              showAppToast(
-                                                "Synced notifications from Pixel 3a",
-                                                "info",
-                                              );
-                                            }, 400);
-                                          }}
-                                          className="w-5 h-5 rounded-[4px] border border-black/15 bg-white flex items-center justify-center cursor-pointer hover:bg-black/5"
-                                        >
-                                          <RotateCw
-                                            className={`w-3 h-3 ${phoneSyncing ? "animate-spin" : ""}`}
-                                          />
-                                        </button>
-                                        <Bluetooth className="w-3.5 h-3.5" />
-                                        <Wifi className="w-3.5 h-3.5" />
-                                        <Signal className="w-3.5 h-3.5" />
-                                        <span className="inline-flex items-center gap-1 text-[11.5px] font-medium tabular-nums">
-                                          <BatteryCharging className="w-3.5 h-3.5" />
-                                          100%
-                                        </span>
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center justify-between pt-1 text-[12px]">
-                                    <span className="font-medium text-[#111827] tabular-nums">
-                                      Notifications ({phoneNotifCount})
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setPhoneNotifCount(0);
-                                        showAppToast("Phone Link notifications cleared", "info");
-                                      }}
-                                      className="font-medium text-[#0067c0] hover:underline cursor-pointer border-none bg-transparent"
-                                    >
-                                      Clear all
-                                    </button>
-                                  </div>
-                                </section>
-
-                                {/* Outlook Calendar Card */}
-                                <section
-                                  aria-label="Outlook Calendar"
-                                  className="rounded-[12px] bg-white/85 backdrop-blur-md border border-white/70 p-3.5 text-[#111827] shadow-sm flex-1 min-h-[250px] flex flex-col gap-3"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      <Calendar className="w-4 h-4 text-[#0078d4] shrink-0" />
-                                      <span className="text-[13px] font-semibold">
-                                        Outlook Calendar
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      <button
-                                        type="button"
-                                        aria-label="Pin Outlook Calendar to desktop"
-                                        title="Pin to desktop"
-                                        onClick={() => pinWidgetOutToDesktop("events")}
-                                        className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#374151] hover:bg-black/[0.06] transition-colors cursor-pointer border-none bg-transparent"
-                                      >
-                                        <Pin className="w-3.5 h-3.5" />
-                                      </button>
-                                      {renderWidgetMenu("events", false)}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-[13px] font-medium">July</span>
-                                    <div className="flex items-center gap-1.5">
-                                      {([1, 2, 3] as const).map((day) => {
-                                        const active = calendarDay === day;
-                                        return (
-                                          <button
-                                            key={day}
-                                            type="button"
-                                            onClick={() => setCalendarDay(day)}
-                                            className={`w-6 h-6 rounded-full text-[11.5px] font-semibold tabular-nums flex items-center justify-center transition-colors cursor-pointer border-none ${
-                                              active
-                                                ? "bg-[#0078d4] text-white shadow-2xs"
-                                                : "bg-transparent text-[#374151] hover:bg-black/[0.06]"
-                                            }`}
-                                          >
-                                            {day}
-                                          </button>
-                                        );
-                                      })}
-                                      <ChevronDown className="w-3.5 h-3.5 text-[#4b5563]" />
-                                    </div>
-                                  </div>
-
-                                  <div className="space-y-2">
-                                    {dayEvents.map((ev) => (
-                                      <div
-                                        key={ev.id}
-                                        className="rounded-[8px] bg-white/95 px-3 py-2.5 shadow-2xs border border-black/[0.05] flex items-center gap-2.5"
-                                      >
-                                        <span
-                                          className="w-[3px] self-stretch rounded-full shrink-0"
-                                          style={{ backgroundColor: ev.color }}
-                                        />
-                                        <span className="text-[11.5px] text-[#6b7280] tabular-nums shrink-0">
-                                          {ev.time}
-                                        </span>
-                                        <span className="text-[12.5px] font-medium text-[#111827] truncate flex-1">
-                                          {ev.title}
-                                        </span>
-                                        {ev.recurring && (
-                                          <Repeat className="w-3.5 h-3.5 text-[#9ca3af] shrink-0" />
-                                        )}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </section>
-
-                                {/* To Do Card */}
-                                <section
-                                  aria-label="To Do"
-                                  className="rounded-[12px] bg-white/85 backdrop-blur-md border border-white/70 p-3.5 text-[#111827] shadow-sm flex flex-col gap-2.5"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="w-4 h-4 rounded-[4px] bg-[#0078d4] text-white flex items-center justify-center shrink-0">
-                                        <Check className="w-3 h-3" />
-                                      </span>
-                                      <span className="text-[13px] font-semibold">To Do</span>
-                                    </div>
-                                    <div className="flex items-center gap-0.5">
-                                      <button
-                                        type="button"
-                                        aria-label="Pin To Do widget"
-                                        title="Pin to desktop"
-                                        onClick={() => pinWidgetOutToDesktop("countdown")}
-                                        className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#374151] hover:bg-black/[0.06] transition-colors cursor-pointer border-none bg-transparent"
-                                      >
-                                        <Pin className="w-3.5 h-3.5" />
-                                      </button>
-                                      {renderWidgetMenu("countdown", false)}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center justify-between">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setTodoFilter((f) =>
-                                          f === "My Day" ? "All Tasks" : "My Day",
-                                        )
-                                      }
-                                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111827] hover:bg-black/[0.05] px-1.5 py-0.5 -ml-1.5 rounded-[6px] cursor-pointer border-none bg-transparent"
-                                    >
-                                      <Sun className="w-4 h-4 text-[#4b5563]" />
-                                      <span>{todoFilter}</span>
-                                      <ChevronDown className="w-3.5 h-3.5 text-[#4b5563]" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label="Add a task"
-                                      onClick={() => setIsAddingTodo((v) => !v)}
-                                      className="w-7 h-7 rounded-full bg-[#0078d4] hover:bg-[#106ebe] text-white flex items-center justify-center shadow-xs cursor-pointer border-none"
-                                    >
-                                      <Plus className="w-4 h-4" />
-                                    </button>
-                                  </div>
-
-                                  {isAddingTodo && (
-                                    <form
-                                      onSubmit={(e) => {
-                                        e.preventDefault();
-                                        const trimmed = newTodoTitle.trim();
-                                        if (!trimmed) return;
-                                        setTodoItems((prev) => [
-                                          {
-                                            id: `todo-${Date.now()}`,
-                                            title: trimmed,
-                                            list: "Tasks",
-                                            when: "Today",
-                                            due: "Jul 1",
-                                            done: false,
-                                            starred: false,
-                                          },
-                                          ...prev,
-                                        ]);
-                                        setNewTodoTitle("");
-                                        setIsAddingTodo(false);
-                                      }}
-                                      className="flex items-center gap-2"
-                                    >
-                                      <input
-                                        type="text"
-                                        autoFocus
-                                        value={newTodoTitle}
-                                        onChange={(e) => setNewTodoTitle(e.target.value)}
-                                        placeholder="Add a task..."
-                                        className="flex-1 h-8 px-2.5 rounded-[6px] bg-white border border-black/15 text-[12px] text-[#111827] focus:outline-none focus:border-[#0078d4]"
-                                      />
-                                      <button
-                                        type="submit"
-                                        className="h-8 px-3 rounded-[6px] bg-[#0078d4] text-white text-[12px] font-medium cursor-pointer border-none"
-                                      >
-                                        Add
-                                      </button>
-                                    </form>
-                                  )}
-
-                                  <div className="space-y-2">
-                                    {visibleTodos.map((task) => (
-                                      <div
-                                        key={task.id}
-                                        className="rounded-[8px] bg-white/95 px-3 py-2.5 flex items-center gap-3 shadow-2xs border border-black/[0.05]"
-                                      >
-                                        <button
-                                          type="button"
-                                          aria-label={`Toggle ${task.title}`}
-                                          onClick={() =>
-                                            setTodoItems((prev) =>
-                                              prev.map((t) =>
-                                                t.id === task.id ? { ...t, done: !t.done } : t,
-                                              ),
-                                            )
-                                          }
-                                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${
-                                            task.done
-                                              ? "bg-[#0078d4] border-[#0078d4] text-white"
-                                              : "bg-transparent border-[#6b7280] hover:border-[#0078d4]"
-                                          }`}
-                                        >
-                                          {task.done && <Check className="w-2.5 h-2.5" />}
-                                        </button>
-
-                                        <div className="min-w-0 flex-1">
-                                          <div
-                                            className={`text-[12.5px] font-medium truncate ${
-                                              task.done
-                                                ? "line-through text-[#9ca3af]"
-                                                : "text-[#111827]"
-                                            }`}
-                                          >
-                                            {task.title}
-                                          </div>
-                                          <div className="text-[11px] text-[#6b7280] flex items-center gap-1.5 mt-0.5">
-                                            <span>{task.list}</span>
-                                            <span>·</span>
-                                            <span>{task.when}</span>
-                                            <span>·</span>
-                                            <span className="inline-flex items-center gap-1">
-                                              <Calendar className="w-3 h-3" />
-                                              {task.due}
-                                            </span>
-                                          </div>
-                                        </div>
-
-                                        <button
-                                          type="button"
-                                          aria-label={`Star ${task.title}`}
-                                          onClick={() =>
-                                            setTodoItems((prev) =>
-                                              prev.map((t) =>
-                                                t.id === task.id
-                                                  ? { ...t, starred: !t.starred }
-                                                  : t,
-                                              ),
-                                            )
-                                          }
-                                          className="w-6 h-6 rounded-[4px] flex items-center justify-center cursor-pointer border-none bg-transparent text-[#0078d4] hover:bg-black/[0.04]"
-                                        >
-                                          <Star
-                                            className="w-4 h-4"
-                                            fill={task.starred ? "#0078d4" : "none"}
-                                          />
-                                        </button>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </section>
-                              </div>
-
-                              {/* Expanded 3rd Column Widgets when expanded */}
-                              {isExpandedBoard && extraWidgets.length > 0 && (
-                                <div className="flex flex-col gap-3.5 min-w-0">
-                                  {extraWidgets.map((wId) => (
-                                    <div key={wId} className="rounded-[12px] overflow-hidden">
-                                      {renderWidgetCard(wId)}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            {!isExpandedBoard && extraWidgets.length > 0 && (
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                {extraWidgets.map((wId) => (
-                                  <div key={wId} className="rounded-[12px] overflow-hidden">
-                                    {renderWidgetCard(wId)}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
-
-                    {/* Floating Bottom "See more >" Button */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center z-20">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (prefs.discoverEnabled) {
-                            setActiveNav("discover");
-                            setDiscoverSubTab("discover");
-                          } else {
-                            setIsExpandedBoard((v) => !v);
-                          }
-                        }}
-                        className="pointer-events-auto h-9 px-4 rounded-[6px] bg-[#0078d4] hover:bg-[#106ebe] text-white text-[12.5px] font-medium inline-flex items-center gap-1.5 shadow-lg cursor-pointer border-none transition-colors"
-                      >
-                        <span>See more</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex-1 flex flex-col min-h-0">
-                    <div className="px-6 pt-4 pb-3 flex items-center justify-between shrink-0">
-                      <h2 className="text-[18px] font-semibold tracking-tight">Widgets</h2>
-                      <button
-                        type="button"
-                        id="btn-widgets-add"
-                        aria-label="Add widget"
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="w-9 h-9 rounded-[8px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer border-none bg-transparent"
-                      >
-                        <Plus className="w-5 h-5" />
-                      </button>
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto px-6 pb-6">
-                      {prefs.enabledWidgets.length === 0 ? (
-                        <div className={`${cardSurfaceClass} p-8 text-center space-y-3`}>
-                          <p className="text-[14px] font-medium">
-                            No widgets pinned to your board yet.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setIsAddModalOpen(true)}
-                            className="fluent-btn-primary h-8 px-4 rounded-[6px] bg-[#0078d4] text-[13px] font-medium cursor-pointer border-none"
-                            style={{ color: "#ffffff" }}
-                          >
-                            + Add widget
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
-                          {prefs.enabledWidgets.map((wId) => {
-                            const catTitle = WIDGET_CATALOG.find((c) => c.id === wId)?.title || wId;
-                            const isDragging = draggingWidgetId === wId;
-                            const isDragTarget =
-                              dragOverWidgetId === wId && draggingWidgetId !== wId;
-                            return (
-                              <div
-                                key={wId}
-                                draggable
-                                onDragStart={(e) => {
-                                  e.dataTransfer.effectAllowed = "copyMove";
-                                  e.dataTransfer.setData("text/plain", `widget:${wId}`);
-                                  setSodiumDragData(
-                                    e,
-                                    { kind: "widget", widgetId: wId, title: catTitle },
-                                    { preserveTextPlain: true },
-                                  );
-                                  setDraggingWidgetId(wId);
-                                  setDragOverWidgetId(null);
-                                }}
-                                onDragOver={(e) => {
-                                  if (!draggingWidgetId || draggingWidgetId === wId) return;
+                              key={wId}
+                              ref={(node) => {
+                                boardCardElsRef.current[wId] = node;
+                              }}
+                              data-board-widget={wId}
+                              data-widget-size={effectiveSize}
+                              style={
+                                typeof customHeight === "number"
+                                  ? { minHeight: customHeight }
+                                  : undefined
+                              }
+                              draggable={!isResizing}
+                              onDragStart={(e) => {
+                                if (resizingWidgetId === wId) {
                                   e.preventDefault();
-                                  e.stopPropagation();
-                                  e.dataTransfer.dropEffect = "move";
-                                  if (dragOverWidgetId !== wId) {
-                                    setDragOverWidgetId(wId);
+                                  return;
+                                }
+                                e.dataTransfer.effectAllowed = "copyMove";
+                                e.dataTransfer.setData("text/plain", `widget:${wId}`);
+                                setSodiumDragData(
+                                  e,
+                                  { kind: "widget", widgetId: wId, title: catTitle },
+                                  { preserveTextPlain: true },
+                                );
+                                setDraggingWidgetId(wId);
+                                setDragOverWidgetId(null);
+                              }}
+                              onDragOver={(e) => {
+                                if (!draggingWidgetId || draggingWidgetId === wId) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                e.dataTransfer.dropEffect = "move";
+                                if (dragOverWidgetId !== wId) {
+                                  setDragOverWidgetId(wId);
+                                }
+                              }}
+                              onDragLeave={(e) => {
+                                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                  setDragOverWidgetId((prev) => (prev === wId ? null : prev));
+                                }
+                              }}
+                              onDrop={(e) => {
+                                if (!draggingWidgetId) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                reorderWidgets(draggingWidgetId, wId);
+                                setDraggingWidgetId(null);
+                                setDragOverWidgetId(null);
+                              }}
+                              onDragEnd={(e) => {
+                                if (
+                                  e.dataTransfer.dropEffect === "none" &&
+                                  boardRef.current &&
+                                  (e.clientX > 0 || e.clientY > 0)
+                                ) {
+                                  const rect = boardRef.current.getBoundingClientRect();
+                                  const outsideBoard =
+                                    e.clientX < rect.left ||
+                                    e.clientX > rect.right ||
+                                    e.clientY < rect.top ||
+                                    e.clientY > rect.bottom;
+                                  if (outsideBoard) {
+                                    pinWidgetOutToDesktop(wId);
                                   }
-                                }}
-                                onDragLeave={(e) => {
-                                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                                    setDragOverWidgetId((prev) => (prev === wId ? null : prev));
-                                  }
-                                }}
-                                onDrop={(e) => {
-                                  if (!draggingWidgetId) return;
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  reorderWidgets(draggingWidgetId, wId);
-                                  setDraggingWidgetId(null);
-                                  setDragOverWidgetId(null);
-                                }}
-                                onDragEnd={(e) => {
-                                  if (
-                                    e.dataTransfer.dropEffect === "none" &&
-                                    boardRef.current &&
-                                    (e.clientX > 0 || e.clientY > 0)
-                                  ) {
-                                    const rect = boardRef.current.getBoundingClientRect();
-                                    const outsideBoard =
-                                      e.clientX < rect.left ||
-                                      e.clientX > rect.right ||
-                                      e.clientY < rect.top ||
-                                      e.clientY > rect.bottom;
-                                    if (outsideBoard) {
-                                      pinWidgetOutToDesktop(wId);
-                                    }
-                                  }
-                                  setDraggingWidgetId(null);
-                                  setDragOverWidgetId(null);
-                                }}
-                                className={`relative rounded-[10px] cursor-grab active:cursor-grabbing transition-all [&>*]:h-full ${
-                                  wId === "weather" ? "md:row-span-2" : ""
-                                } ${isDragging ? "opacity-45 scale-[0.98]" : ""} ${
-                                  isDragTarget
+                                }
+                                setDraggingWidgetId(null);
+                                setDragOverWidgetId(null);
+                              }}
+                              className={`relative rounded-[12px] cursor-grab active:cursor-grabbing transition-all [&>*:first-child]:h-full ${spanClass} ${
+                                isDragging ? "opacity-45 scale-[0.98]" : ""
+                              } ${
+                                isResizing
+                                  ? "ring-2 ring-[#0078d4] dark:ring-[#4cc2ff]"
+                                  : isDragTarget
                                     ? "ring-2 ring-[#0078d4] dark:ring-[#4cc2ff] ring-offset-1 ring-offset-transparent"
                                     : ""
-                                }`}
+                              }`}
+                            >
+                              {renderWidgetCard(wId, false, effectiveSize)}
+                              <div
+                                data-widget-resize="e"
+                                aria-hidden="true"
+                                draggable={false}
+                                onDragStart={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                }}
+                                onPointerDown={(e) => startBoardWidgetResize(wId, "e", e)}
+                                className="absolute top-2 bottom-3 right-0 w-2 z-20 cursor-ew-resize"
+                              />
+                              <div
+                                data-widget-resize="s"
+                                aria-hidden="true"
+                                draggable={false}
+                                onDragStart={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                }}
+                                onPointerDown={(e) => startBoardWidgetResize(wId, "s", e)}
+                                className="absolute left-2 right-3 bottom-0 h-2 z-20 cursor-ns-resize"
+                              />
+                              <div
+                                data-widget-resize="se"
+                                aria-label={`Resize ${catTitle} widget`}
+                                title="Drag to resize widget"
+                                draggable={false}
+                                onDragStart={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                }}
+                                onPointerDown={(e) => startBoardWidgetResize(wId, "se", e)}
+                                className="absolute right-1 bottom-1 w-3.5 h-3.5 z-20 cursor-nwse-resize flex items-end justify-end p-0.5 opacity-45 hover:opacity-100 transition-opacity"
                               >
-                                {renderWidgetCard(wId)}
+                                <svg
+                                  width="8"
+                                  height="8"
+                                  viewBox="0 0 8 8"
+                                  fill="none"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M7 1L1 7M7 4.5L4.5 7"
+                                    stroke="currentColor"
+                                    strokeWidth="1.25"
+                                    strokeLinecap="round"
+                                  />
+                                </svg>
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+
+                  return isWebViewWidgetsExperience ? (
+                    <div className="flex-1 flex flex-col min-h-0 relative">
+                      <div className="flex-1 overflow-y-auto px-5 pb-16 pt-1">
+                        {renderWidgetsGrid(isExpandedBoard ? "md:grid-cols-3" : "md:grid-cols-2")}
+                      </div>
+
+                      {/* Floating Bottom "See more >" Button */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center z-20">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (prefs.discoverEnabled) {
+                              setActiveNav("discover");
+                              setDiscoverSubTab("discover");
+                            } else {
+                              setIsExpandedBoard((v) => !v);
+                            }
+                          }}
+                          className="pointer-events-auto h-9 px-4 rounded-[6px] bg-[#0078d4] hover:bg-[#106ebe] text-white text-[12.5px] font-medium inline-flex items-center gap-1.5 shadow-lg cursor-pointer border-none transition-colors"
+                        >
+                          <span>See more</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ) : (
+                    <div className="flex-1 flex flex-col min-h-0">
+                      <div className="px-6 pt-4 pb-3 flex items-center justify-between shrink-0">
+                        <h2 className="text-[18px] font-semibold tracking-tight">Widgets</h2>
+                        <button
+                          type="button"
+                          id="btn-widgets-add"
+                          aria-label="Add widget"
+                          onClick={() => setIsAddModalOpen(true)}
+                          className="w-9 h-9 rounded-[8px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer border-none bg-transparent"
+                        >
+                          <Plus className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      <div className="flex-1 overflow-y-auto px-6 pb-6">
+                        {renderWidgetsGrid("md:grid-cols-2 lg:grid-cols-3")}
+                      </div>
+                    </div>
+                  );
+                })()}
 
               {/* TAB 2: DISCOVER */}
               {activeNav === "discover" && (

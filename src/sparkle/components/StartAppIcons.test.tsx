@@ -6,6 +6,7 @@ import { updateGlobalSetting } from "../hooks/useSettings";
 
 const IMAGE_ICON_APP_IDS = new Set([
   "app-winui3",
+  "app-search",
   "app-what-beats-rock",
   "app-yt-quicksaves",
   "app-infinite-crafts",

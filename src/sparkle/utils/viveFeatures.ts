@@ -102,6 +102,12 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Updates Fluent icons and iconography across Sodium OS to the Microsoft Fluent UI System Icons Regular collection.",
   },
+  {
+    key: "customMouseCursor",
+    name: "CustomMouseCursor",
+    description:
+      "Replaces the default device mouse pointer with custom Sodium normal arrow and hand select cursors.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -123,6 +129,7 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   startScreen: "64829173",
   metroDialog: "72948105",
   newFluentIcons: "51428973",
+  customMouseCursor: "74829315",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {

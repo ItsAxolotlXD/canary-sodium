@@ -52,16 +52,21 @@ describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
     });
   });
 
-  it("resolves spotlight variants to /search (Spotlight Search)", () => {
+  it("resolves spotlight and advanced search variants to /search (Advanced Search Features)", () => {
     expect(resolveLegacyLaunchTarget("spotlight")).toEqual({
       kind: "route",
       route: "/search",
-      label: "Spotlight Search",
+      label: "Advanced Search Features",
     });
     expect(resolveLegacyLaunchTarget("Spotlight Search")).toEqual({
       kind: "route",
       route: "/search",
-      label: "Spotlight Search",
+      label: "Advanced Search Features",
+    });
+    expect(resolveLegacyLaunchTarget("advanced search features")).toEqual({
+      kind: "route",
+      route: "/search",
+      label: "Advanced Search Features",
     });
   });
 

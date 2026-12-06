@@ -254,7 +254,13 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/win32",
     keywords: "win32 design principles gallery library comctl32 classic controls ui",
   },
-  { id: "app-search", label: "Search", route: "/search", keywords: "search spotlight tim kiem" },
+  {
+    id: "app-search",
+    label: "Advanced Search Features",
+    route: "/search",
+    keywords:
+      "advanced search features search spotlight find commands files settings regex velocity tim kiem",
+  },
   { id: "app-feedback", label: "Feedback", route: "/feedback", keywords: "feedback gop y" },
   {
     id: "app-feedback-win32",

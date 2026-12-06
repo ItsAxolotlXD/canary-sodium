@@ -26,6 +26,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { RefreshedSearchAppIcon } from "./RefreshedSearchAppIcon";
 import {
   Fluent3DArticlesIcon,
   Fluent3DCalculatorIcon,
@@ -206,7 +207,7 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
     return <Fluent3DSettingsIcon className={cls} />;
   }
   if (id === "app-search" || r.startsWith("/search")) {
-    return <Fluent3DSearchIcon className={cls} />;
+    return <RefreshedSearchAppIcon className={cls} />;
   }
   if (id === "app-discord" || item.externalUrl?.includes("discord")) {
     return <Fluent3DDiscordIcon className={cls} />;

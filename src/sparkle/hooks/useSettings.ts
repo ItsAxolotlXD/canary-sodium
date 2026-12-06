@@ -67,6 +67,10 @@ export interface SystemSettings {
   mobileMode: boolean;
   floatBar: boolean;
   floatBarVersion?: number;
+  splitTaskbar: boolean;
+  splitTaskbarVersion?: number;
+  customMouseCursor: boolean;
+  customMouseCursorVersion?: number;
   startLayoutConcept: boolean;
   startLayoutConceptVersion?: number;
   discoverFunctional: boolean;
@@ -167,6 +171,10 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   mobileMode: false,
   floatBar: true,
   floatBarVersion: 1,
+  splitTaskbar: false,
+  splitTaskbarVersion: 1,
+  customMouseCursor: false,
+  customMouseCursorVersion: 1,
   startLayoutConcept: true,
   startLayoutConceptVersion: 1,
   discoverFunctional: false,
@@ -392,6 +400,16 @@ export const getStoredSettings = (): SystemSettings => {
               : true
             : true,
         floatBarVersion: 1,
+        splitTaskbar:
+          parsed.splitTaskbarVersion === 1 && typeof parsed.splitTaskbar === "boolean"
+            ? parsed.splitTaskbar
+            : false,
+        splitTaskbarVersion: 1,
+        customMouseCursor:
+          parsed.customMouseCursorVersion === 1 && typeof parsed.customMouseCursor === "boolean"
+            ? parsed.customMouseCursor
+            : false,
+        customMouseCursorVersion: 1,
         startLayoutConcept:
           parsed.startLayoutConceptVersion === 1
             ? typeof parsed.startLayoutConcept === "boolean"
@@ -622,8 +640,14 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.dataset.taskbarScale = settings.taskbarScale || "default";
   document.documentElement.dataset.taskbarAlignment = settings.taskbarAlignment || "center";
   document.documentElement.dataset.taskbarLocation = settings.taskbarLocation || "bottom";
+  const isCustomMouseCursor = Boolean(settings.customMouseCursor);
+  document.documentElement.classList.toggle("custom-mouse-cursor", isCustomMouseCursor);
+  document.body?.classList.toggle("custom-mouse-cursor", isCustomMouseCursor);
+  document.documentElement.dataset.customMouseCursor = String(isCustomMouseCursor);
+
   document.documentElement.dataset.taskbarSearchStyle = settings.taskbarSearchStyle || "box";
   document.documentElement.dataset.floatBar = String(Boolean(settings.floatBar));
+  document.documentElement.dataset.splitTaskbar = String(Boolean(settings.splitTaskbar));
 
   // App Theme Mode (Ban ngày / Ban đêm - Ban đêm là mặc định)
   if (settings.theme === "light") {
@@ -895,6 +919,8 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 2,
     metroDialogVersion: 1,
+    splitTaskbarVersion: 1,
+    customMouseCursorVersion: 1,
     wallpaperVersion: 3,
   };
   draftSettingsStore = { ...settingsStore };
@@ -967,6 +993,8 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 2,
     metroDialogVersion: 1,
+    splitTaskbarVersion: 1,
+    customMouseCursorVersion: 1,
     wallpaperVersion: 3,
   };
   draftSettingsStore = { ...settingsStore };

@@ -100,11 +100,16 @@ export interface RecycleTrashItem {
   originalDesktopIcon: DesktopIconItem;
 }
 
+export type DesktopWidgetSize = "small" | "medium" | "large";
+
 export interface DesktopPinnedWidget {
   id: string;
   widgetId: string;
   x: number;
   y: number;
+  width?: number | undefined;
+  height?: number | undefined;
+  size?: DesktopWidgetSize | undefined;
 }
 
 export interface CustomExplorerRecord {
@@ -989,11 +994,89 @@ export function moveDesktopWidget(
   workspaceHeight = 720,
 ): DesktopPinnedWidget[] {
   const items = loadDesktopWidgets();
-  const maxX = Math.max(12, workspaceWidth - 280);
-  const maxY = Math.max(12, workspaceHeight - 160);
+  const target = items.find((w) => w.id === id);
+  const widgetW = target?.width ?? 272;
+  const widgetH = target?.height ?? 160;
+  const maxX = Math.max(12, workspaceWidth - widgetW - 12);
+  const maxY = Math.max(12, workspaceHeight - Math.min(widgetH, 240));
   const clampedX = Math.max(12, Math.min(maxX, Math.round(x)));
   const clampedY = Math.max(12, Math.min(maxY, Math.round(y)));
   const next = items.map((w) => (w.id === id ? { ...w, x: clampedX, y: clampedY } : w));
+  saveDesktopWidgets(next);
+  return next;
+}
+
+export function resizeDesktopWidget(
+  id: string,
+  width: number,
+  height?: number,
+  workspaceWidth = 1280,
+  workspaceHeight = 720,
+  explicitSize?: DesktopWidgetSize,
+): DesktopPinnedWidget[] {
+  const items = loadDesktopWidgets();
+  const next = items.map((w) => {
+    if (w.id !== id) return w;
+    const maxW = Math.min(580, Math.max(220, workspaceWidth - w.x - 12));
+    const clampedW = Math.max(220, Math.min(maxW, Math.round(width)));
+    const maxH = Math.min(620, Math.max(140, workspaceHeight - w.y - 12));
+    const clampedH =
+      typeof height === "number" && Number.isFinite(height)
+        ? Math.max(136, Math.min(maxH, Math.round(height)))
+        : w.height;
+    const inferredSize: DesktopWidgetSize =
+      explicitSize ?? (clampedW >= 380 ? "large" : clampedW <= 248 ? "small" : "medium");
+    return {
+      ...w,
+      width: clampedW,
+      ...(typeof clampedH === "number" ? { height: clampedH } : {}),
+      size: inferredSize,
+    };
+  });
+  saveDesktopWidgets(next);
+  return next;
+}
+
+export function setDesktopWidgetSizePreset(
+  id: string,
+  size: DesktopWidgetSize,
+  workspaceWidth = 1280,
+  workspaceHeight = 720,
+): DesktopPinnedWidget[] {
+  const widthMap: Record<DesktopWidgetSize, number> = {
+    small: 236,
+    medium: 272,
+    large: 440,
+  };
+  const heightMap: Record<DesktopWidgetSize, number | undefined> = {
+    small: 176,
+    medium: undefined,
+    large: 320,
+  };
+  const targetWidth = widthMap[size];
+  const targetHeight = heightMap[size];
+  const items = loadDesktopWidgets();
+  const next = items.map((w) => {
+    if (w.id !== id) return w;
+    const clampedW = Math.min(targetWidth, Math.max(220, workspaceWidth - 24));
+    const maxX = Math.max(12, workspaceWidth - clampedW - 12);
+    const clampedX = Math.max(12, Math.min(maxX, w.x));
+    const maxY = targetHeight ? Math.max(12, workspaceHeight - targetHeight - 12) : workspaceHeight;
+    const clampedY = Math.max(12, Math.min(maxY, w.y));
+    const updated: DesktopPinnedWidget = {
+      ...w,
+      x: clampedX,
+      y: clampedY,
+      width: clampedW,
+      size,
+    };
+    if (typeof targetHeight === "number") {
+      updated.height = Math.min(targetHeight, Math.max(136, workspaceHeight - clampedY - 12));
+    } else {
+      delete updated.height;
+    }
+    return updated;
+  });
   saveDesktopWidgets(next);
   return next;
 }

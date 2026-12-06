@@ -52,7 +52,9 @@ export const canonicalPinRoute = (route: string): string =>
   findStartAppForRoute(route)?.route ?? stripQuery(route);
 
 export const isRoutePinnedToTaskbar = (pins: readonly TaskbarPin[], route: string): boolean =>
-  pins.some((pin) => routeBelongsTo(route, pin.route));
+  Array.isArray(pins) && typeof route === "string"
+    ? pins.some((pin) => Boolean(pin?.route) && routeBelongsTo(route, pin.route))
+    : false;
 
 export const addTaskbarPin = (
   pins: readonly TaskbarPin[],

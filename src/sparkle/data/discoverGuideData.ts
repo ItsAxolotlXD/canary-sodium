@@ -119,7 +119,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "All Apps A–Z & Instant Filter",
         description:
-          "Switch to the All apps view or use the built-in Start search bar to filter every installed Sodium application by name or keyword.",
+          "Switch to the All apps view or use the built-in Search bar to filter every installed Sodium application by name or keyword.",
       },
       {
         title: "Mobile Mode Adaptation",
@@ -214,10 +214,10 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
   {
     id: "basic-search",
     group: "Basic",
-    title: "Search",
-    subtitle: "Basics · Unified Spotlight-style search across Sodium",
+    title: "Advanced Search Features",
+    subtitle: "Basics · Unified WinUI 3 deep search across Sodium",
     summary:
-      "Taskbar Search lets you locate and launch apps, live TV channels, update blogs, and system preferences from one keyboard-friendly flyout or dedicated Search view.",
+      "Taskbar Search and Advanced Search Features locate apps, settings, Velocity flags, files, notes, HTML docs, live TV channels, and EPG programs from one keyboard-friendly experience.",
     highlights: [
       {
         title: "Instant App & Keyword Matching",
@@ -1023,12 +1023,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
   {
     id: "app-guide-search",
     startAppId: "app-search",
-    name: "Search",
+    name: "Advanced Search Features",
     category: "System",
     route: "/search",
-    tagline: "Fast unified search across apps, channels, articles, and settings",
+    tagline: "WinUI 3 unified deep search across apps, flags, files, notes, channels, and settings",
     overview:
-      "The Search experience scans every installed app, live TV channel, blog article, and preference entry from a single focused prompt.",
+      "Advanced Search Features scans every installed app, Velocity flag, file, note, HTML document, live TV channel, EPG broadcast, blog article, and preference entry from a single focused WinUI 3 prompt.",
     capabilities: [
       {
         title: "Cross-OS Indexing",

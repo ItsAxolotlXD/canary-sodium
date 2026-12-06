@@ -63,6 +63,11 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
     description: "Change taskbar screen location",
   },
   {
+    syntax: "/taskbar /split /on|off",
+    insertText: "/taskbar /split /",
+    description: "Split floating taskbar into Weather, App icons, and Tray islands",
+  },
+  {
     syntax: "/vivetool /list",
     insertText: "/vivetool /list",
     description: "Shows list of available Vive features",
@@ -121,7 +126,7 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
   {
     syntax: "/launch-legacy spotlight",
     insertText: "/launch-legacy spotlight",
-    description: "Launch Spotlight Search",
+    description: "Launch Advanced Search Features",
   },
   {
     syntax: "/launch-legacy discord",
@@ -234,9 +239,12 @@ export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget
     normalized === "spotlight" ||
     normalized === "spotlight-search" ||
     normalized === "spotlight search" ||
+    normalized === "advanced-search" ||
+    normalized === "advanced search" ||
+    normalized === "advanced search features" ||
     normalized === "search"
   ) {
-    return { kind: "route", route: "/search", label: "Spotlight Search" };
+    return { kind: "route", route: "/search", label: "Advanced Search Features" };
   }
   if (normalized === "discord") {
     return {
@@ -521,6 +529,10 @@ export function executeDirectCommand(
         {
           text: "  /taskbar /location /bottom|top|left|right Change taskbar location",
           prefillCommand: "/taskbar /location /",
+        },
+        {
+          text: "  /taskbar /split /on|off                Split floating taskbar into separate islands",
+          prefillCommand: "/taskbar /split /",
         },
         {
           text: "  /vivetool /enable|disable /id:<ID>     Force enable or disable Vive features",
@@ -894,11 +906,26 @@ export function executeDirectCommand(
         lines: [{ text: `Taskbar location changed to "${location}".`, tone: "success" }],
       };
     }
+    if (sub === "/split" && (val === "/on" || val === "/off")) {
+      const enabled = val === "/on";
+      updateSetting("splitTaskbar", enabled);
+      showAppToast(enabled ? "Split taskbar enabled" : "Split taskbar disabled", {
+        source: "settings",
+      });
+      return {
+        lines: [
+          {
+            text: `Split taskbar ${enabled ? "enabled" : "disabled"}.`,
+            tone: "success",
+          },
+        ],
+      };
+    }
     return {
       lines: [
         { text: "Invalid syntax for /taskbar.", tone: "error" },
         {
-          text: "Usage: /taskbar /si /small|default|large  |  /taskbar /alignment /center|left  |  /taskbar /location /bottom|top|left|right",
+          text: "Usage: /taskbar /si /small|default|large  |  /taskbar /alignment /center|left  |  /taskbar /location /bottom|top|left|right  |  /taskbar /split /on|off",
           tone: "muted",
         },
       ],

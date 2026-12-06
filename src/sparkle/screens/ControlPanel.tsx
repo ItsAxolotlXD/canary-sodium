@@ -1294,6 +1294,14 @@ export const ControlPanel: React.FC<{
                     />
                     <span>Floating taskbar style (FloatBar)</span>
                   </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.splitTaskbar)}
+                      onChange={(e) => updateSetting("splitTaskbar", e.target.checked)}
+                    />
+                    <span>Split taskbar (Weather | App icons | Tray icons)</span>
+                  </label>
                 </div>
               </div>
             </div>

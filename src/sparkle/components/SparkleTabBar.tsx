@@ -17,6 +17,7 @@ import {
   CloudSun,
 } from "lucide-react";
 import { contextMenuMotionProps, flyoutPanelClassName, flyoutPanelStyle } from "./FlyoutDropdown";
+import { RefreshedSearchAppIcon } from "./RefreshedSearchAppIcon";
 import {
   FluentHomeIcon,
   FluentWatchIcon,
@@ -359,6 +360,9 @@ export const TabIcon: React.FC<{
       if (route.startsWith("/local-security-policy")) return "shieldKeyhole";
       return "home";
     };
+    if (route.startsWith("/search")) {
+      return <RefreshedSearchAppIcon className={iconClass} />;
+    }
     const GlyphComp = FluentRegularGlyphs[resolveRegularGlyph()];
     return <GlyphComp className={`${iconClass} text-[#111827] dark:text-white`} />;
   }
@@ -528,7 +532,7 @@ export const TabIcon: React.FC<{
     return <FluentPersonFeedbackIcon className={`${iconClass} text-[#111827] dark:text-white`} />;
   }
   if (route.startsWith("/search")) {
-    return <FluentSearchIcon className={`${iconClass} text-black dark:text-white`} />;
+    return <RefreshedSearchAppIcon className={iconClass} />;
   }
   if (route.startsWith("/channels") || route.startsWith("/test")) {
     return <FluentLiveTvIcon className={`${iconClass} text-black dark:text-white`} />;

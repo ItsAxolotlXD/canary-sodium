@@ -17,11 +17,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
 
   const shortcuts = [
     { key: "Alt + 1", desc: "Home" },
-    { key: "Alt + 2", desc: "Spotlight Search" },
+    { key: "Alt + 2", desc: "Advanced Search Features" },
     { key: "Alt + 3", desc: "Tools Menu" },
     { key: "Alt + 4", desc: "Settings" },
     { key: "Alt + 5", desc: "Most Recent Channel" },
-    { key: "⌘ + K / Ctrl + K", desc: "Quick Spotlight Search" },
+    { key: "⌘ + K / Ctrl + K", desc: "Quick Search Overlay" },
     { key: "Space", desc: "Play / Pause Live TV Stream" },
     { key: "M", desc: "Mute / Unmute Audio" },
     { key: "F", desc: "Fullscreen Player" },

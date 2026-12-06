@@ -56,6 +56,12 @@ import {
   Image as ImageIcon,
   Tv,
   RefreshCw,
+  ArrowLeft,
+  Trophy,
+  MoreHorizontal,
+  Shield,
+  Star,
+  Trash2,
 } from "lucide-react";
 import { WindowsContextMenu } from "./WindowsContextMenu";
 import { TaskViewSwitcher, type VirtualDesktop } from "./TaskViewSwitcher";
@@ -121,7 +127,14 @@ import {
   buildStartSearchSuggestions,
   type StartSearchSuggestionCategory,
 } from "../utils/startSearchSuggestions";
-import { isAppUninstalled, useUninstalledAppIds } from "../services/appInstallStore";
+import {
+  isAppUninstalled,
+  useUninstalledAppIds,
+  uninstallApp,
+  isAppUninstallable,
+} from "../services/appInstallStore";
+import { useAuthSession, getAccountLabel } from "../services/authSession";
+import { START_APPS } from "../data/startApps";
 
 interface TaskbarWeatherIconProps {
   temp?: number;
@@ -756,6 +769,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
     return Boolean(ws && ws.isMaximized && !ws.isMinimized);
   });
   const isFloating = !isMobileMode && Boolean(settings.floatBar) && !hasMaximizedWindow;
+  const isSplitFloating = isFloating && Boolean(settings.splitTaskbar);
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
     : getTaskbarThicknessPx(taskbarScale, isFloating, taskbarLocation);
@@ -903,6 +917,12 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
   const [isClearingHistory, setIsClearingHistory] = useState(false);
   const [searchSuggestionSeed, setSearchSuggestionSeed] = useState(0);
   const [showRecentHistory, setShowRecentHistory] = useState(false);
+  const [searchFilterTab, setSearchFilterTab] = useState<
+    "all" | "apps" | "documents" | "web" | "settings" | "folders" | "photos"
+  >("all");
+  const [selectedSearchResultId, setSelectedSearchResultId] = useState<string | null>(null);
+  const [isSearchMoreMenuOpen, setIsSearchMoreMenuOpen] = useState(false);
+  const authSession = useAuthSession();
   const [galleryItems, setGalleryItems] = useState<GalleryMediaItem[]>(DEFAULT_GALLERY_ITEMS);
   const galleryDirtyRef = useRef(true);
   const prevSearchOpenRef = useRef(false);
@@ -914,6 +934,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
     if (isSearchOpen && !prevSearchOpenRef.current) {
       setSearchSuggestionSeed((s) => s + 1);
       setShowRecentHistory(false);
+      setSearchFilterTab("all");
+      setSelectedSearchResultId(null);
+      setIsSearchMoreMenuOpen(false);
     }
     prevSearchOpenRef.current = isSearchOpen;
   }, [isSearchOpen]);
@@ -1734,6 +1757,16 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
         keywords: "feedback win32 classic property sheet report bug",
         type: "page",
         onSelect: () => onLaunchRoute("/feedback-win32"),
+      },
+      {
+        id: "page-search",
+        title: "Advanced Search Features",
+        subtitle: "Open",
+        startAppId: "app-search",
+        keywords:
+          "advanced search features spotlight search deep files regex commands calculator velocity",
+        type: "page",
+        onSelect: () => onLaunchRoute("/search"),
       },
       {
         id: "page-store",
@@ -3027,10 +3060,14 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     ? "12px"
                     : "0px"
                   : undefined,
-            borderRadius: isFloating ? "10px" : "0px",
-            backgroundColor: isLightMode ? "rgba(226, 233, 243, 0.76)" : "rgba(28, 30, 36, 0.80)",
-            backdropFilter: "blur(36px) saturate(165%)",
-            WebkitBackdropFilter: "blur(36px) saturate(165%)",
+            borderRadius: isSplitFloating ? "0px" : isFloating ? "10px" : "0px",
+            backgroundColor: isSplitFloating
+              ? "transparent"
+              : isLightMode
+                ? "rgba(226, 233, 243, 0.76)"
+                : "rgba(28, 30, 36, 0.80)",
+            backdropFilter: isSplitFloating ? "none" : "blur(36px) saturate(165%)",
+            WebkitBackdropFilter: isSplitFloating ? "none" : "blur(36px) saturate(165%)",
             border: "none",
             outline: "none",
             boxShadow: "none",
@@ -3039,92 +3076,160 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
             isMobileMode
               ? "flex-row items-center justify-center px-4"
               : isVertical
-                ? "flex-col items-center justify-between py-2 px-1"
-                : "flex-row items-center justify-between px-2 sm:px-3"
+                ? `flex-col items-center justify-between ${isSplitFloating ? "py-0 px-0 gap-2.5" : "py-2 px-1"}`
+                : `flex-row items-center justify-between ${isSplitFloating ? "px-0 gap-2 sm:gap-3" : "px-2 sm:px-3"}`
           } select-none text-[#111827] dark:text-white transition-[left,right,top,bottom,border-radius,height,width,box-shadow] duration-200 ease-out ${
             isFloating ? "windows-taskbar-floating" : ""
-          } ${isDesktopRevealed ? "" : "pointer-events-none"}`}
+          } ${isSplitFloating ? "windows-taskbar-split pointer-events-none" : ""} ${
+            isDesktopRevealed ? "" : "pointer-events-none"
+          }`}
         >
-          {/* 1. Left / Top: Weather Widget (hidden in Mobile mode or when alignment is left) */}
-          {!isMobileMode && !isLeftAligned && (
-            <button
-              id="btn-taskbar-weather"
-              type="button"
-              onClick={handleToggleWidgets}
-              onMouseEnter={handleWeatherMouseEnter}
-              onMouseLeave={handleWeatherMouseLeave}
-              aria-expanded={isWidgetsOpen}
-              className={`taskbar-press-btn ${
-                isVertical
-                  ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
-                  : `hidden md:flex items-center ${isFloating ? (taskbarScale === "small" ? "h-[32px]" : "h-[38px]") : "h-[40px]"} px-2.5`
-              } rounded-[6px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
-                isWidgetsOpen
-                  ? "bg-black/[0.08] dark:bg-white/[0.12]"
-                  : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-              }`}
+          {/* 1. Left / Top: Weather Widget (also shown as standalone island when Split taskbar is active) */}
+          {!isMobileMode && (!isLeftAligned || isSplitFloating) && (
+            <div
+              style={
+                isSplitFloating
+                  ? {
+                      backgroundColor: isLightMode
+                        ? "rgba(226, 233, 243, 0.76)"
+                        : "rgba(28, 30, 36, 0.80)",
+                      backdropFilter: "blur(36px) saturate(165%)",
+                      WebkitBackdropFilter: "blur(36px) saturate(165%)",
+                      borderRadius: "10px",
+                    }
+                  : undefined
+              }
+              onContextMenu={
+                isSplitFloating
+                  ? (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setHoverTooltip(null);
+                      setTaskMenu(null);
+                      setTaskbarContextMenu({ x: e.clientX, y: e.clientY });
+                    }
+                  : undefined
+              }
+              className={
+                isSplitFloating
+                  ? `windows-taskbar-split-island pointer-events-auto flex items-center shrink-0 ${
+                      isVertical ? "w-full justify-center p-1" : "h-full px-1.5"
+                    }`
+                  : "contents"
+              }
             >
-              {isVertical ? (
-                <span className="taskbar-press-icon flex flex-col items-center gap-0.5">
-                  <div
-                    id="windows-taskbar-weather-sun"
-                    className="w-7 h-7 shrink-0 flex items-center justify-center"
-                  >
-                    <TaskbarWeatherIcon
-                      temp={activeCityWeather.temp}
-                      condition={activeCityWeather.condition}
-                      weatherCode={activeCityWeather.weatherCode}
-                      isDay={activeCityWeather.isDay}
-                      className="w-7 h-7"
-                    />
-                  </div>
-                  <span className="text-[10px] font-medium tabular-nums leading-none">
-                    {activeCityWeather.temp}°
+              <button
+                id="btn-taskbar-weather"
+                type="button"
+                onClick={handleToggleWidgets}
+                onMouseEnter={handleWeatherMouseEnter}
+                onMouseLeave={handleWeatherMouseLeave}
+                aria-expanded={isWidgetsOpen}
+                className={`taskbar-press-btn ${
+                  isVertical
+                    ? "flex flex-col items-center justify-center w-full py-1 px-0.5"
+                    : `${isSplitFloating ? "flex" : "hidden md:flex"} items-center ${isFloating ? (taskbarScale === "small" ? "h-[32px]" : "h-[38px]") : "h-[40px]"} px-2.5`
+                } rounded-[6px] transition-colors duration-150 cursor-pointer border-0 outline-none focus:outline-none shrink-0 text-left ${
+                  isWidgetsOpen
+                    ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                    : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                }`}
+              >
+                {isVertical ? (
+                  <span className="taskbar-press-icon flex flex-col items-center gap-0.5">
+                    <div
+                      id="windows-taskbar-weather-sun"
+                      className="w-7 h-7 shrink-0 flex items-center justify-center"
+                    >
+                      <TaskbarWeatherIcon
+                        temp={activeCityWeather.temp}
+                        condition={activeCityWeather.condition}
+                        weatherCode={activeCityWeather.weatherCode}
+                        isDay={activeCityWeather.isDay}
+                        className="w-7 h-7"
+                      />
+                    </div>
+                    <span className="text-[10px] font-medium tabular-nums leading-none">
+                      {activeCityWeather.temp}°
+                    </span>
                   </span>
-                </span>
-              ) : (
-                <span className="taskbar-press-icon flex items-center gap-2.5">
-                  <div
-                    id="windows-taskbar-weather-sun"
-                    className={`${taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"} shrink-0 flex items-center justify-center`}
-                  >
-                    <TaskbarWeatherIcon
-                      temp={activeCityWeather.temp}
-                      condition={activeCityWeather.condition}
-                      weatherCode={activeCityWeather.weatherCode}
-                      isDay={activeCityWeather.isDay}
-                      className={taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"}
-                    />
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-[12px] font-medium tabular-nums">
-                      {activeCityWeather.temp}°C
+                ) : (
+                  <span className="taskbar-press-icon flex items-center gap-2.5">
+                    <div
+                      id="windows-taskbar-weather-sun"
+                      className={`${taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"} shrink-0 flex items-center justify-center`}
+                    >
+                      <TaskbarWeatherIcon
+                        temp={activeCityWeather.temp}
+                        condition={activeCityWeather.condition}
+                        weatherCode={activeCityWeather.weatherCode}
+                        isDay={activeCityWeather.isDay}
+                        className={taskbarScale === "small" ? "w-7 h-7" : "w-8 h-8"}
+                      />
                     </div>
-                    <div className="text-[11px] text-black/65 dark:text-white/70">
-                      {activeCityWeather.conditionLabel}
+                    <div className="leading-tight">
+                      <div className="text-[12px] font-medium tabular-nums">
+                        {activeCityWeather.temp}°C
+                      </div>
+                      <div className="hidden sm:block text-[11px] text-black/65 dark:text-white/70">
+                        {activeCityWeather.conditionLabel}
+                      </div>
                     </div>
-                  </div>
-                </span>
-              )}
-            </button>
+                  </span>
+                )}
+              </button>
+            </div>
           )}
 
           {/* 2. Main Cluster: Start + Search + Task View + App Icons (or Mobile: Search - Start - Task View) */}
           <LayoutGroup id="windows-taskbar-icons">
             <div
+              style={
+                isSplitFloating
+                  ? {
+                      backgroundColor: isLightMode
+                        ? "rgba(226, 233, 243, 0.76)"
+                        : "rgba(28, 30, 36, 0.80)",
+                      backdropFilter: "blur(36px) saturate(165%)",
+                      WebkitBackdropFilter: "blur(36px) saturate(165%)",
+                      borderRadius: "10px",
+                    }
+                  : undefined
+              }
+              onContextMenu={
+                isSplitFloating
+                  ? (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setHoverTooltip(null);
+                      setTaskMenu(null);
+                      setTaskbarContextMenu({ x: e.clientX, y: e.clientY });
+                    }
+                  : undefined
+              }
               className={
                 isMobileMode
                   ? "flex items-center justify-center gap-7 w-full max-w-[340px] mx-auto"
                   : `flex items-center gap-1 ${
-                      isVertical
-                        ? `flex-col w-full flex-1 min-h-0 max-h-full overflow-y-auto overflow-x-hidden no-scrollbar ${
-                            isLeftAligned ? "justify-start" : "justify-center"
+                      isSplitFloating
+                        ? `windows-taskbar-split-island pointer-events-auto ${
+                            isVertical
+                              ? `flex-col w-full flex-none max-h-[60vh] overflow-y-auto overflow-x-hidden no-scrollbar py-1.5 px-1 justify-center`
+                              : `sm:gap-1.5 h-full px-1.5 sm:px-2 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
+                                  isLeftAligned
+                                    ? "justify-start mr-auto flex-none"
+                                    : "justify-center flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
+                                }`
                           }`
-                        : `sm:gap-1.5 flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
-                            isLeftAligned
-                              ? "justify-start"
-                              : "justify-center md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
-                          }`
+                        : isVertical
+                          ? `flex-col w-full flex-1 min-h-0 max-h-full overflow-y-auto overflow-x-hidden no-scrollbar ${
+                              isLeftAligned ? "justify-start" : "justify-center"
+                            }`
+                          : `sm:gap-1.5 flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
+                              isLeftAligned
+                                ? "justify-start"
+                                : "justify-center md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
+                            }`
                     }`
               }
             >
@@ -3233,7 +3338,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         setShowAllResults(false);
                         setIsSearchOpen(true);
                       }}
-                      placeholder="Start search"
+                      placeholder="Search"
                       className="flex-1 min-w-0 !bg-transparent text-[12.5px] text-[#111827] dark:text-white placeholder-[#111827] dark:placeholder-white/80 !outline-none focus:!outline-none !border-none !border-b-0 !shadow-none"
                     />
                     {searchQuery ? (
@@ -3264,7 +3369,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                   </form>
                 )}
 
-                {/* Straight Slide-Up Search UI Card matching reference screenshot (no fade, no shadow, bottom Search input) */}
+                {/* Windows 11 Search Flyout matching reference two-column split layout */}
                 {typeof document !== "undefined" &&
                   createPortal(
                     <AnimatePresence>
@@ -3327,689 +3432,1397 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                   : `bottom-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
                           }`}
                         >
-                          <div
-                            ref={searchFlyoutRef}
-                            id="windows-taskbar-search-flyout"
-                            className={`pointer-events-auto w-full ${isMobileMode ? "max-w-[440px]" : "max-w-[396px]"} rounded-[14px] border-0 outline-none shadow-none overflow-hidden flex flex-col`}
-                          >
-                            {/* Upper Frosted Results List */}
-                            <div
-                              style={{
-                                backgroundColor: isLightMode
-                                  ? "rgba(235, 240, 248, 0.82)"
-                                  : "rgba(32, 35, 42, 0.84)",
-                                backdropFilter: "blur(36px) saturate(170%)",
-                                WebkitBackdropFilter: "blur(36px) saturate(170%)",
-                              }}
-                              className={`p-2 space-y-0.5 ${
-                                isMobileMode
-                                  ? `max-h-[calc(100vh-${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX + 74}px)] ${showAllResults ? "overflow-y-auto sidebar-scroller" : "overflow-y-auto no-scrollbar"}`
-                                  : showAllResults
-                                    ? "max-h-[min(420px,calc(100vh-140px))] overflow-y-auto sidebar-scroller"
-                                    : "max-h-[calc(100vh-140px)] overflow-hidden"
-                              }`}
-                            >
-                              {!searchQuery.trim() && (
-                                <div className="px-3 pt-1 pb-1 text-[11.5px] font-semibold text-black/55 dark:text-white/55 select-none flex items-center justify-between">
-                                  <span>
-                                    {showRecentHistory && searchHistory.length > 0
-                                      ? "Recent searches"
-                                      : "Suggested"}
-                                  </span>
-                                  {(!showRecentHistory || searchHistory.length === 0) && (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSearchSuggestionSeed((s) => s + 1);
-                                      }}
-                                      title="Shuffle suggestions"
-                                      aria-label="Shuffle suggestions"
-                                      className="p-1 rounded-[5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-black/50 dark:text-white/55 hover:text-black dark:hover:text-white transition-colors cursor-pointer border-none bg-transparent"
-                                    >
-                                      <RefreshCw className="w-3 h-3" />
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                              {(() => {
-                                const initialVisibleCount =
-                                  !searchQuery.trim() && !showRecentHistory ? 7 : 6;
-                                return (
-                                  showAllResults
-                                    ? searchResults
-                                    : searchResults.slice(0, initialVisibleCount)
-                                ).map((item, index) => {
-                                  const matchedChannelLogo =
-                                    item.logo ||
-                                    channels.find((c) => {
-                                      const q = item.title
-                                        .trim()
-                                        .toLowerCase()
-                                        .replace(/[-_\s]/g, "");
-                                      return (
-                                        q === c.name.toLowerCase().replace(/[-_\s]/g, "") ||
-                                        q === c.slug.toLowerCase().replace(/[-_\s]/g, "")
-                                      );
-                                    })?.logo;
+                          {(() => {
+                            type SearchBucket =
+                              "apps" | "documents" | "web" | "settings" | "folders" | "photos";
 
-                                  const normalizedSubtitle =
-                                    item.subtitle === "Switch page" ? "Open" : item.subtitle;
-                                  const isOpenItem = normalizedSubtitle === "Open";
-                                  const matchedAspectAppId =
-                                    item.startAppId ||
-                                    (isOpenItem
-                                      ? appAspects.find(
-                                          (a) => a.title.toLowerCase() === item.title.toLowerCase(),
-                                        )?.startAppId
-                                      : undefined);
-                                  const startAppIconRenderer = matchedAspectAppId
-                                    ? START_APP_ICONS[matchedAspectAppId]
-                                    : undefined;
-                                  const startAppIconCls =
-                                    matchedAspectAppId === "app-craftmine" ||
-                                    matchedAspectAppId === "app-settings"
-                                      ? "w-5 h-5 [&_img]:!w-[88%] [&_img]:!h-[88%] [&_svg]:!w-[88%] [&_svg]:!h-[88%]"
-                                      : "w-5 h-5";
+                            const getItemBucket = (item: SearchAspectItem): SearchBucket => {
+                              if (item.type === "web-search") return "web";
+                              if (
+                                item.type === "setting-toggle" ||
+                                item.type === "setting" ||
+                                item.type === "setting-action" ||
+                                item.id.startsWith("vive-") ||
+                                item.id.startsWith("flag-")
+                              ) {
+                                return "settings";
+                              }
+                              if (item.suggestionCategory === "folder") return "folders";
+                              if (item.type === "gallery" || item.suggestionCategory === "image") {
+                                return "photos";
+                              }
+                              if (
+                                item.type === "note" ||
+                                item.type === "news" ||
+                                item.suggestionCategory === "file"
+                              ) {
+                                return "documents";
+                              }
+                              return "apps";
+                            };
 
-                                  const resolveDragPayload = (): SodiumDragPayload | null => {
-                                    if (item.dragPayload) {
-                                      return item.dragPayload;
-                                    }
-                                    const routeMap: Record<
-                                      string,
-                                      { route: string; appId?: string }
-                                    > = {
-                                      "page-home": { route: "/", appId: "app-home" },
-                                      "page-watch": { route: "/live-tv", appId: "app-watch" },
-                                      "page-news": { route: "/news", appId: "app-feed" },
-                                      "page-channels": {
-                                        route: "/channels",
-                                        appId: "app-channels",
-                                      },
-                                      "page-favs": { route: "/favorites", appId: "app-favorites" },
-                                      "page-craftmine": {
-                                        route: "/craftmine",
-                                        appId: "app-craftmine",
-                                      },
-                                      "page-photopea": {
-                                        route: "/photopea",
-                                        appId: "app-photopea",
-                                      },
-                                      "page-what-beats-rock": {
-                                        route: "/what-beats-rock",
-                                        appId: "app-what-beats-rock",
-                                      },
-                                      "page-yt-quicksaves": {
-                                        route: "/yt-quicksaves",
-                                        appId: "app-yt-quicksaves",
-                                      },
-                                      "page-infinite-crafts": {
-                                        route: "/infinite-crafts",
-                                        appId: "app-infinite-crafts",
-                                      },
-                                      "page-design-next-iphone": {
-                                        route: "/design-next-iphone",
-                                        appId: "app-design-next-iphone",
-                                      },
-                                      "page-sandbox": {
-                                        route: "/sandbox",
-                                        appId: "app-sandbox",
-                                      },
-                                      "page-spotify": {
-                                        route: "/spotify",
-                                        appId: "app-spotify",
-                                      },
-                                      "page-eaglercraft": {
-                                        route: "/eaglercraft",
-                                        appId: "app-eaglercraft",
-                                      },
-                                      "page-google-workspace": {
-                                        route: "/google-workspace",
-                                        appId: "app-google-workspace",
-                                      },
-                                      "page-photos": { route: "/photos", appId: "app-photos" },
-                                      "page-draws": { route: "/draws", appId: "app-draws" },
-                                      "page-notes": { route: "/notes", appId: "app-notes" },
-                                      "page-screenbox": {
-                                        route: "/screenbox",
-                                        appId: "app-screenbox",
-                                      },
-                                      "page-camera": { route: "/camera", appId: "app-camera" },
-                                      "page-calculator": {
-                                        route: "/calculator",
-                                        appId: "app-calculator",
-                                      },
-                                      "page-calculator-win32": {
-                                        route: "/calculator-win32",
-                                        appId: "app-calculator-win32",
-                                      },
-                                      "page-weather": { route: "/weather", appId: "app-weather" },
-                                      "page-clock": { route: "/clock", appId: "app-clock" },
-                                      "page-file-explorer": {
-                                        route: "/file-explorer",
-                                        appId: "app-file-explorer",
-                                      },
-                                      "page-files-new": {
-                                        route: "/files-new",
-                                        appId: "app-files-new",
-                                      },
-                                      "page-task-manager": {
-                                        route: "/task-manager",
-                                        appId: "app-task-manager",
-                                      },
-                                      "page-direct-command": {
-                                        route: "/direct-command",
-                                        appId: "app-direct-command",
-                                      },
-                                      "page-notepad": { route: "/notepad", appId: "app-notepad" },
-                                      "page-html-writer": {
-                                        route: "/html-writer",
-                                        appId: "app-html-writer",
-                                      },
-                                      "page-text-detector": {
-                                        route: "/text-detector",
-                                        appId: "app-text-detector",
-                                      },
-                                      "page-project-odion": {
-                                        route: "/project-odion",
-                                        appId: "app-project-odion",
-                                      },
-                                      "page-element": {
-                                        route: "/element",
-                                        appId: "app-element",
-                                      },
-                                      "page-cleanup-recovery": {
-                                        route: "/cleanup-recovery",
-                                        appId: "app-cleanup-recovery",
-                                      },
-                                      "page-cleanup-recovery-win32": {
-                                        route: "/cleanup-recovery-win32",
-                                        appId: "app-cleanup-recovery-win32",
-                                      },
-                                      "page-win32": {
-                                        route: "/win32",
-                                        appId: "app-win32",
-                                      },
-                                      "page-notepad-win32": {
-                                        route: "/notepad-win32",
-                                        appId: "app-notepad-win32",
-                                      },
-                                      "page-direct-command-win32": {
-                                        route: "/direct-command-win32",
-                                        appId: "app-direct-command-win32",
-                                      },
-                                      "page-watch-win32": {
-                                        route: "/live-tv-win32",
-                                        appId: "app-watch-win32",
-                                      },
-                                      "page-feedback-win32": {
-                                        route: "/feedback-win32",
-                                        appId: "app-feedback-win32",
-                                      },
-                                      "page-registry-editor": {
-                                        route: "/registry-editor",
-                                        appId: "app-registry-editor",
-                                      },
-                                      "page-local-security-policy": {
-                                        route: "/local-security-policy",
-                                        appId: "app-local-security-policy",
-                                      },
-                                      "page-control-panel": {
-                                        route: "/control-panel",
-                                        appId: "app-control-panel",
-                                      },
-                                      "trending-craftmine": {
-                                        route: "/craftmine",
-                                        appId: "app-craftmine",
-                                      },
-                                      "trending-memories": {
-                                        route: "/photos",
-                                        appId: "app-photos",
-                                      },
-                                      "action-create-new-note": {
-                                        route: "/notes",
-                                        appId: "app-notes",
-                                      },
-                                      "action-toggle-sticky-widget": {
-                                        route: "/notes",
-                                        appId: "app-notes",
-                                      },
-                                      "tool-sodver": {
-                                        route: "/sodver",
-                                        appId: "app-sodver",
-                                      },
-                                      "tool-sodver-win32": {
-                                        route: "/sodver-win32",
-                                        appId: "app-sodver-win32",
-                                      },
-                                    };
-                                    const mapped = routeMap[item.id];
-                                    if (mapped) {
-                                      return {
-                                        kind: "app",
-                                        appId: item.startAppId || mapped.appId,
-                                        label: item.title,
-                                        route: mapped.route,
-                                      };
-                                    }
-                                    if (item.id === "tool-discord") {
-                                      return {
-                                        kind: "app",
-                                        appId: "app-discord",
-                                        label: item.title,
-                                        route: "/home",
-                                        externalUrl: "https://discord.gg/wcdjaDDayK",
-                                      };
-                                    }
-                                    if (item.id.startsWith("channel-")) {
-                                      const chId = item.id.slice("channel-".length);
-                                      const ch = channels.find((c) => c.id === chId);
-                                      if (ch) {
-                                        return {
-                                          kind: "channel",
-                                          channelId: ch.id,
-                                          slug: ch.slug,
-                                          name: ch.name,
-                                          logo: ch.logo,
-                                          category: ch.category,
-                                        };
-                                      }
-                                    }
-                                    if (item.id === "trending-vtv1-hd") {
-                                      const ch = channels.find(
-                                        (c) =>
-                                          c.slug.toLowerCase().includes("vtv1") ||
-                                          c.name.toLowerCase().includes("vtv1"),
-                                      );
-                                      return {
-                                        kind: "channel",
-                                        channelId: ch?.id || "vtv1-hd",
-                                        slug: ch?.slug || "vtv1-hd",
-                                        name: ch?.name || "VTV1 HD",
-                                        logo: ch?.logo || matchedChannelLogo,
-                                        category: ch?.category,
-                                      };
-                                    }
-                                    if (item.id.startsWith("article-")) {
-                                      const artId = item.id.slice("article-".length);
-                                      const art = NEWS_DATA.find((a) => a.id === artId);
-                                      if (art) {
-                                        return {
-                                          kind: "article",
-                                          articleId: art.id,
-                                          slug: art.slug,
-                                          title: art.title.replace(/^#\s*/, ""),
-                                          coverImage: art.coverImage,
-                                        };
-                                      }
-                                    }
-                                    if (item.id.startsWith("note-")) {
-                                      const noteId = item.id.slice("note-".length);
-                                      const n = notes.find((nt) => nt.id === noteId);
-                                      if (n) {
-                                        return {
-                                          kind: "note",
-                                          noteId: n.id,
-                                          title: n.title || "Untitled Note",
-                                          colorId: n.colorId,
-                                        };
-                                      }
-                                    }
-                                    if (item.id.startsWith("gallery-")) {
-                                      const gId = item.id.slice("gallery-".length);
-                                      const g = galleryItems.find((gi) => gi.id === gId);
-                                      if (g) {
-                                        return {
-                                          kind: "file",
-                                          name: g.title,
-                                          fileKind: g.type,
-                                          mediaUrl: g.url,
-                                          thumbnailUrl:
-                                            g.thumbnailUrl ||
-                                            (g.type === "image" ? g.url : undefined),
-                                          linkedSource: "gallery",
-                                          linkedId: g.id,
-                                          targetRoute: "/photos",
-                                        };
-                                      }
-                                    }
-                                    if (item.type === "setting-toggle" || item.type === "setting") {
-                                      return {
-                                        kind: "setting",
-                                        title: item.title,
-                                        route: item.keywords?.includes("insider")
-                                          ? "/test"
-                                          : "/project-odion",
-                                      };
-                                    }
-                                    if (item.type === "history") {
-                                      const matched = appAspects.find(
-                                        (a) => a.title.toLowerCase() === item.title.toLowerCase(),
-                                      );
-                                      if (matched?.startAppId) {
-                                        return {
-                                          kind: "app",
-                                          appId: matched.startAppId,
-                                          label: matched.title,
-                                          route: routeMap[matched.id]?.route || "/",
-                                        };
-                                      }
-                                    }
-                                    return null;
-                                  };
+                            const routeMap: Record<string, { route: string; appId?: string }> = {
+                              "page-home": { route: "/", appId: "app-home" },
+                              "page-watch": { route: "/live-tv", appId: "app-watch" },
+                              "page-news": { route: "/news", appId: "app-feed" },
+                              "page-channels": { route: "/channels", appId: "app-channels" },
+                              "page-favs": { route: "/favorites", appId: "app-favorites" },
+                              "page-craftmine": { route: "/craftmine", appId: "app-craftmine" },
+                              "page-photopea": { route: "/photopea", appId: "app-photopea" },
+                              "page-what-beats-rock": {
+                                route: "/what-beats-rock",
+                                appId: "app-what-beats-rock",
+                              },
+                              "page-yt-quicksaves": {
+                                route: "/yt-quicksaves",
+                                appId: "app-yt-quicksaves",
+                              },
+                              "page-infinite-crafts": {
+                                route: "/infinite-crafts",
+                                appId: "app-infinite-crafts",
+                              },
+                              "page-design-next-iphone": {
+                                route: "/design-next-iphone",
+                                appId: "app-design-next-iphone",
+                              },
+                              "page-sandbox": { route: "/sandbox", appId: "app-sandbox" },
+                              "page-spotify": { route: "/spotify", appId: "app-spotify" },
+                              "page-eaglercraft": {
+                                route: "/eaglercraft",
+                                appId: "app-eaglercraft",
+                              },
+                              "page-google-workspace": {
+                                route: "/google-workspace",
+                                appId: "app-google-workspace",
+                              },
+                              "page-photos": { route: "/photos", appId: "app-photos" },
+                              "page-draws": { route: "/draws", appId: "app-draws" },
+                              "page-notes": { route: "/notes", appId: "app-notes" },
+                              "page-screenbox": { route: "/screenbox", appId: "app-screenbox" },
+                              "page-camera": { route: "/camera", appId: "app-camera" },
+                              "page-calculator": { route: "/calculator", appId: "app-calculator" },
+                              "page-calculator-win32": {
+                                route: "/calculator-win32",
+                                appId: "app-calculator-win32",
+                              },
+                              "page-weather": { route: "/weather", appId: "app-weather" },
+                              "page-clock": { route: "/clock", appId: "app-clock" },
+                              "page-file-explorer": {
+                                route: "/file-explorer",
+                                appId: "app-file-explorer",
+                              },
+                              "page-files-new": { route: "/files-new", appId: "app-files-new" },
+                              "page-task-manager": {
+                                route: "/task-manager",
+                                appId: "app-task-manager",
+                              },
+                              "page-direct-command": {
+                                route: "/direct-command",
+                                appId: "app-direct-command",
+                              },
+                              "page-notepad": { route: "/notepad", appId: "app-notepad" },
+                              "page-html-writer": {
+                                route: "/html-writer",
+                                appId: "app-html-writer",
+                              },
+                              "page-text-detector": {
+                                route: "/text-detector",
+                                appId: "app-text-detector",
+                              },
+                              "page-project-odion": {
+                                route: "/project-odion",
+                                appId: "app-project-odion",
+                              },
+                              "page-element": { route: "/element", appId: "app-element" },
+                              "page-cleanup-recovery": {
+                                route: "/cleanup-recovery",
+                                appId: "app-cleanup-recovery",
+                              },
+                              "page-cleanup-recovery-win32": {
+                                route: "/cleanup-recovery-win32",
+                                appId: "app-cleanup-recovery-win32",
+                              },
+                              "page-win32": { route: "/win32", appId: "app-win32" },
+                              "page-notepad-win32": {
+                                route: "/notepad-win32",
+                                appId: "app-notepad-win32",
+                              },
+                              "page-direct-command-win32": {
+                                route: "/direct-command-win32",
+                                appId: "app-direct-command-win32",
+                              },
+                              "page-watch-win32": {
+                                route: "/live-tv-win32",
+                                appId: "app-watch-win32",
+                              },
+                              "page-feedback-win32": {
+                                route: "/feedback-win32",
+                                appId: "app-feedback-win32",
+                              },
+                              "page-registry-editor": {
+                                route: "/registry-editor",
+                                appId: "app-registry-editor",
+                              },
+                              "page-local-security-policy": {
+                                route: "/local-security-policy",
+                                appId: "app-local-security-policy",
+                              },
+                              "page-control-panel": {
+                                route: "/control-panel",
+                                appId: "app-control-panel",
+                              },
+                              "page-store": { route: "/store", appId: "app-store" },
+                              "trending-craftmine": {
+                                route: "/craftmine",
+                                appId: "app-craftmine",
+                              },
+                              "trending-memories": { route: "/photos", appId: "app-photos" },
+                              "action-create-new-note": { route: "/notes", appId: "app-notes" },
+                              "action-toggle-sticky-widget": {
+                                route: "/notes",
+                                appId: "app-notes",
+                              },
+                              "tool-sodver": { route: "/sodver", appId: "app-sodver" },
+                              "tool-sodver-win32": {
+                                route: "/sodver-win32",
+                                appId: "app-sodver-win32",
+                              },
+                            };
 
-                                  const dragPayload = resolveDragPayload();
+                            const resolveRouteAndApp = (item: SearchAspectItem) => {
+                              const mapped = routeMap[item.id];
+                              const startAppId =
+                                item.startAppId ||
+                                mapped?.appId ||
+                                (item.suggestionCategory === "folder"
+                                  ? "app-file-explorer"
+                                  : undefined);
+                              const matchedStartApp = startAppId
+                                ? START_APPS.find((a) => a.id === startAppId)
+                                : undefined;
+                              const route =
+                                mapped?.route ||
+                                matchedStartApp?.route ||
+                                (item.type === "note"
+                                  ? "/notes"
+                                  : item.type === "gallery"
+                                    ? "/photos"
+                                    : item.id.startsWith("vive-")
+                                      ? "/settings"
+                                      : item.type === "setting" || item.type === "setting-toggle"
+                                        ? "/project-odion"
+                                        : undefined);
+                              return { route, startAppId, matchedStartApp };
+                            };
 
+                            const qTrim = searchQuery.trim();
+                            const qLower = qTrim.toLowerCase();
+
+                            const folderBrowseItems: SearchAspectItem[] = [
+                              {
+                                id: "folder-documents",
+                                title: "Documents",
+                                subtitle: "Folder · This PC",
+                                type: "tool",
+                                suggestionCategory: "folder",
+                                onSelect: () =>
+                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-documents" }),
+                              },
+                              {
+                                id: "folder-downloads",
+                                title: "Downloads",
+                                subtitle: "Folder · This PC",
+                                type: "tool",
+                                suggestionCategory: "folder",
+                                onSelect: () =>
+                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-downloads" }),
+                              },
+                              {
+                                id: "folder-pictures",
+                                title: "Pictures",
+                                subtitle: "Folder · This PC",
+                                type: "tool",
+                                suggestionCategory: "folder",
+                                onSelect: () =>
+                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-pictures" }),
+                              },
+                              {
+                                id: "folder-desktop",
+                                title: "Desktop",
+                                subtitle: "Folder · This PC",
+                                type: "tool",
+                                suggestionCategory: "folder",
+                                onSelect: () =>
+                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-desktop" }),
+                              },
+                            ];
+
+                            const webSearchQuery = qTrim || "Sodium OS";
+                            const webEngineItems: SearchAspectItem[] = [
+                              {
+                                id: "web-google",
+                                title: qTrim ? `Search "${qTrim}" on Google` : "Find on Google",
+                                subtitle: "Web search · Google",
+                                type: "web-search",
+                                externalUrl: `https://www.google.com/search?q=${encodeURIComponent(webSearchQuery)}`,
+                                onSelect: () => {
+                                  window.open(
+                                    `https://www.google.com/search?q=${encodeURIComponent(webSearchQuery)}`,
+                                    "_blank",
+                                  );
+                                  saveToHistory(webSearchQuery, {
+                                    subtitle: "Find on Google",
+                                    type: "web-search",
+                                  });
+                                },
+                              },
+                              {
+                                id: "web-coccoc",
+                                title: qTrim
+                                  ? `Search "${qTrim}" on Cốc Cốc`
+                                  : "Find on Cốc Cốc Search",
+                                subtitle: "Web search · Cốc Cốc",
+                                type: "web-search",
+                                externalUrl: `https://coccoc.com/search?query=${encodeURIComponent(webSearchQuery)}`,
+                                onSelect: () => {
+                                  window.open(
+                                    `https://coccoc.com/search?query=${encodeURIComponent(webSearchQuery)}`,
+                                    "_blank",
+                                  );
+                                  saveToHistory(webSearchQuery, {
+                                    subtitle: "Find on Cốc Cốc Search",
+                                    type: "web-search",
+                                  });
+                                },
+                              },
+                              {
+                                id: "web-bing",
+                                title: qTrim ? `Search "${qTrim}" on Bing` : "Find on Bing",
+                                subtitle: "Web search · Bing",
+                                type: "web-search",
+                                externalUrl: `https://www.bing.com/search?q=${encodeURIComponent(webSearchQuery)}`,
+                                onSelect: () => {
+                                  window.open(
+                                    `https://www.bing.com/search?q=${encodeURIComponent(webSearchQuery)}`,
+                                    "_blank",
+                                  );
+                                  saveToHistory(webSearchQuery, {
+                                    subtitle: "Find on Bing",
+                                    type: "web-search",
+                                  });
+                                },
+                              },
+                            ];
+
+                            const fullAspectPool: SearchAspectItem[] = qTrim
+                              ? searchResults
+                              : [
+                                  ...searchResults,
+                                  ...appAspects.filter(
+                                    (a) => !searchResults.some((sr) => sr.id === a.id),
+                                  ),
+                                  ...folderBrowseItems.filter(
+                                    (f) => !searchResults.some((sr) => sr.id === f.id),
+                                  ),
+                                ];
+
+                            const appsList = fullAspectPool.filter(
+                              (item) => getItemBucket(item) === "apps",
+                            );
+                            const documentsList = fullAspectPool.filter(
+                              (item) => getItemBucket(item) === "documents",
+                            );
+                            const settingsList = fullAspectPool.filter(
+                              (item) => getItemBucket(item) === "settings",
+                            );
+                            const foldersList = [
+                              ...fullAspectPool.filter((item) => getItemBucket(item) === "folders"),
+                              ...(qTrim
+                                ? folderBrowseItems.filter((f) =>
+                                    f.title.toLowerCase().includes(qLower),
+                                  )
+                                : []),
+                            ].filter(
+                              (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx,
+                            );
+                            const photosList = fullAspectPool.filter(
+                              (item) => getItemBucket(item) === "photos",
+                            );
+                            const webList = webEngineItems;
+
+                            const bestMatchSource = qTrim
+                              ? searchResults.filter((r) => r.type !== "web-search")
+                              : searchResults;
+                            const bestMatchItems =
+                              bestMatchSource.length > 0
+                                ? bestMatchSource.slice(0, 2)
+                                : webEngineItems.slice(0, 1);
+
+                            const bestMatchIds = new Set(bestMatchItems.map((b) => b.id));
+
+                            const activeFilteredItems: SearchAspectItem[] = (() => {
+                              switch (searchFilterTab) {
+                                case "apps":
+                                  return appsList;
+                                case "documents":
+                                  return documentsList;
+                                case "web":
+                                  return webList;
+                                case "settings":
+                                  return settingsList;
+                                case "folders":
+                                  return foldersList;
+                                case "photos":
+                                  return photosList;
+                                default:
+                                  return [
+                                    ...bestMatchItems,
+                                    ...appsList.filter((i) => !bestMatchIds.has(i.id)),
+                                    ...settingsList.filter((i) => !bestMatchIds.has(i.id)),
+                                    ...documentsList.filter((i) => !bestMatchIds.has(i.id)),
+                                    ...foldersList.filter((i) => !bestMatchIds.has(i.id)),
+                                    ...photosList.filter((i) => !bestMatchIds.has(i.id)),
+                                    ...webList,
+                                  ];
+                              }
+                            })();
+
+                            const selectedItem =
+                              activeFilteredItems.find((i) => i.id === selectedSearchResultId) ||
+                              (searchFilterTab === "all" && bestMatchItems.length > 1
+                                ? bestMatchItems[0]
+                                : activeFilteredItems[0]) ||
+                              null;
+
+                            const renderResultIcon = (item: SearchAspectItem, large = false) => {
+                              const boxSize = large ? "w-14 h-14" : "w-5 h-5";
+                              const iconSize = large ? "w-13 h-13" : "w-5 h-5";
+                              const matchedChannelLogo =
+                                item.logo ||
+                                channels.find((c) => {
+                                  const q = item.title
+                                    .trim()
+                                    .toLowerCase()
+                                    .replace(/[-_\s]/g, "");
+                                  return (
+                                    q === c.name.toLowerCase().replace(/[-_\s]/g, "") ||
+                                    q === c.slug.toLowerCase().replace(/[-_\s]/g, "")
+                                  );
+                                })?.logo;
+
+                              const normalizedSubtitle =
+                                item.subtitle === "Switch page" ? "Open" : item.subtitle;
+                              const isOpenItem = normalizedSubtitle === "Open";
+                              const matchedAspectAppId =
+                                item.startAppId ||
+                                (isOpenItem
+                                  ? appAspects.find(
+                                      (a) => a.title.toLowerCase() === item.title.toLowerCase(),
+                                    )?.startAppId
+                                  : undefined);
+                              const startAppIconRenderer = matchedAspectAppId
+                                ? START_APP_ICONS[matchedAspectAppId]
+                                : undefined;
+                              const startAppIconCls =
+                                !large &&
+                                (matchedAspectAppId === "app-craftmine" ||
+                                  matchedAspectAppId === "app-settings")
+                                  ? "w-5 h-5 [&_img]:!w-[88%] [&_img]:!h-[88%] [&_svg]:!w-[88%] [&_svg]:!h-[88%]"
+                                  : iconSize;
+
+                              if (item.type === "web-search") {
+                                if (item.id === "web-google") {
                                   return (
                                     <div
-                                      key={`${item.id}-${searchQuery}-${index}`}
-                                      draggable={Boolean(dragPayload)}
-                                      onDragStart={(e) => {
-                                        if (dragPayload) setSodiumDragData(e, dragPayload);
-                                      }}
-                                      onClick={() =>
-                                        !isClearingHistory && handleSelectSearchResult(item)
-                                      }
-                                      title={item.title}
-                                      className="w-full min-h-[48px] px-3 py-2 rounded-[8px] flex items-center gap-3.5 text-left text-[#111827] dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/[0.09] dark:active:bg-white/[0.12] transition-colors cursor-pointer group select-none"
+                                      className={`${boxSize} rounded-full bg-[#4285F4]/10 dark:bg-[#4285F4]/20 flex items-center justify-center shrink-0`}
                                     >
-                                      <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                                        {item.suggestionCategory === "folder" ? (
-                                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                            <path
-                                              d="M2.5 6.5C2.5 5.4 3.4 4.5 4.5 4.5H9.4L11.2 6.5H19.5C20.6 6.5 21.5 7.4 21.5 8.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V6.5Z"
-                                              fill="#F6D052"
-                                              stroke="#D99B1E"
-                                              strokeWidth="0.9"
-                                            />
-                                            <path
-                                              d="M2.5 9.5H21.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V9.5Z"
-                                              fill="#FBE178"
-                                            />
-                                          </svg>
-                                        ) : item.suggestionCategory === "image" ? (
-                                          matchedChannelLogo ? (
-                                            <img
-                                              src={matchedChannelLogo}
-                                              alt=""
-                                              className="w-5 h-5 object-cover rounded-[4px]"
-                                            />
-                                          ) : (
-                                            <ImageIcon
-                                              className="w-4 h-4 text-[#0ea5e9]"
-                                              strokeWidth={1.8}
-                                            />
-                                          )
-                                        ) : item.suggestionCategory === "file" ? (
-                                          item.fileExt === "XLSX" ? (
-                                            <FileSpreadsheet
-                                              className="w-4 h-4 text-[#16a34a]"
-                                              strokeWidth={1.85}
-                                            />
-                                          ) : item.fileExt === "PPTX" ? (
-                                            <Presentation
-                                              className="w-4 h-4 text-[#ea580c]"
-                                              strokeWidth={1.85}
-                                            />
-                                          ) : item.fileExt === "HTML" ? (
-                                            <Code2
-                                              className="w-4 h-4 text-[#0284c7]"
-                                              strokeWidth={1.85}
-                                            />
-                                          ) : item.fileExt === "NOTE" ? (
-                                            <StickyNote
-                                              className="w-4 h-4 text-[#d97706]"
-                                              strokeWidth={1.85}
-                                            />
-                                          ) : (
-                                            <FileText
-                                              className="w-4 h-4 text-[#2563eb]"
-                                              strokeWidth={1.85}
-                                            />
-                                          )
-                                        ) : matchedChannelLogo ? (
-                                          <img
-                                            src={matchedChannelLogo}
-                                            alt=""
-                                            className="w-5 h-5 object-contain rounded-[3px]"
-                                          />
-                                        ) : item.suggestionCategory === "channel" ? (
-                                          <Tv
-                                            className="w-4 h-4 text-[#005fb8] dark:text-[#60cdff]"
-                                            strokeWidth={1.85}
-                                          />
-                                        ) : startAppIconRenderer ? (
-                                          startAppIconRenderer(startAppIconCls)
-                                        ) : (
-                                          <Search
-                                            className="w-[15px] h-[15px] text-black/75 dark:text-white/80"
-                                            strokeWidth={1.75}
-                                          />
-                                        )}
-                                      </div>
-
-                                      <div className="min-w-0 flex-1">
-                                        <div className="search-result-title text-[13px] font-medium text-[#111827] dark:text-white truncate leading-[1.3]">
-                                          <FluentEmojiText>{item.title}</FluentEmojiText>
-                                        </div>
-                                        <div className="text-[11.5px] font-normal text-black/60 dark:text-white/60 truncate leading-[1.25] mt-0.5">
-                                          {item.type === "history" && item.timestamp ? (
-                                            <>
-                                              {formatRelativeTime(item.timestamp)} •{" "}
-                                              <span
-                                                className={
-                                                  isOpenItem
-                                                    ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
-                                                    : undefined
-                                                }
-                                              >
-                                                <FluentEmojiText>
-                                                  {normalizedSubtitle || "Search history"}
-                                                </FluentEmojiText>
-                                              </span>
-                                            </>
-                                          ) : (
-                                            <span
-                                              className={
-                                                isOpenItem || !normalizedSubtitle
-                                                  ? "text-[#0057A2] dark:text-[#43AAE0] font-medium"
-                                                  : undefined
-                                              }
-                                            >
-                                              <FluentEmojiText>
-                                                {normalizedSubtitle || "Open"}
-                                              </FluentEmojiText>
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      {item.type === "setting-toggle" &&
-                                        (item.settingKey || item.customToggle) && (
-                                          <button
-                                            type="button"
-                                            role="switch"
-                                            aria-checked={
-                                              item.customToggle
-                                                ? item.customToggle.checked
-                                                : Boolean(settings[item.settingKey!])
-                                            }
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              if (item.customToggle) {
-                                                item.customToggle.onToggle();
-                                              } else if (item.settingKey) {
-                                                const currentVal = Boolean(
-                                                  settings[item.settingKey],
-                                                );
-                                                const nextVal = !currentVal;
-                                                updateSetting(item.settingKey, nextVal);
-                                                showAppToast(
-                                                  nextVal
-                                                    ? `Enable ${item.title}`
-                                                    : `Disable ${item.title}`,
-                                                  { source: "search" },
-                                                );
-                                              }
-                                            }}
-                                            className="toggle-switch-btn shrink-0"
-                                            title={
-                                              (
-                                                item.customToggle
-                                                  ? item.customToggle.checked
-                                                  : Boolean(settings[item.settingKey!])
-                                              )
-                                                ? "Turn off"
-                                                : "Turn on"
-                                            }
-                                          >
-                                            <span className="toggle-switch-thumb" />
-                                          </button>
-                                        )}
-
-                                      {item.customAction && (
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            item.customAction!.onAction();
-                                          }}
-                                          className="px-2 py-0.5 rounded-[6px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 hover:bg-[#005fb8]/20 text-[#005fb8] dark:text-[#4cc2ff] text-[11px] font-semibold shrink-0 cursor-pointer border-none"
-                                        >
-                                          {item.customAction.label}
-                                        </button>
-                                      )}
-
-                                      {item.type === "web-search" && (
-                                        <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#005fb8]/10 dark:bg-[#4cc2ff]/15 text-[#005fb8] dark:text-[#4cc2ff] font-medium shrink-0">
-                                          Open tab
-                                        </span>
-                                      )}
-
-                                      {item.type === "history" && (
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            removeFromHistory(item.title);
-                                          }}
-                                          aria-label="Remove from history"
-                                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-full text-black/55 dark:text-white/60 hover:text-black dark:hover:text-white shrink-0 cursor-pointer border-none bg-transparent"
-                                        >
-                                          <X className="w-3.5 h-3.5" />
-                                        </button>
-                                      )}
+                                      <svg
+                                        className={large ? "w-8 h-8" : "w-4 h-4"}
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path
+                                          fill="#4285F4"
+                                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                        />
+                                        <path
+                                          fill="#34A853"
+                                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                        />
+                                        <path
+                                          fill="#FBBC05"
+                                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                                        />
+                                        <path
+                                          fill="#EA4335"
+                                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                                        />
+                                      </svg>
                                     </div>
                                   );
-                                });
-                              })()}
+                                }
+                                if (item.id === "web-coccoc") {
+                                  return (
+                                    <div
+                                      className={`${boxSize} rounded-full bg-[#189947]/15 flex items-center justify-center shrink-0`}
+                                    >
+                                      <div
+                                        className={`${large ? "w-10 h-10 text-lg" : "w-4.5 h-4.5 text-[10px]"} rounded-full bg-[#189947] flex items-center justify-center text-white font-bold`}
+                                      >
+                                        C
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return (
+                                  <div
+                                    className={`${boxSize} rounded-full bg-[#008373]/15 flex items-center justify-center shrink-0`}
+                                  >
+                                    <Globe
+                                      className={`${large ? "w-7 h-7" : "w-4 h-4"} text-[#0078d4] dark:text-[#4cc2ff]`}
+                                    />
+                                  </div>
+                                );
+                              }
 
-                              {/* Compact Show more / Recent / Clear all footer */}
-                              {((!searchQuery.trim() && searchHistory.length > 0) ||
-                                (searchQuery.trim() &&
-                                  searchResults.length > 6 &&
-                                  !isWebSearch)) && (
-                                <div className="pt-1 pb-0.5 px-2.5 flex items-center justify-between text-[11px] text-black/55 dark:text-white/55 border-t border-black/[0.06] dark:border-white/[0.06] mt-1">
-                                  {searchResults.length >
-                                  (!searchQuery.trim() && !showRecentHistory ? 7 : 6) ? (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setShowAllResults((prev) => !prev);
-                                      }}
-                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                    >
-                                      {showAllResults
-                                        ? "Show less"
-                                        : `Show more (${searchResults.length})`}
-                                    </button>
-                                  ) : !searchQuery.trim() && searchHistory.length > 0 ? (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setShowAllResults(false);
-                                        setShowRecentHistory((prev) => !prev);
-                                      }}
-                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
-                                    >
-                                      {showRecentHistory
-                                        ? "Suggested (7)"
-                                        : `Recent (${searchHistory.length})`}
-                                    </button>
-                                  ) : (
+                              if (item.suggestionCategory === "folder") {
+                                return (
+                                  <svg className={boxSize} viewBox="0 0 24 24" fill="none">
+                                    <path
+                                      d="M2.5 6.5C2.5 5.4 3.4 4.5 4.5 4.5H9.4L11.2 6.5H19.5C20.6 6.5 21.5 7.4 21.5 8.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V6.5Z"
+                                      fill="#F6D052"
+                                      stroke="#D99B1E"
+                                      strokeWidth="0.9"
+                                    />
+                                    <path
+                                      d="M2.5 9.5H21.5V17.5C21.5 18.6 20.6 19.5 19.5 19.5H4.5C3.4 19.5 2.5 18.6 2.5 17.5V9.5Z"
+                                      fill="#FBE178"
+                                    />
+                                  </svg>
+                                );
+                              }
+
+                              if (item.suggestionCategory === "image") {
+                                return matchedChannelLogo ? (
+                                  <img
+                                    src={matchedChannelLogo}
+                                    alt=""
+                                    className={`${boxSize} object-cover rounded-[6px]`}
+                                  />
+                                ) : (
+                                  <ImageIcon
+                                    className={`${large ? "w-10 h-10" : "w-4 h-4"} text-[#0ea5e9]`}
+                                    strokeWidth={1.8}
+                                  />
+                                );
+                              }
+
+                              if (item.suggestionCategory === "file") {
+                                const docCls = large ? "w-10 h-10" : "w-4 h-4";
+                                if (item.fileExt === "XLSX") {
+                                  return (
+                                    <FileSpreadsheet
+                                      className={`${docCls} text-[#16a34a]`}
+                                      strokeWidth={1.85}
+                                    />
+                                  );
+                                }
+                                if (item.fileExt === "PPTX") {
+                                  return (
+                                    <Presentation
+                                      className={`${docCls} text-[#ea580c]`}
+                                      strokeWidth={1.85}
+                                    />
+                                  );
+                                }
+                                if (item.fileExt === "HTML") {
+                                  return (
+                                    <Code2
+                                      className={`${docCls} text-[#0284c7]`}
+                                      strokeWidth={1.85}
+                                    />
+                                  );
+                                }
+                                if (item.fileExt === "NOTE") {
+                                  return (
+                                    <StickyNote
+                                      className={`${docCls} text-[#d97706]`}
+                                      strokeWidth={1.85}
+                                    />
+                                  );
+                                }
+                                return (
+                                  <FileText
+                                    className={`${docCls} text-[#2563eb]`}
+                                    strokeWidth={1.85}
+                                  />
+                                );
+                              }
+
+                              if (matchedChannelLogo) {
+                                return (
+                                  <img
+                                    src={matchedChannelLogo}
+                                    alt=""
+                                    className={`${boxSize} object-contain rounded-[6px]`}
+                                  />
+                                );
+                              }
+
+                              if (item.suggestionCategory === "channel") {
+                                return (
+                                  <Tv
+                                    className={`${large ? "w-10 h-10" : "w-4 h-4"} text-[#005fb8] dark:text-[#60cdff]`}
+                                    strokeWidth={1.85}
+                                  />
+                                );
+                              }
+
+                              if (startAppIconRenderer) {
+                                return (
+                                  <div className={`${boxSize} flex items-center justify-center`}>
+                                    {startAppIconRenderer(startAppIconCls)}
+                                  </div>
+                                );
+                              }
+
+                              if (
+                                item.type === "setting-toggle" ||
+                                item.type === "setting" ||
+                                item.type === "setting-action"
+                              ) {
+                                return (
+                                  <div className={`${boxSize} flex items-center justify-center`}>
+                                    <Fluent3DSettingsIcon className={iconSize} />
+                                  </div>
+                                );
+                              }
+
+                              if (item.type === "note") {
+                                return (
+                                  <div className={`${boxSize} flex items-center justify-center`}>
+                                    <Fluent3DNotesIcon className={iconSize} />
+                                  </div>
+                                );
+                              }
+
+                              if (item.type === "news") {
+                                return (
+                                  <div className={`${boxSize} flex items-center justify-center`}>
+                                    <Fluent3DArticlesIcon className={iconSize} />
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <Search
+                                  className={`${large ? "w-9 h-9" : "w-4 h-4"} text-black/75 dark:text-white/80`}
+                                  strokeWidth={1.75}
+                                />
+                              );
+                            };
+
+                            const FILTER_TABS: Array<{
+                              id:
+                                | "all"
+                                | "apps"
+                                | "documents"
+                                | "web"
+                                | "settings"
+                                | "folders"
+                                | "photos";
+                              label: string;
+                            }> = [
+                              { id: "all", label: "All" },
+                              { id: "apps", label: "Apps" },
+                              { id: "documents", label: "Documents" },
+                              { id: "web", label: "Web" },
+                              { id: "settings", label: "Settings" },
+                              { id: "folders", label: "Folders" },
+                              { id: "photos", label: "Photos" },
+                            ];
+
+                            const cycleFilterNext = () => {
+                              const idx = FILTER_TABS.findIndex((t) => t.id === searchFilterTab);
+                              const nextTab = FILTER_TABS[(idx + 1) % FILTER_TABS.length]!;
+                              setSearchFilterTab(nextTab.id);
+                              setSelectedSearchResultId(null);
+                            };
+
+                            const accountLabel = getAccountLabel(authSession) || "Sodium";
+                            const accountInitial =
+                              accountLabel.trim().charAt(0).toUpperCase() || "S";
+
+                            const renderSearchRow = (item: SearchAspectItem, idxKey: string) => {
+                              const isSelected = selectedItem?.id === item.id;
+                              const normalizedSub =
+                                item.subtitle === "Switch page" ? "Open" : item.subtitle || "App";
+
+                              return (
+                                <div
+                                  key={idxKey}
+                                  role="button"
+                                  tabIndex={0}
+                                  onMouseEnter={() => setSelectedSearchResultId(item.id)}
+                                  onFocus={() => setSelectedSearchResultId(item.id)}
+                                  onClick={() => {
+                                    setSelectedSearchResultId(item.id);
+                                    if (!isClearingHistory) {
+                                      handleSelectSearchResult(item);
+                                    }
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      handleSelectSearchResult(item);
+                                    }
+                                  }}
+                                  className={`relative w-full min-h-[42px] px-3 py-1.5 rounded-[7px] flex items-center gap-3 text-left transition-colors cursor-pointer group select-none ${
+                                    isSelected
+                                      ? isLightMode
+                                        ? "bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                                        : "bg-white/[0.11] shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
+                                      : "hover:bg-black/[0.045] dark:hover:bg-white/[0.06]"
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[3.5px] h-[20px] rounded-full bg-[#0067b8] dark:bg-[#4cc2ff]"
+                                    />
+                                  )}
+                                  <div className="w-6 h-6 flex items-center justify-center shrink-0">
+                                    {renderResultIcon(item, false)}
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="search-result-title text-[13px] font-medium text-[#111827] dark:text-white truncate leading-[1.25]">
+                                      <FluentEmojiText>{item.title}</FluentEmojiText>
+                                    </div>
+                                    <div className="text-[11px] text-black/55 dark:text-white/55 truncate leading-[1.2] mt-0.5">
+                                      <FluentEmojiText>{normalizedSub}</FluentEmojiText>
+                                    </div>
+                                  </div>
+                                  {item.type === "setting-toggle" &&
+                                    (item.settingKey || item.customToggle) && (
+                                      <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={
+                                          item.customToggle
+                                            ? item.customToggle.checked
+                                            : Boolean(settings[item.settingKey!])
+                                        }
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedSearchResultId(item.id);
+                                          if (item.customToggle) {
+                                            item.customToggle.onToggle();
+                                          } else if (item.settingKey) {
+                                            const currentVal = Boolean(settings[item.settingKey]);
+                                            const nextVal = !currentVal;
+                                            updateSetting(item.settingKey, nextVal);
+                                            showAppToast(
+                                              nextVal
+                                                ? `Enable ${item.title}`
+                                                : `Disable ${item.title}`,
+                                              { source: "search" },
+                                            );
+                                          }
+                                        }}
+                                        className="toggle-switch-btn shrink-0"
+                                      >
+                                        <span className="toggle-switch-thumb" />
+                                      </button>
+                                    )}
+                                </div>
+                              );
+                            };
+
+                            const renderCategoryHeader = (
+                              title: string,
+                              countLabel: string,
+                              targetTab:
+                                "apps" | "documents" | "web" | "settings" | "folders" | "photos",
+                            ) => (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSearchFilterTab(targetTab);
+                                  setSelectedSearchResultId(null);
+                                }}
+                                className="w-full px-2.5 pt-2.5 pb-1 flex items-center justify-between text-left hover:opacity-85 transition-opacity cursor-pointer border-none bg-transparent"
+                              >
+                                <span className="text-[12px] font-semibold text-[#111827] dark:text-white flex items-center gap-1.5">
+                                  <span>{title}</span>
+                                  <span className="font-normal text-black/55 dark:text-white/55">
+                                    {countLabel}
+                                  </span>
+                                </span>
+                                <ChevronRight className="w-3.5 h-3.5 text-black/50 dark:text-white/55 shrink-0" />
+                              </button>
+                            );
+
+                            return (
+                              <div
+                                ref={searchFlyoutRef}
+                                id="windows-taskbar-search-flyout"
+                                style={{
+                                  backgroundColor: isLightMode
+                                    ? "rgba(235, 241, 249, 0.88)"
+                                    : "rgba(32, 35, 42, 0.90)",
+                                  backdropFilter: "blur(42px) saturate(180%)",
+                                  WebkitBackdropFilter: "blur(42px) saturate(180%)",
+                                }}
+                                className={`pointer-events-auto w-full ${
+                                  isMobileMode
+                                    ? "max-w-[460px] max-h-[calc(100vh-110px)]"
+                                    : "max-w-[748px] h-[min(560px,calc(100vh-110px))]"
+                                } rounded-[12px] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_20px_54px_rgba(0,0,0,0.34)] overflow-hidden flex flex-col text-[#111827] dark:text-white`}
+                              >
+                                {/* Top Header: Back arrow + Filter pills + Rewards / Profile / Options */}
+                                <div className="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+                                  <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        onLaunchRoute("/search");
-                                        setIsSearchOpen(false);
+                                        if (searchFilterTab !== "all") {
+                                          setSearchFilterTab("all");
+                                          setSelectedSearchResultId(null);
+                                        } else if (searchQuery) {
+                                          setSearchQuery("");
+                                          searchFlyoutInputRef.current?.focus();
+                                        } else {
+                                          setIsSearchOpen(false);
+                                        }
                                       }}
-                                      className="text-[#005fb8] dark:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                      aria-label="Back"
+                                      className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[#111827] dark:text-white shrink-0 cursor-pointer border-none bg-transparent"
                                     >
-                                      Spotlight
+                                      <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
                                     </button>
-                                  )}
-                                  {!searchQuery.trim() && searchHistory.length > 0 && (
+
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      {FILTER_TABS.map((tab) => {
+                                        const isActive = searchFilterTab === tab.id;
+                                        return (
+                                          <button
+                                            key={tab.id}
+                                            type="button"
+                                            onClick={() => {
+                                              setSearchFilterTab(tab.id);
+                                              setSelectedSearchResultId(null);
+                                            }}
+                                            aria-pressed={isActive}
+                                            className={`h-[28px] px-3 rounded-full text-[12px] font-medium transition-colors shrink-0 cursor-pointer border ${
+                                              isActive
+                                                ? "bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#0b1220] border-transparent shadow-xs"
+                                                : isLightMode
+                                                  ? "bg-white/65 hover:bg-white/95 text-[#111827] border-black/[0.07]"
+                                                  : "bg-white/[0.07] hover:bg-white/[0.13] text-white/90 border-white/[0.08]"
+                                            }`}
+                                          >
+                                            {tab.label}
+                                          </button>
+                                        );
+                                      })}
+
+                                      <button
+                                        type="button"
+                                        onClick={cycleFilterNext}
+                                        aria-label="Next filter"
+                                        title="Next filter"
+                                        className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-black/70 dark:text-white/75 shrink-0 cursor-pointer border-none bg-transparent"
+                                      >
+                                        <ChevronRight className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  <div className="relative flex items-center gap-1.5 shrink-0">
+                                    <div
+                                      title="Search Rewards"
+                                      className="hidden sm:flex items-center gap-1 px-2 h-7 rounded-full text-[12px] font-medium text-black/75 dark:text-white/80"
+                                    >
+                                      <span className="tabular-nums">222</span>
+                                      <Trophy className="w-3.5 h-3.5 opacity-80" />
+                                    </div>
+
                                     <button
                                       type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleClearAllWithAnimation();
+                                      onClick={() => {
+                                        onLaunchRoute("/project-odion", { appSection: "accounts" });
+                                        setIsSearchOpen(false);
                                       }}
-                                      disabled={isClearingHistory}
-                                      className="hover:text-[#005fb8] dark:hover:text-[#4cc2ff] hover:underline font-medium cursor-pointer border-none bg-transparent"
+                                      title={accountLabel}
+                                      aria-label={`Account ${accountLabel}`}
+                                      className="w-7 h-7 rounded-full bg-black/[0.09] dark:bg-white/[0.14] hover:bg-black/[0.14] dark:hover:bg-white/[0.2] flex items-center justify-center text-[12px] font-semibold text-[#111827] dark:text-white cursor-pointer border-none"
                                     >
-                                      Clear all
+                                      {accountInitial}
                                     </button>
-                                  )}
-                                </div>
-                              )}
-                            </div>
 
-                            {/* Bottom Search Input Strip matching reference screenshot */}
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                if (searchQuery.trim() && searchResults.length > 0) {
-                                  handleSelectSearchResult(searchResults[0]);
-                                }
-                              }}
-                              style={{
-                                backgroundColor: isLightMode
-                                  ? "rgba(255, 255, 255, 0.96)"
-                                  : "rgba(24, 26, 31, 0.96)",
-                              }}
-                              className="h-[46px] px-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2.5 shrink-0"
-                            >
-                              <FluentSearchIcon className="w-[15px] h-[15px] text-[#374151] dark:text-white/85 shrink-0 pointer-events-none select-none" />
-                              <input
-                                ref={searchFlyoutInputRef}
-                                type="text"
-                                value={searchQuery}
-                                onChange={(e) => {
-                                  setSearchQuery(e.target.value);
-                                  setShowAllResults(false);
-                                }}
-                                placeholder="Search"
-                                className="flex-1 min-w-0 !bg-transparent text-[13.5px] text-[#111827] dark:text-white placeholder-black/55 dark:placeholder-white/55 !outline-none focus:!outline-none !border-none !shadow-none"
-                              />
-                              {searchQuery && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSearchQuery("");
-                                    searchFlyoutInputRef.current?.focus();
-                                  }}
-                                  aria-label="Clear search"
-                                  className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent text-black/60 dark:text-white/70"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </form>
-                          </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => setIsSearchMoreMenuOpen((prev) => !prev)}
+                                      aria-label="Search options"
+                                      className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[#111827] dark:text-white cursor-pointer border-none bg-transparent"
+                                    >
+                                      <MoreHorizontal className="w-4 h-4" />
+                                    </button>
+
+                                    {isSearchMoreMenuOpen && (
+                                      <div
+                                        style={{
+                                          backgroundColor: isLightMode
+                                            ? "rgba(255,255,255,0.96)"
+                                            : "rgba(38,41,49,0.96)",
+                                        }}
+                                        className="absolute right-0 top-9 w-48 p-1 rounded-[8px] border border-black/10 dark:border-white/12 shadow-xl z-20 space-y-0.5"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSearchSuggestionSeed((s) => s + 1);
+                                            setIsSearchMoreMenuOpen(false);
+                                          }}
+                                          className="w-full h-8 px-2.5 rounded-[5px] flex items-center gap-2 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-left cursor-pointer border-none bg-transparent"
+                                        >
+                                          <RefreshCw className="w-3.5 h-3.5" />
+                                          <span>Refresh suggestions</span>
+                                        </button>
+                                        {searchHistory.length > 0 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              handleClearAllWithAnimation();
+                                              setIsSearchMoreMenuOpen(false);
+                                            }}
+                                            className="w-full h-8 px-2.5 rounded-[5px] flex items-center gap-2 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-left cursor-pointer border-none bg-transparent"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                            <span>Clear search history</span>
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            onLaunchRoute("/search");
+                                            setIsSearchMoreMenuOpen(false);
+                                            setIsSearchOpen(false);
+                                          }}
+                                          className="w-full h-8 px-2.5 rounded-[5px] flex items-center gap-2 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-left cursor-pointer border-none bg-transparent"
+                                        >
+                                          <Search className="w-3.5 h-3.5" />
+                                          <span>Open Advanced Search Features</span>
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Optional integrated search bar when taskbar input box is hidden (button/mobile/vertical) */}
+                                {isSearchButtonMode && (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      if (selectedItem) {
+                                        handleSelectSearchResult(selectedItem);
+                                      }
+                                    }}
+                                    className="mx-3.5 mb-2 h-[36px] px-3 rounded-full bg-white/80 dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.1] flex items-center gap-2 shrink-0"
+                                  >
+                                    <FluentSearchIcon className="w-3.5 h-3.5 text-[#374151] dark:text-white/85 shrink-0" />
+                                    <input
+                                      ref={searchFlyoutInputRef}
+                                      type="text"
+                                      value={searchQuery}
+                                      onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+                                        setSelectedSearchResultId(null);
+                                      }}
+                                      placeholder="Search"
+                                      className="flex-1 min-w-0 !bg-transparent text-[13px] text-[#111827] dark:text-white placeholder-black/55 dark:placeholder-white/55 !outline-none !border-none !shadow-none"
+                                    />
+                                    {searchQuery && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSearchQuery("");
+                                          searchFlyoutInputRef.current?.focus();
+                                        }}
+                                        aria-label="Clear search"
+                                        className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </form>
+                                )}
+
+                                {/* Split Two-Column Body */}
+                                <div className="flex-1 min-h-0 flex flex-col sm:flex-row px-3.5 pb-3.5 gap-3 overflow-hidden">
+                                  {/* Left Pane: Best match + Grouped Sections */}
+                                  <div className="w-full sm:w-[46%] min-h-0 overflow-y-auto sidebar-scroller pr-1 space-y-1">
+                                    {searchFilterTab === "all" ? (
+                                      <>
+                                        <div className="px-2.5 pt-1 pb-1 text-[12px] font-semibold text-[#111827] dark:text-white flex items-center justify-between">
+                                          <span>Best match</span>
+                                          {!qTrim && (
+                                            <button
+                                              type="button"
+                                              onClick={() => setSearchSuggestionSeed((s) => s + 1)}
+                                              title="Refresh suggestions"
+                                              aria-label="Refresh suggestions"
+                                              className="p-1 rounded-[5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-black/50 dark:text-white/55 cursor-pointer border-none bg-transparent"
+                                            >
+                                              <RefreshCw className="w-3 h-3" />
+                                            </button>
+                                          )}
+                                        </div>
+
+                                        <div className="space-y-0.5">
+                                          {bestMatchItems.map((item, i) =>
+                                            renderSearchRow(item, `best-${item.id}-${i}`),
+                                          )}
+                                        </div>
+
+                                        {(() => {
+                                          const groupedApps = appsList
+                                            .filter((i) => !bestMatchIds.has(i.id))
+                                            .slice(0, 4);
+                                          if (groupedApps.length === 0) return null;
+                                          return (
+                                            <div>
+                                              {renderCategoryHeader(
+                                                "Apps",
+                                                String(appsList.length),
+                                                "apps",
+                                              )}
+                                              <div className="space-y-0.5">
+                                                {groupedApps.map((item, i) =>
+                                                  renderSearchRow(item, `grp-app-${item.id}-${i}`),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+
+                                        {(() => {
+                                          const groupedSettings = settingsList
+                                            .filter((i) => !bestMatchIds.has(i.id))
+                                            .slice(0, 4);
+                                          if (groupedSettings.length === 0) return null;
+                                          return (
+                                            <div>
+                                              {renderCategoryHeader(
+                                                "Settings",
+                                                String(settingsList.length),
+                                                "settings",
+                                              )}
+                                              <div className="space-y-0.5">
+                                                {groupedSettings.map((item, i) =>
+                                                  renderSearchRow(item, `grp-set-${item.id}-${i}`),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+
+                                        {(() => {
+                                          const groupedDocs = documentsList
+                                            .filter((i) => !bestMatchIds.has(i.id))
+                                            .slice(0, 3);
+                                          if (groupedDocs.length === 0) return null;
+                                          return (
+                                            <div>
+                                              {renderCategoryHeader(
+                                                "Documents",
+                                                String(documentsList.length),
+                                                "documents",
+                                              )}
+                                              <div className="space-y-0.5">
+                                                {groupedDocs.map((item, i) =>
+                                                  renderSearchRow(item, `grp-doc-${item.id}-${i}`),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+
+                                        {(() => {
+                                          const groupedFolders = foldersList
+                                            .filter((i) => !bestMatchIds.has(i.id))
+                                            .slice(0, 3);
+                                          if (groupedFolders.length === 0) return null;
+                                          return (
+                                            <div>
+                                              {renderCategoryHeader(
+                                                "Folders",
+                                                String(foldersList.length),
+                                                "folders",
+                                              )}
+                                              <div className="space-y-0.5">
+                                                {groupedFolders.map((item, i) =>
+                                                  renderSearchRow(item, `grp-fld-${item.id}-${i}`),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+
+                                        {(() => {
+                                          const groupedPhotos = photosList
+                                            .filter((i) => !bestMatchIds.has(i.id))
+                                            .slice(0, 2);
+                                          if (groupedPhotos.length === 0) return null;
+                                          return (
+                                            <div>
+                                              {renderCategoryHeader(
+                                                "Photos",
+                                                String(photosList.length),
+                                                "photos",
+                                              )}
+                                              <div className="space-y-0.5">
+                                                {groupedPhotos.map((item, i) =>
+                                                  renderSearchRow(item, `grp-pho-${item.id}-${i}`),
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        })()}
+
+                                        <div>
+                                          {renderCategoryHeader("Search the web", "3+", "web")}
+                                          <div className="space-y-0.5">
+                                            {webList.map((item, i) =>
+                                              renderSearchRow(item, `grp-web-${item.id}-${i}`),
+                                            )}
+                                          </div>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <div className="px-2.5 pt-1 pb-1 text-[12px] font-semibold text-[#111827] dark:text-white flex items-center justify-between">
+                                          <span>
+                                            {FILTER_TABS.find((t) => t.id === searchFilterTab)
+                                              ?.label || "Results"}{" "}
+                                            <span className="font-normal text-black/55 dark:text-white/55">
+                                              {activeFilteredItems.length}
+                                            </span>
+                                          </span>
+                                        </div>
+                                        {activeFilteredItems.length === 0 ? (
+                                          <div className="px-3 py-8 text-center text-[12.5px] text-black/55 dark:text-white/55">
+                                            No matching items found
+                                          </div>
+                                        ) : (
+                                          <div className="space-y-0.5">
+                                            {activeFilteredItems.map((item, i) =>
+                                              renderSearchRow(
+                                                item,
+                                                `tab-${searchFilterTab}-${item.id}-${i}`,
+                                              ),
+                                            )}
+                                          </div>
+                                        )}
+                                      </>
+                                    )}
+                                  </div>
+
+                                  {/* Right Pane: Selected Result Preview & Action Menu Card */}
+                                  <div
+                                    style={{
+                                      backgroundColor: isLightMode
+                                        ? "rgba(255, 255, 255, 0.78)"
+                                        : "rgba(255, 255, 255, 0.055)",
+                                    }}
+                                    className="hidden sm:flex flex-1 min-w-0 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] p-5 flex-col overflow-y-auto sidebar-scroller"
+                                  >
+                                    {selectedItem ? (
+                                      (() => {
+                                        const { route, startAppId, matchedStartApp } =
+                                          resolveRouteAndApp(selectedItem);
+                                        const isStartPinned = Boolean(
+                                          startAppId && !startUnpinned.includes(startAppId),
+                                        );
+                                        const isTaskbarPinned = Boolean(
+                                          route && isRoutePinnedToTaskbar(taskbarPins, route),
+                                        );
+                                        const canPin = Boolean(
+                                          route &&
+                                          getItemBucket(selectedItem) === "apps" &&
+                                          selectedItem.type !== "channel",
+                                        );
+                                        const canUninstall = Boolean(
+                                          startAppId &&
+                                          matchedStartApp &&
+                                          isAppUninstallable(matchedStartApp),
+                                        );
+                                        const actionBtnCls =
+                                          "w-full h-[34px] px-3 rounded-[6px] flex items-center gap-3 text-[12.5px] text-[#111827] dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer text-left border-none bg-transparent";
+
+                                        const viveIdMatch = selectedItem.id.startsWith("vive-")
+                                          ? selectedItem.subtitle?.match(/ID\s+(\d{8})/)?.[1]
+                                          : undefined;
+
+                                        return (
+                                          <>
+                                            <div className="flex flex-col items-center text-center pt-2 pb-4">
+                                              <div className="mb-3 flex items-center justify-center">
+                                                {renderResultIcon(selectedItem, true)}
+                                              </div>
+                                              <div className="text-[17px] font-semibold text-[#111827] dark:text-white leading-snug max-w-full break-words">
+                                                <FluentEmojiText>
+                                                  {selectedItem.title}
+                                                </FluentEmojiText>
+                                              </div>
+                                              <div className="text-[12px] text-black/60 dark:text-white/60 mt-0.5">
+                                                <FluentEmojiText>
+                                                  {selectedItem.subtitle === "Switch page"
+                                                    ? "App"
+                                                    : selectedItem.subtitle || "App"}
+                                                </FluentEmojiText>
+                                              </div>
+                                            </div>
+
+                                            <div className="border-t border-black/[0.08] dark:border-white/[0.08] pt-3 space-y-0.5">
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  handleSelectSearchResult(selectedItem)
+                                                }
+                                                className={actionBtnCls}
+                                              >
+                                                <ExternalLink className="w-4 h-4 opacity-80 shrink-0" />
+                                                <span>Open</span>
+                                              </button>
+
+                                              {selectedItem.type === "setting-toggle" &&
+                                                selectedItem.settingKey && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      const nextVal =
+                                                        !settings[selectedItem.settingKey!];
+                                                      updateSetting(
+                                                        selectedItem.settingKey!,
+                                                        nextVal,
+                                                      );
+                                                      showAppToast(
+                                                        nextVal
+                                                          ? `Enabled ${selectedItem.title}`
+                                                          : `Disabled ${selectedItem.title}`,
+                                                        { source: "search" },
+                                                      );
+                                                    }}
+                                                    className={actionBtnCls}
+                                                  >
+                                                    <Check className="w-4 h-4 opacity-80 shrink-0" />
+                                                    <span>
+                                                      {settings[selectedItem.settingKey]
+                                                        ? "Turn off"
+                                                        : "Turn on"}
+                                                    </span>
+                                                  </button>
+                                                )}
+
+                                              {(getItemBucket(selectedItem) === "apps" ||
+                                                selectedItem.type === "tool") && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    if (route) {
+                                                      onLaunchNewWindow(route);
+                                                      saveToHistory(selectedItem.title, {
+                                                        type: selectedItem.type,
+                                                        logo: selectedItem.logo,
+                                                        startAppId,
+                                                        subtitle: selectedItem.subtitle,
+                                                      });
+                                                      setIsSearchOpen(false);
+                                                    } else {
+                                                      handleSelectSearchResult(selectedItem);
+                                                    }
+                                                    showAppToast(
+                                                      `Running ${selectedItem.title} as administrator`,
+                                                      { source: "search" },
+                                                    );
+                                                  }}
+                                                  className={actionBtnCls}
+                                                >
+                                                  <Shield className="w-4 h-4 opacity-80 shrink-0" />
+                                                  <span>Run as administrator</span>
+                                                </button>
+                                              )}
+
+                                              {canPin && startAppId && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    if (isStartPinned) {
+                                                      pinActions.unpinFromStart(startAppId);
+                                                      showAppToast(
+                                                        `Unpinned ${selectedItem.title} from Start`,
+                                                        { source: "search" },
+                                                      );
+                                                    } else {
+                                                      pinActions.pinToStart(startAppId);
+                                                      showAppToast(
+                                                        `Pinned ${selectedItem.title} to Start`,
+                                                        { source: "search" },
+                                                      );
+                                                    }
+                                                  }}
+                                                  className={actionBtnCls}
+                                                >
+                                                  {isStartPinned ? (
+                                                    <PinOff className="w-4 h-4 opacity-80 shrink-0" />
+                                                  ) : (
+                                                    <Pin className="w-4 h-4 opacity-80 shrink-0" />
+                                                  )}
+                                                  <span>
+                                                    {isStartPinned
+                                                      ? "Unpin from Start"
+                                                      : "Pin to Start"}
+                                                  </span>
+                                                </button>
+                                              )}
+
+                                              {canPin && route && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    if (isTaskbarPinned) {
+                                                      pinActions.unpinFromTaskbar(route);
+                                                      showAppToast(
+                                                        `Unpinned ${selectedItem.title} from taskbar`,
+                                                        { source: "search" },
+                                                      );
+                                                    } else {
+                                                      pinActions.pinToTaskbar(
+                                                        route,
+                                                        selectedItem.title,
+                                                      );
+                                                      showAppToast(
+                                                        `Pinned ${selectedItem.title} to taskbar`,
+                                                        { source: "search" },
+                                                      );
+                                                    }
+                                                  }}
+                                                  className={actionBtnCls}
+                                                >
+                                                  {isTaskbarPinned ? (
+                                                    <PinOff className="w-4 h-4 opacity-80 shrink-0" />
+                                                  ) : (
+                                                    <Pin className="w-4 h-4 opacity-80 shrink-0" />
+                                                  )}
+                                                  <span>
+                                                    {isTaskbarPinned
+                                                      ? "Unpin from taskbar"
+                                                      : "Pin to taskbar"}
+                                                  </span>
+                                                </button>
+                                              )}
+
+                                              {getItemBucket(selectedItem) === "apps" && (
+                                                <>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      onLaunchRoute("/project-odion", {
+                                                        appSection: "apps",
+                                                      });
+                                                      setIsSearchOpen(false);
+                                                    }}
+                                                    className={actionBtnCls}
+                                                  >
+                                                    <SettingsIcon className="w-4 h-4 opacity-80 shrink-0" />
+                                                    <span>App settings</span>
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      onLaunchRoute("/feedback-win32");
+                                                      setIsSearchOpen(false);
+                                                    }}
+                                                    className={actionBtnCls}
+                                                  >
+                                                    <Star className="w-4 h-4 opacity-80 shrink-0" />
+                                                    <span>Rate and review</span>
+                                                  </button>
+                                                </>
+                                              )}
+
+                                              {viveIdMatch && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    navigator.clipboard
+                                                      ?.writeText(viveIdMatch)
+                                                      .catch(() => {});
+                                                    showAppToast(
+                                                      `Copied Velocity ID ${viveIdMatch}`,
+                                                      { source: "search" },
+                                                    );
+                                                  }}
+                                                  className={actionBtnCls}
+                                                >
+                                                  <Copy className="w-4 h-4 opacity-80 shrink-0" />
+                                                  <span>Copy ID ({viveIdMatch})</span>
+                                                </button>
+                                              )}
+
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  const shareValue =
+                                                    selectedItem.externalUrl ||
+                                                    route ||
+                                                    selectedItem.title;
+                                                  navigator.clipboard
+                                                    ?.writeText(shareValue)
+                                                    .catch(() => {});
+                                                  showAppToast(
+                                                    `Copied "${selectedItem.title}" to clipboard`,
+                                                    { source: "search" },
+                                                  );
+                                                }}
+                                                className={actionBtnCls}
+                                              >
+                                                <Share2 className="w-4 h-4 opacity-80 shrink-0" />
+                                                <span>Share</span>
+                                              </button>
+
+                                              {canUninstall && startAppId && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    uninstallApp(startAppId);
+                                                    setSelectedSearchResultId(null);
+                                                    showAppToast(
+                                                      `Uninstalled ${selectedItem.title}`,
+                                                      { source: "search" },
+                                                    );
+                                                  }}
+                                                  className={actionBtnCls}
+                                                >
+                                                  <Trash2 className="w-4 h-4 opacity-80 shrink-0" />
+                                                  <span>Uninstall</span>
+                                                </button>
+                                              )}
+                                            </div>
+                                          </>
+                                        );
+                                      })()
+                                    ) : (
+                                      <div className="flex-1 flex flex-col items-center justify-center text-center text-black/55 dark:text-white/55 text-[12.5px]">
+                                        <Search className="w-8 h-8 mb-2 opacity-40" />
+                                        <span>Select a search result to view actions</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </motion.div>
                       )}
                     </AnimatePresence>,
@@ -4623,9 +5436,42 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
           {/* 3. Right / Bottom System Tray (Desktop mode only; moved to top bar in Mobile mode) */}
           {!isMobileMode && (
             <div
-              className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0.5 sm:gap-1 h-full"}`}
+              style={
+                isSplitFloating
+                  ? {
+                      backgroundColor: isLightMode
+                        ? "rgba(226, 233, 243, 0.76)"
+                        : "rgba(28, 30, 36, 0.80)",
+                      backdropFilter: "blur(36px) saturate(165%)",
+                      WebkitBackdropFilter: "blur(36px) saturate(165%)",
+                      borderRadius: "10px",
+                    }
+                  : undefined
+              }
+              onContextMenu={
+                isSplitFloating
+                  ? (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setHoverTooltip(null);
+                      setTaskMenu(null);
+                      setTaskbarContextMenu({ x: e.clientX, y: e.clientY });
+                    }
+                  : undefined
+              }
+              className={`flex items-center shrink-0 ${
+                isSplitFloating
+                  ? `windows-taskbar-split-island pointer-events-auto ${
+                      isVertical
+                        ? "flex-col gap-1 w-full p-1"
+                        : "gap-0.5 sm:gap-1 h-full px-1.5 sm:px-2"
+                    }`
+                  : isVertical
+                    ? "flex-col gap-1 w-full"
+                    : "gap-0.5 sm:gap-1 h-full"
+              }`}
             >
-              {isLeftAligned && (
+              {isLeftAligned && !isSplitFloating && (
                 <button
                   id="btn-taskbar-weather"
                   type="button"
@@ -5717,6 +6563,17 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 checked: isMobileMode,
                 onSelect: () => updateSetting("mobileMode", !isMobileMode),
               },
+              ...(!isMobileMode
+                ? [
+                    {
+                      id: "tb-split-taskbar",
+                      label: "Split taskbar",
+                      icon: <Layers className="w-4 h-4" />,
+                      checked: Boolean(settings.splitTaskbar),
+                      onSelect: () => updateSetting("splitTaskbar", !settings.splitTaskbar),
+                    },
+                  ]
+                : []),
               { id: "tb-div-1", divider: true },
               ...(!isMobileMode
                 ? [

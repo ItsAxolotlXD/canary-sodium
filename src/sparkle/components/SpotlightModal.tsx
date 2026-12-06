@@ -459,7 +459,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
                         if (!query && !isListening) setIsFocused(false);
                       }}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder={isListening ? "Listening..." : "Spotlight Search"}
+                      placeholder={isListening ? "Listening..." : "Advanced Search Features"}
                       className="!bg-transparent text-[#111827] dark:text-white placeholder-[#71717a] dark:placeholder-white text-xs sm:text-[13px] !outline-none !border-none !border-b-0 !shadow-none font-medium w-full text-left no-fluent-line"
                     />
                   </div>

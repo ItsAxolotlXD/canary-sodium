@@ -120,12 +120,29 @@ describe("NewFluentIcons Vive feature", () => {
   });
 });
 
+describe("CustomMouseCursor Vive feature", () => {
+  it("is registered with an 8-digit ID", () => {
+    const id = getViveFeatureId("customMouseCursor");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("CustomMouseCursor");
+  });
+
+  it("is disabled by default", () => {
+    expect(DEFAULT_SETTINGS.customMouseCursor).toBe(false);
+  });
+});
+
 describe("searchViveFeatures", () => {
   it("finds Velocity features by name or partial name", () => {
     const matches = searchViveFeatures("NewFluent");
     expect(matches.some((f) => f.key === "newFluentIcons" && f.name === "NewFluentIcons")).toBe(
       true,
     );
+
+    const cursorMatches = searchViveFeatures("CustomMouseCursor");
+    expect(
+      cursorMatches.some((f) => f.key === "customMouseCursor" && f.name === "CustomMouseCursor"),
+    ).toBe(true);
   });
 
   it("finds Velocity features by 8-digit ID", () => {
@@ -133,5 +150,10 @@ describe("searchViveFeatures", () => {
     const matches = searchViveFeatures(id);
     expect(matches[0]?.key).toBe("newFluentIcons");
     expect(matches[0]?.id).toBe(id);
+
+    const cursorId = getViveFeatureId("customMouseCursor") ?? "";
+    const cursorMatches = searchViveFeatures(cursorId);
+    expect(cursorMatches[0]?.key).toBe("customMouseCursor");
+    expect(cursorMatches[0]?.id).toBe(cursorId);
   });
 });
