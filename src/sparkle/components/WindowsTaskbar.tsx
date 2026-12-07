@@ -134,6 +134,7 @@ import {
   isAppUninstallable,
 } from "../services/appInstallStore";
 import { useAuthSession, getAccountLabel } from "../services/authSession";
+import { ODION_STORAGE_KEY } from "../services/odionStorage";
 import { START_APPS } from "../data/startApps";
 
 interface TaskbarWeatherIconProps {
@@ -614,52 +615,133 @@ interface TaskbarClockProps {
   heightClass: string;
   isVertical?: boolean;
   isMobileTopBar?: boolean;
+  isSunValley?: boolean;
   onClick: () => void;
 }
 
-const TaskbarClock: React.FC<TaskbarClockProps> = React.memo(
-  ({ clockTextSizeClass, heightClass, isVertical = false, isMobileTopBar = false, onClick }) => {
-    const [clockText, setClockText] = useState(() => {
-      const now = new Date();
+interface ClockFormatPrefs {
+  use24HourClock: boolean;
+  showSecondsInClock: boolean;
+  setTimeZoneAutomatically: boolean;
+  timeZone: string;
+}
+
+const readClockFormatPrefs = (): ClockFormatPrefs => {
+  try {
+    const raw = localStorage.getItem(ODION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ClockFormatPrefs>;
       return {
-        time: now.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
-        date: `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`,
-        weekday: now.toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        }),
+        use24HourClock: Boolean(parsed.use24HourClock),
+        showSecondsInClock: Boolean(parsed.showSecondsInClock),
+        setTimeZoneAutomatically:
+          typeof parsed.setTimeZoneAutomatically === "boolean"
+            ? parsed.setTimeZoneAutomatically
+            : true,
+        timeZone: typeof parsed.timeZone === "string" ? parsed.timeZone : "",
       };
+    }
+  } catch {}
+  return {
+    use24HourClock: false,
+    showSecondsInClock: false,
+    setTimeZoneAutomatically: true,
+    timeZone: "",
+  };
+};
+
+const formatClockDisplay = (prefs: ClockFormatPrefs) => {
+  const now = new Date();
+  const tzOpt = !prefs.setTimeZoneAutomatically && prefs.timeZone ? prefs.timeZone : undefined;
+  const timeOpts: Intl.DateTimeFormatOptions = {
+    hour: prefs.use24HourClock ? "2-digit" : "numeric",
+    minute: "2-digit",
+    ...(prefs.showSecondsInClock ? { second: "2-digit" } : {}),
+    hour12: !prefs.use24HourClock,
+    ...(tzOpt ? { timeZone: tzOpt } : {}),
+  };
+  let time = "";
+  let date = "";
+  let weekday = "";
+  try {
+    time = now.toLocaleTimeString("en-US", timeOpts);
+    if (tzOpt) {
+      date = new Intl.DateTimeFormat("en-US", {
+        month: "numeric",
+        day: "numeric",
+        year: "numeric",
+        timeZone: tzOpt,
+      }).format(now);
+      weekday = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        timeZone: tzOpt,
+      });
+    } else {
+      date = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+      weekday = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  } catch {
+    time = now.toLocaleTimeString("en-US", {
+      hour: prefs.use24HourClock ? "2-digit" : "numeric",
+      minute: "2-digit",
+      ...(prefs.showSecondsInClock ? { second: "2-digit" } : {}),
+      hour12: !prefs.use24HourClock,
     });
+    date = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+    weekday = now.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  }
+  return { time, date, weekday };
+};
+
+const TaskbarClock: React.FC<TaskbarClockProps> = React.memo(
+  ({
+    clockTextSizeClass,
+    heightClass,
+    isVertical = false,
+    isMobileTopBar = false,
+    isSunValley = false,
+    onClick,
+  }) => {
+    const [clockPrefs, setClockPrefs] = useState<ClockFormatPrefs>(() => readClockFormatPrefs());
+    const [clockText, setClockText] = useState(() => formatClockDisplay(readClockFormatPrefs()));
+
+    useEffect(() => {
+      const syncPrefs = () => {
+        const nextPrefs = readClockFormatPrefs();
+        setClockPrefs(nextPrefs);
+        setClockText(formatClockDisplay(nextPrefs));
+      };
+      window.addEventListener("sparkle:pc-settings-updated", syncPrefs);
+      window.addEventListener("storage", syncPrefs);
+      return () => {
+        window.removeEventListener("sparkle:pc-settings-updated", syncPrefs);
+        window.removeEventListener("storage", syncPrefs);
+      };
+    }, []);
 
     useEffect(() => {
       const updateClock = () => {
-        const now = new Date();
-        const time = now.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-        const date = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
-        const weekday = now.toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        });
+        const next = formatClockDisplay(clockPrefs);
         setClockText((prev) =>
-          prev.time === time && prev.date === date && prev.weekday === weekday
+          prev.time === next.time && prev.date === next.date && prev.weekday === next.weekday
             ? prev
-            : { time, date, weekday },
+            : next,
         );
       };
       updateClock();
-      const timer = setInterval(updateClock, 5000);
+      const timer = setInterval(updateClock, clockPrefs.showSecondsInClock ? 1000 : 5000);
       return () => clearInterval(timer);
-    }, []);
+    }, [clockPrefs]);
 
     if (isMobileTopBar) {
       return (
@@ -706,9 +788,11 @@ const TaskbarClock: React.FC<TaskbarClockProps> = React.memo(
         id="btn-taskbar-clock-tray"
         type="button"
         onClick={onClick}
-        className={`taskbar-press-btn ${heightClass} pl-2 pr-1 rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none text-right shrink-0`}
+        className={`taskbar-press-btn ${isSunValley ? "h-full px-2.5 rounded-none" : `${heightClass} pl-2 pr-1 rounded-[5px]`} flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none ${isSunValley ? "text-center" : "text-right"} shrink-0`}
       >
-        <span className="taskbar-press-icon flex flex-col items-end justify-center leading-[1.15]">
+        <span
+          className={`taskbar-press-icon flex flex-col ${isSunValley ? "items-center" : "items-end"} justify-center leading-[1.18]`}
+        >
           <span className={`${clockTextSizeClass} font-normal tabular-nums`}>{clockText.time}</span>
           <span className={`${clockTextSizeClass} font-normal tabular-nums`}>{clockText.date}</span>
         </span>
@@ -755,9 +839,10 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
   const { notes, setActiveNoteId, isStickyVisible, toggleSticky, createNote } = useNotes();
   const isLightMode = settings.theme === "light";
   const isMobileMode = Boolean(settings.mobileMode);
+  const isSunValleyLayout = !isMobileMode && Boolean(settings.sunValleyLayout);
   const taskbarScale = settings.taskbarScale || "default";
   const rawTaskbarLocation = settings.taskbarLocation || "bottom";
-  const taskbarLocation = isMobileMode ? "bottom" : rawTaskbarLocation;
+  const taskbarLocation = isMobileMode || isSunValleyLayout ? "bottom" : rawTaskbarLocation;
   const isVertical = !isMobileMode && (taskbarLocation === "left" || taskbarLocation === "right");
   const fallbackDesktopId = virtualDesktops[0]?.id || "desktop-1";
   const desktopTabs = useMemo(
@@ -768,15 +853,26 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
     const ws = windowStates[t.id];
     return Boolean(ws && ws.isMaximized && !ws.isMinimized);
   });
-  const isFloating = !isMobileMode && Boolean(settings.floatBar) && !hasMaximizedWindow;
-  const isSplitFloating = isFloating && Boolean(settings.splitTaskbar);
+  const isFloating =
+    !isMobileMode && !isSunValleyLayout && Boolean(settings.floatBar) && !hasMaximizedWindow;
+  const isSplitFloating = !isSunValleyLayout && isFloating && Boolean(settings.splitTaskbar);
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
-    : getTaskbarThicknessPx(taskbarScale, isFloating, taskbarLocation);
+    : isSunValleyLayout
+      ? taskbarScale === "small"
+        ? 40
+        : taskbarScale === "large"
+          ? 52
+          : 44
+      : getTaskbarThicknessPx(taskbarScale, isFloating, taskbarLocation);
   const effectiveTaskbarBottom = isFloating ? FLOAT_BAR_BOTTOM_GAP_PX : 0;
-  const flyoutBottomOffset = taskbarThickness + effectiveTaskbarBottom + 8;
-  const isLeftAligned = !isMobileMode && settings.taskbarAlignment === "left";
-  const isSearchButtonMode = isMobileMode || settings.taskbarSearchStyle === "button" || isVertical;
+  const flyoutBottomOffset = isSunValleyLayout
+    ? taskbarThickness
+    : taskbarThickness + effectiveTaskbarBottom + 8;
+  const isLeftAligned =
+    !isMobileMode && (isSunValleyLayout || settings.taskbarAlignment === "left");
+  const isSearchButtonMode =
+    isMobileMode || isVertical || (!isSunValleyLayout && settings.taskbarSearchStyle === "button");
 
   // Widgets Dashboard state & synced city weather
   const [isWidgetsOpen, setIsWidgetsOpen] = useState(false);
@@ -2745,20 +2841,37 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
       aria-label="Start"
       aria-expanded={isStartMenuOpen}
       className={`taskbar-press-btn ${
-        isMobileMode ? "min-w-[60px] h-[42px] rounded-[10px]" : `${btnSizeClass} rounded-[6px]`
+        isMobileMode
+          ? "min-w-[60px] h-[42px] rounded-[10px]"
+          : isSunValleyLayout
+            ? "w-[48px] h-full rounded-none"
+            : `${btnSizeClass} rounded-[6px]`
       } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
         isStartMenuOpen
-          ? "bg-black/10 dark:bg-white/[0.14]"
+          ? isSunValleyLayout
+            ? "bg-black/[0.08] dark:bg-white/[0.12]"
+            : "bg-black/10 dark:bg-white/[0.14]"
           : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
       }`}
     >
       <span className="taskbar-press-icon inline-flex items-center justify-center">
-        <img
-          src="/assets/aistudio/image_3602759f.png"
-          alt="Start"
-          draggable={false}
-          className={`${isMobileMode ? "w-[25px] h-[25px]" : startIconSizeClass} object-contain select-none pointer-events-none`}
-        />
+        {isSunValleyLayout ? (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="w-[17px] h-[17px] text-[#111827] dark:text-white select-none pointer-events-none"
+            fill="currentColor"
+          >
+            <path d="M3 5.45 10.94 4.3v7.23H3V5.45Zm0 13.1 7.94 1.15v-7.17H3v6.02Zm8.88 1.29L21 21.17v-8.64h-9.12v7.31Zm0-15.68v7.37H21V2.83l-9.12 1.33Z" />
+          </svg>
+        ) : (
+          <img
+            src="/assets/aistudio/image_3602759f.png"
+            alt="Start"
+            draggable={false}
+            className={`${isMobileMode ? "w-[25px] h-[25px]" : startIconSizeClass} object-contain select-none pointer-events-none`}
+          />
+        )}
       </span>
     </motion.button>
   );
@@ -3007,6 +3120,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
           id="windows-taskbar"
           role="region"
           aria-label="Sodium Taskbar"
+          data-sun-valley-layout={isSunValleyLayout ? "true" : undefined}
           initial={settings.reduceAllMotion ? false : hiddenAxisPose}
           animate={isDesktopRevealed ? { x: 0, y: 0 } : hiddenAxisPose}
           transition={
@@ -3060,15 +3174,25 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     ? "12px"
                     : "0px"
                   : undefined,
-            borderRadius: isSplitFloating ? "0px" : isFloating ? "10px" : "0px",
+            borderRadius:
+              isSunValleyLayout || isSplitFloating ? "0px" : isFloating ? "10px" : "0px",
             backgroundColor: isSplitFloating
               ? "transparent"
-              : isLightMode
-                ? "rgba(226, 233, 243, 0.76)"
-                : "rgba(28, 30, 36, 0.80)",
+              : isSunValleyLayout
+                ? isLightMode
+                  ? "rgba(235, 236, 239, 0.90)"
+                  : "rgba(24, 24, 26, 0.92)"
+                : isLightMode
+                  ? "rgba(226, 233, 243, 0.76)"
+                  : "rgba(28, 30, 36, 0.80)",
             backdropFilter: isSplitFloating ? "none" : "blur(36px) saturate(165%)",
             WebkitBackdropFilter: isSplitFloating ? "none" : "blur(36px) saturate(165%)",
             border: "none",
+            borderTop: isSunValleyLayout
+              ? isLightMode
+                ? "1px solid rgba(0, 0, 0, 0.08)"
+                : "1px solid rgba(255, 255, 255, 0.08)"
+              : undefined,
             outline: "none",
             boxShadow: "none",
           }}
@@ -3077,15 +3201,21 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
               ? "flex-row items-center justify-center px-4"
               : isVertical
                 ? `flex-col items-center justify-between ${isSplitFloating ? "py-0 px-0 gap-2.5" : "py-2 px-1"}`
-                : `flex-row items-center justify-between ${isSplitFloating ? "px-0 gap-2 sm:gap-3" : "px-2 sm:px-3"}`
+                : `flex-row items-center justify-between ${
+                    isSplitFloating
+                      ? "px-0 gap-2 sm:gap-3"
+                      : isSunValleyLayout
+                        ? "px-0 pr-1.5"
+                        : "px-2 sm:px-3"
+                  }`
           } select-none text-[#111827] dark:text-white transition-[left,right,top,bottom,border-radius,height,width,box-shadow] duration-200 ease-out ${
             isFloating ? "windows-taskbar-floating" : ""
           } ${isSplitFloating ? "windows-taskbar-split pointer-events-none" : ""} ${
             isDesktopRevealed ? "" : "pointer-events-none"
           }`}
         >
-          {/* 1. Left / Top: Weather Widget (also shown as standalone island when Split taskbar is active) */}
-          {!isMobileMode && (!isLeftAligned || isSplitFloating) && (
+          {/* 1. Left / Top: Weather Widget (hidden in SunValleyLayout; standalone island when Split taskbar is active) */}
+          {!isMobileMode && !isSunValleyLayout && (!isLeftAligned || isSplitFloating) && (
             <div
               style={
                 isSplitFloating
@@ -3210,7 +3340,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
               className={
                 isMobileMode
                   ? "flex items-center justify-center gap-7 w-full max-w-[340px] mx-auto"
-                  : `flex items-center gap-1 ${
+                  : `flex items-center ${isSunValleyLayout ? "gap-0 h-full" : "gap-1"} ${
                       isSplitFloating
                         ? `windows-taskbar-split-island pointer-events-auto ${
                             isVertical
@@ -3225,7 +3355,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                           ? `flex-col w-full flex-1 min-h-0 max-h-full overflow-y-auto overflow-x-hidden no-scrollbar ${
                               isLeftAligned ? "justify-start" : "justify-center"
                             }`
-                          : `sm:gap-1.5 flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
+                          : `${isSunValleyLayout ? "gap-0" : "sm:gap-1.5"} flex-1 min-w-0 max-w-full max-md:overflow-x-auto md:overflow-visible no-scrollbar ${
                               isLeftAligned
                                 ? "justify-start"
                                 : "justify-center md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2"
@@ -3241,7 +3371,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 ref={searchBoxRef}
                 layout="position"
                 transition={{ layout: taskbarLayoutTransition }}
-                className="relative shrink-0"
+                className={`relative shrink-0 ${isSunValleyLayout ? "h-full flex items-center" : ""}`}
               >
                 {isSearchButtonMode ? (
                   <button
@@ -3277,6 +3407,90 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                       />
                     </span>
                   </button>
+                ) : isSunValleyLayout ? (
+                  <form
+                    id="windows-taskbar-search-box"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (searchQuery.trim() && searchResults.length > 0) {
+                        handleSelectSearchResult(searchResults[0]);
+                      } else {
+                        setIsSearchOpen(true);
+                      }
+                    }}
+                    style={{
+                      backgroundColor: isLightMode
+                        ? "#ffffff"
+                        : isSearchOpen
+                          ? "#3f3f42"
+                          : "#38383a",
+                      border: isLightMode
+                        ? isSearchOpen
+                          ? "1px solid rgba(0, 120, 212, 0.75)"
+                          : "1px solid rgba(0, 0, 0, 0.16)"
+                        : isSearchOpen
+                          ? "1px solid rgba(255, 255, 255, 0.3)"
+                          : "1px solid rgba(255, 255, 255, 0.1)",
+                      outline: "none",
+                      boxShadow: "none",
+                    }}
+                    className="h-[calc(100%-6px)] my-[3px] w-[195px] sm:w-[270px] rounded-none flex items-center px-3 gap-2 transition-colors focus-within:ring-0"
+                  >
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onFocus={() => {
+                        onCloseStartMenu();
+                        onCloseDirectCommand();
+                        setIsQuickSettingsOpen(false);
+                        setIsTrayOverflowOpen(false);
+                        setIsTaskViewOpen(false);
+                        setIsSearchOpen(true);
+                      }}
+                      onClick={() => {
+                        onCloseStartMenu();
+                        onCloseDirectCommand();
+                        setIsSearchOpen(true);
+                      }}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setShowAllResults(false);
+                        setIsSearchOpen(true);
+                      }}
+                      placeholder="Type here to search"
+                      className="flex-1 min-w-0 !bg-transparent text-[13px] text-[#111827] dark:text-white placeholder-[#52525b] dark:placeholder-white/65 !outline-none focus:!outline-none !border-none !border-b-0 !shadow-none"
+                    />
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="w-5 h-5 rounded-none flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer border-none bg-transparent shrink-0"
+                      >
+                        <FluentAdaptiveIcon
+                          glyph="dismiss"
+                          legacy={<X className="w-3.5 h-3.5" />}
+                          className="w-3.5 h-3.5"
+                        />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onCloseStartMenu();
+                          onCloseDirectCommand();
+                          setIsQuickSettingsOpen(false);
+                          setIsTrayOverflowOpen(false);
+                          setIsTaskViewOpen(false);
+                          setIsSearchOpen(true);
+                        }}
+                        aria-label="Search"
+                        className="w-5 h-5 flex items-center justify-center border-none bg-transparent cursor-pointer shrink-0 p-0"
+                      >
+                        <FluentSearchIcon className="w-[15px] h-[15px] text-[#52525b] dark:text-white/80 shrink-0" />
+                      </button>
+                    )}
+                  </form>
                 ) : (
                   <form
                     id="windows-taskbar-search-box"
@@ -3429,7 +3643,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 ? `left-0 inset-y-0 py-3 ${isLeftAligned ? "items-start" : "items-center"}`
                                 : taskbarLocation === "right"
                                   ? `right-0 inset-y-0 py-3 justify-end ${isLeftAligned ? "items-start" : "items-center"}`
-                                  : `bottom-0 inset-x-0 px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`
+                                  : `bottom-0 inset-x-0 ${isSunValleyLayout ? "px-0 justify-start" : `px-3 ${isLeftAligned ? "justify-center md:justify-start" : "justify-center"}`}`
                           }`}
                         >
                           {(() => {
@@ -4176,7 +4390,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                   isMobileMode
                                     ? "max-w-[460px] max-h-[calc(100vh-110px)]"
                                     : "max-w-[748px] h-[min(560px,calc(100vh-110px))]"
-                                } rounded-[12px] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_20px_54px_rgba(0,0,0,0.34)] overflow-hidden flex flex-col text-[#111827] dark:text-white`}
+                                } ${
+                                  isSunValleyLayout ? "rounded-none" : "rounded-[12px]"
+                                } border border-black/[0.08] dark:border-white/[0.12] shadow-[0_20px_54px_rgba(0,0,0,0.34)] overflow-hidden flex flex-col text-[#111827] dark:text-white`}
                               >
                                 {/* Top Header: Back arrow + Filter pills + Rewards / Profile / Options */}
                                 <div className="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0">
@@ -4833,11 +5049,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
               {/* Mobile order: Start in the middle between Search and Task view */}
               {isMobileMode && startButtonEl}
 
-              {/* Task View / Open Windows Button (Windows 11 split dual-pane style) */}
+              {/* Task View / Open Windows Button */}
               <motion.div
                 layout="position"
                 transition={{ layout: taskbarLayoutTransition }}
-                className="relative shrink-0"
+                className={`relative shrink-0 ${isSunValleyLayout ? "h-full flex items-center" : ""}`}
               >
                 <button
                   id="btn-taskbar-taskview"
@@ -4856,7 +5072,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                   className={`taskbar-press-btn ${
                     isMobileMode
                       ? "min-w-[60px] h-[42px] rounded-[10px]"
-                      : `${btnSizeClass} rounded-[6px]`
+                      : isSunValleyLayout
+                        ? "w-[44px] h-full rounded-none"
+                        : `${btnSizeClass} rounded-[6px]`
                   } flex items-center justify-center transition-colors duration-150 cursor-pointer border-none ${
                     isTaskViewOpen
                       ? "bg-white/55 dark:bg-white/[0.14]"
@@ -5058,7 +5276,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             onMouseEnter={(e) => !draggedSlotKey && showTooltip(pinned.title, e)}
                             onMouseLeave={() => setHoverTooltip(null)}
                             aria-label={pinned.title}
-                            className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                            className={`taskbar-press-btn relative ${
+                              isSunValleyLayout
+                                ? "w-[46px] h-full rounded-none"
+                                : `${btnSizeClass} rounded-[6px]`
+                            } flex items-center justify-center shrink-0 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                               isSlotDragged ? "opacity-45 scale-90" : ""
                             }`}
                           >
@@ -5209,9 +5431,15 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
                             onMouseLeave={() => setHoverTooltip(null)}
                             aria-label={tab.title}
-                            className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                            className={`taskbar-press-btn relative ${
+                              isSunValleyLayout
+                                ? "w-[46px] h-full rounded-none"
+                                : `${btnSizeClass} rounded-[6px]`
+                            } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                               isFocused
-                                ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                                ? isSunValleyLayout
+                                  ? "bg-black/[0.09] dark:bg-white/[0.14]"
+                                  : "bg-black/[0.08] dark:bg-white/[0.12]"
                                 : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
                             } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
                           >
@@ -5250,18 +5478,24 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               </motion.span>
                             </span>
                             <span
-                              className={`absolute rounded-full transition-all duration-200 ${
+                              className={`absolute transition-all duration-200 ${
                                 isVertical
-                                  ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
+                                  ? `rounded-full ${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
                                       isFocused
                                         ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
                                         : "h-[6px] bg-black/40 dark:bg-white/50"
                                     }`
-                                  : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
-                                      isFocused
-                                        ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                        : "w-[6px] bg-black/40 dark:bg-white/50"
-                                    }`
+                                  : isSunValleyLayout
+                                    ? `bottom-0 left-1/2 -translate-x-1/2 h-[2.5px] rounded-none ${
+                                        isFocused
+                                          ? "w-[calc(100%-6px)] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                          : "w-[26px] bg-black/45 dark:bg-white/60"
+                                      }`
+                                    : `rounded-full bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
+                                        isFocused
+                                          ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                          : "w-[6px] bg-black/40 dark:bg-white/50"
+                                      }`
                               }`}
                             />
                           </motion.div>
@@ -5370,9 +5604,15 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         onMouseEnter={(e) => !draggedSlotKey && showTooltip(tab.title, e)}
                         onMouseLeave={() => setHoverTooltip(null)}
                         aria-label={tab.title}
-                        className={`taskbar-press-btn relative ${btnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
+                        className={`taskbar-press-btn relative ${
+                          isSunValleyLayout
+                            ? "w-[46px] h-full rounded-none"
+                            : `${btnSizeClass} rounded-[6px]`
+                        } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                           isFocused
-                            ? "bg-black/[0.08] dark:bg-white/[0.12]"
+                            ? isSunValleyLayout
+                              ? "bg-black/[0.09] dark:bg-white/[0.14]"
+                              : "bg-black/[0.08] dark:bg-white/[0.12]"
                             : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
                         } ${isSlotDragged ? "opacity-45 scale-90" : ""}`}
                       >
@@ -5411,18 +5651,24 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                           </motion.span>
                         </span>
                         <span
-                          className={`absolute rounded-full transition-all duration-200 ${
+                          className={`absolute transition-all duration-200 ${
                             isVertical
-                              ? `${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
+                              ? `rounded-full ${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
                                   isFocused
                                     ? "h-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
                                     : "h-[6px] bg-black/40 dark:bg-white/50"
                                 }`
-                              : `bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
-                                  isFocused
-                                    ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
-                                    : "w-[6px] bg-black/40 dark:bg-white/50"
-                                }`
+                              : isSunValleyLayout
+                                ? `bottom-0 left-1/2 -translate-x-1/2 h-[2.5px] rounded-none ${
+                                    isFocused
+                                      ? "w-[calc(100%-6px)] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                      : "w-[26px] bg-black/45 dark:bg-white/60"
+                                  }`
+                                : `rounded-full bottom-[2px] left-1/2 -translate-x-1/2 h-[3px] ${
+                                    isFocused
+                                      ? "w-[16px] bg-[#0078d4] dark:bg-[#4cc2ff]"
+                                      : "w-[6px] bg-black/40 dark:bg-white/50"
+                                  }`
                           }`}
                         />
                       </motion.div>
@@ -5471,7 +5717,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     : "gap-0.5 sm:gap-1 h-full"
               }`}
             >
-              {isLeftAligned && !isSplitFloating && (
+              {isLeftAligned && !isSplitFloating && !isSunValleyLayout && (
                 <button
                   id="btn-taskbar-weather"
                   type="button"
@@ -5513,7 +5759,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 </button>
               )}
 
-              <div className="relative hidden sm:block">
+              <div className={`relative hidden sm:block ${isSunValleyLayout ? "h-full" : ""}`}>
                 <button
                   id="btn-taskbar-tray-overflow"
                   type="button"
@@ -5523,7 +5769,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     setIsTrayOverflowOpen((prev) => !prev);
                   }}
                   aria-label="Show hidden icons"
-                  className={`taskbar-press-btn ${isVertical ? "w-8 h-7" : "w-7 h-[34px]"} rounded-[5px] flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
+                  className={`taskbar-press-btn ${
+                    isVertical
+                      ? "w-8 h-7 rounded-[5px]"
+                      : isSunValleyLayout
+                        ? "w-7 h-full rounded-none"
+                        : "w-7 h-[34px] rounded-[5px]"
+                  } flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors cursor-pointer border-none`}
                 >
                   <span className="taskbar-press-icon inline-flex items-center justify-center">
                     <FluentAdaptiveIcon
@@ -5566,7 +5818,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                           : "rgba(30, 32, 37, 0.92)",
                         backdropFilter: "blur(28px)",
                       }}
-                      className="fixed w-[195px] p-1.5 rounded-[10px] border border-black/10 dark:border-white/[0.12] shadow-2xl space-y-0.5 z-[9500]"
+                      className={`fixed w-[195px] p-1.5 ${
+                        isSunValleyLayout ? "rounded-none" : "rounded-[10px]"
+                      } border border-black/10 dark:border-white/[0.12] shadow-2xl space-y-0.5 z-[9500]`}
                     >
                       <button
                         type="button"
@@ -5605,7 +5859,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 </AnimatePresence>
               </div>
 
-              <div className="relative">
+              <div className={`relative ${isSunValleyLayout ? "h-full" : ""}`}>
                 <button
                   id="btn-taskbar-quick-settings"
                   type="button"
@@ -5615,7 +5869,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     setIsQuickSettingsOpen((prev) => !prev);
                   }}
                   aria-label="Quick settings"
-                  className={`taskbar-press-btn ${isVertical ? "w-9 py-1.5 px-1 justify-center" : "h-[34px] px-2"} rounded-[5px] flex items-center transition-colors cursor-pointer border-none ${
+                  className={`taskbar-press-btn ${
+                    isVertical
+                      ? "w-9 py-1.5 px-1 justify-center rounded-[5px]"
+                      : isSunValleyLayout
+                        ? "h-full px-2.5 rounded-none"
+                        : "h-[34px] px-2 rounded-[5px]"
+                  } flex items-center transition-colors cursor-pointer border-none ${
                     isQuickSettingsOpen
                       ? "bg-black/10 dark:bg-white/[0.14]"
                       : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
@@ -5651,7 +5911,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
               </div>
 
               <div
-                className={`flex items-center shrink-0 ${isVertical ? "flex-col gap-1 w-full" : "gap-0"}`}
+                className={`flex items-center shrink-0 ${
+                  isVertical
+                    ? "flex-col gap-1 w-full"
+                    : isSunValleyLayout
+                      ? "gap-0 h-full"
+                      : "gap-0"
+                }`}
               >
                 <TaskbarClock
                   clockTextSizeClass={clockTextSizeClass}
@@ -5659,6 +5925,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     isFloating ? (taskbarScale === "small" ? "h-[30px]" : "h-[36px]") : "h-[36px]"
                   }
                   isVertical={isVertical}
+                  isSunValley={isSunValleyLayout}
                   onClick={() => {
                     onCloseDirectCommand();
                     setIsQuickSettingsOpen((prev) => !prev);
@@ -5681,7 +5948,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                   onMouseLeave={() => setHoverTooltip(null)}
                   aria-label="Direct Command"
                   aria-expanded={isDirectCommandOpen}
-                  className={`taskbar-press-btn ${directCmdBtnSizeClass} rounded-[6px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
+                  className={`taskbar-press-btn ${
+                    isSunValleyLayout
+                      ? "w-[36px] h-full rounded-none"
+                      : `${directCmdBtnSizeClass} rounded-[6px]`
+                  } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
                     isDirectCommandOpen
                       ? "bg-black/10 dark:bg-white/[0.14]"
                       : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"

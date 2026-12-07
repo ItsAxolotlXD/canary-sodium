@@ -759,6 +759,20 @@ export function buildAdvancedSearchCorpus({
       onOpen: () => launchRoute("/settings"),
     },
     {
+      id: "setting-colored-tiles",
+      scope: "settings",
+      kind: "setting-toggle",
+      title: "Colored Tiles",
+      subtitle: `Start Menu · ${settings.coloredTiles ? "Enabled" : "Disabled"}`,
+      sourceLabel: "Start Menu Setting",
+      snippet:
+        "Show Metro tile colors on Sun Valley Start menu tiles with per-tile color customization.",
+      keywords: "colored tiles start menu sun valley metro color custom tile",
+      settingKey: "coloredTiles",
+      route: "/settings",
+      onOpen: () => launchRoute("/settings"),
+    },
+    {
       id: "setting-spatial-glass",
       scope: "settings",
       kind: "setting-toggle",

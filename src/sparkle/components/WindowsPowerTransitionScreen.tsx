@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useSettings } from "../hooks/useSettings";
 import { SpinningRing } from "./SpinningRing";
 
 interface WindowsPowerTransitionScreenProps {
-  mode: "restarting" | "ending";
+  mode: "restarting" | "ending" | "shutting-down";
   statusDurationMs?: number;
   blankDurationMs?: number;
   ringSize?: number;
@@ -16,6 +17,8 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
   ringSize = 48,
   onFinish,
 }) => {
+  const { settings } = useSettings();
+  const isNewPowerScreenLayout = Boolean(settings.newPowerScreenLayout);
   const [phase, setPhase] = useState<"status" | "blank" | "done">("status");
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
@@ -50,7 +53,12 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
     );
   }
 
-  const label = mode === "restarting" ? "Restarting" : "Ending session";
+  const label =
+    mode === "restarting"
+      ? "Restarting"
+      : mode === "shutting-down"
+        ? "Shutting down"
+        : "Ending session";
 
   return (
     <div
@@ -58,17 +66,28 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
       role="status"
       aria-live="polite"
       aria-label={label}
+      data-power-screen-layout={isNewPowerScreenLayout ? "horizontal" : "stacked"}
       className="fixed inset-0 z-[100001] flex flex-col items-center justify-center select-none cursor-none bg-black text-white"
       style={{
         fontFamily:
           "'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', 'Be Vietnam Pro', system-ui, sans-serif",
       }}
     >
-      <div className="flex flex-col items-center justify-center gap-4 text-center px-6">
-        <div className="power-transition-ring flex items-center justify-center">
-          <SpinningRing size={ringSize} strokeWidth={4} ariaLabel={label} />
+      <div
+        className={
+          isNewPowerScreenLayout
+            ? "flex flex-row items-center justify-center gap-3.5 text-left px-6"
+            : "flex flex-col items-center justify-center gap-4 text-center px-6"
+        }
+      >
+        <div className="power-transition-ring flex items-center justify-center shrink-0">
+          <SpinningRing
+            size={isNewPowerScreenLayout ? Math.min(ringSize, 28) : ringSize}
+            strokeWidth={isNewPowerScreenLayout ? 3.5 : 4}
+            ariaLabel={label}
+          />
         </div>
-        <div className="text-[20px] sm:text-[22px] font-normal tracking-wide text-white">
+        <div className="text-[20px] sm:text-[22px] font-normal tracking-wide text-white leading-none">
           {label}
         </div>
       </div>

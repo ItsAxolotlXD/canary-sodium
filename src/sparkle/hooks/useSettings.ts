@@ -91,6 +91,14 @@ export interface SystemSettings {
   startScreenMobile?: boolean;
   metroDialog: boolean;
   metroDialogVersion?: number;
+  fluentMenu: boolean;
+  fluentMenuVersion?: number;
+  sunValleyLayout: boolean;
+  sunValleyLayoutVersion?: number;
+  coloredTiles: boolean;
+  coloredTilesVersion?: number;
+  newPowerScreenLayout: boolean;
+  newPowerScreenLayoutVersion?: number;
   windowsWallpaper: string;
   wallpaperVersion?: number;
   spotlightInterval: SpotlightInterval;
@@ -193,6 +201,14 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   startScreenVersion: 2,
   metroDialog: false,
   metroDialogVersion: 1,
+  fluentMenu: false,
+  fluentMenuVersion: 1,
+  sunValleyLayout: false,
+  sunValleyLayoutVersion: 1,
+  coloredTiles: false,
+  coloredTilesVersion: 1,
+  newPowerScreenLayout: false,
+  newPowerScreenLayoutVersion: 1,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 3,
   spotlightInterval: "1m",
@@ -486,6 +502,29 @@ export const getStoredSettings = (): SystemSettings => {
             ? parsed.metroDialog
             : false,
         metroDialogVersion: 1,
+        fluentMenu:
+          parsed.fluentMenuVersion === 1 && typeof parsed.fluentMenu === "boolean"
+            ? parsed.fluentMenu
+            : false,
+        fluentMenuVersion: 1,
+        sunValleyLayout:
+          parsed.sunValleyLayoutVersion === 1 && typeof parsed.sunValleyLayout === "boolean"
+            ? parsed.sunValleyLayout
+            : parsed.sunValleyTaskbarVersion === 1 && typeof parsed.sunValleyTaskbar === "boolean"
+              ? parsed.sunValleyTaskbar
+              : false,
+        sunValleyLayoutVersion: 1,
+        coloredTiles:
+          parsed.coloredTilesVersion === 1 && typeof parsed.coloredTiles === "boolean"
+            ? parsed.coloredTiles
+            : false,
+        coloredTilesVersion: 1,
+        newPowerScreenLayout:
+          parsed.newPowerScreenLayoutVersion === 1 &&
+          typeof parsed.newPowerScreenLayout === "boolean"
+            ? parsed.newPowerScreenLayout
+            : false,
+        newPowerScreenLayoutVersion: 1,
         windowsWallpaper:
           parsed.wallpaperVersion === 3 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -627,6 +666,26 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("metro-dialog", isMetroDialog);
   document.body?.classList.toggle("metro-dialog", isMetroDialog);
   document.documentElement.dataset.metroDialog = String(isMetroDialog);
+
+  const isFluentMenu = Boolean(settings.fluentMenu);
+  document.documentElement.classList.toggle("fluent-menu", isFluentMenu);
+  document.body?.classList.toggle("fluent-menu", isFluentMenu);
+  document.documentElement.dataset.fluentMenu = String(isFluentMenu);
+
+  const isSunValleyLayout = Boolean(settings.sunValleyLayout);
+  document.documentElement.classList.toggle("sun-valley-layout", isSunValleyLayout);
+  document.body?.classList.toggle("sun-valley-layout", isSunValleyLayout);
+  document.documentElement.dataset.sunValleyLayout = String(isSunValleyLayout);
+
+  const isColoredTiles = Boolean(settings.coloredTiles);
+  document.documentElement.classList.toggle("colored-tiles", isColoredTiles);
+  document.body?.classList.toggle("colored-tiles", isColoredTiles);
+  document.documentElement.dataset.coloredTiles = String(isColoredTiles);
+
+  const isNewPowerScreenLayout = Boolean(settings.newPowerScreenLayout);
+  document.documentElement.classList.toggle("new-power-screen-layout", isNewPowerScreenLayout);
+  document.body?.classList.toggle("new-power-screen-layout", isNewPowerScreenLayout);
+  document.documentElement.dataset.newPowerScreenLayout = String(isNewPowerScreenLayout);
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
   document.documentElement.style.setProperty(
@@ -919,6 +978,10 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 2,
     metroDialogVersion: 1,
+    fluentMenuVersion: 1,
+    sunValleyLayoutVersion: 1,
+    coloredTilesVersion: 1,
+    newPowerScreenLayoutVersion: 1,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,
@@ -993,6 +1056,10 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     webViewWidgetsExperienceVersion: 1,
     startScreenVersion: 2,
     metroDialogVersion: 1,
+    fluentMenuVersion: 1,
+    sunValleyLayoutVersion: 1,
+    coloredTilesVersion: 1,
+    newPowerScreenLayoutVersion: 1,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,

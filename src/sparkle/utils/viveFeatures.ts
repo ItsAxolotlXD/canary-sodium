@@ -108,6 +108,24 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Replaces the default device mouse pointer with custom Sodium normal arrow and hand select cursors.",
   },
+  {
+    key: "fluentMenu",
+    name: "FluentMenu",
+    description:
+      "Restyles all OS context menus with crisp square edges, subtle Fluent acrylic frost, full-bleed hover strips, and flush cascaded submenus.",
+  },
+  {
+    key: "sunValleyLayout",
+    name: "SunValleyLayout",
+    description:
+      "Switches the desktop taskbar and Start menu to the left-aligned Sun Valley layout with a docked search box, left navigation rail, A–Z app list, and grouped Live Tiles.",
+  },
+  {
+    key: "newPowerScreenLayout",
+    name: "NewPowerScreenLayout",
+    description:
+      "Places the loading spinner horizontally to the left of the status text on power transition screens (Restarting, Shutting down, Ending session).",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -130,6 +148,9 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   metroDialog: "72948105",
   newFluentIcons: "51428973",
   customMouseCursor: "74829315",
+  fluentMenu: "62948157",
+  sunValleyLayout: "85319462",
+  newPowerScreenLayout: "47192836",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {

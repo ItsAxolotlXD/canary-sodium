@@ -3,15 +3,22 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Bluetooth,
+  Calendar,
   Camera,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Clock,
   Cloud,
-  Construction,
+  Copy,
+  Cpu,
   ExternalLink,
+  Eye,
   Gauge,
+  Globe,
+  HardDrive,
+  Info,
   Keyboard,
   Laptop,
   LayoutGrid,
@@ -23,12 +30,16 @@ import {
   Plane,
   Printer,
   Radio,
+  RefreshCw,
   RotateCcw,
   Search,
+  ShieldCheck,
   Smartphone,
   Sparkles,
+  Subtitles,
   Sun,
   Trash2,
+  Type,
   User,
   Volume2,
   VolumeX,
@@ -44,6 +55,14 @@ import {
   type SettingsSearchEntry,
 } from "../components/SettingsTitleBarSearch";
 import { WinUISelect } from "../components/WinUISelect";
+import {
+  SODIUM_BRANCH,
+  SODIUM_BUILD,
+  SODIUM_EDITION,
+  SODIUM_PRODUCT_SHORT,
+  SODIUM_SDK_VERSION_LABEL,
+  SODIUM_VERSION,
+} from "../constants/buildInfo";
 import { Fluent3DProjectOdionIcon } from "../components/Fluent3DIcons";
 import {
   FluentAccessibilityIcon,
@@ -113,35 +132,24 @@ const BLUETOOTH_CATEGORY_ICONS: Record<
   mobile: Smartphone,
 };
 
-type UnderConstructionSection = "datetime" | "accessibility" | "about-sodium";
+const ODION_TIME_ZONE_OPTIONS: { value: string; label: string }[] = [
+  { value: "Asia/Ho_Chi_Minh", label: "(UTC+07:00) Bangkok, Hanoi, Jakarta" },
+  { value: "Asia/Tokyo", label: "(UTC+09:00) Osaka, Sapporo, Tokyo" },
+  { value: "Asia/Singapore", label: "(UTC+08:00) Kuala Lumpur, Singapore" },
+  { value: "America/Los_Angeles", label: "(UTC-08:00) Pacific Time (US & Canada)" },
+  { value: "America/New_York", label: "(UTC-05:00) Eastern Time (US & Canada)" },
+  { value: "Europe/London", label: "(UTC+00:00) Dublin, Edinburgh, Lisbon, London" },
+  { value: "Europe/Berlin", label: "(UTC+01:00) Amsterdam, Berlin, Rome, Vienna" },
+  { value: "UTC", label: "(UTC+00:00) Coordinated Universal Time" },
+];
 
-const UNDER_CONSTRUCTION_META: Record<
-  UnderConstructionSection,
-  {
-    title: string;
-    description: string;
-    Icon: React.ComponentType<{ className?: string }>;
-  }
-> = {
-  datetime: {
-    title: "Date and time",
-    description:
-      "Time zone selection, calendar format, and automatic clock sync controls are on the way.",
-    Icon: FluentDateTimeIcon,
-  },
-  accessibility: {
-    title: "Accessibility",
-    description:
-      "Text scaling, visual contrast, and assistive interaction controls are currently in development.",
-    Icon: FluentAccessibilityIcon,
-  },
-  "about-sodium": {
-    title: "About Sodium",
-    description:
-      "Hardware specifications, Sodium build diagnostics, and release details are being finalized.",
-    Icon: FluentInfoIcon,
-  },
-};
+const FONT_SCALE_LABELS = [
+  "Smallest (78%)",
+  "Small (88%)",
+  "Default (100%)",
+  "Large (112%)",
+  "Largest (124%)",
+];
 
 const WinUIToggleSwitch: React.FC<{
   checked: boolean;
@@ -529,8 +537,9 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         id: "odion-pers-startscreen",
         title: "Start Screen layout & Live Tiles",
         sectionLabel: "Personalization",
-        description: "Start background color, pattern, Live Tiles, full-screen apps",
-        keywords: "start screen live tiles pattern background color metro windows 8 reset layout",
+        description: "Start background color, pattern, Live Tiles, Colored Tiles, full-screen apps",
+        keywords:
+          "start screen live tiles colored tiles sun valley pattern background color metro windows 8 reset layout",
         onSelect: () => jumpTo("personalization", "Start Screen"),
       },
       {
@@ -565,25 +574,73 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         id: "odion-sec-datetime",
         title: "Date and time",
         sectionLabel: "Settings page",
-        description: "Time zone, calendar format, and clock sync",
-        keywords: "date time clock timezone calendar",
+        description: "Time zone, 24-hour clock, seconds display, and clock sync",
+        keywords: "date time clock timezone calendar 24 hour seconds sync",
         onSelect: () => jumpTo("datetime", "Date and time"),
+      },
+      {
+        id: "odion-dt-timezone",
+        title: "Time zone & automatic clock sync",
+        sectionLabel: "Date and time",
+        description: "Set time automatically, pick time zone, and sync clock now",
+        keywords: "time zone utc sync ntp clock automatic",
+        onSelect: () => jumpTo("datetime", "Time zone"),
+      },
+      {
+        id: "odion-dt-format",
+        title: "24-hour clock & taskbar seconds",
+        sectionLabel: "Date and time",
+        description: "Use 24-hour format and show seconds on system clock",
+        keywords: "24 hour am pm seconds taskbar clock format first day week",
+        onSelect: () => jumpTo("datetime", "24-hour clock"),
       },
       {
         id: "odion-sec-accessibility",
         title: "Accessibility",
         sectionLabel: "Settings page",
-        description: "Text scaling, contrast, and assistive controls",
+        description: "Text scaling, visual contrast, transparency, animation, and keyboard aids",
         keywords: "accessibility contrast text scaling vision assistive",
         onSelect: () => jumpTo("accessibility", "Accessibility"),
+      },
+      {
+        id: "odion-acc-text",
+        title: "Text size & UI scaling",
+        sectionLabel: "Accessibility",
+        description: "Adjust OS typography scale and Windows UI density",
+        keywords: "text size font scale zoom larger text ui scale",
+        onSelect: () => jumpTo("accessibility", "Text size"),
+      },
+      {
+        id: "odion-acc-visual",
+        title: "Contrast, grayscale & visual effects",
+        sectionLabel: "Accessibility",
+        description: "Grayscale filter, high contrast, transparency, and animation effects",
+        keywords: "high contrast grayscale transparency animation motion blur scrollbars",
+        onSelect: () => jumpTo("accessibility", "Visual effects"),
+      },
+      {
+        id: "odion-acc-interaction",
+        title: "Cursor, keyboard & captions",
+        sectionLabel: "Accessibility",
+        description: "Custom Sodium cursor, touch keyboard, sticky keys, mono audio",
+        keywords: "cursor pointer touch keyboard sticky keys captions mono audio flash",
+        onSelect: () => jumpTo("accessibility", "Interaction"),
       },
       {
         id: "odion-sec-about",
         title: "About Sodium",
         sectionLabel: "Settings page",
         description: "Device specifications, Sodium build diagnostics, release info",
-        keywords: "about sodium version build specs system info sodver",
+        keywords: "about sodium version build specs system info sodver rename copy",
         onSelect: () => jumpTo("about-sodium", "About Sodium"),
+      },
+      {
+        id: "odion-about-specs",
+        title: "Device & Sodium specifications",
+        sectionLabel: "About Sodium",
+        description: `${odionState.deviceName} · ${SODIUM_EDITION}`,
+        keywords: "cpu ram display resolution edition version build sodver copy specs",
+        onSelect: () => jumpTo("about-sodium", "Device specifications"),
       },
     ];
 
@@ -2078,6 +2135,33 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           />
         </div>
 
+        {/* Toggle: Colored Tiles (Sun Valley Start Menu) */}
+        <div
+          style={{ borderTop: `1px solid ${palette.divider}` }}
+          className="px-5 py-3.5 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Paintbrush className="w-4 h-4 mt-0.5 text-black dark:text-white shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium">Colored Tiles</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                Colorize Sun Valley Start menu tiles and allow per-tile custom block colors
+              </div>
+            </div>
+          </div>
+          <WinUIToggleSwitch
+            checked={Boolean(settings.coloredTiles)}
+            onToggle={() => {
+              const next = !settings.coloredTiles;
+              updateSetting("coloredTiles", next);
+              showAppToast(next ? "Colored Tiles enabled" : "Colored Tiles disabled", {
+                appName: "Project Odion",
+              });
+            }}
+            label="Colored Tiles"
+          />
+        </div>
+
         {/* Start Screen Background Color */}
         <div
           style={{ borderTop: `1px solid ${palette.divider}` }}
@@ -2181,48 +2265,766 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     </div>
   );
 
-  const renderUnderConstruction = (pageKey: UnderConstructionSection) => {
-    const meta = UNDER_CONSTRUCTION_META[pageKey];
-    const PageIcon = meta.Icon;
+  const [liveNow, setLiveNow] = useState<Date>(() => new Date());
+  useEffect(() => {
+    if (activePage !== "datetime") return;
+    setLiveNow(new Date());
+    const id = setInterval(() => setLiveNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, [activePage]);
+
+  const [isSyncingTime, setIsSyncingTime] = useState(false);
+
+  const renderDateTime = () => {
+    const resolvedTz =
+      !odionState.setTimeZoneAutomatically && odionState.timeZone ? odionState.timeZone : undefined;
+    const formattedClock = liveNow.toLocaleTimeString("en-US", {
+      hour: odionState.use24HourClock ? "2-digit" : "numeric",
+      minute: "2-digit",
+      second: odionState.showSecondsInClock ? "2-digit" : undefined,
+      hour12: !odionState.use24HourClock,
+      timeZone: resolvedTz,
+    });
+    const formattedDate = liveNow.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: resolvedTz,
+    });
+
+    const selectedTzOption =
+      ODION_TIME_ZONE_OPTIONS.find((tz) => tz.value === odionState.timeZone) ||
+      ODION_TIME_ZONE_OPTIONS[0];
+
+    const handleSyncTimeNow = () => {
+      setIsSyncingTime(true);
+      const stamp = new Date().toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: !odionState.use24HourClock,
+      });
+      setTimeout(() => {
+        setIsSyncingTime(false);
+        updateOdionState({ lastTimeSyncAt: stamp });
+        setLiveNow(new Date());
+        showAppToast(`Clock synchronized with time.sodium.internal at ${stamp}`, {
+          appName: "Project Odion",
+        });
+      }, 220);
+    };
+
     return (
-      <div className="max-w-[760px] space-y-5">
+      <div className="max-w-[780px] space-y-5">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
-            {meta.title}
+            Date and time
           </h1>
+          <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
+            Configure current system clock, time zone, and taskbar display format
+          </p>
         </div>
 
+        {/* Live Clock Banner */}
         <section
           data-odion-block="true"
           style={borderlessBlockStyle}
-          className="rounded-[8px] p-8 flex flex-col items-start gap-4 border-0 outline-none"
+          className="rounded-[8px] p-5 flex flex-wrap items-center justify-between gap-4 border-0 outline-none"
         >
-          <div className="w-11 h-11 rounded-[8px] bg-black/[0.06] dark:bg-white/[0.1] text-black dark:text-white flex items-center justify-center">
-            <Construction className="w-5 h-5 text-black dark:text-white" />
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <PageIcon className="w-4 h-4 text-black dark:text-white shrink-0" />
-              <h2 className="text-[17px] font-semibold">Under construction</h2>
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-[8px] bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center shrink-0">
+              <FluentDateTimeIcon className="w-6 h-6 text-[#0067b8] dark:text-[#4cc2ff]" />
             </div>
-            <p
-              style={{ color: palette.textMuted }}
-              className="text-[13px] leading-relaxed max-w-lg"
-            >
-              {meta.description}
-            </p>
+            <div className="min-w-0">
+              <div className="text-[26px] font-semibold leading-tight tabular-nums tracking-tight">
+                {formattedClock}
+              </div>
+              <div style={{ color: palette.textMuted }} className="text-[12.5px] mt-0.5 truncate">
+                {formattedDate}
+              </div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                {odionState.setTimeZoneAutomatically
+                  ? `Automatic zone · ${odionState.timeZone}`
+                  : selectedTzOption.label}
+              </div>
+            </div>
           </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleSyncTimeNow}
+              disabled={isSyncingTime}
+              style={{
+                backgroundColor: palette.buttonBg,
+                border: "none",
+                color: palette.text,
+              }}
+              className="h-[34px] px-4 rounded-[6px] text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingTime ? "animate-spin" : ""}`} />
+              <span>Sync now</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Automatic Time & Zone */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Clock className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">Set time automatically</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  {odionState.lastTimeSyncAt
+                    ? `Last synced at ${odionState.lastTimeSyncAt} · time.sodium.internal`
+                    : "Synchronize clock automatically with network time servers"}
+                </div>
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.setTimeAutomatically}
+              onToggle={() =>
+                updateOdionState({ setTimeAutomatically: !odionState.setTimeAutomatically })
+              }
+              label="Set time automatically"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <Globe className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">Set time zone automatically</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Use browser/device location region for daylight saving and zone detection
+                </div>
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.setTimeZoneAutomatically}
+              onToggle={() =>
+                updateOdionState({ setTimeZoneAutomatically: !odionState.setTimeZoneAutomatically })
+              }
+              label="Set time zone automatically"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Time zone</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                {odionState.setTimeZoneAutomatically
+                  ? "Turn off automatic time zone to choose manually"
+                  : "Applied to Taskbar clock and Date & time preview"}
+              </div>
+            </div>
+            <div className="min-w-[260px] max-w-full">
+              <WinUISelect
+                aria-label="Time zone"
+                disabled={odionState.setTimeZoneAutomatically}
+                value={
+                  ODION_TIME_ZONE_OPTIONS.some((o) => o.value === odionState.timeZone)
+                    ? odionState.timeZone
+                    : ODION_TIME_ZONE_OPTIONS[0].value
+                }
+                onChange={(e) => updateOdionState({ timeZone: e.target.value })}
+                className="w-full h-[32px] px-3 rounded-[6px] text-[12.5px] bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 outline-none cursor-pointer disabled:opacity-50"
+              >
+                {ODION_TIME_ZONE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </WinUISelect>
+            </div>
+          </div>
+        </section>
+
+        {/* Format & Taskbar Clock */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Calendar className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">24-hour clock</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Display time in 24-hour notation on the Taskbar and lock screen
+                </div>
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.use24HourClock}
+              onToggle={() => updateOdionState({ use24HourClock: !odionState.use24HourClock })}
+              label="24-hour clock"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Show seconds in taskbar clock</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Updates the system tray clock every second (uses slightly more power)
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.showSecondsInClock}
+              onToggle={() =>
+                updateOdionState({ showSecondsInClock: !odionState.showSecondsInClock })
+              }
+              label="Show seconds in taskbar clock"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">First day of week</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Starting weekday shown in calendar popouts and schedules
+              </div>
+            </div>
+            <div className="inline-flex rounded-[6px] p-0.5 bg-black/[0.05] dark:bg-white/[0.07]">
+              {(["Monday", "Sunday"] as const).map((day) => {
+                const active = odionState.firstDayOfWeek === day;
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => updateOdionState({ firstDayOfWeek: day })}
+                    className={`h-[28px] px-3 rounded-[5px] text-[12px] font-medium cursor-pointer border-none transition-colors ${
+                      active
+                        ? "bg-white dark:bg-[#3a4048] text-[#111827] dark:text-white shadow-xs"
+                        : "bg-transparent text-[#6b7280] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white"
+                    }`}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  };
+
+  const renderAccessibility = () => {
+    const scaleIndex = typeof settings.fontScale === "number" ? settings.fontScale : 2;
+    const scaleLabel = FONT_SCALE_LABELS[scaleIndex] || FONT_SCALE_LABELS[2];
+
+    return (
+      <div className="max-w-[780px] space-y-5">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+            Accessibility
+          </h1>
+          <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
+            Make Sodium easier to see, hear, and navigate across desktop and apps
+          </p>
+        </div>
+
+        {/* Vision: Text size & UI scale */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center gap-3">
+            <Type className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+            <div>
+              <div className="text-[14px] font-semibold">Text size &amp; visual display</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Live text preview · {scaleLabel}
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-4 space-y-3"
+          >
+            <div className="rounded-[6px] px-4 py-3 bg-black/[0.03] dark:bg-white/[0.04]">
+              <div
+                style={{
+                  fontSize: `${Math.round(13 * [0.78, 0.88, 1, 1.12, 1.24][scaleIndex])}px`,
+                }}
+                className="font-medium leading-snug"
+              >
+                Sample system text preview — Clear, legible Fluent typography across apps
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-[12px]" style={{ color: palette.textMuted }}>
+                Text size
+              </span>
+              <div className="w-[240px] sm:w-[300px]">
+                <WinUISlider
+                  value={scaleIndex}
+                  min={0}
+                  max={4}
+                  label="Text size"
+                  onChange={(val) => updateSetting("fontScale", val)}
+                />
+              </div>
+              <span className="text-[12px] font-medium tabular-nums min-w-[92px] text-right">
+                {scaleLabel}
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Windows UI scale</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Adjust taskbar, Start menu, and desktop window chrome size
+              </div>
+            </div>
+            <div className="inline-flex rounded-[6px] p-0.5 bg-black/[0.05] dark:bg-white/[0.07]">
+              {(["small", "default", "large"] as const).map((sz) => {
+                const active = (settings.windowsUiScale || "default") === sz;
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => updateSetting("windowsUiScale", sz)}
+                    className={`h-[28px] px-3 rounded-[5px] text-[12px] font-medium capitalize cursor-pointer border-none transition-colors ${
+                      active
+                        ? "bg-white dark:bg-[#3a4048] text-[#111827] dark:text-white shadow-xs"
+                        : "bg-transparent text-[#6b7280] dark:text-[#9ca3af] hover:text-[#111827] dark:hover:text-white"
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Visual Effects & Color Filters */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center gap-3">
+            <Eye className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+            <div className="text-[14px] font-semibold">Visual effects &amp; filters</div>
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Grayscale color filter</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Remove color saturation across desktop and windows to reduce visual strain
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.grayscaleFilter}
+              onToggle={() => updateOdionState({ grayscaleFilter: !odionState.grayscaleFilter })}
+              label="Grayscale color filter"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">High contrast mode</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Strengthens borders, focus outlines, and control contrast across Sodium UI
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.highContrast}
+              onToggle={() => updateOdionState({ highContrast: !odionState.highContrast })}
+              label="High contrast mode"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Transparency effects</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Enable Acrylic &amp; Mica translucency in surfaces, Start, and Taskbar
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={settings.spatialGlass !== false}
+              onToggle={() => updateSetting("spatialGlass", settings.spatialGlass === false)}
+              label="Transparency effects"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Reduce animation effects</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Minimize window transitions, menu motion, and spring animations
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={Boolean(settings.reduceAllMotion)}
+              onToggle={() => updateSetting("reduceAllMotion", !settings.reduceAllMotion)}
+              label="Reduce animation effects"
+            />
+          </div>
+        </section>
+
+        {/* Interaction, Pointer, Keyboard & Captions */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <MousePointer2 className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">Custom Sodium mouse pointer</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Use high-visibility Sodium normal &amp; hand cursors across interactive elements
+                </div>
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={Boolean(settings.customMouseCursor)}
+              onToggle={() => updateSetting("customMouseCursor", !settings.customMouseCursor)}
+              label="Custom Sodium mouse pointer"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <Keyboard className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">On-screen touch keyboard</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Show virtual keyboard automatically when focusing text inputs
+                </div>
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={Boolean(settings.nativeKeyboard)}
+              onToggle={() => updateSetting("nativeKeyboard", !settings.nativeKeyboard)}
+              label="On-screen touch keyboard"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Sticky Keys</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Press one key at a time for modifier shortcuts (Ctrl, Alt, Shift)
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={odionState.stickyKeys}
+              onToggle={() => updateOdionState({ stickyKeys: !odionState.stickyKeys })}
+              label="Sticky Keys"
+            />
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <Subtitles className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-medium">Live captions &amp; mono audio</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Combine stereo channels and prioritize accessibility audio cues
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <WinUIToggleSwitch
+                checked={odionState.monoAudio}
+                onToggle={() => updateOdionState({ monoAudio: !odionState.monoAudio })}
+                label="Mono audio"
+              />
+            </div>
+          </div>
+
+          <div
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="px-5 py-3.5 flex items-center justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Keyboard typing audio cues</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Audible click feedback when typing on the virtual touch keyboard
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={Boolean(settings.keyboardSoundEnabled)}
+              onToggle={() => updateSetting("keyboardSoundEnabled", !settings.keyboardSoundEnabled)}
+              label="Keyboard typing audio cues"
+            />
+          </div>
+        </section>
+      </div>
+    );
+  };
+
+  const renderAboutSodium = () => {
+    const hardwareCores =
+      typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number"
+        ? navigator.hardwareConcurrency
+        : 8;
+    const deviceMemGb =
+      typeof navigator !== "undefined" &&
+      typeof (navigator as unknown as { deviceMemory?: number }).deviceMemory === "number"
+        ? `${(navigator as unknown as { deviceMemory: number }).deviceMemory} GB`
+        : "16.0 GB";
+    const viewportSpec =
+      typeof window !== "undefined"
+        ? `${window.innerWidth} × ${window.innerHeight} (${Math.round((window.devicePixelRatio || 1) * 100)}% scale)`
+        : "1920 × 1080 (100% scale)";
+
+    const specRows = [
+      { label: "Device name", value: odionState.deviceName },
+      { label: "Processor", value: `Sodium Virtual x64 CPU (${hardwareCores} logical cores)` },
+      { label: "Installed RAM", value: `${deviceMemGb} (usable)` },
+      { label: "Display viewport", value: viewportSpec },
+      { label: "System type", value: "64-bit operating system, x64-based processor" },
+    ];
+
+    const osRows = [
+      { label: "Edition", value: SODIUM_EDITION },
+      { label: "Version", value: SODIUM_VERSION },
+      { label: "Release branch", value: `${SODIUM_BRANCH} (${SODIUM_SDK_VERSION_LABEL})` },
+      { label: "OS build", value: SODIUM_BUILD },
+      { label: "Experience", value: `${SODIUM_PRODUCT_SHORT} Desktop Shell · Project Odion` },
+    ];
+
+    const handleCopySpecs = () => {
+      const text = [
+        "Device specifications",
+        ...specRows.map((r) => `${r.label}: ${r.value}`),
+        "",
+        "Sodium specifications",
+        ...osRows.map((r) => `${r.label}: ${r.value}`),
+      ].join("\n");
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showAppToast("System specifications copied to clipboard", { appName: "Project Odion" });
+    };
+
+    return (
+      <div className="max-w-[780px] space-y-5">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+            About Sodium
+          </h1>
+          <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
+            Monitor device health, hardware specifications, and Sodium build diagnostics
+          </p>
+        </div>
+
+        {/* Device Identity Header Card */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] p-5 flex flex-wrap items-center justify-between gap-4 border-0 outline-none"
+        >
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-[76px] h-[48px] rounded-[6px] overflow-hidden border border-black/15 dark:border-white/20 shrink-0 bg-[#111827]">
+              <img
+                src={activeWallpaper.image}
+                alt={odionState.deviceName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[17px] font-semibold leading-tight truncate">
+                {odionState.deviceName}
+              </div>
+              <div style={{ color: palette.textMuted }} className="text-[12.5px] mt-0.5">
+                {SODIUM_EDITION} · {SODIUM_SDK_VERSION_LABEL}
+              </div>
+              <div className="flex items-center gap-1.5 mt-1 text-[11.5px] text-emerald-600 dark:text-emerald-400 font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>System integrity verified</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setRenamePcDraft(odionState.deviceName);
+                setIsRenamePcOpen(true);
+              }}
+              style={{
+                backgroundColor: palette.buttonBg,
+                border: "none",
+                color: palette.text,
+              }}
+              className="h-[32px] px-3.5 rounded-[6px] text-[12.5px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              Rename this PC
+            </button>
+            <button
+              type="button"
+              onClick={handleCopySpecs}
+              style={{
+                backgroundColor: palette.buttonBg,
+                border: "none",
+                color: palette.text,
+              }}
+              className="h-[32px] px-3.5 rounded-[6px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Copy</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Device specifications */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center gap-2.5">
+            <Cpu className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+            <h2 className="text-[14px] font-semibold">Device specifications</h2>
+          </div>
+          {specRows.map((row) => (
+            <div
+              key={row.label}
+              style={{ borderTop: `1px solid ${palette.divider}` }}
+              className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 text-[13px]"
+            >
+              <span style={{ color: palette.textMuted }} className="shrink-0 sm:w-[190px]">
+                {row.label}
+              </span>
+              <span className="font-medium tabular-nums sm:text-right break-words">
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </section>
+
+        {/* Sodium specifications */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-3.5 flex items-center gap-2.5">
+            <Info className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+            <h2 className="text-[14px] font-semibold">Sodium specifications</h2>
+          </div>
+          {osRows.map((row) => (
+            <div
+              key={row.label}
+              style={{ borderTop: `1px solid ${palette.divider}` }}
+              className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 text-[13px]"
+            >
+              <span style={{ color: palette.textMuted }} className="shrink-0 sm:w-[190px]">
+                {row.label}
+              </span>
+              <span className="font-medium tabular-nums sm:text-right break-words">
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </section>
+
+        {/* Related actions */}
+        <section
+          data-odion-block="true"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
           <button
             type="button"
-            onClick={() => selectPage("home")}
-            style={{
-              backgroundColor: palette.buttonBg,
-              border: "none",
-              color: palette.text,
-            }}
-            className="h-[32px] px-4 rounded-[6px] text-[12.5px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            onClick={() => navigate("/sodver")}
+            className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors cursor-pointer border-none bg-transparent"
           >
-            Back to Home
+            <div>
+              <div className="text-[13.5px] font-medium">Open About Sodium dialog (Sodver)</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Launch classic build verification window
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 opacity-60 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/settings", { appSection: "settings-section-version" })}
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors cursor-pointer border-none bg-transparent"
+          >
+            <div>
+              <div className="text-[13.5px] font-medium">Sodium Update &amp; Insider Flags</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Check for updates, manage Velocity experiments, or open recovery
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/cleanup-recovery")}
+            style={{ borderTop: `1px solid ${palette.divider}` }}
+            className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors cursor-pointer border-none bg-transparent"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <HardDrive className="w-4 h-4 text-black dark:text-white shrink-0" />
+              <div>
+                <div className="text-[13.5px] font-medium">Recovery &amp; restore checkpoints</div>
+                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                  Create system restore points or reset desktop state
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 opacity-60 shrink-0" />
           </button>
         </section>
       </div>
@@ -2255,10 +3057,9 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           {activePage === "personalization" && renderPersonalization()}
           {activePage === "apps" && renderApps()}
           {activePage === "accounts" && renderAccounts()}
-          {(activePage === "datetime" ||
-            activePage === "accessibility" ||
-            activePage === "about-sodium") &&
-            renderUnderConstruction(activePage)}
+          {activePage === "datetime" && renderDateTime()}
+          {activePage === "accessibility" && renderAccessibility()}
+          {activePage === "about-sodium" && renderAboutSodium()}
         </motion.div>
       </AnimatePresence>
     </div>

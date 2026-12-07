@@ -8,6 +8,7 @@ import {
   flyoutPanelClassName,
   flyoutPanelStyle,
 } from "./FlyoutDropdown";
+import { useSettings } from "../hooks/useSettings";
 
 export interface WindowsContextMenuItem {
   id: string;
@@ -42,6 +43,8 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
   sharpSolid = false,
   win8Metro = false,
 }) => {
+  const { settings } = useSettings();
+  const isFluentMenu = Boolean(settings.fluentMenu);
   const menuRef = useRef<HTMLDivElement>(null);
   const submenuRef = useRef<HTMLDivElement>(null);
   const closeSubmenuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -90,15 +93,17 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
       subRect && subRect.height > 30 ? subRect.height : activeSubmenu.items.length * 36 + 16;
 
     const fitsRight = activeSubmenu.anchorRect.right + subW + MENU_MARGIN <= vw;
+    const overlapX = isFluentMenu ? 1 : 2;
+    const topShift = isFluentMenu ? 5 : 4;
     const left = fitsRight
-      ? activeSubmenu.anchorRect.right - 2
-      : Math.max(MENU_MARGIN, activeSubmenu.anchorRect.left - subW + 2);
+      ? activeSubmenu.anchorRect.right - overlapX
+      : Math.max(MENU_MARGIN, activeSubmenu.anchorRect.left - subW + overlapX);
     const top = Math.max(
       MENU_MARGIN,
-      Math.min(activeSubmenu.anchorRect.top - 4, vh - subH - MENU_MARGIN),
+      Math.min(activeSubmenu.anchorRect.top - topShift, vh - subH - MENU_MARGIN),
     );
     setSubmenuPos({ left, top });
-  }, [activeSubmenu]);
+  }, [activeSubmenu, isFluentMenu]);
 
   useEffect(() => {
     return () => {
@@ -184,10 +189,15 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
     const vh = typeof window !== "undefined" ? window.innerHeight : 600;
     const estH = item.submenu.length * 36 + 16;
     const fitsRight = rect.right + SUBMENU_WIDTH + MENU_MARGIN <= vw;
+    const overlapX = isFluentMenu ? 1 : 2;
+    const topShift = isFluentMenu ? 5 : 4;
     const initialLeft = fitsRight
-      ? rect.right - 2
-      : Math.max(MENU_MARGIN, rect.left - SUBMENU_WIDTH + 2);
-    const initialTop = Math.max(MENU_MARGIN, Math.min(rect.top - 4, vh - estH - MENU_MARGIN));
+      ? rect.right - overlapX
+      : Math.max(MENU_MARGIN, rect.left - SUBMENU_WIDTH + overlapX);
+    const initialTop = Math.max(
+      MENU_MARGIN,
+      Math.min(rect.top - topShift, vh - estH - MENU_MARGIN),
+    );
     const subOpensUpward = rect.top - 4 + estH > vh - MENU_MARGIN;
     setSubmenuPos({ left: initialLeft, top: initialTop });
     setActiveSubmenu({
@@ -211,35 +221,46 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
       aria-label={ariaLabel}
       data-files-new-context-menu={sharpSolid ? "true" : undefined}
       data-win8-context-menu={win8Metro ? "true" : undefined}
+      data-fluent-menu={isFluentMenu ? "true" : undefined}
       style={
-        win8Metro
-          ? {
-              backdropFilter: "none",
-              WebkitBackdropFilter: "none",
-              borderRadius: "0px",
-              backgroundColor: "#ffffff",
-            }
-          : sharpSolid
-            ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
-            : flyoutPanelStyle
+        isFluentMenu
+          ? { borderRadius: "0px" }
+          : win8Metro
+            ? {
+                backdropFilter: "none",
+                WebkitBackdropFilter: "none",
+                borderRadius: "0px",
+                backgroundColor: "#ffffff",
+              }
+            : sharpSolid
+              ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
+              : flyoutPanelStyle
       }
       className={
-        win8Metro
-          ? "min-w-[236px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
-          : sharpSolid
-            ? "w-[228px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
-            : `w-[228px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
+        isFluentMenu
+          ? "w-[228px] py-1 px-0 rounded-none fluent-context-menu shadow-none select-none"
+          : win8Metro
+            ? "min-w-[236px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
+            : sharpSolid
+              ? "w-[228px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
+              : `w-[228px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
       }
     >
-      <div className={win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"}>
+      <div
+        className={
+          isFluentMenu || win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"
+        }
+      >
         {items.map((item) =>
           item.divider ? (
             <div
               key={item.id}
               className={
-                win8Metro
-                  ? "h-px bg-[#cccccc] my-1.5 mx-4"
-                  : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
+                isFluentMenu
+                  ? "h-px bg-black/10 dark:bg-white/12 my-1 mx-0"
+                  : win8Metro
+                    ? "h-px bg-[#cccccc] my-1.5 mx-4"
+                    : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
               }
             />
           ) : (
@@ -340,35 +361,46 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
         aria-label={`${ariaLabel} submenu`}
         data-files-new-context-menu={sharpSolid ? "true" : undefined}
         data-win8-context-menu={win8Metro ? "true" : undefined}
+        data-fluent-menu={isFluentMenu ? "true" : undefined}
         style={
-          win8Metro
-            ? {
-                backdropFilter: "none",
-                WebkitBackdropFilter: "none",
-                borderRadius: "0px",
-                backgroundColor: "#ffffff",
-              }
-            : sharpSolid
-              ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
-              : flyoutPanelStyle
+          isFluentMenu
+            ? { borderRadius: "0px" }
+            : win8Metro
+              ? {
+                  backdropFilter: "none",
+                  WebkitBackdropFilter: "none",
+                  borderRadius: "0px",
+                  backgroundColor: "#ffffff",
+                }
+              : sharpSolid
+                ? { backdropFilter: "none", WebkitBackdropFilter: "none", borderRadius: "0px" }
+                : flyoutPanelStyle
         }
         className={
-          win8Metro
-            ? "min-w-[208px] w-max max-w-[260px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
-            : sharpSolid
-              ? "min-w-[216px] w-max max-w-[260px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
-              : `min-w-[216px] w-max max-w-[260px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
+          isFluentMenu
+            ? "min-w-[216px] w-max max-w-[260px] py-1 px-0 rounded-none fluent-context-menu shadow-none select-none"
+            : win8Metro
+              ? "min-w-[208px] w-max max-w-[260px] py-1.5 rounded-none bg-white border border-[#1a1a1a] text-[#111111] shadow-none select-none"
+              : sharpSolid
+                ? "min-w-[216px] w-max max-w-[260px] p-1 rounded-none bg-white dark:bg-[#25282e] border border-[#d4d4d8] dark:border-[#3c4048] text-[#111827] dark:text-[#f3f3f3] shadow-[0_6px_18px_rgba(0,0,0,0.22)] select-none"
+                : `min-w-[216px] w-max max-w-[260px] p-1.5 ${flyoutPanelClassName} fluent-context-menu shadow-none`
         }
       >
-        <div className={win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"}>
+        <div
+          className={
+            isFluentMenu || win8Metro ? "w-full flex flex-col" : "w-full flex flex-col space-y-0.5"
+          }
+        >
           {activeSubmenu.items.map((sub) =>
             sub.divider ? (
               <div
                 key={sub.id}
                 className={
-                  win8Metro
-                    ? "h-px bg-[#cccccc] my-1.5 mx-4"
-                    : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
+                  isFluentMenu
+                    ? "h-px bg-black/10 dark:bg-white/12 my-1 mx-0"
+                    : win8Metro
+                      ? "h-px bg-[#cccccc] my-1.5 mx-4"
+                      : "h-px bg-black/10 dark:bg-white/10 my-1 mx-1"
                 }
               />
             ) : (
@@ -386,8 +418,10 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
                         sub.danger ? "text-[#b91c1c]" : ""
                       }`
                     : `w-full h-[34px] px-3 ${
-                        sharpSolid ? "rounded-none" : "rounded-[6px]"
-                      } flex items-center gap-2.5 text-[12.5px] font-medium text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
+                        isFluentMenu || sharpSolid ? "rounded-none" : "rounded-[6px]"
+                      } flex items-center gap-2.5 text-[12.5px] ${
+                        isFluentMenu ? "font-normal" : "font-medium"
+                      } text-left outline-none transition-colors cursor-pointer hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12] ${
                         sub.danger ? "text-[#c42b1c] dark:text-[#ff99a4]" : ""
                       }`
                 }

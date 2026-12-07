@@ -13170,3 +13170,212 @@ html.custom-mouse-cursor,
 html.custom-mouse-cursor body {
   cursor: none !important;
 }
+
+/* ===== FluentMenu (Vive Feature): Windows 10 Sun Valley Sharp Fluent Context Menu ===== */
+html.fluent-menu
+  :is(
+    .fluent-context-menu-wrapper,
+    [data-files-new-context-menu="true"],
+    [data-win8-context-menu="true"],
+    [data-fe-context-menu="true"]
+  ),
+html.fluent-menu.radius-corner-test
+  :is(
+    .fluent-context-menu-wrapper,
+    [data-files-new-context-menu="true"],
+    [data-win8-context-menu="true"],
+    [data-fe-context-menu="true"]
+  ) {
+  border-radius: 0px !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      ),
+    [data-fe-context-menu="true"] .winui-flyout-surface
+  ),
+html.fluent-menu.radius-corner-test
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      ),
+    [data-fe-context-menu="true"] .winui-flyout-surface
+  ) {
+  border-radius: 0px !important;
+  padding: 4px 0 !important;
+  background-color: rgba(43, 43, 43, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(28px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(145%) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  color: #f3f3f3 !important;
+}
+
+html.light-mode.fluent-menu
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      ),
+    [data-fe-context-menu="true"] .winui-flyout-surface
+  ),
+html.light-mode.fluent-menu.radius-corner-test
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      ),
+    [data-fe-context-menu="true"] .winui-flyout-surface
+  ) {
+  background-color: rgba(242, 242, 242, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.16),
+    0 1px 4px rgba(0, 0, 0, 0.08) !important;
+  color: #1a1a1a !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+  )
+  > div {
+  gap: 0 !important;
+  row-gap: 0 !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ),
+html.fluent-menu.radius-corner-test
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ) {
+  border-radius: 0px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 14px !important;
+  padding-right: 12px !important;
+  min-height: 32px !important;
+  font-weight: 400 !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ):active {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.light-mode.fluent-menu
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+html.light-mode.fluent-menu
+  :is(
+    .fluent-context-menu [role="menuitem"],
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+      [role="menuitem"],
+    .fluent-context-menu .winui-radix-menu-item,
+    [data-fe-context-menu="true"] button
+  ):active {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.fluent-menu
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+  )
+  :is(.h-px, [class*="h-[1px]"]) {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.light-mode.fluent-menu
+  :is(
+    .fluent-context-menu,
+    [role="menu"]:not(#native-keyboard-lang-menu):not(.native-keyboard-lang-menu):not(
+        .native-keyboard-menu
+      )
+  )
+  :is(.h-px, [class*="h-[1px]"]) {
+  background-color: rgba(0, 0, 0, 0.11) !important;
+}
+
+/* Remove left accent indicator pill on FluentMenu items to keep crisp checkmark/text alignment */
+html.fluent-menu [data-winui-dropdown-item="true"]::before {
+  display: none !important;
+}
+
+/* ===== Accessibility High Contrast (Project Odion) ===== */
+html.accessibility-high-contrast button:focus-visible,
+html.accessibility-high-contrast input:focus-visible,
+html.accessibility-high-contrast select:focus-visible,
+html.accessibility-high-contrast [role="button"]:focus-visible {
+  outline: 2px solid #ffd500 !important;
+  outline-offset: 2px !important;
+}
+
+html.accessibility-high-contrast .winui-settings-card {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+html.light-mode.accessibility-high-contrast .winui-settings-card {
+  border-color: rgba(0, 0, 0, 0.48) !important;
+}

@@ -578,8 +578,9 @@ export default function App() {
   // Windows Mode state & floating window geometry
   const isWindowsMode = Boolean(settings.windowsMode);
   const isMobileMode = Boolean(settings.mobileMode);
+  const isSunValleyLayout = isWindowsMode && !isMobileMode && Boolean(settings.sunValleyLayout);
   const rawTaskbarLocation = settings.taskbarLocation || "bottom";
-  const taskbarLocation = isMobileMode ? "bottom" : rawTaskbarLocation;
+  const taskbarLocation = isMobileMode || isSunValleyLayout ? "bottom" : rawTaskbarLocation;
   const isVerticalTaskbar =
     !isMobileMode && (taskbarLocation === "left" || taskbarLocation === "right");
   const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
@@ -666,38 +667,80 @@ export default function App() {
       return Boolean(ws && ws.isMaximized && !ws.isMinimized);
     });
   const isTaskbarFloating =
-    isWindowsMode && !isMobileMode && Boolean(settings.floatBar) && !hasMaximizedWindow;
+    isWindowsMode &&
+    !isMobileMode &&
+    !isSunValleyLayout &&
+    Boolean(settings.floatBar) &&
+    !hasMaximizedWindow;
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
-    : getTaskbarThicknessPx(settings.taskbarScale, isTaskbarFloating, taskbarLocation);
+    : isSunValleyLayout
+      ? settings.taskbarScale === "small"
+        ? 40
+        : settings.taskbarScale === "large"
+          ? 52
+          : 44
+      : getTaskbarThicknessPx(settings.taskbarScale, isTaskbarFloating, taskbarLocation);
   const [displayOverlayState, setDisplayOverlayState] = useState<{
     brightness: number;
     nightLight: boolean;
+    grayscaleFilter: boolean;
   }>(() => {
+    let brightness = 82;
+    let nightLight = false;
+    let grayscaleFilter = false;
     try {
       const raw = localStorage.getItem("sparkle_pc_settings_v1");
       if (raw) {
         const parsed = JSON.parse(raw) as { brightness?: number; nightLight?: boolean };
-        return {
-          brightness: typeof parsed.brightness === "number" ? parsed.brightness : 82,
-          nightLight: Boolean(parsed.nightLight),
+        brightness = typeof parsed.brightness === "number" ? parsed.brightness : 82;
+        nightLight = Boolean(parsed.nightLight);
+      }
+      const rawOdion = localStorage.getItem("sparkle_project_odion_v1");
+      if (rawOdion) {
+        const parsedOdion = JSON.parse(rawOdion) as {
+          grayscaleFilter?: boolean;
+          highContrast?: boolean;
         };
+        grayscaleFilter = Boolean(parsedOdion.grayscaleFilter);
+        if (typeof document !== "undefined") {
+          document.documentElement.classList.toggle(
+            "accessibility-high-contrast",
+            Boolean(parsedOdion.highContrast),
+          );
+          document.documentElement.classList.toggle("accessibility-grayscale", grayscaleFilter);
+        }
       }
     } catch {}
-    return { brightness: 82, nightLight: false };
+    return { brightness, nightLight, grayscaleFilter };
   });
 
   useEffect(() => {
     const syncOverlay = () => {
       try {
+        let brightness = 82;
+        let nightLight = false;
+        let grayscaleFilter = false;
         const raw = localStorage.getItem("sparkle_pc_settings_v1");
         if (raw) {
           const parsed = JSON.parse(raw) as { brightness?: number; nightLight?: boolean };
-          setDisplayOverlayState({
-            brightness: typeof parsed.brightness === "number" ? parsed.brightness : 82,
-            nightLight: Boolean(parsed.nightLight),
-          });
+          brightness = typeof parsed.brightness === "number" ? parsed.brightness : 82;
+          nightLight = Boolean(parsed.nightLight);
         }
+        const rawOdion = localStorage.getItem("sparkle_project_odion_v1");
+        if (rawOdion) {
+          const parsedOdion = JSON.parse(rawOdion) as {
+            grayscaleFilter?: boolean;
+            highContrast?: boolean;
+          };
+          grayscaleFilter = Boolean(parsedOdion.grayscaleFilter);
+          document.documentElement.classList.toggle(
+            "accessibility-high-contrast",
+            Boolean(parsedOdion.highContrast),
+          );
+          document.documentElement.classList.toggle("accessibility-grayscale", grayscaleFilter);
+        }
+        setDisplayOverlayState({ brightness, nightLight, grayscaleFilter });
       } catch {}
     };
     window.addEventListener("sparkle:pc-settings-updated", syncOverlay);
@@ -4413,7 +4456,17 @@ export default function App() {
             channels={channels}
           />
 
-          {/* Night light & brightness screen overlays */}
+          {/* Grayscale accessibility, night light & brightness screen overlays */}
+          {displayOverlayState.grayscaleFilter && (
+            <div
+              aria-hidden="true"
+              className="fixed inset-0 pointer-events-none z-[2147483644]"
+              style={{
+                backdropFilter: "grayscale(100%)",
+                WebkitBackdropFilter: "grayscale(100%)",
+              }}
+            />
+          )}
           {displayOverlayState.nightLight && (
             <div
               aria-hidden="true"

@@ -63,6 +63,10 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   webViewWidgetsExperience: "WebViewWidgetsExperience",
   startScreen: "StartScreen",
   metroDialog: "MetroDialog",
+  fluentMenu: "FluentMenu",
+  sunValleyLayout: "SunValleyLayout",
+  coloredTiles: "Colored Tiles",
+  newPowerScreenLayout: "NewPowerScreenLayout",
   developerMode: "Developer mode",
   animatedBootScreen: "Animated boot screen",
   triangleExperiment: "Loading experiment",
@@ -304,6 +308,22 @@ export const Settings: React.FC<SettingsProps> = ({
     "hand cursor",
     "normal cursor",
     getViveFeatureId("customMouseCursor"),
+    "FluentMenu",
+    "fluent menu",
+    "context menu",
+    getViveFeatureId("fluentMenu"),
+    "SunValleyLayout",
+    "sun valley",
+    "sun valley layout",
+    "left taskbar",
+    "start menu",
+    getViveFeatureId("sunValleyLayout"),
+    "NewPowerScreenLayout",
+    "new power screen layout",
+    "power screen",
+    "restarting",
+    "shutting down",
+    getViveFeatureId("newPowerScreenLayout"),
   ]);
   const matchesInterface = matchesSearch([
     "Appearance",
@@ -1451,6 +1471,219 @@ export const Settings: React.FC<SettingsProps> = ({
                   </motion.div>
                 )}
 
+                {/* 1l. FluentMenu (Vive Feature) */}
+                {matchesSearch([
+                  "FluentMenu",
+                  "Fluent Menu",
+                  "context menu",
+                  "submenu",
+                  "square menu",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("fluentMenu"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-fluent-menu"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle("fluentMenu", !draftSettings.fluentMenu)
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="fluent-menu-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>FluentMenu</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("fluentMenu")}
+                        </span>
+                      </div>
+                      <p
+                        id="fluent-menu-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Restyles all context menus across Sodium OS with crisp square edges, subtle
+                        Fluent acrylic frost, full-bleed hover strips, and flush cascaded submenus.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-fluent-menu"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="fluent-menu-label"
+                      aria-describedby="fluent-menu-description"
+                      aria-checked={draftSettings.fluentMenu}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle("fluentMenu", !draftSettings.fluentMenu);
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1m. SunValleyLayout (Vive Feature) */}
+                {matchesSearch([
+                  "SunValleyLayout",
+                  "Sun Valley Layout",
+                  "Sun Valley",
+                  "Windows 10",
+                  "taskbar",
+                  "left taskbar",
+                  "start menu",
+                  "live tiles",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("sunValleyLayout"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-sun-valley-layout"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle(
+                        "sunValleyLayout",
+                        !draftSettings.sunValleyLayout,
+                      )
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="sun-valley-layout-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>SunValleyLayout</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("sunValleyLayout")}
+                        </span>
+                      </div>
+                      <p
+                        id="sun-valley-layout-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Moves the desktop taskbar and Start menu to the left with the docked
+                        &ldquo;Type here to search&rdquo; bar, compact navigation rail, A–Z app
+                        list, and grouped Sun Valley Live Tiles.
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-sun-valley-layout"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="sun-valley-layout-label"
+                      aria-describedby="sun-valley-layout-description"
+                      aria-checked={draftSettings.sunValleyLayout}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle(
+                          "sunValleyLayout",
+                          !draftSettings.sunValleyLayout,
+                        );
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* 1n. NewPowerScreenLayout (Vive Feature) */}
+                {matchesSearch([
+                  "NewPowerScreenLayout",
+                  "New Power Screen Layout",
+                  "power screen",
+                  "restarting",
+                  "shutting down",
+                  "ending session",
+                  "loading",
+                  "Vive Features",
+                  "Vive",
+                  "Velocity Features",
+                  "Velocity",
+                  "vivetool",
+                  getViveFeatureId("newPowerScreenLayout"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-new-power-screen-layout"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle(
+                        "newPowerScreenLayout",
+                        !draftSettings.newPowerScreenLayout,
+                      )
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div
+                        id="new-power-screen-layout-label"
+                        className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                        style={{ fontWeight: 400 }}
+                      >
+                        <span>NewPowerScreenLayout</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                          Vive
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                          ID: {getViveFeatureId("newPowerScreenLayout")}
+                        </span>
+                      </div>
+                      <p
+                        id="new-power-screen-layout-description"
+                        className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        Places the loading spinner horizontally to the left of the status text on
+                        power transition screens (Restarting, Shutting down, Ending session).
+                      </p>
+                    </div>
+                    <button
+                      id="toggle-new-power-screen-layout"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="new-power-screen-layout-label"
+                      aria-describedby="new-power-screen-layout-description"
+                      aria-checked={draftSettings.newPowerScreenLayout}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle(
+                          "newPowerScreenLayout",
+                          !draftSettings.newPowerScreenLayout,
+                        );
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
                 {matchesSearch([
                   "Refreshed Search Icon",
                   "search icon",
@@ -2380,6 +2613,50 @@ export const Settings: React.FC<SettingsProps> = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         updateDraft("splitTaskbar", !draftSettings.splitTaskbar);
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
+                {matchesSearch([
+                  "Colored Tiles",
+                  "colored tiles",
+                  "start menu",
+                  "tiles",
+                  "sun valley",
+                  "metro",
+                  "tile color",
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-colored-tiles"
+                    onClick={() => updateDraft("coloredTiles", !draftSettings.coloredTiles)}
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 transition-colors cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] border-none"
+                  >
+                    <div className="min-w-0 flex-1 pr-2">
+                      <div className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2">
+                        <span>Colored Tiles</span>
+                      </div>
+                      <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-normal">
+                        Show Metro tile colors on Sun Valley Start menu tiles and allow per-tile
+                        color customization.
+                      </div>
+                    </div>
+                    <button
+                      id="toggle-colored-tiles"
+                      type="button"
+                      role="switch"
+                      aria-label="Colored Tiles"
+                      aria-checked={draftSettings.coloredTiles}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateDraft("coloredTiles", !draftSettings.coloredTiles);
                       }}
                       className="toggle-switch-btn focus:outline-none shrink-0 border-none"
                     >

@@ -28,6 +28,22 @@ export interface OdionSettingsState {
   userNameCustomized: boolean;
   userEmail: string;
   userAvatar: string;
+  // Date & time
+  setTimeAutomatically: boolean;
+  setTimeZoneAutomatically: boolean;
+  timeZone: string;
+  use24HourClock: boolean;
+  showSecondsInClock: boolean;
+  firstDayOfWeek: "Sunday" | "Monday";
+  lastTimeSyncAt: string;
+  // Accessibility
+  highContrast: boolean;
+  grayscaleFilter: boolean;
+  alwaysShowScrollbars: boolean;
+  monoAudio: boolean;
+  flashScreenOnAlert: boolean;
+  liveCaptions: boolean;
+  stickyKeys: boolean;
 }
 
 export type OdionBluetoothCategoryId = "printers" | "mouse" | "keyboard" | "cameras" | "mobile";
@@ -49,6 +65,14 @@ export interface OdionBluetoothCategory {
 export const PC_SETTINGS_STORAGE_KEY = "sparkle_pc_settings_v1";
 export const ODION_STORAGE_KEY = "sparkle_project_odion_v1";
 
+const getDetectedTimeZone = (): string => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh";
+  } catch {
+    return "Asia/Ho_Chi_Minh";
+  }
+};
+
 export const DEFAULT_ODION_SETTINGS: OdionSettingsState = {
   brightness: 82,
   soundVolume: 74,
@@ -65,6 +89,20 @@ export const DEFAULT_ODION_SETTINGS: OdionSettingsState = {
   userNameCustomized: false,
   userEmail: "Unregistered Account",
   userAvatar: "",
+  setTimeAutomatically: true,
+  setTimeZoneAutomatically: true,
+  timeZone: getDetectedTimeZone(),
+  use24HourClock: false,
+  showSecondsInClock: false,
+  firstDayOfWeek: "Monday",
+  lastTimeSyncAt: "",
+  highContrast: false,
+  grayscaleFilter: false,
+  alwaysShowScrollbars: false,
+  monoAudio: false,
+  flashScreenOnAlert: false,
+  liveCaptions: false,
+  stickyKeys: false,
 };
 
 export const DEFAULT_ODION_BLUETOOTH_CATEGORIES: OdionBluetoothCategory[] = [
@@ -183,6 +221,48 @@ export function loadOdionSettings(): OdionSettingsState {
       if (typeof parsedOdion.mobileHotspot === "boolean") {
         merged.mobileHotspot = parsedOdion.mobileHotspot;
       }
+      if (typeof parsedOdion.setTimeAutomatically === "boolean") {
+        merged.setTimeAutomatically = parsedOdion.setTimeAutomatically;
+      }
+      if (typeof parsedOdion.setTimeZoneAutomatically === "boolean") {
+        merged.setTimeZoneAutomatically = parsedOdion.setTimeZoneAutomatically;
+      }
+      if (typeof parsedOdion.timeZone === "string" && parsedOdion.timeZone.trim()) {
+        merged.timeZone = parsedOdion.timeZone.trim();
+      }
+      if (typeof parsedOdion.use24HourClock === "boolean") {
+        merged.use24HourClock = parsedOdion.use24HourClock;
+      }
+      if (typeof parsedOdion.showSecondsInClock === "boolean") {
+        merged.showSecondsInClock = parsedOdion.showSecondsInClock;
+      }
+      if (parsedOdion.firstDayOfWeek === "Sunday" || parsedOdion.firstDayOfWeek === "Monday") {
+        merged.firstDayOfWeek = parsedOdion.firstDayOfWeek;
+      }
+      if (typeof parsedOdion.lastTimeSyncAt === "string") {
+        merged.lastTimeSyncAt = parsedOdion.lastTimeSyncAt;
+      }
+      if (typeof parsedOdion.highContrast === "boolean") {
+        merged.highContrast = parsedOdion.highContrast;
+      }
+      if (typeof parsedOdion.grayscaleFilter === "boolean") {
+        merged.grayscaleFilter = parsedOdion.grayscaleFilter;
+      }
+      if (typeof parsedOdion.alwaysShowScrollbars === "boolean") {
+        merged.alwaysShowScrollbars = parsedOdion.alwaysShowScrollbars;
+      }
+      if (typeof parsedOdion.monoAudio === "boolean") {
+        merged.monoAudio = parsedOdion.monoAudio;
+      }
+      if (typeof parsedOdion.flashScreenOnAlert === "boolean") {
+        merged.flashScreenOnAlert = parsedOdion.flashScreenOnAlert;
+      }
+      if (typeof parsedOdion.liveCaptions === "boolean") {
+        merged.liveCaptions = parsedOdion.liveCaptions;
+      }
+      if (typeof parsedOdion.stickyKeys === "boolean") {
+        merged.stickyKeys = parsedOdion.stickyKeys;
+      }
     }
   } catch {
     // Ignore storage read errors
@@ -194,9 +274,39 @@ export function loadOdionSettings(): OdionSettingsState {
 export function saveOdionSettings(next: OdionSettingsState): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(ODION_STORAGE_KEY, JSON.stringify({ mobileHotspot: next.mobileHotspot }));
+    localStorage.setItem(
+      ODION_STORAGE_KEY,
+      JSON.stringify({
+        mobileHotspot: next.mobileHotspot,
+        setTimeAutomatically: next.setTimeAutomatically,
+        setTimeZoneAutomatically: next.setTimeZoneAutomatically,
+        timeZone: next.timeZone,
+        use24HourClock: next.use24HourClock,
+        showSecondsInClock: next.showSecondsInClock,
+        firstDayOfWeek: next.firstDayOfWeek,
+        lastTimeSyncAt: next.lastTimeSyncAt,
+        highContrast: next.highContrast,
+        grayscaleFilter: next.grayscaleFilter,
+        alwaysShowScrollbars: next.alwaysShowScrollbars,
+        monoAudio: next.monoAudio,
+        flashScreenOnAlert: next.flashScreenOnAlert,
+        liveCaptions: next.liveCaptions,
+        stickyKeys: next.stickyKeys,
+      }),
+    );
   } catch {
     // Ignore storage write errors
+  }
+
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle(
+      "accessibility-high-contrast",
+      Boolean(next.highContrast),
+    );
+    document.documentElement.classList.toggle(
+      "accessibility-grayscale",
+      Boolean(next.grayscaleFilter),
+    );
   }
 
   try {

@@ -23,6 +23,8 @@ import {
   ExternalLink,
   Lock,
   DoorOpen,
+  Palette,
+  SlidersHorizontal,
 } from "lucide-react";
 import { WindowsContextMenu } from "./WindowsContextMenu";
 import {
@@ -45,6 +47,12 @@ import {
   type StartConceptTab,
 } from "./StartLayoutConceptPanel";
 import { Windows8StartScreen } from "./Windows8StartScreen";
+import {
+  SunValleyStartMenu,
+  pinAppToSunValleyTiles,
+  resetSunValleyTilesStorage,
+  SUN_VALLEY_CUSTOMIZE_TOGGLE_EVENT,
+} from "./SunValleyStartMenu";
 import { getWin8PersonalizeState } from "../services/win8PersonalizeStore";
 import { buildStartForYouSuggestions, type StartForYouItem } from "../utils/startForYouSuggestions";
 import {
@@ -229,7 +237,10 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
   const galleryFoldersRef = useRef<GalleryFolder[]>([]);
   const wasOpenRef = useRef(false);
   const isStartConcept = Boolean(settings.startLayoutConcept);
-  const isStartScreen = Boolean(settings.startScreen);
+  const isSunValleyLayout = !isMobileMode && Boolean(settings.sunValleyLayout);
+  const isStartScreen = !isSunValleyLayout && Boolean(settings.startScreen);
+  const sunValleyTaskbarHeight =
+    settings.taskbarScale === "small" ? 40 : settings.taskbarScale === "large" ? 52 : 44;
   const [conceptTab, setConceptTabState] = useState<StartConceptTab>("pinned");
   const [lockedConceptHeight, setLockedConceptHeight] = useState<number | null>(null);
   const setConceptTab = (tab: StartConceptTab) => {
@@ -738,7 +749,11 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
 
     const handleOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (target.closest("#btn-taskbar-start") || target.closest("[data-windows-context-menu]"))
+      if (
+        target.closest("#btn-taskbar-start") ||
+        target.closest("[data-windows-context-menu]") ||
+        target.closest("[data-sv-color-dialog]")
+      )
         return;
       if (menuRef.current && !menuRef.current.contains(target)) {
         onClose();
@@ -811,7 +826,62 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
     <>
       {createPortal(
         <AnimatePresence>
-          {isOpen && isStartScreen ? (
+          {isOpen && isSunValleyLayout ? (
+            <motion.div
+              key="sun-valley-start-menu-wrapper"
+              initial={settings.reduceAllMotion ? false : { y: "100%", opacity: 0.92 }}
+              animate={{
+                y: 0,
+                opacity: 1,
+                transition: settings.reduceAllMotion
+                  ? { duration: 0 }
+                  : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+              }}
+              exit={
+                settings.reduceAllMotion
+                  ? undefined
+                  : {
+                      y: "100%",
+                      opacity: 0.9,
+                      transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
+                    }
+              }
+              style={{
+                zIndex: 8990,
+                paddingBottom: `${sunValleyTaskbarHeight}px`,
+              }}
+              className="fixed bottom-0 left-0 pointer-events-none flex justify-start"
+            >
+              <SunValleyStartMenu
+                menuRef={menuRef}
+                powerMenuRef={powerMenuRef}
+                isLightMode={isLightMode}
+                uiScaleMult={uiScaleMult}
+                reduceAllMotion={Boolean(settings.reduceAllMotion)}
+                displayAccountName={displayAccountName}
+                displayAvatar={displayAvatar}
+                allApps={pinnedApps}
+                tileApps={startScreenApps}
+                suggestedApps={suggestedApps}
+                pinnedApps={startPinnedApps}
+                channels={channels}
+                coloredTiles={Boolean(settings.coloredTiles)}
+                onToggleColoredTiles={(next) => updateSetting("coloredTiles", next)}
+                onClose={onClose}
+                onLaunchApp={handleLaunchApp}
+                onLaunchRoute={onLaunchRoute}
+                onSelectChannel={onSelectChannel}
+                onLockScreen={onLockScreen}
+                onRestartSystem={onRestartSystem}
+                onOpenStartContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setStartContextMenu({ x: e.clientX, y: e.clientY });
+                }}
+                onOpenAppContextMenu={openAppContextMenu}
+              />
+            </motion.div>
+          ) : isOpen && isStartScreen ? (
             <div
               key="windows-start-screen-wrapper"
               style={{ zIndex: 9050 }}
@@ -2158,8 +2228,16 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                     id: "start-app-start-pin",
                     label: isOnStart ? "Unpin from Start" : "Pin to Start",
                     icon: isOnStart ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />,
-                    onSelect: () =>
-                      isOnStart ? pinActions.unpinFromStart(app.id) : pinActions.pinToStart(app.id),
+                    onSelect: () => {
+                      if (isOnStart) {
+                        pinActions.unpinFromStart(app.id);
+                      } else {
+                        pinActions.pinToStart(app.id);
+                        if (isSunValleyLayout) {
+                          pinAppToSunValleyTiles(app.id);
+                        }
+                      }
+                    },
                   },
                   ...(app.route
                     ? [
@@ -2209,7 +2287,29 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                 id: "start-reset-layout",
                 label: "Reset Pinned layout",
                 icon: <FolderOpen className="w-4 h-4" />,
-                onSelect: resetStartLayout,
+                onSelect: () => {
+                  resetStartLayout();
+                  resetSunValleyTilesStorage();
+                },
+              },
+              ...(isSunValleyLayout
+                ? [
+                    {
+                      id: "start-customize-tiles",
+                      label: "Customize tiles",
+                      icon: <SlidersHorizontal className="w-4 h-4" />,
+                      onSelect: () => {
+                        window.dispatchEvent(new CustomEvent(SUN_VALLEY_CUSTOMIZE_TOGGLE_EVENT));
+                      },
+                    },
+                  ]
+                : []),
+              {
+                id: "start-colored-tiles",
+                label: "Colored Tiles",
+                icon: <Palette className="w-4 h-4" />,
+                checked: Boolean(settings.coloredTiles),
+                onSelect: () => updateSetting("coloredTiles", !settings.coloredTiles),
               },
               { id: "start-div-1", divider: true },
               {
