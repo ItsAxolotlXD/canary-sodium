@@ -82,6 +82,7 @@ describe("Velocity features: FluentMenu, NewPowerScreenLayout & SunValleyLayout"
 
     const stackedRoot = document.getElementById("windows-power-transition-screen");
     expect(stackedRoot?.getAttribute("data-power-screen-layout")).toBe("stacked");
+    expect(stackedRoot?.style.backgroundColor).toBe("rgb(29, 7, 65)");
     expect(screen.getByText("Restarting")).toBeInTheDocument();
 
     updateGlobalSetting("newPowerScreenLayout", true);

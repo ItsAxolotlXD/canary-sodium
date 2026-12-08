@@ -99,6 +99,12 @@ export interface SystemSettings {
   coloredTilesVersion?: number;
   newPowerScreenLayout: boolean;
   newPowerScreenLayoutVersion?: number;
+  settingsImmersive: boolean;
+  settingsImmersiveVersion?: number;
+  charmBars: boolean;
+  charmBarsVersion?: number;
+  metroOobe: boolean;
+  metroOobeVersion?: number;
   windowsWallpaper: string;
   wallpaperVersion?: number;
   spotlightInterval: SpotlightInterval;
@@ -209,6 +215,12 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   coloredTilesVersion: 1,
   newPowerScreenLayout: false,
   newPowerScreenLayoutVersion: 1,
+  settingsImmersive: false,
+  settingsImmersiveVersion: 1,
+  charmBars: false,
+  charmBarsVersion: 1,
+  metroOobe: true,
+  metroOobeVersion: 2,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 3,
   spotlightInterval: "1m",
@@ -525,6 +537,21 @@ export const getStoredSettings = (): SystemSettings => {
             ? parsed.newPowerScreenLayout
             : false,
         newPowerScreenLayoutVersion: 1,
+        settingsImmersive:
+          parsed.settingsImmersiveVersion === 1 && typeof parsed.settingsImmersive === "boolean"
+            ? parsed.settingsImmersive
+            : false,
+        settingsImmersiveVersion: 1,
+        charmBars:
+          parsed.charmBarsVersion === 1 && typeof parsed.charmBars === "boolean"
+            ? parsed.charmBars
+            : false,
+        charmBarsVersion: 1,
+        metroOobe:
+          parsed.metroOobeVersion === 2 && typeof parsed.metroOobe === "boolean"
+            ? parsed.metroOobe
+            : true,
+        metroOobeVersion: 2,
         windowsWallpaper:
           parsed.wallpaperVersion === 3 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -686,6 +713,16 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("new-power-screen-layout", isNewPowerScreenLayout);
   document.body?.classList.toggle("new-power-screen-layout", isNewPowerScreenLayout);
   document.documentElement.dataset.newPowerScreenLayout = String(isNewPowerScreenLayout);
+
+  const isSettingsImmersive = Boolean(settings.settingsImmersive);
+  document.documentElement.classList.toggle("settings-immersive", isSettingsImmersive);
+  document.body?.classList.toggle("settings-immersive", isSettingsImmersive);
+  document.documentElement.dataset.settingsImmersive = String(isSettingsImmersive);
+
+  const isCharmBars = Boolean(settings.charmBars);
+  document.documentElement.classList.toggle("charm-bars", isCharmBars);
+  document.body?.classList.toggle("charm-bars", isCharmBars);
+  document.documentElement.dataset.charmBars = String(isCharmBars);
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
   document.documentElement.style.setProperty(
@@ -982,6 +1019,9 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     sunValleyLayoutVersion: 1,
     coloredTilesVersion: 1,
     newPowerScreenLayoutVersion: 1,
+    settingsImmersiveVersion: 1,
+    charmBarsVersion: 1,
+    metroOobeVersion: 2,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,
@@ -1060,6 +1100,9 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     sunValleyLayoutVersion: 1,
     coloredTilesVersion: 1,
     newPowerScreenLayoutVersion: 1,
+    settingsImmersiveVersion: 1,
+    charmBarsVersion: 1,
+    metroOobeVersion: 2,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,
@@ -1070,6 +1113,27 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     if (newSettings.theme) {
       localStorage.setItem("waves_theme", newSettings.theme);
     }
+  } catch {}
+  applySystemSettings(settingsStore);
+  listeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (err) {
+      console.error(err);
+    }
+  });
+  notifyDraftListeners();
+};
+
+export const resetGlobalSettingsToDefault = () => {
+  settingsStore = {
+    ...DEFAULT_SETTINGS,
+    customKeybinds: { ...DEFAULT_KEYBINDS },
+  };
+  draftSettingsStore = { ...settingsStore };
+  try {
+    localStorage.setItem("waves_system_settings", JSON.stringify(settingsStore));
+    localStorage.setItem("waves_theme", settingsStore.theme);
   } catch {}
   applySystemSettings(settingsStore);
   listeners.forEach((listener) => {

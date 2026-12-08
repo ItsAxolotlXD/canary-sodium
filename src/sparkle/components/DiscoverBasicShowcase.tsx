@@ -237,6 +237,7 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
       (app) =>
         !app.legacyHidden &&
         !app.devOnly &&
+        !app.requiresSetting &&
         !["app-channels", "app-favorites", "app-search"].includes(app.id),
     )
       .slice(0, 16)

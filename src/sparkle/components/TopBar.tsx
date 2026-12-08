@@ -2438,7 +2438,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                         if (currentRoute.startsWith("/store")) return "Search on store";
                         if (currentRoute.startsWith("/html-writer")) return "Search HTML Writer";
                         if (currentRoute.startsWith("/pc-settings")) return "Search PC Settings";
-                        if (currentRoute.startsWith("/settings")) return "Search settings";
+                        if (currentRoute.startsWith("/settings-uwp"))
+                          return "Search Settings (UWP)";
+                        if (
+                          currentRoute === "/settings" ||
+                          currentRoute.startsWith("/settings/") ||
+                          currentRoute.startsWith("/settings?")
+                        )
+                          return "Search settings";
                         if (
                           currentRoute.startsWith("/winui-3") ||
                           currentRoute.startsWith("/winui")
@@ -2541,10 +2548,13 @@ export const TopBar: React.FC<TopBarProps> = ({
 
                         {/* Save button without background (pure icon button) inside search box */}
                         {(currentRoute === "/settings" ||
-                          currentRoute.startsWith("/settings") ||
-                          currentRoute.includes("settings") ||
+                          currentRoute.startsWith("/settings/") ||
+                          currentRoute.startsWith("/settings?") ||
+                          (currentRoute.includes("settings") &&
+                            !currentRoute.startsWith("/settings-uwp")) ||
                           (typeof window !== "undefined" &&
-                            window.location.pathname.includes("settings"))) && (
+                            window.location.pathname.includes("settings") &&
+                            !window.location.pathname.startsWith("/settings-uwp"))) && (
                           <div className="relative group/savetooltip flex items-center">
                             <button
                               type="button"

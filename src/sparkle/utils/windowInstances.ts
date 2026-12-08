@@ -24,44 +24,14 @@ export function getAppGroup(route: string): string {
   if (b === "/notepad-win32" || b.startsWith("/notepad-win32/")) return "notepad-win32";
   if (b === "/notepad" || b.startsWith("/notepad/")) return "notepad";
   if (b === "/html-writer" || b.startsWith("/html-writer/")) return "html-writer";
-  if (b === "/pc-settings" || b.startsWith("/pc-settings/")) return "pc-settings";
-  if (b === "/project-odion" || b.startsWith("/project-odion/")) return "project-odion";
-  if (b === "/store" || b.startsWith("/store/")) return "store";
-  if (b === "/file-explorer" || b.startsWith("/file-explorer/")) return "file-explorer";
-  if (b === "/files-new" || b.startsWith("/files-new/")) return "files-new";
-  if (b === "/task-manager" || b.startsWith("/task-manager/")) return "task-manager";
-  if (b === "/direct-command-win32" || b.startsWith("/direct-command-win32/")) {
-    return "direct-command-win32";
-  }
-  if (b === "/direct-command" || b.startsWith("/direct-command/")) return "direct-command";
-  if (b === "/win32" || b.startsWith("/win32/")) return "win32";
-  if (b === "/feedback-win32" || b.startsWith("/feedback-win32/")) return "feedback-win32";
-  if (b === "/feedback" || b.startsWith("/feedback/")) return "feedback";
-  if (b === "/calculator-win32" || b.startsWith("/calculator-win32/")) return "calculator-win32";
-  if (b === "/calculator" || b.startsWith("/calculator/")) return "calculator";
-  if (b === "/weather" || b.startsWith("/weather/")) return "weather";
-  if (b === "/clock" || b.startsWith("/clock/")) return "clock";
-  if (b === "/craftmine" || b.startsWith("/craftmine/")) return "craftmine";
-  if (b === "/photopea" || b.startsWith("/photopea/")) return "photopea";
-  if (b === "/what-beats-rock" || b.startsWith("/what-beats-rock/")) return "what-beats-rock";
-  if (b === "/yt-quicksaves" || b.startsWith("/yt-quicksaves/")) return "yt-quicksaves";
-  if (b === "/infinite-crafts" || b.startsWith("/infinite-crafts/")) return "infinite-crafts";
-  if (b === "/design-next-iphone" || b.startsWith("/design-next-iphone/"))
-    return "design-next-iphone";
-  if (b === "/sandbox" || b.startsWith("/sandbox/")) return "sandbox";
-  if (b === "/spotify" || b.startsWith("/spotify/")) return "spotify";
-  if (b === "/eaglercraft" || b.startsWith("/eaglercraft/")) return "eaglercraft";
-  if (b === "/google-workspace" || b.startsWith("/google-workspace/")) return "google-workspace";
-  if (b === "/element" || b.startsWith("/element/")) return "element";
-  if (b === "/cleanup-recovery-win32" || b.startsWith("/cleanup-recovery-win32/")) {
-    return "cleanup-recovery-win32";
-  }
-  if (b === "/cleanup-recovery" || b.startsWith("/cleanup-recovery/")) return "cleanup-recovery";
-  if (b === "/registry-editor" || b.startsWith("/registry-editor/")) return "registry-editor";
-  if (b === "/local-security-policy" || b.startsWith("/local-security-policy/"))
-    return "local-security-policy";
-  if (b === "/control-panel" || b.startsWith("/control-panel/")) return "control-panel";
-  if (b === "/settings" || b.startsWith("/settings")) return "settings";
+  if (b === "/settings-uwp" || b.startsWith("/settings-uwp/")) return "settings-uwp";
+  if (
+    b === "/pc-settings" ||
+    b.startsWith("/pc-settings/") ||
+    b === "/settings" ||
+    b.startsWith("/settings/")
+  )
+    return "pc-settings";
   if (b === "/sodver-win32" || b.startsWith("/sodver-win32/")) return "sodver-win32";
   if (b === "/sodver" || b.startsWith("/sodver/")) return "sodver";
   return b;
@@ -80,6 +50,7 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "html-writer": "/html-writer",
   "pc-settings": "/pc-settings",
   "project-odion": "/project-odion",
+  "settings-uwp": "/settings-uwp",
   store: "/store",
   "file-explorer": "/file-explorer",
   "files-new": "/files-new",
@@ -109,7 +80,7 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "registry-editor": "/registry-editor",
   "local-security-policy": "/local-security-policy",
   "control-panel": "/control-panel",
-  settings: "/settings",
+  settings: "/pc-settings",
   sodver: "/sodver",
   "sodver-win32": "/sodver-win32",
 };
@@ -125,6 +96,7 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "settings",
   "pc-settings",
   "project-odion",
+  "settings-uwp",
   "store",
   "sodver",
   "sodver-win32",

@@ -568,6 +568,7 @@ export function buildAdvancedSearchCorpus({
 
   // 1. All Start Apps (including uninstalled visibility badge + store reinstall link)
   for (const app of START_APPS) {
+    if (app.requiresSetting && !settings[app.requiresSetting]) continue;
     const uninstalled = isAppUninstalled(app.id, uninstalledAppIds);
     const route = app.route;
     items.push({
@@ -650,10 +651,10 @@ export function buildAdvancedSearchCorpus({
       keywords: `${feat.name} ${feat.id} ${String(feat.key)} ${feat.description} vive velocity vivetool flag`,
       viveId: feat.id,
       settingKey: feat.key,
-      route: "/settings",
-      startAppId: "app-settings",
-      onOpen: () => launchRoute("/settings"),
-      onOpenNewWindow: () => launchNewWin("/settings"),
+      route: "/pc-settings",
+      startAppId: "app-pc-settings",
+      onOpen: () => launchRoute("/pc-settings"),
+      onOpenNewWindow: () => launchNewWin("/pc-settings"),
     });
   }
 
@@ -755,8 +756,8 @@ export function buildAdvancedSearchCorpus({
       snippet: "Separates the floating taskbar into Weather, App icons, and Tray islands.",
       keywords: "split taskbar floating island weather tray icons",
       settingKey: "splitTaskbar",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "personalization" }),
     },
     {
       id: "setting-colored-tiles",
@@ -769,8 +770,8 @@ export function buildAdvancedSearchCorpus({
         "Show Metro tile colors on Sun Valley Start menu tiles with per-tile color customization.",
       keywords: "colored tiles start menu sun valley metro color custom tile",
       settingKey: "coloredTiles",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "personalization" }),
     },
     {
       id: "setting-spatial-glass",
@@ -782,8 +783,8 @@ export function buildAdvancedSearchCorpus({
       snippet: "Enables frosted Acrylic & Mica translucency across surfaces.",
       keywords: "spatial glass acrylic mica blur transparency hiệu ứng kính mờ",
       settingKey: "spatialGlass",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "personalization" }),
     },
     {
       id: "setting-super-dark",
@@ -795,8 +796,8 @@ export function buildAdvancedSearchCorpus({
       snippet: "Replaces slate dark panels with pure OLED black surfaces.",
       keywords: "super dark mode oled black đen hoàn toàn contrast",
       settingKey: "superDarkMode",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "personalization" }),
     },
     {
       id: "setting-mobile-mode",
@@ -808,8 +809,8 @@ export function buildAdvancedSearchCorpus({
       snippet: "Adapts status bar, touch targets, and taskbar into mobile shell layout.",
       keywords: "mobile mode phone touch ui responsive tablet",
       settingKey: "mobileMode",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "optional" }),
     },
     {
       id: "setting-developer-mode",
@@ -821,8 +822,8 @@ export function buildAdvancedSearchCorpus({
       snippet: "Unlocks developer tools, preview routes, and experimental diagnostics.",
       keywords: "developer mode debug preview tools dev flags",
       settingKey: "developerMode",
-      route: "/settings",
-      onOpen: () => launchRoute("/settings"),
+      route: "/pc-settings",
+      onOpen: () => launchRoute("/pc-settings", { appSection: "optional" }),
     },
   );
 

@@ -51,9 +51,6 @@ const Channels = React.lazy(() =>
 const Favorites = React.lazy(() =>
   import("./screens/Favorites").then((m) => ({ default: m.Favorites })),
 );
-const Settings = React.lazy(() =>
-  import("./screens/Settings").then((m) => ({ default: m.Settings })),
-);
 const ImmersiveSearch = React.lazy(() =>
   import("./screens/ImmersiveSearch").then((m) => ({ default: m.ImmersiveSearch })),
 );
@@ -127,6 +124,9 @@ const Clock = React.lazy(() => import("./screens/Clock").then((m) => ({ default:
 const ProjectOdion = React.lazy(() =>
   import("./screens/ProjectOdion").then((m) => ({ default: m.ProjectOdion })),
 );
+const SettingsUwp = React.lazy(() =>
+  import("./screens/SettingsUwp").then((m) => ({ default: m.SettingsUwp })),
+);
 const SodiumStore = React.lazy(() =>
   import("./screens/SodiumStore").then((m) => ({ default: m.SodiumStore })),
 );
@@ -172,6 +172,7 @@ import { WindowsTaskbar } from "./components/WindowsTaskbar";
 import { type VirtualDesktop } from "./components/TaskViewSwitcher";
 import { WindowsContextMenu } from "./components/WindowsContextMenu";
 import { WindowsLockScreen } from "./components/WindowsLockScreen";
+import { WindowsCharmBar } from "./components/WindowsCharmBar";
 import { DirectCommandFlyout } from "./components/DirectCommandFlyout";
 import { getWin8PersonalizeState } from "./services/win8PersonalizeStore";
 import { DesktopIconsLayer } from "./components/DesktopIconsLayer";
@@ -194,6 +195,7 @@ import {
   type LaunchTransitionState,
 } from "./components/MetroFlipLaunchOverlay";
 import { isAppUninstalled } from "./services/appInstallStore";
+import { getEffectiveDefaultSettingsRoute } from "./services/openDefaultsStore";
 import {
   Plus,
   RefreshCw,
@@ -238,13 +240,20 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/draws")) return "Ink Canvas";
   if (route.startsWith("/vlc")) return "Screenbox";
   if (route.startsWith("/camera")) return "Camera";
-  if (route.startsWith("/settings")) return "Settings (Legacy)";
+  if (route.startsWith("/settings-uwp")) return "Settings (UWP)";
+  if (
+    route === "/settings" ||
+    route.startsWith("/settings?") ||
+    route.startsWith("/settings/") ||
+    route.startsWith("/settings#") ||
+    route.startsWith("/pc-settings")
+  )
+    return "Settings (Legacy)";
   if (route === "/win32" || route.startsWith("/win32/")) return "Win32";
   if (route.startsWith("/winui-3") || route.startsWith("/winui")) return "WinUI 3";
   if (route.startsWith("/notepad-win32")) return "Slateboard (Win32)";
   if (route.startsWith("/notepad")) return "Stateboard";
   if (route.startsWith("/html-writer")) return "HTML Writer";
-  if (route.startsWith("/pc-settings")) return "Settings (Legacy 2)";
   if (route.startsWith("/file-explorer")) return "Flow Explorer";
   if (route.startsWith("/files-new")) return "Flow";
   if (route.startsWith("/task-manager")) return "Task Manager";
@@ -339,29 +348,30 @@ const DesktopWindowSlot = React.memo<DesktopWindowSlotProps>(
       !winLowerRoute.startsWith("/pc-settings");
     const winSearchPlaceholder = isSubAppSettings
       ? undefined
-      : winLowerRoute === "/pc-settings" || winLowerRoute.startsWith("/pc-settings/")
+      : winLowerRoute === "/pc-settings" ||
+          winLowerRoute.startsWith("/pc-settings/") ||
+          winLowerRoute === "/settings" ||
+          winLowerRoute.startsWith("/settings/")
         ? "Find a setting"
-        : winLowerRoute === "/settings" || winLowerRoute.startsWith("/settings/")
-          ? "Search settings"
-          : winLowerRoute === "/store" || winLowerRoute.startsWith("/store/")
-            ? "Search on store"
-            : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
-              ? "Search Watch"
-              : winLowerRoute === "/channels"
-                ? "Search Channels"
-                : winLowerRoute === "/favorites"
-                  ? "Search Favorites"
-                  : winLowerRoute === "/test"
-                    ? "Search Insider Flags"
-                    : winLowerRoute === "/news" || winLowerRoute.startsWith("/updates")
-                      ? "Search for articles"
-                      : winLowerRoute === "/gallery" || winLowerRoute.startsWith("/gallery/")
-                        ? "Search for photos or files"
-                        : winLowerRoute === "/" ||
-                            winLowerRoute === "/home" ||
-                            winLowerRoute === "/home-preview"
-                          ? "Search Sodium guide"
-                          : undefined;
+        : winLowerRoute === "/store" || winLowerRoute.startsWith("/store/")
+          ? "Search on store"
+          : winLowerRoute === "/live-tv" || winLowerRoute === "/watch-preview"
+            ? "Search Watch"
+            : winLowerRoute === "/channels"
+              ? "Search Channels"
+              : winLowerRoute === "/favorites"
+                ? "Search Favorites"
+                : winLowerRoute === "/test"
+                  ? "Search Insider Flags"
+                  : winLowerRoute === "/news" || winLowerRoute.startsWith("/updates")
+                    ? "Search for articles"
+                    : winLowerRoute === "/gallery" || winLowerRoute.startsWith("/gallery/")
+                      ? "Search for photos or files"
+                      : winLowerRoute === "/" ||
+                          winLowerRoute === "/home" ||
+                          winLowerRoute === "/home-preview"
+                        ? "Search Sodium guide"
+                        : undefined;
 
     const handleGoBack = useCallback(() => onWindowGoBack(tab.id), [onWindowGoBack, tab.id]);
     const handleFocus = useCallback(() => onFocusWindow(tab.id), [onFocusWindow, tab.id]);
@@ -941,6 +951,9 @@ export default function App() {
           zIndex,
         };
       }
+      const isSettingsUwpRoute = Boolean(
+        routePath && (routePath === "/settings-uwp" || routePath.startsWith("/settings-uwp/")),
+      );
       const width = Math.min(1040, Math.max(460, availW - 96));
       const height = Math.min(660, Math.max(340, availH - 72));
       const offsetIdx = index % 6;
@@ -957,7 +970,8 @@ export default function App() {
         width,
         height,
         isMinimized: false,
-        isMaximized: false,
+        isMaximized: isSettingsUwpRoute,
+        ...(isSettingsUwpRoute ? { isMetroFullscreen: true } : {}),
         zIndex,
       };
     },
@@ -1081,6 +1095,7 @@ export default function App() {
 
   // Modals state
   const [oobeKey, setOobeKey] = useState(0);
+  const [oobeStyleOverride, setOobeStyleOverride] = useState<"metro" | "fluent" | null>(null);
   const [isOobeOpen, setIsOobeOpen] = useState<boolean>(() => {
     if (isSandboxVm) return false;
     try {
@@ -1317,14 +1332,24 @@ export default function App() {
     };
   }, [isWindowsMode, isMobileMode]);
 
-  const handleRestartOobe = useCallback(() => {
+  const handleRestartOobe = useCallback((style?: "metro" | "fluent" | null) => {
     try {
       localStorage.removeItem("sparkle_oobe_completed");
     } catch {}
+    setOobeStyleOverride(style === "metro" || style === "fluent" ? style : null);
     setOobeKey((prev) => prev + 1);
     setIsOobeOpen(true);
     setIsSplashFinished(true);
   }, []);
+
+  useEffect(() => {
+    const onStartOobe = (e: Event) => {
+      const detail = (e as CustomEvent<{ style?: "metro" | "fluent" }>).detail;
+      handleRestartOobe(detail?.style ?? null);
+    };
+    window.addEventListener("sodium:start-oobe", onStartOobe);
+    return () => window.removeEventListener("sodium:start-oobe", onStartOobe);
+  }, [handleRestartOobe]);
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState(false);
   const [isBootVideoFinished, setIsBootVideoFinished] = useState(
     () => isSandboxVm || !settings.animatedBootScreen,
@@ -1898,6 +1923,10 @@ export default function App() {
             [tabId]: { ...target, isMinimized: false, isMaximized: true, snappedSide: null },
           };
         }
+        const isSettingsUwpTab = Boolean(
+          targetTab &&
+          (targetTab.route === "/settings-uwp" || targetTab.route.startsWith("/settings-uwp/")),
+        );
         if (isSodverTab) return updated;
         const target = updated[tabId];
         if (!target) return updated;
@@ -1916,6 +1945,7 @@ export default function App() {
                 }
               : {}),
             isMaximized: nextMaximized,
+            ...(isSettingsUwpTab ? { isMetroFullscreen: nextMaximized } : {}),
             snappedSide: null,
             restoreBounds: null,
           },
@@ -2166,10 +2196,13 @@ export default function App() {
         }
       }
 
-      const launchMetroFullscreen = Boolean(
-        resolvedState?.metroFullscreen ||
-        (resolvedState?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
-      );
+      const isSettingsUwpTarget = base === "/settings-uwp" || base.startsWith("/settings-uwp/");
+      const launchMetroFullscreen =
+        !isSettingsUwpTarget &&
+        Boolean(
+          resolvedState?.metroFullscreen ||
+          (resolvedState?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
+        );
       const currentTabs = tabsRef.current;
       const defaultDeskId = virtualDesktopsRef.current[0]?.id || "desktop-1";
       const deskId = activeDesktopIdRef.current;
@@ -2307,10 +2340,13 @@ export default function App() {
         openOrFocusAppWindow(path, state);
         return;
       }
-      const launchMetroFullscreen = Boolean(
-        state?.metroFullscreen ||
-        (state?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
-      );
+      const isSettingsUwpTarget = base === "/settings-uwp" || base.startsWith("/settings-uwp/");
+      const launchMetroFullscreen =
+        !isSettingsUwpTarget &&
+        Boolean(
+          state?.metroFullscreen ||
+          (state?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
+        );
       triggerGlobalAppFlip(path, state, () => {
         let matchedChannel: Channel | undefined;
         if (path.includes("?")) {
@@ -2661,7 +2697,12 @@ export default function App() {
         path.startsWith("/settings#") ||
         path.startsWith("/settings/");
       if (settings.openSettingsInNewTab && isSettingsTarget) {
-        if (currentRoute === "/settings" || currentRoute.startsWith("/settings")) {
+        if (
+          currentRoute === "/settings" ||
+          currentRoute.startsWith("/settings?") ||
+          currentRoute.startsWith("/settings#") ||
+          currentRoute.startsWith("/settings/")
+        ) {
           // Already active on settings
           return;
         }
@@ -2669,7 +2710,11 @@ export default function App() {
           updateSetting("tabbedSparkle", true);
         }
         const existingSettingsTab = tabs.find(
-          (t) => t.route === "/settings" || t.route.startsWith("/settings"),
+          (t) =>
+            t.route === "/settings" ||
+            t.route.startsWith("/settings?") ||
+            t.route.startsWith("/settings#") ||
+            t.route.startsWith("/settings/"),
         );
         if (existingSettingsTab) {
           handleSelectTab(existingSettingsTab.id);
@@ -2837,8 +2882,8 @@ export default function App() {
       window.dispatchEvent(new CustomEvent("vplay:toggle-tools"));
     }, []),
     onSettings: useCallback(() => {
-      navigate("/project-odion");
-    }, [navigate]),
+      navigate(getEffectiveDefaultSettingsRoute(Boolean(settings.settingsImmersive)));
+    }, [navigate, settings.settingsImmersive]),
     onRecentChannel: useCallback(() => {
       let targetChannel = currentChannel;
       try {
@@ -3176,18 +3221,25 @@ export default function App() {
         case "/winui-3":
           return <WinUI3 navigate={activeNav} routeState={activeState} />;
 
-        case "/settings":
+        case "/settings": {
+          const subCat = activeRoute.startsWith("/settings/")
+            ? activeRoute.replace("/settings/", "").split(/[/?#]/)[0]
+            : undefined;
           return (
-            <Settings
+            <PcSettings
+              navigate={activeNav}
+              routeState={activeState}
               searchQuery={activeSearchQuery}
               onSearchChange={onActiveSearchChange}
-              onOpenUpdate={() => setIsUpdating(true)}
-              onOpenOfficeTool={handleOpenOfficeTool}
-              navigate={activeNav}
               onRestartOobe={handleRestartOobe}
-              routeState={activeState}
+              initialCategory={
+                (activeState as { initialCategory?: any } | null)?.initialCategory ||
+                (subCat as any) ||
+                undefined
+              }
             />
           );
+        }
 
         case "/search":
           return (
@@ -3362,6 +3414,7 @@ export default function App() {
               routeState={activeState}
               searchQuery={activeSearchQuery}
               onSearchChange={onActiveSearchChange}
+              onRestartOobe={handleRestartOobe}
               initialCategory={
                 (activeState as { initialCategory?: any } | null)?.initialCategory ||
                 (subCat as any) ||
@@ -3409,6 +3462,15 @@ export default function App() {
 
         case "/project-odion":
           return <ProjectOdion navigate={activeNav} routeState={activeState} />;
+
+        case "/settings-uwp":
+          return (
+            <SettingsUwp
+              navigate={activeNav}
+              routeState={activeState}
+              onRestartOobe={handleRestartOobe}
+            />
+          );
 
         case "/store":
           return (
@@ -3528,8 +3590,10 @@ export default function App() {
         <SparkleOOBE
           key={`sparkle-oobe-${oobeKey}`}
           isOpen={isOobeOpen}
+          styleOverride={oobeStyleOverride}
           onComplete={() => {
             setIsOobeOpen(false);
+            setOobeStyleOverride(null);
             setIsSplashFinished(true);
           }}
           navigate={navigate}
@@ -3682,6 +3746,8 @@ export default function App() {
                 currentRoute.startsWith("/clock/") ||
                 currentRoute === "/project-odion" ||
                 currentRoute.startsWith("/project-odion/") ||
+                currentRoute === "/settings-uwp" ||
+                currentRoute.startsWith("/settings-uwp/") ||
                 currentRoute === "/direct-command" ||
                 currentRoute.startsWith("/direct-command/") ||
                 currentRoute === "/direct-command-win32" ||
@@ -4268,7 +4334,19 @@ export default function App() {
                         label: "Desktop background",
                         icon: <Image className="w-4 h-4" />,
                         onSelect: () => {
-                          openOrFocusAppWindow("/project-odion", { appSection: "personalization" });
+                          const target = getEffectiveDefaultSettingsRoute(
+                            Boolean(settings.settingsImmersive),
+                          );
+                          openOrFocusAppWindow(
+                            target,
+                            target === "/settings-uwp"
+                              ? {
+                                  uwpCategory: "personalization",
+                                  uwpSubPage: "background",
+                                  sectionNonce: Date.now(),
+                                }
+                              : { appSection: "personalization" },
+                          );
                         },
                       },
                       {
@@ -4276,7 +4354,19 @@ export default function App() {
                         label: "Personalize",
                         icon: <Palette className="w-4 h-4" />,
                         onSelect: () => {
-                          openOrFocusAppWindow("/project-odion", { appSection: "personalization" });
+                          const target = getEffectiveDefaultSettingsRoute(
+                            Boolean(settings.settingsImmersive),
+                          );
+                          openOrFocusAppWindow(
+                            target,
+                            target === "/settings-uwp"
+                              ? {
+                                  uwpCategory: "personalization",
+                                  uwpSubPage: "background",
+                                  sectionNonce: Date.now(),
+                                }
+                              : { appSection: "personalization" },
+                          );
                         },
                       },
                       ...(isMobileMode
@@ -4556,6 +4646,49 @@ export default function App() {
 
           <MetroFlipLaunchOverlay transition={globalFlipTransition} />
           <CustomMouseCursor enabled={Boolean(settings.customMouseCursor)} />
+          <WindowsCharmBar
+            enabled={Boolean(settings.charmBars) && !isLockScreenOpen && !isElementShellCrashed}
+            reduceAllMotion={Boolean(settings.reduceAllMotion)}
+            settingsImmersiveEnabled={Boolean(settings.settingsImmersive)}
+            activeAppTitle={getRouteTitle(currentRoute, currentChannel)}
+            onToggleStart={() => {
+              if (isWindowsMode) {
+                setIsStartMenuOpen((prev) => !prev);
+              } else {
+                handleOpenSearch();
+              }
+            }}
+            onOpenSearch={() => {
+              setIsStartMenuOpen(false);
+              if (isWindowsMode) {
+                openOrFocusAppWindow("/search");
+              } else {
+                navigate("/search");
+              }
+            }}
+            onOpenDevices={() => {
+              setIsStartMenuOpen(false);
+              const route = getEffectiveDefaultSettingsRoute(Boolean(settings.settingsImmersive));
+              const st =
+                route === "/settings-uwp"
+                  ? { uwpCategory: "devices", uwpSubPage: "bluetooth", sectionNonce: Date.now() }
+                  : { appSection: "system", sectionNonce: Date.now() };
+              if (isWindowsMode) {
+                openOrFocusAppWindow(route, st);
+              } else {
+                navigate(route, st);
+              }
+            }}
+            onOpenSettings={() => {
+              setIsStartMenuOpen(false);
+              const route = getEffectiveDefaultSettingsRoute(Boolean(settings.settingsImmersive));
+              if (isWindowsMode) {
+                openOrFocusAppWindow(route);
+              } else {
+                navigate(route);
+              }
+            }}
+          />
         </div>
       </NotesProvider>
     </NativeKeyboardProvider>

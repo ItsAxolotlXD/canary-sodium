@@ -347,7 +347,12 @@ export const TabIcon: React.FC<{
       if (route.startsWith("/task-manager")) return "desktopPulse";
       if (route.startsWith("/direct-command")) return "windowConsole";
       if (route.startsWith("/pc-settings")) return "laptopSettings";
-      if (route.startsWith("/project-odion") || route.startsWith("/settings")) return "settings";
+      if (
+        route.startsWith("/project-odion") ||
+        route.startsWith("/settings-uwp") ||
+        route.startsWith("/settings")
+      )
+        return "settings";
       if (route.startsWith("/store")) return "shoppingBag";
       if (route.startsWith("/feedback")) return "personFeedback";
       if (route.startsWith("/search")) return "folderSearch";
@@ -517,6 +522,15 @@ export const TabIcon: React.FC<{
   }
   if (route.startsWith("/project-odion")) {
     return <Fluent3DProjectOdionIcon className={iconClass} />;
+  }
+  if (route.startsWith("/settings-uwp")) {
+    return (
+      <span
+        className={`${iconClass} inline-flex items-center justify-center rounded-[3px] bg-[#5b2be0] text-white`}
+      >
+        <FluentSettingsIcon className="w-[75%] h-[75%]" />
+      </span>
+    );
   }
   if (route.startsWith("/store")) {
     return <Fluent3DStoreIcon className={iconClass} />;

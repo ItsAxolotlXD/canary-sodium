@@ -15,6 +15,7 @@ import {
   Cpu,
   ExternalLink,
   Eye,
+  FlaskConical,
   Gauge,
   Globe,
   HardDrive,
@@ -115,6 +116,7 @@ import {
   updateWin8PersonalizeState,
   useWin8PersonalizeState,
 } from "../services/win8PersonalizeStore";
+import { getViveFeatures } from "../utils/viveFeatures";
 
 interface ProjectOdionProps {
   navigate: (path: string, state?: unknown) => void;
@@ -253,10 +255,11 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   const [isRenamePcOpen, setIsRenamePcOpen] = useState(false);
   const [renamePcDraft, setRenamePcDraft] = useState("");
 
-  // Title bar search + Apps tab filter state
+  // Title bar search + Apps & Vive tab filter state
   const [titleSearchQuery, setTitleSearchQuery] = useState("");
   const [appsSearchQuery, setAppsSearchQuery] = useState("");
   const [appsFilter, setAppsFilter] = useState<"all" | "installed" | "uninstalled">("all");
+  const [viveSearchQuery, setViveSearchQuery] = useState("");
   const win8Personalize = useWin8PersonalizeState();
 
   // Accounts tab form drafts
@@ -627,6 +630,22 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         onSelect: () => jumpTo("accessibility", "Interaction"),
       },
       {
+        id: "odion-sec-insider",
+        title: "Insider Program",
+        sectionLabel: "Settings page",
+        description: "Sodium Insider Program, Sodium Canary builds, and Vive experimental features",
+        keywords: "insider program canary preview experimental vive features flags",
+        onSelect: () => jumpTo("insider-program", "Insider Program"),
+      },
+      {
+        id: "odion-insider-vive",
+        title: "Vive Features",
+        sectionLabel: "Insider Program",
+        description: "Toggle experimental Vive feature flags in Sodium",
+        keywords: "vive vivetool features flags toggle experimental canary insider",
+        onSelect: () => jumpTo("insider-program", "Vive Features"),
+      },
+      {
         id: "odion-sec-about",
         title: "About Sodium",
         sectionLabel: "Settings page",
@@ -660,7 +679,21 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
       },
     }));
 
-    return [...baseEntries, ...appEntries];
+    const viveEntries: SettingsSearchEntry[] = getViveFeatures().map((feat) => ({
+      id: `odion-vive-${String(feat.key)}`,
+      title: `${feat.name} (${feat.id})`,
+      sectionLabel: "Vive Features",
+      description: feat.description,
+      keywords: `vive velocity feature ${feat.name} ${feat.id} ${String(feat.key)} ${feat.description}`,
+      onSelect: () => {
+        setViveSearchQuery(feat.id);
+        setTitleSearchQuery("");
+        selectPage("insider-program");
+        showAppToast(`Filtered Vive Features for ${feat.name}`, { appName: "Project Odion" });
+      },
+    }));
+
+    return [...baseEntries, ...viveEntries, ...appEntries];
   }, [odionState.deviceName, osAppCatalog, selectPage, uninstalledAppIds]);
 
   const installedWorkspaceQuickApps = useMemo(
@@ -2808,6 +2841,216 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     );
   };
 
+  const renderInsiderProgram = () => {
+    const viveFeatures = getViveFeatures();
+    const enabledCount = viveFeatures.filter((feat) => Boolean(settings[feat.key])).length;
+    const trimmedViveQuery = viveSearchQuery.trim().toLowerCase();
+    const compactViveQuery = trimmedViveQuery.replace(/\s+/g, "");
+    const filteredViveFeatures = trimmedViveQuery
+      ? viveFeatures.filter((feat) => {
+          const nameLower = feat.name.toLowerCase();
+          const compactName = nameLower.replace(/\s+/g, "");
+          const keyLower = String(feat.key).toLowerCase();
+          const descLower = feat.description.toLowerCase();
+          return (
+            feat.id.toLowerCase().includes(trimmedViveQuery) ||
+            nameLower.includes(trimmedViveQuery) ||
+            compactName.includes(compactViveQuery) ||
+            keyLower.includes(compactViveQuery) ||
+            descLower.includes(trimmedViveQuery)
+          );
+        })
+      : viveFeatures;
+
+    return (
+      <div className="max-w-[780px] space-y-5">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+            Insider Program
+          </h1>
+          <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
+            Explore pre-release Sodium builds, Canary previews, and Vive experimental features
+          </p>
+        </div>
+
+        {/* Block Title 1: Introduction */}
+        <div className="space-y-2.5">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] px-0.5">Introduction</h2>
+
+          {/* Block 1: What is Sodium Insider Program */}
+          <section
+            data-odion-block="true"
+            style={borderlessBlockStyle}
+            className="rounded-[8px] p-5 space-y-2.5 border-0 outline-none"
+          >
+            <div className="flex items-center gap-2.5">
+              <FlaskConical className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+              <h3 className="text-[14px] font-semibold">What is Sodium Insider Program</h3>
+            </div>
+            <p
+              style={{ color: palette.textMuted }}
+              className="text-[12.5px] leading-relaxed select-text"
+            >
+              The Sodium Insider Program is an open testing program that gives users early access to
+              pre-release features and builds of Sodium before they become publicly available.
+            </p>
+            <p
+              style={{ color: palette.textMuted }}
+              className="text-[12.5px] leading-relaxed select-text"
+            >
+              By joining the program, users can explore upcoming changes, test experimental
+              features, and get an exclusive opportunity to access additional, more experimental and
+              occasionally unconventional Sodium builds through Sodium Canary.
+            </p>
+          </section>
+
+          {/* Block 2: Functional purpose */}
+          <section
+            data-odion-block="true"
+            style={borderlessBlockStyle}
+            className="rounded-[8px] p-5 space-y-2.5 border-0 outline-none"
+          >
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff] shrink-0" />
+              <h3 className="text-[14px] font-semibold">Functional purpose</h3>
+            </div>
+            <p
+              style={{ color: palette.textMuted }}
+              className="text-[12.5px] leading-relaxed select-text"
+            >
+              <span className="font-semibold text-[#18181b] dark:text-white">
+                Early access to new stuff:
+              </span>{" "}
+              Get an early look at new Sodium features, user interface updates, and performance
+              improvements before their official release.
+            </p>
+            <p
+              style={{ color: palette.textMuted }}
+              className="text-[12.5px] leading-relaxed select-text"
+            >
+              <span className="font-semibold text-[#18181b] dark:text-white">
+                Feedback are welcome:
+              </span>{" "}
+              Share your thoughts and experiences with our early builds. You can also submit bug
+              reports, suggest improvements, and vote on ideas to help shape the future of Sodium.
+            </p>
+          </section>
+
+          {/* Block 3: Have I joined Sodium Insider Program yet? */}
+          <section
+            data-odion-block="true"
+            style={borderlessBlockStyle}
+            className="rounded-[8px] p-5 space-y-2 border-0 outline-none"
+          >
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <h3 className="text-[14px] font-semibold">
+                Have I joined Sodium Insider Program yet?
+              </h3>
+            </div>
+            <p className="text-[12.5px] leading-relaxed font-medium text-emerald-700 dark:text-emerald-300 select-text">
+              Great, you have joined Sodium Insider Program and currently running the latest build
+              of Sodium!
+            </p>
+          </section>
+        </div>
+
+        {/* Block Title 2: Vive Features */}
+        <div className="space-y-2.5 pt-1">
+          <div className="flex items-center justify-between gap-3 px-0.5">
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Vive Features</h2>
+            <span
+              style={{ color: palette.textMuted }}
+              className="text-[12px] font-medium tabular-nums"
+            >
+              {enabledCount} of {viveFeatures.length} enabled
+            </span>
+          </div>
+
+          <div
+            data-odion-block="true"
+            style={borderlessBlockStyle}
+            className="rounded-[8px] px-3.5 py-2 flex items-center gap-2.5 border-0 outline-none"
+          >
+            <Search
+              style={{ color: palette.textMuted }}
+              className="w-4 h-4 shrink-0"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={viveSearchQuery}
+              onChange={(e) => setViveSearchQuery(e.target.value)}
+              aria-label="Search Vive Features"
+              placeholder="Search Vive features by velocity name or ID..."
+              className="flex-1 min-w-0 bg-transparent text-[13px] outline-none placeholder:text-black/45 dark:placeholder:text-white/45"
+            />
+            {viveSearchQuery && (
+              <button
+                type="button"
+                onClick={() => setViveSearchQuery("")}
+                aria-label="Clear Vive Features search"
+                className="w-6 h-6 rounded-[4px] flex items-center justify-center hover:bg-black/[0.08] dark:hover:bg-white/[0.12] cursor-pointer border-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <section
+            data-odion-block="true"
+            style={borderlessBlockStyle}
+            className="rounded-[8px] overflow-hidden border-0 outline-none"
+          >
+            {filteredViveFeatures.length === 0 ? (
+              <div
+                style={{ color: palette.textMuted }}
+                className="px-5 py-8 text-center text-[13px]"
+              >
+                No Vive features matching &ldquo;{viveSearchQuery.trim()}&rdquo;
+              </div>
+            ) : (
+              filteredViveFeatures.map((feat, idx) => {
+                const enabled = Boolean(settings[feat.key]);
+                return (
+                  <div
+                    key={feat.id}
+                    style={idx > 0 ? { borderTop: `1px solid ${palette.divider}` } : undefined}
+                    className="px-5 py-3.5 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13.5px] font-medium">{feat.name}</span>
+                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-[4px] bg-black/[0.06] dark:bg-white/[0.1] text-[#0067b8] dark:text-[#4cc2ff] tabular-nums">
+                          {feat.id}
+                        </span>
+                      </div>
+                      <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
+                        {feat.description}
+                      </div>
+                    </div>
+                    <WinUIToggleSwitch
+                      checked={enabled}
+                      onToggle={() => {
+                        const nextEnabled = !enabled;
+                        updateSetting(feat.key, nextEnabled as never);
+                        showAppToast(
+                          `${nextEnabled ? "Enabled" : "Disabled"} ${feat.name} (${feat.id})`,
+                          { appName: "Project Odion" },
+                        );
+                      }}
+                      label={feat.name}
+                    />
+                  </div>
+                );
+              })
+            )}
+          </section>
+        </div>
+      </div>
+    );
+  };
+
   const renderAboutSodium = () => {
     const hardwareCores =
       typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number"
@@ -3059,6 +3302,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           {activePage === "accounts" && renderAccounts()}
           {activePage === "datetime" && renderDateTime()}
           {activePage === "accessibility" && renderAccessibility()}
+          {activePage === "insider-program" && renderInsiderProgram()}
           {activePage === "about-sodium" && renderAboutSodium()}
         </motion.div>
       </AnimatePresence>

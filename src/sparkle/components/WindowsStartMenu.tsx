@@ -298,6 +298,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
         (app) =>
           !app.legacyHidden &&
           (!app.devOnly || settings.developerMode) &&
+          (!app.requiresSetting || Boolean(settings[app.requiresSetting])) &&
           !["app-channels", "app-favorites", "app-search"].includes(app.id),
       ).map((app) => {
         const label = settings.windowsMode
@@ -316,7 +317,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
             START_APP_ICONS[app.id] ?? ((cls = "w-8 h-8") => <FluentHomeIcon className={cls} />),
         };
       }),
-    [settings.developerMode, settings.windowsMode],
+    [settings.developerMode, settings.settingsImmersive, settings.windowsMode],
   );
 
   const pinnedApps: StartMenuAppItem[] = useMemo(

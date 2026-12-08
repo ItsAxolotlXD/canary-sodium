@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { START_APPS, type StartAppDef } from "../data/startApps";
+import { getStoredSettings } from "../hooks/useSettings";
 
 export const UNINSTALLED_APPS_STORAGE_KEY = "sparkle_uninstalled_apps_v1";
 export const PREINSTALLED_DEFAULTS_MIGRATED_KEY = "sparkle_preinstalled_defaults_v2";
@@ -191,5 +192,11 @@ export function isAppUninstallable(app: Pick<StartAppDef, "id">): boolean {
 
 export function getOsAppCatalog(options?: { includeDevOnly?: boolean }): StartAppDef[] {
   const includeDevOnly = Boolean(options?.includeDevOnly);
-  return START_APPS.filter((app) => !app.legacyHidden && (!app.devOnly || includeDevOnly));
+  const currentSettings = getStoredSettings();
+  return START_APPS.filter(
+    (app) =>
+      !app.legacyHidden &&
+      (!app.devOnly || includeDevOnly) &&
+      (!app.requiresSetting || Boolean(currentSettings[app.requiresSetting])),
+  );
 }

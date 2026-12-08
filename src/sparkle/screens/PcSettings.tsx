@@ -36,8 +36,25 @@ import {
   Camera,
   User,
 } from "lucide-react";
-import { useSettings, resolveDesktopWallpaper } from "../hooks/useSettings";
+import { Type, Keyboard, RotateCcw, AlertCircle, Play, ArrowUpRight } from "lucide-react";
+import {
+  useSettings,
+  resolveDesktopWallpaper,
+  FONT_SCALE_CONFIG,
+  type SystemSettings,
+} from "../hooks/useSettings";
 import { WinUISelect } from "../components/WinUISelect";
+import { AnimatedBootScreen } from "../components/AnimatedBootScreen";
+import { SparkleRecoveryModal } from "../components/SparkleRecoveryModal";
+import { VelocityActivationModal } from "../components/VelocityActivationModal";
+import {
+  KEYBIND_DEFINITIONS,
+  DEFAULT_KEYBINDS,
+  eventToKeyString,
+  validateKeybind,
+} from "../utils/keybinds";
+import type { KeybindAction } from "../types";
+import { searchViveFeatures, getViveFeatures } from "../utils/viveFeatures";
 import { modalDialogVariants, modalBackdropVariants } from "../utils/animations";
 import { showAppToast } from "../utils/toast";
 import {
@@ -72,6 +89,7 @@ type PcCategoryId =
   | "gaming"
   | "accessibility"
   | "privacy"
+  | "optional"
   | "update";
 
 interface BluetoothDeviceItem {
@@ -195,7 +213,8 @@ const NAV_CATEGORIES: NavCategoryDef[] = [
     label: "Bluetooth & devices",
     icon: Bluetooth,
     iconColor: "text-blue-600 dark:text-blue-400",
-    keywords: "bluetooth mouse keyboard headphones devices add remove",
+    keywords:
+      "bluetooth mouse keyboard touch keyboard number row clipboard sound keybinds shortcuts hover devices add remove",
   },
   {
     id: "network",
@@ -209,7 +228,8 @@ const NAV_CATEGORIES: NavCategoryDef[] = [
     label: "Personalization",
     icon: Paintbrush,
     iconColor: "text-indigo-500 dark:text-indigo-400",
-    keywords: "themes wallpaper color mode light dark taskbar mica transparency",
+    keywords:
+      "themes wallpaper color mode light dark taskbar mica transparency colored tiles spatial glass font scale auto hide sidebar",
   },
   {
     id: "apps",
@@ -244,7 +264,7 @@ const NAV_CATEGORIES: NavCategoryDef[] = [
     label: "Accessibility",
     icon: AccessibilityIcon,
     iconColor: "text-sky-600 dark:text-sky-400",
-    keywords: "text size scrollbars contrast motion accessibility",
+    keywords: "text size scrollbars contrast motion accessibility font scale",
   },
   {
     id: "privacy",
@@ -254,11 +274,20 @@ const NAV_CATEGORIES: NavCategoryDef[] = [
     keywords: "windows security defender scan virus camera mic privacy",
   },
   {
+    id: "optional",
+    label: "Optional features",
+    icon: Sparkles,
+    iconColor: "text-purple-600 dark:text-purple-400",
+    keywords:
+      "optional features vive features velocity flags experimental insider program dev preview boot screen",
+  },
+  {
     id: "update",
     label: "Sodium Update",
     icon: RefreshCw,
     iconColor: "text-[#0067b8] dark:text-[#4cc2ff]",
-    keywords: "windows update check patch version pause history",
+    keywords:
+      "windows update check patch version pause history recovery reset oobe out of box experience",
   },
 ];
 
@@ -272,6 +301,7 @@ interface PcSettingsProps {
   };
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  onRestartOobe?: () => void;
 }
 
 const WinSwitch: React.FC<{
@@ -307,6 +337,7 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
   routeState,
   searchQuery: externalSearchQuery,
   onSearchChange,
+  onRestartOobe,
 }) => {
   const { settings, updateSetting } = useSettings();
   const { isInsideWindowFrame, titleBarCenterSlotEl } = useContext(WindowTitleBarPortalContext);
@@ -330,8 +361,27 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
     return DEFAULT_PC_SETTINGS;
   });
 
-  const resolvedRouteCategory =
-    routeState?.appSection || routeState?.initialCategory || initialCategory || "home";
+  const normalizeLegacyCategory = (raw?: string): PcCategoryId => {
+    if (!raw) return "home";
+    const lower = raw.toLowerCase();
+    if (
+      lower === "optional" ||
+      lower === "vive" ||
+      lower === "insider" ||
+      lower === "experimental"
+    ) {
+      return "optional";
+    }
+    if (lower === "keyboard" || lower === "devices") return "bluetooth";
+    if (lower === "appearance") return "personalization";
+    if (lower === "updates" || lower === "version") return "update";
+    if (NAV_CATEGORIES.some((c) => c.id === lower)) return lower as PcCategoryId;
+    return "home";
+  };
+
+  const resolvedRouteCategory = normalizeLegacyCategory(
+    routeState?.appSection || routeState?.initialCategory || initialCategory,
+  );
   const [activeCategory, setActiveCategory] = useState<PcCategoryId>(resolvedRouteCategory);
   const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : internalSearchQuery;
@@ -355,6 +405,30 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [nowClock, setNowClock] = useState(() => new Date());
+  const [viveSearchQuery, setViveSearchQuery] = useState("");
+  const [velocityModalOpen, setVelocityModalOpen] = useState(false);
+  const [pendingVelocityToggle, setPendingVelocityToggle] = useState<{
+    key: keyof SystemSettings;
+    nextValue: boolean;
+  } | null>(null);
+  const [isRecoveryOpen, setIsRecoveryOpen] = useState(false);
+  const [isPreviewBootScreen, setIsPreviewBootScreen] = useState(false);
+  const [editingKeybindId, setEditingKeybindId] = useState<KeybindAction | null>(null);
+  const [keybindError, setKeybindError] = useState<{ id: KeybindAction; message: string } | null>(
+    null,
+  );
+
+  const triggerVelocityFeatureToggle = (key: keyof SystemSettings, nextValue: boolean) => {
+    setPendingVelocityToggle({ key, nextValue });
+    setVelocityModalOpen(true);
+  };
+
+  const handleVelocityModalComplete = () => {
+    setVelocityModalOpen(false);
+    if (!pendingVelocityToggle) return;
+    updateSetting(pendingVelocityToggle.key, pendingVelocityToggle.nextValue as never);
+    setPendingVelocityToggle(null);
+  };
 
   useEffect(() => {
     try {
@@ -437,9 +511,9 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
   }, [searchQuery]);
 
   useEffect(() => {
-    const nextCat = routeState?.appSection || routeState?.initialCategory || initialCategory;
-    if (nextCat) {
-      setActiveCategory(nextCat);
+    const rawCat = routeState?.appSection || routeState?.initialCategory || initialCategory;
+    if (rawCat) {
+      setActiveCategory(normalizeLegacyCategory(rawCat));
     }
   }, [
     initialCategory,
@@ -540,10 +614,10 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
 
   const pcTitleSearchEntries = useMemo<SettingsSearchEntry[]>(
     () =>
-      CATEGORIES.map((cat) => ({
+      NAV_CATEGORIES.map((cat) => ({
         id: `pc-cat-${cat.id}`,
         title: cat.label,
-        sectionLabel: "Settings (Legacy 2)",
+        sectionLabel: "Settings (Legacy)",
         description: cat.keywords,
         keywords: cat.keywords,
         onSelect: () => {
@@ -564,7 +638,7 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
           value={searchQuery}
           onChange={setSearchQuery}
           placeholder="Find a setting"
-          ariaLabel="Search Settings (Legacy 2)"
+          ariaLabel="Search Settings (Legacy)"
           entries={pcTitleSearchEntries}
           portalTarget={titleBarCenterSlotEl}
         />
@@ -1314,6 +1388,179 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                   </div>
                 ))}
               </div>
+
+              {/* Merged Legacy 1: Keyboard, Mouse & Keybinds */}
+              <div className={`${cardClass} p-4 space-y-3`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Keyboard className="w-4.5 h-4.5 text-[#0067b8] dark:text-[#4cc2ff]" />
+                    <span className="text-[14px] font-semibold">Keyboard & Mouse</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateSetting("customKeybinds", { ...DEFAULT_KEYBINDS });
+                      setEditingKeybindId(null);
+                      setKeybindError(null);
+                    }}
+                    className="h-[28px] px-2.5 rounded-[5px] border border-black/15 dark:border-white/15 text-[12px] font-medium flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset keybinds</span>
+                  </button>
+                </div>
+
+                {[
+                  {
+                    key: "nativeKeyboard" as const,
+                    label: "Touch keyboard",
+                    desc: "Show an on-screen keyboard when focusing a text field",
+                    checked: Boolean(settings.nativeKeyboard),
+                  },
+                  {
+                    key: "keyboardNumberRow" as const,
+                    label: "Keyboard number row",
+                    desc: "Display digits 0–9 above letter rows on the touch keyboard",
+                    checked: Boolean(settings.keyboardNumberRow),
+                  },
+                  {
+                    key: "keyboardClipboard" as const,
+                    label: "Keyboard clipboard history",
+                    desc: "Keep recent copied items accessible from the touch keyboard",
+                    checked: Boolean(settings.keyboardClipboard),
+                  },
+                  {
+                    key: "keyboardSoundEnabled" as const,
+                    label: "Keyboard sound effects",
+                    desc: "Play subtle click feedback when typing on the virtual keyboard",
+                    checked: Boolean(settings.keyboardSoundEnabled),
+                  },
+                  {
+                    key: "hoverToExpand" as const,
+                    label: "Hover to expand sidebar",
+                    desc: "Automatically expand collapsed navigation when hovering with the mouse",
+                    checked: Boolean(settings.hoverToExpand),
+                  },
+                ].map((opt) => (
+                  <div
+                    key={opt.key}
+                    className="flex items-center justify-between gap-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07]"
+                  >
+                    <div>
+                      <div className="text-[13px] font-medium">{opt.label}</div>
+                      <div className="text-[11.5px] text-[#6b7280] dark:text-[#9ca3af]">
+                        {opt.desc}
+                      </div>
+                    </div>
+                    <WinSwitch
+                      checked={opt.checked}
+                      label={opt.label}
+                      onToggle={() => updateSetting(opt.key, !opt.checked)}
+                    />
+                  </div>
+                ))}
+
+                <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] space-y-2">
+                  <div className="text-[12.5px] font-semibold">Custom Keybinds</div>
+                  <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                    {KEYBIND_DEFINITIONS.map((def) => {
+                      const currentKey = settings.customKeybinds?.[def.id] || def.defaultKey;
+                      const isEditing = editingKeybindId === def.id;
+                      const error = keybindError?.id === def.id ? keybindError.message : null;
+                      return (
+                        <div key={def.id} className="py-2 space-y-1.5">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-medium">{def.label}</div>
+                              <div className="text-[11.5px] text-[#6b7280] dark:text-[#9ca3af]">
+                                {def.description}
+                              </div>
+                            </div>
+                            {isEditing ? (
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  readOnly
+                                  value="Press keys..."
+                                  onKeyDown={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    if (e.key === "Escape") {
+                                      setEditingKeybindId(null);
+                                      setKeybindError(null);
+                                      return;
+                                    }
+                                    const keyStr = eventToKeyString(e.nativeEvent);
+                                    if (!keyStr) return;
+                                    const validation = validateKeybind(keyStr);
+                                    if (!validation.valid) {
+                                      setKeybindError({
+                                        id: def.id,
+                                        message: validation.reason || "Invalid keybind.",
+                                      });
+                                      return;
+                                    }
+                                    const conflict = Object.entries(
+                                      settings.customKeybinds || {},
+                                    ).find(
+                                      ([act, k]) =>
+                                        act !== def.id &&
+                                        typeof k === "string" &&
+                                        k.toLowerCase() === keyStr.toLowerCase(),
+                                    );
+                                    if (conflict) {
+                                      setKeybindError({
+                                        id: def.id,
+                                        message: `Shortcut already assigned to "${conflict[0]}".`,
+                                      });
+                                      return;
+                                    }
+                                    updateSetting("customKeybinds", {
+                                      ...(settings.customKeybinds || DEFAULT_KEYBINDS),
+                                      [def.id]: keyStr,
+                                    });
+                                    setEditingKeybindId(null);
+                                    setKeybindError(null);
+                                  }}
+                                  className="h-[28px] w-32 px-2 rounded-[5px] bg-[#0067b8]/12 text-[#0067b8] dark:text-[#4cc2ff] border border-[#0067b8] text-[12px] font-mono text-center outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingKeybindId(null);
+                                    setKeybindError(null);
+                                  }}
+                                  className="h-[28px] px-2 rounded-[5px] border border-black/15 dark:border-white/15 text-[11.5px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingKeybindId(def.id);
+                                  setKeybindError(null);
+                                }}
+                                className="h-[28px] px-2.5 rounded-[5px] bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] font-mono text-[12px] cursor-pointer shrink-0"
+                              >
+                                {currentKey}
+                              </button>
+                            )}
+                          </div>
+                          {error && (
+                            <div className="flex items-center gap-1.5 text-[11.5px] text-rose-500">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>{error}</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -1738,6 +1985,110 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                   </WinUISelect>
                 </div>
               ))}
+
+              {/* Merged Legacy 1 Appearance Controls */}
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Colored Tiles</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Show Metro tile colors on Start menu tiles with per-tile color customization
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.coloredTiles)}
+                  label="Colored Tiles"
+                  onToggle={() => updateSetting("coloredTiles", !settings.coloredTiles)}
+                />
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Spatial Glass (Acrylic)</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Enable translucent frosted Acrylic glass panels across Sodium
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.spatialGlass)}
+                  label="Spatial Glass"
+                  onToggle={() => updateSetting("spatialGlass", !settings.spatialGlass)}
+                />
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Super Dark Mode (OLED Black)</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Use pure black OLED surfaces when Dark theme is active
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.superDarkMode)}
+                  label="Super Dark Mode"
+                  onToggle={() => updateSetting("superDarkMode", !settings.superDarkMode)}
+                />
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Auto-hide sidebar</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Automatically collapse navigation rails when the pointer leaves
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.autoHideSidebar)}
+                  label="Auto-hide sidebar"
+                  onToggle={() => updateSetting("autoHideSidebar", !settings.autoHideSidebar)}
+                />
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Open Settings in new tab</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Launch Settings in a separate tab when Tabbed Sodium is active
+                  </div>
+                </div>
+                <WinSwitch
+                  checked={Boolean(settings.openSettingsInNewTab)}
+                  label="Open Settings in new tab"
+                  onToggle={() =>
+                    updateSetting("openSettingsInNewTab", !settings.openSettingsInNewTab)
+                  }
+                />
+              </div>
+
+              <div className={`${cardClass} p-4 space-y-2.5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Type className="w-4 h-4 text-[#0067b8] dark:text-[#4cc2ff]" />
+                    <span className="text-[13.5px] font-medium">Interface font scaling</span>
+                  </div>
+                  <span className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    {FONT_SCALE_CONFIG[settings.fontScale ?? 2]?.label || "Trung bình"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {FONT_SCALE_CONFIG.map((item, idx) => {
+                    const active = (settings.fontScale ?? 2) === idx;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => updateSetting("fontScale", idx)}
+                        className={`h-[30px] rounded-[5px] text-[12px] font-medium border cursor-pointer transition-colors ${
+                          active
+                            ? "bg-[#0067b8] dark:bg-[#4cc2ff] text-white dark:text-[#111827] border-transparent"
+                            : "bg-black/[0.04] dark:bg-white/[0.06] border-black/[0.08] dark:border-white/[0.08]"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
@@ -2116,7 +2467,110 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
             </div>
           )}
 
-          {/* 12. WINDOWS UPDATE */}
+          {/* 12. OPTIONAL FEATURES (Merged Insider Program & Vive Features) */}
+          {activeCategory === "optional" && (
+            <div className="space-y-4">
+              <div className={`${cardClass} p-4 space-y-3`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[15px] font-semibold">Sodium Insider Program</div>
+                    <p className="text-[12.5px] text-[#6b7280] dark:text-[#9ca3af] mt-1 leading-relaxed">
+                      Get early access to pre-release Sodium builds, UI updates, and optional
+                      velocity flags via Sodium Canary.
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[5px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11.5px] font-semibold shrink-0">
+                    Joined • Canary
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewBootScreen(true)}
+                    className="h-[30px] px-3 rounded-[5px] border border-black/15 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:bg-black/[0.04] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Preview animated boot screen</span>
+                  </button>
+                  <a
+                    href="https://test-vplay.vercel.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-[30px] px-3 rounded-[5px] border border-black/15 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:bg-black/[0.04] text-[12px] font-medium inline-flex items-center gap-1.5"
+                  >
+                    <span>Sodium Dev Insider Preview</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              <div className={`${cardClass} p-4 space-y-3`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[14.5px] font-semibold">Vive Features</div>
+                    <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                      Toggle experimental velocity features by name or 8-digit feature ID
+                    </div>
+                  </div>
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={viveSearchQuery}
+                      onChange={(e) => setViveSearchQuery(e.target.value)}
+                      placeholder="Search Vive name or ID..."
+                      aria-label="Search Vive Features"
+                      className="w-full h-[32px] pl-8 pr-7 rounded-[6px] bg-transparent border border-black/15 dark:border-white/15 text-[12.5px] outline-none focus:border-[#0067b8] dark:focus:border-[#4cc2ff]"
+                    />
+                    {viveSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setViveSearchQuery("")}
+                        aria-label="Clear Vive search"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                  {(viveSearchQuery.trim()
+                    ? searchViveFeatures(viveSearchQuery)
+                    : getViveFeatures()
+                  ).map((feat) => {
+                    const enabled = Boolean(settings[feat.key]);
+                    return (
+                      <div
+                        key={String(feat.key)}
+                        className="py-3 flex items-center justify-between gap-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[13.5px] font-medium">{feat.name}</span>
+                            <span className="px-1.5 py-0.5 rounded-[4px] bg-black/[0.06] dark:bg-white/[0.08] font-mono text-[10.5px] text-[#6b7280] dark:text-[#9ca3af]">
+                              ID: {feat.id}
+                            </span>
+                          </div>
+                          <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af] mt-0.5">
+                            {feat.description}
+                          </div>
+                        </div>
+                        <WinSwitch
+                          checked={enabled}
+                          label={feat.name}
+                          onToggle={() => triggerVelocityFeatureToggle(feat.key, !enabled)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 13. WINDOWS UPDATE & RECOVERY */}
           {activeCategory === "update" && (
             <div className="space-y-3">
               <div
@@ -2154,6 +2608,71 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                   checked={pcState.pauseUpdates}
                   onToggle={() => updatePc("pauseUpdates", !pcState.pauseUpdates)}
                 />
+              </div>
+
+              <div className={`${cardClass} p-4 space-y-2`}>
+                <div className="text-[13.5px] font-semibold">OS Build & Insider Channel</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
+                  <div className="rounded-[6px] bg-black/[0.03] dark:bg-white/[0.04] p-2.5">
+                    <div className="text-[#6b7280] dark:text-[#9ca3af]">Update version</div>
+                    <div className="font-semibold mt-0.5">vNext</div>
+                  </div>
+                  <div className="rounded-[6px] bg-black/[0.03] dark:bg-white/[0.04] p-2.5">
+                    <div className="text-[#6b7280] dark:text-[#9ca3af]">Build number</div>
+                    <div className="font-semibold mt-0.5">vNext</div>
+                  </div>
+                  <div className="rounded-[6px] bg-black/[0.03] dark:bg-white/[0.04] p-2.5">
+                    <div className="text-[#6b7280] dark:text-[#9ca3af]">Branch</div>
+                    <div className="font-semibold mt-0.5">vNext (2027)</div>
+                  </div>
+                  <div className="rounded-[6px] bg-black/[0.03] dark:bg-white/[0.04] p-2.5">
+                    <div className="text-[#6b7280] dark:text-[#9ca3af]">Channel</div>
+                    <div className="font-semibold text-[#0067b8] dark:text-[#4cc2ff] mt-0.5">
+                      Insider Preview
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Sodium Recovery</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Reset all Sodium settings back to defaults or troubleshoot startup
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsRecoveryOpen(true)}
+                  className="h-[30px] px-3.5 rounded-[5px] border border-black/15 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:bg-black/[0.04] text-[12.5px] font-medium cursor-pointer shrink-0"
+                >
+                  Recover
+                </button>
+              </div>
+
+              <div className={rowClass}>
+                <div>
+                  <div className="text-[13.5px] font-medium">Restart Out of Box Experience</div>
+                  <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
+                    Launch the initial Sodium setup wizard and welcome onboarding again
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      localStorage.removeItem("sparkle_oobe_completed");
+                    } catch {}
+                    if (onRestartOobe) {
+                      onRestartOobe();
+                    } else {
+                      window.location.reload();
+                    }
+                  }}
+                  className="h-[30px] px-3.5 rounded-[5px] border border-black/15 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:bg-black/[0.04] text-[12.5px] font-medium cursor-pointer shrink-0"
+                >
+                  Restart
+                </button>
               </div>
 
               <div className={`${cardClass} p-4 space-y-2`}>
@@ -2313,6 +2832,18 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
         </AnimatePresence>,
         document.body,
       )}
+      {isPreviewBootScreen && <AnimatedBootScreen onFinish={() => setIsPreviewBootScreen(false)} />}
+
+      <SparkleRecoveryModal
+        isOpen={isRecoveryOpen}
+        onClose={() => setIsRecoveryOpen(false)}
+        navigate={navigate}
+      />
+
+      <VelocityActivationModal
+        isOpen={velocityModalOpen}
+        onComplete={handleVelocityModalComplete}
+      />
     </div>
   );
 };

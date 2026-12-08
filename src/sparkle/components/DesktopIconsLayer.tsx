@@ -203,7 +203,15 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-pc-settings" || r.startsWith("/pc-settings")) {
     return <Fluent3DPcSettingsIcon className={cls} />;
   }
-  if (id === "app-settings" || r.startsWith("/settings")) {
+  if (id === "app-settings-uwp" || r.startsWith("/settings-uwp")) {
+    return START_APP_ICONS["app-settings-uwp"](cls);
+  }
+  if (
+    id === "app-settings" ||
+    r === "/settings" ||
+    r.startsWith("/settings/") ||
+    r.startsWith("/settings?")
+  ) {
     return <Fluent3DSettingsIcon className={cls} />;
   }
   if (id === "app-search" || r.startsWith("/search")) {
@@ -1586,6 +1594,7 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
         (app) =>
           !app.legacyHidden &&
           (!app.devOnly || settings.developerMode) &&
+          (!app.requiresSetting || Boolean(settings[app.requiresSetting])) &&
           !isAppUninstalled(app.id, uninstalledAppIds),
       ).map((app) => ({
         ...app,
@@ -1598,7 +1607,7 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
                 ? "Settings (Legacy)"
                 : app.label,
       })),
-    [settings.developerMode, uninstalledAppIds],
+    [settings.developerMode, settings.settingsImmersive, uninstalledAppIds],
   );
 
   const mobilePages = useMemo(() => {

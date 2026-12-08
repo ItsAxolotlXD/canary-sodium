@@ -136,6 +136,10 @@ import {
 import { useAuthSession, getAccountLabel } from "../services/authSession";
 import { ODION_STORAGE_KEY } from "../services/odionStorage";
 import { START_APPS } from "../data/startApps";
+import {
+  getEffectiveDefaultSettingsRoute,
+  getOpenDefaultRoute,
+} from "../services/openDefaultsStore";
 
 interface TaskbarWeatherIconProps {
   temp?: number;
@@ -2998,7 +3002,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        onLaunchRoute("/project-odion");
+                        onLaunchRoute(
+                          getEffectiveDefaultSettingsRoute(Boolean(settings.settingsImmersive)),
+                        );
                         setIsTrayOverflowOpen(false);
                       }}
                       className="w-full h-10 px-3 rounded-[8px] flex items-center gap-2.5 text-[12.5px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
@@ -3822,7 +3828,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                   : item.type === "gallery"
                                     ? "/photos"
                                     : item.id.startsWith("vive-")
-                                      ? "/settings"
+                                      ? "/pc-settings"
                                       : item.type === "setting" || item.type === "setting-toggle"
                                         ? "/project-odion"
                                         : undefined);
@@ -3840,7 +3846,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 type: "tool",
                                 suggestionCategory: "folder",
                                 onSelect: () =>
-                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-documents" }),
+                                  onLaunchRoute(getOpenDefaultRoute("files"), {
+                                    targetDirId: "dir-documents",
+                                  }),
                               },
                               {
                                 id: "folder-downloads",
@@ -3849,7 +3857,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 type: "tool",
                                 suggestionCategory: "folder",
                                 onSelect: () =>
-                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-downloads" }),
+                                  onLaunchRoute(getOpenDefaultRoute("files"), {
+                                    targetDirId: "dir-downloads",
+                                  }),
                               },
                               {
                                 id: "folder-pictures",
@@ -3858,7 +3868,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 type: "tool",
                                 suggestionCategory: "folder",
                                 onSelect: () =>
-                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-pictures" }),
+                                  onLaunchRoute(getOpenDefaultRoute("files"), {
+                                    targetDirId: "dir-pictures",
+                                  }),
                               },
                               {
                                 id: "folder-desktop",
@@ -3867,7 +3879,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 type: "tool",
                                 suggestionCategory: "folder",
                                 onSelect: () =>
-                                  onLaunchRoute("/file-explorer", { targetDirId: "dir-desktop" }),
+                                  onLaunchRoute(getOpenDefaultRoute("files"), {
+                                    targetDirId: "dir-desktop",
+                                  }),
                               },
                             ];
 
@@ -4465,7 +4479,19 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        onLaunchRoute("/project-odion", { appSection: "accounts" });
+                                        const settingsRoute = getEffectiveDefaultSettingsRoute(
+                                          Boolean(settings.settingsImmersive),
+                                        );
+                                        onLaunchRoute(
+                                          settingsRoute,
+                                          settingsRoute === "/settings-uwp"
+                                            ? {
+                                                uwpCategory: "accounts",
+                                                uwpSubPage: "your-account",
+                                                sectionNonce: Date.now(),
+                                              }
+                                            : { appSection: "accounts" },
+                                        );
                                         setIsSearchOpen(false);
                                       }}
                                       title={accountLabel}
@@ -4943,9 +4969,20 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                                   <button
                                                     type="button"
                                                     onClick={() => {
-                                                      onLaunchRoute("/project-odion", {
-                                                        appSection: "apps",
-                                                      });
+                                                      const settingsRoute =
+                                                        getEffectiveDefaultSettingsRoute(
+                                                          Boolean(settings.settingsImmersive),
+                                                        );
+                                                      onLaunchRoute(
+                                                        settingsRoute,
+                                                        settingsRoute === "/settings-uwp"
+                                                          ? {
+                                                              uwpCategory: "search-apps",
+                                                              uwpSubPage: "apps",
+                                                              sectionNonce: Date.now(),
+                                                            }
+                                                          : { appSection: "apps" },
+                                                      );
                                                       setIsSearchOpen(false);
                                                     }}
                                                     className={actionBtnCls}
@@ -5842,7 +5879,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          onLaunchRoute("/project-odion");
+                          onLaunchRoute(
+                            getEffectiveDefaultSettingsRoute(Boolean(settings.settingsImmersive)),
+                          );
                           setIsTrayOverflowOpen(false);
                         }}
                         className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] cursor-pointer text-left border-none"
@@ -6357,7 +6396,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               icon = <SettingsIcon className="w-4 h-4 shrink-0" />;
                               onClick = () => {
                                 setIsQuickSettingsOpen(false);
-                                onLaunchRoute("/project-odion");
+                                onLaunchRoute(
+                                  getEffectiveDefaultSettingsRoute(
+                                    Boolean(settings.settingsImmersive),
+                                  ),
+                                );
                               };
                               break;
                             case "customize":
@@ -6394,7 +6437,19 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               icon = <Paintbrush className="w-4 h-4 shrink-0" />;
                               onClick = () => {
                                 setIsQuickSettingsOpen(false);
-                                onLaunchRoute("/project-odion", { appSection: "personalization" });
+                                const settingsRoute = getEffectiveDefaultSettingsRoute(
+                                  Boolean(settings.settingsImmersive),
+                                );
+                                onLaunchRoute(
+                                  settingsRoute,
+                                  settingsRoute === "/settings-uwp"
+                                    ? {
+                                        uwpCategory: "personalization",
+                                        uwpSubPage: "background",
+                                        sectionNonce: Date.now(),
+                                      }
+                                    : { appSection: "personalization" },
+                                );
                               };
                               break;
                             case "file-explorer":
@@ -6402,7 +6457,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               icon = <FolderOpen className="w-4 h-4 shrink-0" />;
                               onClick = () => {
                                 setIsQuickSettingsOpen(false);
-                                onLaunchRoute("/file-explorer");
+                                onLaunchRoute(getOpenDefaultRoute("files"));
                               };
                               break;
                             case "notes":
@@ -6908,7 +6963,19 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 label: "Floatbar settings",
                 icon: <SettingsIcon className="w-4 h-4" />,
                 onSelect: () => {
-                  onLaunchRoute("/project-odion", { appSection: "personalization" });
+                  const settingsRoute = getEffectiveDefaultSettingsRoute(
+                    Boolean(settings.settingsImmersive),
+                  );
+                  onLaunchRoute(
+                    settingsRoute,
+                    settingsRoute === "/settings-uwp"
+                      ? {
+                          uwpCategory: "personalization",
+                          uwpSubPage: "background",
+                          sectionNonce: Date.now(),
+                        }
+                      : { appSection: "personalization" },
+                  );
                 },
               },
             ]}

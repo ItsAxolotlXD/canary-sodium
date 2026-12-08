@@ -24,12 +24,63 @@ import { SPINNING_RING_GIF_URL } from "./SpinningRing";
 import { SparkleRecoveryModal } from "./SparkleRecoveryModal";
 import { SparkleOOBEDebug } from "./SparkleOOBEDebug";
 import { FluentSearchIcon } from "./FluentIcons";
-import { updateMultipleSettings } from "../hooks/useSettings";
+import { updateMultipleSettings, useSettings } from "../hooks/useSettings";
+import { loadOdionSettings, saveOdionSettings } from "../services/odionStorage";
+import { updateWin8PersonalizeState } from "../services/win8PersonalizeStore";
+
+interface MetroOobeSwatch {
+  id: string;
+  label: string;
+  bgHex: string;
+  accentHex: string;
+}
+
+const METRO_OOBE_SWATCHES: MetroOobeSwatch[] = [
+  { id: "obsidian", label: "Obsidian", bgHex: "#1b1b1b", accentHex: "#3a3a3a" },
+  { id: "slate", label: "Slate", bgHex: "#464646", accentHex: "#6f6f6f" },
+  { id: "maroon", label: "Maroon", bgHex: "#6e0d12", accentHex: "#a1171f" },
+  { id: "crimson", label: "Crimson", bgHex: "#8c130a", accentHex: "#c92014" },
+  { id: "vermilion", label: "Vermilion", bgHex: "#a82d08", accentHex: "#df4812" },
+  { id: "tangerine", label: "Tangerine", bgHex: "#b85c00", accentHex: "#f08200" },
+  { id: "amber", label: "Amber", bgHex: "#c28500", accentHex: "#f5b000" },
+  { id: "lime", label: "Lime", bgHex: "#5f8c00", accentHex: "#89c400" },
+  { id: "moss", label: "Moss", bgHex: "#3a6e0a", accentHex: "#559e11" },
+  { id: "forest", label: "Forest", bgHex: "#1c5e16", accentHex: "#2e8b22" },
+  { id: "pine", label: "Pine", bgHex: "#0b4715", accentHex: "#177026" },
+  { id: "emerald", label: "Emerald", bgHex: "#006944", accentHex: "#009964" },
+  { id: "jade", label: "Jade", bgHex: "#006e6e", accentHex: "#00a3a3" },
+  { id: "teal", label: "Teal", bgHex: "#006980", accentHex: "#009cbd" },
+  { id: "cyan", label: "Sky Cyan", bgHex: "#006fb8", accentHex: "#009ef7" },
+  { id: "azure", label: "Azure", bgHex: "#00559c", accentHex: "#0078d7" },
+  { id: "cobalt", label: "Cobalt", bgHex: "#003978", accentHex: "#0054ad" },
+  { id: "navy", label: "Deep Navy", bgHex: "#0e1d5c", accentHex: "#1d389c" },
+  { id: "indigo", label: "Royal Purple", bgHex: "#1f0047", accentHex: "#4617b4" },
+  { id: "violet", label: "Violet", bgHex: "#37006e", accentHex: "#621ab0" },
+  { id: "orchid", label: "Orchid", bgHex: "#591378", accentHex: "#8724b3" },
+  { id: "plum", label: "Plum", bgHex: "#6e1053", accentHex: "#9e1c78" },
+  { id: "berry", label: "Berry", bgHex: "#7d0c41", accentHex: "#b81460" },
+  { id: "rose", label: "Rose", bgHex: "#9e114b", accentHex: "#dc1d6b" },
+  { id: "magenta", label: "Magenta", bgHex: "#b01566", accentHex: "#f0248f" },
+];
+
+type MetroOobeStep =
+  "personalize" | "express" | "theme" | "action" | "account" | "terms" | "thankyou";
+
+const METRO_OOBE_ORDER: MetroOobeStep[] = [
+  "personalize",
+  "express",
+  "theme",
+  "action",
+  "account",
+  "terms",
+  "thankyou",
+];
 
 interface SparkleOOBEProps {
   isOpen: boolean;
   onComplete: () => void;
   navigate?: (route: string) => void;
+  styleOverride?: "metro" | "fluent" | null;
 }
 
 // Custom Native WinUI Scroll Area (replicates the app's native AppScrollbar: ChevronUp, Rail Track, Draggable Thumb, ChevronDown)
@@ -530,7 +581,15 @@ export const FluentThreeHeartsArtwork: React.FC<{ className?: string }> = ({
   );
 };
 
-export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, navigate }) => {
+export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({
+  isOpen,
+  onComplete,
+  navigate,
+  styleOverride = null,
+}) => {
+  const { settings } = useSettings();
+  const isMetroOobe = styleOverride ? styleOverride === "metro" : Boolean(settings.metroOobe);
+
   // OOBE is strictly DARK MODE ("oobe luôn là dark mode")
   const [isMuted, setIsMuted] = useState(false);
   const [isDebugPageOpen, setIsDebugPageOpen] = useState(false);
@@ -538,8 +597,43 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
   // Step 2: Theme selection (Light / Dark)
   const [selectedTheme, setSelectedTheme] = useState<"dark" | "light">("dark");
 
-  // Wizard Steps: 2 to 6
+  // Wizard Steps: 2 to 6 (WinUI 3 mode)
   const [currentStep, setCurrentStep] = useState<OOBEStep>(2);
+
+  // Metro OOBE State (Windows 8 mode)
+  const [metroStep, setMetroStep] = useState<MetroOobeStep>("personalize");
+  const [metroDirection, setMetroDirection] = useState<1 | -1>(1);
+  const [metroSwatchId, setMetroSwatchId] = useState<string>("indigo");
+  const [metroPcName, setMetroPcName] = useState<string>(() => {
+    const loaded = loadOdionSettings().deviceName;
+    return loaded && loaded !== "vm-w11-ssd" ? loaded : "PC";
+  });
+  const [metroExpressCustomizing, setMetroExpressCustomizing] = useState(false);
+  const [metroExpressLearnMore, setMetroExpressLearnMore] = useState<null | "learn" | "privacy">(
+    null,
+  );
+  const [metroExpressToggles, setMetroExpressToggles] = useState({
+    connectDevices: true,
+    autoUpdates: true,
+    doNotTrack: true,
+    smartScreen: true,
+    telemetry: true,
+    searchSuggestions: true,
+    pagePrediction: true,
+    advertisingLocation: true,
+  });
+  const [metroPassword, setMetroPassword] = useState("");
+  const [metroReenterPassword, setMetroReenterPassword] = useState("");
+  const [metroPasswordHint, setMetroPasswordHint] = useState("");
+  const [metroAccountError, setMetroAccountError] = useState("");
+  const [metroLargeText, setMetroLargeText] = useState(false);
+  const [metroGreetingStage, setMetroGreetingStage] = useState<
+    "idle" | "hi" | "settingUp" | "gettingApps" | "letsStart" | "finished"
+  >("idle");
+  const metroGreetingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const selectedMetroSwatch =
+    METRO_OOBE_SWATCHES.find((s) => s.id === metroSwatchId) ?? METRO_OOBE_SWATCHES[18];
 
   // Transition loading spinner (5s between steps, enlarged throbber)
   const [isStepTransitioning, setIsStepTransitioning] = useState(false);
@@ -572,6 +666,12 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
   if (isOpen && !prevIsOpen) {
     setPrevIsOpen(true);
     setCurrentStep(2);
+    setMetroStep("personalize");
+    setMetroDirection(1);
+    setMetroExpressCustomizing(false);
+    setMetroExpressLearnMore(null);
+    setMetroAccountError("");
+    setMetroGreetingStage("idle");
     setIsStepTransitioning(false);
     setIsFinalLoading(false);
     setGreetingPhase("idle");
@@ -586,6 +686,9 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
   useEffect(() => {
     if (isOpen) {
       setCurrentStep(2);
+      setMetroStep("personalize");
+      setMetroDirection(1);
+      setMetroGreetingStage("idle");
       setIsStepTransitioning(false);
       setIsFinalLoading(false);
       setGreetingPhase("idle");
@@ -596,8 +699,70 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (finalLoadingTimerRef.current) clearTimeout(finalLoadingTimerRef.current);
       if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+      if (metroGreetingTimerRef.current) clearTimeout(metroGreetingTimerRef.current);
     };
   }, [isOpen]);
+
+  const navigateMetroStep = useCallback(
+    (next: MetroOobeStep) => {
+      const curIdx = METRO_OOBE_ORDER.indexOf(metroStep);
+      const nextIdx = METRO_OOBE_ORDER.indexOf(next);
+      setMetroDirection(nextIdx >= curIdx ? 1 : -1);
+      setMetroStep(next);
+    },
+    [metroStep],
+  );
+
+  const persistOobePreferences = useCallback(() => {
+    try {
+      localStorage.setItem("sparkle_oobe_completed", "true");
+      const cleanUser = username.trim() || "Sodium User";
+      localStorage.setItem("sparkle_username", cleanUser);
+      const currentOdion = loadOdionSettings();
+      saveOdionSettings({
+        ...currentOdion,
+        deviceName: metroPcName.trim() || currentOdion.deviceName || "PC",
+        userName: cleanUser,
+        userNameCustomized: true,
+      });
+      if (isMetroOobe) {
+        updateWin8PersonalizeState({
+          backgroundColor: selectedMetroSwatch.bgHex,
+        });
+      }
+      updateMultipleSettings({
+        theme: selectedTheme,
+        themeVersion: 2,
+        windowsMode: true,
+      });
+    } catch {
+      // ignore storage errors
+    }
+  }, [isMetroOobe, metroPcName, selectedMetroSwatch.bgHex, selectedTheme, username]);
+
+  // Metro OOBE color-cycling greeting controller
+  useEffect(() => {
+    if (!isMetroOobe || metroGreetingStage === "idle" || metroGreetingStage === "finished") return;
+    if (metroGreetingTimerRef.current) clearTimeout(metroGreetingTimerRef.current);
+
+    if (metroGreetingStage === "hi") {
+      metroGreetingTimerRef.current = setTimeout(() => setMetroGreetingStage("settingUp"), 1800);
+    } else if (metroGreetingStage === "settingUp") {
+      metroGreetingTimerRef.current = setTimeout(() => setMetroGreetingStage("gettingApps"), 2000);
+    } else if (metroGreetingStage === "gettingApps") {
+      metroGreetingTimerRef.current = setTimeout(() => setMetroGreetingStage("letsStart"), 1900);
+    } else if (metroGreetingStage === "letsStart") {
+      metroGreetingTimerRef.current = setTimeout(() => {
+        setMetroGreetingStage("finished");
+        persistOobePreferences();
+        onComplete();
+      }, 1400);
+    }
+
+    return () => {
+      if (metroGreetingTimerRef.current) clearTimeout(metroGreetingTimerRef.current);
+    };
+  }, [isMetroOobe, metroGreetingStage, onComplete, persistOobePreferences]);
 
   // Transition between steps helper: 5 seconds with enlarged loading throbber
   const advanceStep = (next: OOBEStep) => {
@@ -647,18 +812,7 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
         setIsAlmostFading(true);
         greetingTimerRef.current = setTimeout(() => {
           setGreetingPhase("finished");
-          // Persist mode choice, theme choice, and completion
-          try {
-            localStorage.setItem("sparkle_oobe_completed", "true");
-            if (username.trim()) {
-              localStorage.setItem("sparkle_username", username.trim());
-            }
-            updateMultipleSettings({
-              theme: selectedTheme,
-              themeVersion: 2,
-              windowsMode: true,
-            });
-          } catch {}
+          persistOobePreferences();
           onComplete();
         }, 1200); // 1.2s smooth fade out
       }, 4500); // freeze for 4.5s then fade out
@@ -667,7 +821,7 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
     return () => {
       if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
     };
-  }, [greetingPhase, onComplete, username, selectedTheme]);
+  }, [greetingPhase, onComplete, persistOobePreferences]);
 
   // Time for bottom right tray
   const now = new Date();
@@ -807,7 +961,51 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
       : (content as React.ReactElement);
   };
 
-  if (!isOpen || greetingPhase === "finished") return null;
+  if (!isOpen || greetingPhase === "finished" || metroGreetingStage === "finished") return null;
+
+  // ==========================================
+  // RENDER WINDOWS 8 METRO GREETING SEQUENCE
+  // ==========================================
+  if (isMetroOobe && metroGreetingStage !== "idle" && metroGreetingStage !== "finished") {
+    const metroStageColors: Record<string, string> = {
+      hi: "#005a9e",
+      settingUp: "#0b6e4f",
+      gettingApps: "#3b1e6d",
+      letsStart: selectedMetroSwatch.bgHex,
+    };
+    const metroStageText: Record<string, string> = {
+      hi: "Hi",
+      settingUp: "We're setting things up for you",
+      gettingApps: "Getting your apps ready",
+      letsStart: "Let's start",
+    };
+
+    return renderPortal(
+      <motion.div
+        id="sparkle-oobe-root"
+        data-metro-oobe="true"
+        animate={{ backgroundColor: metroStageColors[metroGreetingStage] || "#005a9e" }}
+        transition={{ duration: 1.1, ease: "easeInOut" }}
+        className="fixed inset-0 z-[9999999] select-none flex flex-col items-center justify-center overflow-hidden text-white px-6 text-center"
+        style={{
+          fontFamily: "'Segoe UI', 'Segoe UI Variable Display', system-ui, sans-serif",
+        }}
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={metroGreetingStage}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="text-[36px] sm:text-[48px] font-light tracking-[-0.02em]"
+          >
+            {metroStageText[metroGreetingStage]}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>,
+    );
+  }
 
   // ==========================================
   // RENDER POST-SETUP GREETING SCREENS
@@ -993,9 +1191,612 @@ export const SparkleOOBE: React.FC<SparkleOOBEProps> = ({ isOpen, onComplete, na
         onOpenInsiderExperiments={() => {
           setIsDebugPageOpen(false);
           onComplete();
-          navigate?.("/settings");
+          navigate?.("/pc-settings");
         }}
       />,
+    );
+  }
+
+  // ==========================================
+  // RENDER WINDOWS 8 METRO OOBE WIZARD (when velocity "Metro OOBE" is enabled)
+  // ==========================================
+  if (isMetroOobe) {
+    const metroHeadingClass = metroLargeText
+      ? "text-[44px] sm:text-[52px] font-light tracking-[-0.02em] text-white leading-none"
+      : "text-[38px] sm:text-[46px] font-light tracking-[-0.02em] text-white leading-none";
+    const metroBodyClass = metroLargeText ? "text-[15.5px]" : "text-[14px]";
+    const stepIndex = METRO_OOBE_ORDER.indexOf(metroStep);
+    const prevStep = stepIndex > 0 ? METRO_OOBE_ORDER[stepIndex - 1] : null;
+
+    const metroHeader = (title: string) => (
+      <div className="flex items-center gap-4 mb-6">
+        {prevStep && (
+          <button
+            type="button"
+            onClick={() => navigateMetroStep(prevStep)}
+            aria-label="Back"
+            className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center text-white hover:bg-white hover:text-[#1f0047] transition-colors cursor-pointer bg-transparent shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
+          </button>
+        )}
+        <h1 className={metroHeadingClass}>{title}</h1>
+      </div>
+    );
+
+    const metroNextBtn = (
+      label: string,
+      onClick: () => void,
+      variant: "accent" | "outline" = "accent",
+    ) => (
+      <button
+        type="button"
+        onClick={onClick}
+        style={
+          variant === "accent"
+            ? { backgroundColor: selectedMetroSwatch.accentHex }
+            : { backgroundColor: "transparent" }
+        }
+        className="min-w-[92px] px-6 py-1.5 rounded-none border border-white/85 text-white text-[14px] font-normal hover:brightness-110 active:brightness-95 transition-all cursor-pointer select-none"
+      >
+        {label}
+      </button>
+    );
+
+    return renderPortal(
+      <div
+        id="sparkle-oobe-root"
+        data-metro-oobe="true"
+        className="fixed inset-0 z-[999999] flex flex-col justify-between text-white overflow-y-auto overflow-x-hidden select-none transition-colors duration-500"
+        style={{
+          backgroundColor: selectedMetroSwatch.bgHex,
+          fontFamily:
+            "'Segoe UI', 'Segoe UI Variable Display', system-ui, -apple-system, sans-serif",
+        }}
+      >
+        {/* Main centered Windows 8 Metro setup canvas */}
+        <div className="flex-1 flex flex-col justify-center w-full max-w-[920px] mx-auto px-6 sm:px-14 py-10">
+          <AnimatePresence mode="wait" custom={metroDirection}>
+            <motion.div
+              key={metroStep}
+              custom={metroDirection}
+              initial={{ opacity: 0, x: metroDirection * 72 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -metroDirection * 72 }}
+              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full"
+            >
+              {/* STEP 1: PERSONALIZE (matches image_be26f796.png) */}
+              {metroStep === "personalize" && (
+                <div className="space-y-6">
+                  {metroHeader("Personalize")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    Pick a color you like and give your PC a name. You&apos;ll be able to
+                    personalize more later.
+                  </p>
+
+                  {/* 25-Swatch Color Picker Strip with top/bottom indicator arrows */}
+                  <div className="pt-4 pb-2 overflow-x-auto">
+                    <div
+                      role="radiogroup"
+                      aria-label="Personalize background color"
+                      className="inline-flex items-center border border-white/25 p-0.5 bg-black/20"
+                    >
+                      {METRO_OOBE_SWATCHES.map((sw) => {
+                        const active = sw.id === selectedMetroSwatch.id;
+                        return (
+                          <button
+                            key={sw.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            aria-label={sw.label}
+                            title={sw.label}
+                            onClick={() => setMetroSwatchId(sw.id)}
+                            style={{ backgroundColor: sw.bgHex }}
+                            className="relative w-[26px] sm:w-[28px] h-[26px] sm:h-[28px] shrink-0 cursor-pointer border-0 focus-visible:outline-2 focus-visible:outline-white"
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{ backgroundColor: sw.accentHex }}
+                              className="absolute right-[3px] top-[3px] w-[10px] h-[10px]"
+                            />
+                            {active && (
+                              <>
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -top-[16px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[7px] border-l-transparent border-r-transparent border-t-white"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -bottom-[16px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-b-[7px] border-l-transparent border-r-transparent border-b-white"
+                                />
+                              </>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* PC name input */}
+                  <div className="max-w-[300px] space-y-1.5 pt-1">
+                    <label htmlFor="metro-pc-name" className="block text-[13px] text-white/95">
+                      PC name
+                    </label>
+                    <div className="relative flex items-center bg-white text-[#111111]">
+                      <input
+                        id="metro-pc-name"
+                        type="text"
+                        value={metroPcName}
+                        onChange={(e) => setMetroPcName(e.target.value)}
+                        placeholder="PC"
+                        className="w-full h-[34px] px-2.5 pr-8 bg-white text-[#111111] text-[14px] rounded-none outline-none border-2 border-white focus:border-black/40"
+                      />
+                      {metroPcName && (
+                        <button
+                          type="button"
+                          onClick={() => setMetroPcName("")}
+                          aria-label="Clear PC name"
+                          className="absolute right-2 text-[#444444] hover:text-black cursor-pointer bg-transparent border-0 p-0.5"
+                        >
+                          <X className="w-4 h-4 stroke-[2.5]" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 2: SETTINGS / EXPRESS SETTINGS (matches image_48a7b84e.png) */}
+              {metroStep === "express" && (
+                <div className="space-y-5">
+                  {metroHeader("Settings")}
+
+                  {!metroExpressCustomizing ? (
+                    <>
+                      <div className="space-y-2">
+                        <h2 className="text-[22px] font-light text-white">Express settings</h2>
+                        <p className={`${metroBodyClass} text-white/90 max-w-[680px]`}>
+                          We recommend these settings, which include occasionally sending info to
+                          Sodium. You can customize these settings now or later.
+                        </p>
+                      </div>
+
+                      <ul className="list-disc pl-5 space-y-1.5 text-[13.5px] text-white/90 max-w-[700px] leading-snug">
+                        <li>
+                          Automatically find and connect to devices and content on this network.
+                        </li>
+                        <li>
+                          Automatically install Sodium updates, app updates, and device software.
+                        </li>
+                        <li>Turn on Do Not Track in Sodium Browser.</li>
+                        <li>
+                          Help protect your PC from unsafe files, apps, and websites, and check
+                          online for solutions to problems.
+                        </li>
+                        <li>
+                          Help improve Sodium software, services, and location services by sending
+                          diagnostic info.
+                        </li>
+                        <li>
+                          Use Sodium Search to get search suggestions and web results, and let
+                          Sodium use your location and other info to personalize your experiences.
+                        </li>
+                        <li>
+                          In Sodium Browser, use page prediction to preload pages for faster
+                          browsing.
+                        </li>
+                        <li>
+                          Let Sodium and apps use your name, account picture, and advertising ID,
+                          and request your location from the Sodium Location Platform.
+                        </li>
+                      </ul>
+
+                      <div className="pt-3 flex flex-col items-start gap-2 text-[13.5px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMetroExpressLearnMore((cur) => (cur === "learn" ? null : "learn"))
+                          }
+                          className="text-white/80 hover:text-white underline-offset-2 hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                          Learn more about express settings
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMetroExpressLearnMore((cur) =>
+                              cur === "privacy" ? null : "privacy",
+                            )
+                          }
+                          className="text-white/80 hover:text-white underline-offset-2 hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                          Privacy statement
+                        </button>
+                        {metroExpressLearnMore && (
+                          <div className="mt-1 p-3 border border-white/25 bg-black/25 text-[12.5px] text-white/85 max-w-[640px]">
+                            {metroExpressLearnMore === "learn"
+                              ? "Express settings automatically configure updates, network discovery, SmartScreen protection, and search suggestions. All preferences remain editable anytime inside PC settings."
+                              : "Sodium stores OOBE setup choices and personalization preferences locally in your browser storage without transmitting credentials to third parties."}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="space-y-4 max-w-[640px]">
+                      <h2 className="text-[22px] font-light text-white">Customize</h2>
+                      <div className="space-y-2.5">
+                        {(
+                          [
+                            [
+                              "connectDevices",
+                              "Automatically find and connect to devices on this network",
+                            ],
+                            ["autoUpdates", "Automatically install Sodium & app updates"],
+                            ["doNotTrack", "Send Do Not Track requests in Sodium Browser"],
+                            ["smartScreen", "Protect my PC with SmartScreen web & file filter"],
+                            ["telemetry", "Send feedback & diagnostic telemetry to Sodium"],
+                            [
+                              "advertisingLocation",
+                              "Let apps use advertising ID and system location",
+                            ],
+                          ] as const
+                        ).map(([k, label]) => {
+                          const enabled = metroExpressToggles[k];
+                          return (
+                            <div
+                              key={k}
+                              className="flex items-center justify-between gap-4 py-1.5 border-b border-white/15"
+                            >
+                              <span className="text-[13.5px] text-white/95">{label}</span>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={enabled}
+                                aria-label={label}
+                                onClick={() =>
+                                  setMetroExpressToggles((prev) => ({
+                                    ...prev,
+                                    [k]: !prev[k],
+                                  }))
+                                }
+                                className="px-3 py-1 border border-white/75 rounded-none text-[12.5px] cursor-pointer shrink-0"
+                                style={{
+                                  backgroundColor: enabled
+                                    ? selectedMetroSwatch.accentHex
+                                    : "rgba(0,0,0,0.25)",
+                                }}
+                              >
+                                {enabled ? "On" : "Off"}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* STEP 3: THEME PREFERENCES (Existing OOBE Step) */}
+              {metroStep === "theme" && (
+                <div className="space-y-6 max-w-[680px]">
+                  {metroHeader("Choose app theme preferences")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    Select your preferred visual appearance across Sodium apps and desktop surfaces.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {(["light", "dark"] as const).map((mode) => {
+                      const active = selectedTheme === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setSelectedTheme(mode)}
+                          className={`p-5 text-left rounded-none border-2 transition-all cursor-pointer ${
+                            active
+                              ? "border-white bg-white/15"
+                              : "border-white/30 bg-black/20 hover:border-white/70"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-[18px] font-light capitalize">{mode} theme</span>
+                            {active && <Check className="w-5 h-5" />}
+                          </div>
+                          <p className="text-[12.5px] text-white/80 mt-1.5">
+                            {mode === "dark"
+                              ? "Deep charcoal surfaces with crisp luminous contrast."
+                              : "Bright clean surfaces tailored for daytime productivity."}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 4: CHOOSE WHAT YOU WANT TO DO (Existing OOBE Step) */}
+              {metroStep === "action" && (
+                <div className="space-y-6 max-w-[680px]">
+                  {metroHeader("Choose what you want to do")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    Select whether you want to proceed with a fresh Sodium installation or open
+                    recovery diagnostics.
+                  </p>
+
+                  <div className="space-y-3">
+                    {(
+                      [
+                        {
+                          id: "install" as const,
+                          title: "Install Sodium",
+                          desc: "Set up a fresh instance of Sodium streaming & workspace experience on this device.",
+                        },
+                        {
+                          id: "recover" as const,
+                          title: "Recover Sodium",
+                          desc: "Restore settings, reset corrupted configurations, or open recovery tools.",
+                        },
+                      ] as const
+                    ).map((opt) => {
+                      const active = selectedAction === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSelectedAction(opt.id)}
+                          className={`w-full p-4 text-left rounded-none border-2 transition-all cursor-pointer ${
+                            active
+                              ? "border-white bg-white/15"
+                              : "border-white/30 bg-black/20 hover:border-white/70"
+                          }`}
+                        >
+                          <div className="text-[16px] font-normal">{opt.title}</div>
+                          <div className="text-[12.5px] text-white/80 mt-0.5">{opt.desc}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 5: YOUR ACCOUNT (matches image_8b6efc76.png) */}
+              {metroStep === "account" && (
+                <div className="space-y-6 max-w-[620px]">
+                  {metroHeader("Your account")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    If you want a password, choose something that will be easy for you to remember
+                    but hard for others to guess.
+                  </p>
+
+                  <div className="space-y-3 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_280px] items-center gap-2 sm:gap-4">
+                      <label htmlFor="metro-username" className="text-[13.5px] text-white/95">
+                        User name
+                      </label>
+                      <input
+                        id="metro-username"
+                        type="text"
+                        value={username}
+                        onChange={(e) => {
+                          setUsername(e.target.value);
+                          setMetroAccountError("");
+                        }}
+                        placeholder="Example: John"
+                        className="h-[34px] px-2.5 bg-white text-[#111111] placeholder-[#767676] text-[13.5px] rounded-none outline-none border border-white"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_280px] items-center gap-2 sm:gap-4">
+                      <label htmlFor="metro-password" className="text-[13.5px] text-white/95">
+                        Password
+                      </label>
+                      <input
+                        id="metro-password"
+                        type="password"
+                        value={metroPassword}
+                        onChange={(e) => {
+                          setMetroPassword(e.target.value);
+                          setMetroAccountError("");
+                        }}
+                        className="h-[34px] px-2.5 bg-white/75 focus:bg-white text-[#111111] text-[13.5px] rounded-none outline-none border border-white/40 transition-colors"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_280px] items-center gap-2 sm:gap-4">
+                      <label htmlFor="metro-reenter" className="text-[13.5px] text-white/95">
+                        Reenter password
+                      </label>
+                      <input
+                        id="metro-reenter"
+                        type="password"
+                        value={metroReenterPassword}
+                        onChange={(e) => {
+                          setMetroReenterPassword(e.target.value);
+                          setMetroAccountError("");
+                        }}
+                        className="h-[34px] px-2.5 bg-white/75 focus:bg-white text-[#111111] text-[13.5px] rounded-none outline-none border border-white/40 transition-colors"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_280px] items-center gap-2 sm:gap-4">
+                      <label htmlFor="metro-hint" className="text-[13.5px] text-white/95">
+                        Password hint
+                      </label>
+                      <input
+                        id="metro-hint"
+                        type="text"
+                        value={metroPasswordHint}
+                        onChange={(e) => setMetroPasswordHint(e.target.value)}
+                        className="h-[34px] px-2.5 bg-white/75 focus:bg-white text-[#111111] text-[13.5px] rounded-none outline-none border border-white/40 transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  {metroAccountError && (
+                    <p className="text-[13px] text-amber-200 font-medium">{metroAccountError}</p>
+                  )}
+                </div>
+              )}
+
+              {/* STEP 6: LICENSE TERMS (Existing OOBE Step) */}
+              {metroStep === "terms" && (
+                <div className="space-y-5 max-w-[700px]">
+                  {metroHeader("Applicable notices and license terms")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    Please review the Sodium community terms of service and license agreement before
+                    finishing setup.
+                  </p>
+
+                  <div className="h-[190px] overflow-y-auto border border-white/35 bg-black/25 p-4 text-[12.5px] text-white/90 space-y-2.5 leading-relaxed">
+                    <div className="font-semibold text-white">
+                      SODIUM COMMUNITY SOFTWARE LICENSE TERMS
+                    </div>
+                    <p>
+                      <strong>1. Overview.</strong> Sodium is a community-driven entertainment,
+                      streaming, and productivity platform.
+                    </p>
+                    <p>
+                      <strong>2. Media &amp; Streaming Feeds.</strong> Streaming channels and
+                      program schedules are delivered for community viewing purposes.
+                    </p>
+                    <p>
+                      <strong>3. Sandboxed Local Storage.</strong> Channel bookmarks, drawings,
+                      custom layouts, and personalization settings are stored locally in your
+                      browser.
+                    </p>
+                    <p>
+                      <strong>4. Insider Program &amp; Updates.</strong> Experimental capabilities
+                      and updates may roll out periodically via Optional Features.
+                    </p>
+                  </div>
+
+                  {termsDeclinePrompt && (
+                    <p className="text-[13px] text-amber-200 font-medium">
+                      You must accept the license terms to complete installation and enter Sodium.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* STEP 7: THANK YOU (Existing OOBE Step) */}
+              {metroStep === "thankyou" && (
+                <div className="space-y-6 max-w-[660px]">
+                  {metroHeader("Thank you for choosing Sodium!")}
+                  <p className={`${metroBodyClass} text-white/90`}>
+                    Your setup is complete and Sodium is ready for you.
+                  </p>
+
+                  <div className="p-5 border border-white/35 bg-black/20 space-y-2">
+                    <div className="text-[18px] font-light">
+                      {username.trim() || "Sodium User"} · {metroPcName.trim() || "PC"}
+                    </div>
+                    <div className="text-[13px] text-white/80">
+                      Theme: {selectedTheme === "dark" ? "Dark" : "Light"} · Accent:{" "}
+                      {selectedMetroSwatch.label}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Bottom Windows 8 OOBE Footer: Ease of Access (left) + Primary/Secondary actions (right) */}
+        <div className="w-full max-w-[920px] mx-auto px-6 sm:px-14 pb-8 pt-2 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMetroLargeText((v) => !v)}
+              aria-label="Ease of Access"
+              title="Toggle larger text"
+              className={`w-9 h-9 rounded-none flex items-center justify-center border cursor-pointer transition-colors ${
+                metroLargeText
+                  ? "border-white bg-white/25 text-white"
+                  : "border-transparent hover:border-white/40 bg-transparent text-white/90"
+              }`}
+            >
+              <Accessibility className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDebugPageOpen(true)}
+              aria-label="Debug"
+              className="w-9 h-9 rounded-none flex items-center justify-center border border-transparent hover:border-white/40 bg-transparent text-white/80 cursor-pointer"
+            >
+              <Bug className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {metroStep === "personalize" &&
+              metroNextBtn("Next", () => navigateMetroStep("express"))}
+
+            {metroStep === "express" &&
+              (!metroExpressCustomizing ? (
+                <>
+                  {metroNextBtn("Use express settings", () => navigateMetroStep("theme"), "accent")}
+                  {metroNextBtn("Customize", () => setMetroExpressCustomizing(true), "outline")}
+                </>
+              ) : (
+                <>
+                  {metroNextBtn("Back", () => setMetroExpressCustomizing(false), "outline")}
+                  {metroNextBtn("Next", () => navigateMetroStep("theme"), "accent")}
+                </>
+              ))}
+
+            {metroStep === "theme" && metroNextBtn("Next", () => navigateMetroStep("action"))}
+
+            {metroStep === "action" &&
+              metroNextBtn("Next", () => {
+                if (selectedAction === "recover") {
+                  setIsRecoveryModalOpen(true);
+                } else {
+                  navigateMetroStep("account");
+                }
+              })}
+
+            {metroStep === "account" &&
+              metroNextBtn("Next", () => {
+                if (!username.trim()) {
+                  setMetroAccountError("Please enter a user name to continue.");
+                  return;
+                }
+                if (metroPassword && metroPassword !== metroReenterPassword) {
+                  setMetroAccountError("The passwords you entered do not match.");
+                  return;
+                }
+                setMetroAccountError("");
+                navigateMetroStep("terms");
+              })}
+
+            {metroStep === "terms" && (
+              <>
+                {metroNextBtn("Decline", () => setTermsDeclinePrompt(true), "outline")}
+                {metroNextBtn(
+                  "Accept",
+                  () => {
+                    setTermsDeclinePrompt(false);
+                    navigateMetroStep("thankyou");
+                  },
+                  "accent",
+                )}
+              </>
+            )}
+
+            {metroStep === "thankyou" &&
+              metroNextBtn("Finish", () => setMetroGreetingStage("hi"), "accent")}
+          </div>
+        </div>
+
+        <SparkleRecoveryModal
+          isOpen={isRecoveryModalOpen}
+          onClose={() => setIsRecoveryModalOpen(false)}
+          navigate={navigate}
+        />
+      </div>,
     );
   }
 

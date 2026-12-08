@@ -421,6 +421,16 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     (cls) => <Fluent3DPcSettingsIcon className={cls} />,
   ),
   "app-project-odion": (cls = "w-8 h-8") => <Fluent3DProjectOdionIcon className={cls} />,
+  "app-settings-uwp": (cls = "w-8 h-8") => (
+    <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
+      <rect x="2" y="2" width="32" height="32" rx="4" fill="#5b2be0" />
+      <path
+        d="M18 11.2a1.4 1.4 0 0 1 1.38 1.18l.25 1.5a5.3 5.3 0 0 1 1.42.59l1.25-.88a1.4 1.4 0 0 1 1.8.16l1.13 1.13a1.4 1.4 0 0 1 .16 1.8l-.88 1.25c.26.45.46.93.59 1.42l1.5.25A1.4 1.4 0 0 1 27.8 18v1.6a1.4 1.4 0 0 1-1.18 1.38l-1.5.25a5.3 5.3 0 0 1-.59 1.42l.88 1.25a1.4 1.4 0 0 1-.16 1.8l-1.13 1.13a1.4 1.4 0 0 1-1.8.16l-1.25-.88a5.3 5.3 0 0 1-1.42.59l-.25 1.5A1.4 1.4 0 0 1 19.6 27.8H18a1.4 1.4 0 0 1-1.38-1.18l-.25-1.5a5.3 5.3 0 0 1-1.42-.59l-1.25.88a1.4 1.4 0 0 1-1.8-.16l-1.13-1.13a1.4 1.4 0 0 1-.16-1.8l.88-1.25a5.3 5.3 0 0 1-.59-1.42l-1.5-.25A1.4 1.4 0 0 1 8.2 19.6V18a1.4 1.4 0 0 1 1.18-1.38l1.5-.25c.13-.49.33-.97.59-1.42l-.88-1.25a1.4 1.4 0 0 1 .16-1.8l1.13-1.13a1.4 1.4 0 0 1 1.8-.16l1.25.88c.45-.26.93-.46 1.42-.59l.25-1.5A1.4 1.4 0 0 1 18 11.2Zm0 4.5a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"
+        fill="#ffffff"
+        transform="translate(0 -0.8)"
+      />
+    </svg>
+  ),
   "app-store": (cls = "w-8 h-8") => <Fluent3DStoreIcon className={cls} />,
   "app-settings": (cls = "w-8 h-8") => <Fluent3DSettingsIcon className={cls} />,
   "app-insider": (cls = "w-7 h-7") => (
@@ -744,6 +754,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/project-odion")) {
     return "app-project-odion";
+  }
+  if (cleanRoute.startsWith("/settings-uwp")) {
+    return "app-settings-uwp";
   }
   if (cleanRoute.startsWith("/store")) {
     return "app-store";

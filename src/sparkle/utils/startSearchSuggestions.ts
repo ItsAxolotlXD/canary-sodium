@@ -1,5 +1,6 @@
 import type { NoteItem } from "../context/NotesContext";
 import { START_APPS } from "../data/startApps";
+import { getStoredSettings } from "../hooks/useSettings";
 import { getUninstalledAppIds, isAppUninstalled } from "../services/appInstallStore";
 import { DEFAULT_GALLERY_ITEMS, type GalleryMediaItem } from "../services/galleryStorage";
 import type { Channel } from "../types";
@@ -178,21 +179,19 @@ export function buildStartSearchSuggestions({
 }: BuildStartSearchSuggestionsParams): StartSearchSuggestionItem[] {
   // 1. Pick 2 random apps
   const effectiveUninstalled = uninstalledAppIds ?? getUninstalledAppIds();
+  const currentSettings = getStoredSettings();
   const appPool = START_APPS.filter(
     (a) =>
       !a.legacyHidden &&
       (!a.devOnly || developerMode) &&
+      (!a.requiresSetting || Boolean(currentSettings[a.requiresSetting])) &&
       !isAppUninstalled(a.id, effectiveUninstalled),
   );
   const pickedApps: StartSearchSuggestionItem[] = shuffleWithRng(appPool, rng)
     .slice(0, 2)
     .map((app) => {
       const displayLabel =
-        app.id === "app-settings"
-          ? "Settings (Legacy)"
-          : app.id === "app-pc-settings"
-            ? "Settings (Legacy 2)"
-            : app.label;
+        app.id === "app-settings" || app.id === "app-pc-settings" ? "Settings (Legacy)" : app.label;
       return {
         id: `suggest-app-${app.id}`,
         category: "app",

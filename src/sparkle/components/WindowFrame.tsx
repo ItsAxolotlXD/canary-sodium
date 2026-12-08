@@ -90,7 +90,9 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
     base === "/cleanup-recovery-win32" ||
     base === "/registry-editor" ||
     base === "/local-security-policy" ||
-    base === "/control-panel"
+    base === "/control-panel" ||
+    base === "/settings-uwp" ||
+    base.startsWith("/settings-uwp/")
   ) {
     return true;
   }
@@ -200,11 +202,14 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route.startsWith("/sodver/") ||
     tab.route === "/sodver-win32" ||
     tab.route.startsWith("/sodver-win32/");
+  const isSettingsUwpRoute =
+    tab.route === "/settings-uwp" || tab.route.startsWith("/settings-uwp/");
   const isWin32Window = isWin32WindowRoute(tab.route);
-  const canMaximize = !isMetroFullscreen && !isSodverRoute && !isMobileMode;
+  const canMaximize = (!isMetroFullscreen || isSettingsUwpRoute) && !isSodverRoute && !isMobileMode;
   const effectiveIsMaximized =
     isMetroFullscreen || isMobileMode ? true : canMaximize ? windowState.isMaximized : false;
-  const effectiveIsMinimized = isMetroFullscreen || isMobileMode ? false : windowState.isMinimized;
+  const effectiveIsMinimized =
+    (isMetroFullscreen && !isSettingsUwpRoute) || isMobileMode ? false : windowState.isMinimized;
   const taskbarLocation = isMobileMode ? "bottom" : settings.taskbarLocation || "bottom";
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
@@ -218,11 +223,15 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     ? isMobileMode
       ? 40
       : 32
-    : settings.windowsUiScale === "small"
-      ? 38
-      : settings.windowsUiScale === "large"
-        ? 48
-        : 42;
+    : isSettingsUwpRoute
+      ? isMobileMode
+        ? 34
+        : 28
+      : settings.windowsUiScale === "small"
+        ? 38
+        : settings.windowsUiScale === "large"
+          ? 48
+          : 42;
 
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1280,
@@ -920,6 +929,10 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route.startsWith("/html-writer/") ||
     tab.route === "/pc-settings" ||
     tab.route.startsWith("/pc-settings/") ||
+    tab.route === "/settings" ||
+    tab.route.startsWith("/settings/") ||
+    tab.route === "/settings-uwp" ||
+    tab.route.startsWith("/settings-uwp/") ||
     tab.route === "/notepad" ||
     tab.route.startsWith("/notepad/") ||
     tab.route === "/file-explorer" ||
@@ -1086,7 +1099,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         } relative w-full h-full flex flex-col overflow-hidden ${
           isMetroFullscreen || effectiveIsMaximized || isMobileMode
             ? "rounded-none border-0"
-            : isWin32Window
+            : isWin32Window || isSettingsUwpRoute
               ? isActive
                 ? "rounded-none border border-[#707070]"
                 : "rounded-none border border-[#aaaaaa]"
@@ -1117,7 +1130,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               beginMetroPull(typeof e.clientY === "number" ? e.clientY : 0);
             }}
             title="Drag down from the top to close"
-            className="group/metro absolute top-0 left-0 right-0 z-[150] h-[24px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none pointer-events-auto touch-none"
+            className="group/metro absolute top-0 left-0 right-0 z-[150] h-[16px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none pointer-events-auto touch-none"
           >
             {showEmbeddedSidebar && isCompactWindow && (
               <button
@@ -1127,34 +1140,81 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   setIsWinSidebarDrawerOpen((prev) => !prev);
                 }}
                 aria-label={isWinSidebarDrawerOpen ? "Close navigation" : "Open navigation"}
-                className="absolute left-1.5 top-1 w-7 h-6 rounded-[4px] flex items-center justify-center bg-black/25 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-black/45 transition-opacity cursor-pointer border-none"
+                className="absolute left-1.5 top-0.5 w-6 h-[13px] rounded-[3px] flex items-center justify-center bg-black/25 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-black/45 transition-opacity cursor-pointer border-none"
               >
                 <FluentAdaptiveIcon
                   glyph="navigation"
-                  legacy={<Menu className="w-3.5 h-3.5" />}
-                  className="w-3.5 h-3.5"
+                  legacy={<Menu className="w-3 h-3" />}
+                  className="w-3 h-3"
                 />
               </button>
             )}
             <span
               aria-hidden="true"
-              className="w-16 h-[4px] rounded-full bg-black/25 dark:bg-white/35 opacity-55 group-hover/metro:opacity-95 transition-opacity pointer-events-none"
+              className="w-12 h-[2.5px] rounded-full bg-black/25 dark:bg-white/35 opacity-55 group-hover/metro:opacity-95 transition-opacity pointer-events-none"
             />
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose();
-              }}
-              aria-label={`Close ${tab.title}`}
-              className="absolute right-1.5 top-1 w-7 h-6 flex items-center justify-center bg-black/30 text-white opacity-0 group-hover/metro:opacity-100 focus:opacity-100 hover:bg-[#c42b1c] transition-opacity cursor-pointer border-none"
-            >
-              <FluentAdaptiveIcon
-                glyph="dismiss"
-                legacy={<X className="w-3.5 h-3.5 stroke-[2]" />}
-                className="w-3.5 h-3.5"
-              />
-            </button>
+            <div className="absolute right-1.5 top-0.5 flex items-center gap-0.5 opacity-0 group-hover/metro:opacity-100 group-focus-within/metro:opacity-100 transition-opacity">
+              {isSettingsUwpRoute && !isMobileMode && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onMinimize();
+                    }}
+                    aria-label={`Minimize ${tab.title}`}
+                    className="w-6 h-[13px] rounded-none flex items-center justify-center bg-black/35 text-white hover:bg-black/55 transition-colors cursor-pointer border-none"
+                  >
+                    <FluentAdaptiveIcon
+                      glyph="subtract"
+                      legacy={<Minus className="w-2.5 h-2.5 stroke-[2]" />}
+                      className="w-2.5 h-2.5"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleMaximize();
+                    }}
+                    aria-label={`Restore ${tab.title}`}
+                    className="w-6 h-[13px] rounded-none flex items-center justify-center bg-black/35 text-white hover:bg-black/55 transition-colors cursor-pointer border-none"
+                  >
+                    <FluentAdaptiveIcon
+                      glyph="windowMultiple"
+                      legacy={
+                        <svg
+                          className="w-2.5 h-2.5"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        >
+                          <rect x="1.5" y="3.5" width="7" height="7" />
+                          <path d="M3.5 3.5V1.5h7v7h-2" />
+                        </svg>
+                      }
+                      className="w-2.5 h-2.5"
+                    />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose();
+                }}
+                aria-label={`Close ${tab.title}`}
+                className="w-6 h-[13px] rounded-none flex items-center justify-center bg-black/35 text-white hover:bg-[#c42b1c] transition-colors cursor-pointer border-none"
+              >
+                <FluentAdaptiveIcon
+                  glyph="dismiss"
+                  legacy={<X className="w-2.5 h-2.5 stroke-[2]" />}
+                  className="w-2.5 h-2.5"
+                />
+              </button>
+            </div>
           </div>
         ) : isTitleBarlessRoute ? (
           <div
@@ -1567,7 +1627,8 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 tab.route === "/direct-command" ||
                 tab.route.startsWith("/direct-command/") ||
                 isWeatherRoute ||
-                isClockRoute
+                isClockRoute ||
+                isSettingsUwpRoute
                   ? "overflow-hidden flex flex-col"
                   : "overflow-y-auto overflow-x-hidden"
               } relative ${
@@ -1593,7 +1654,8 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route === "/direct-command" ||
                     tab.route.startsWith("/direct-command/") ||
                     isWeatherRoute ||
-                    isClockRoute
+                    isClockRoute ||
+                    isSettingsUwpRoute
                       ? "h-full overflow-hidden"
                       : "min-h-full"
                   } ${
@@ -1624,6 +1686,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route.startsWith("/html-writer/") ||
                     tab.route === "/pc-settings" ||
                     tab.route.startsWith("/pc-settings/") ||
+                    tab.route === "/settings" ||
+                    tab.route.startsWith("/settings/") ||
+                    isSettingsUwpRoute ||
                     tab.route === "/notepad" ||
                     tab.route.startsWith("/notepad/") ||
                     tab.route === "/file-explorer" ||

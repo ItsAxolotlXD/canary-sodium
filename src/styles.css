@@ -10440,6 +10440,40 @@ html.light-mode
   outline: none !important;
 }
 
+/* Windows 8 Settings (UWP) & Metro OOBE sharp square input overrides */
+[data-settings-uwp="true"] input[type="text"],
+html.light-mode [data-settings-uwp="true"] input[type="text"],
+[data-metro-oobe="true"] input[type="text"],
+html.light-mode [data-metro-oobe="true"] input[type="text"] {
+  border-radius: 0px !important;
+}
+
+[data-settings-uwp="true"] #uwp-find-setting-input,
+[data-settings-uwp="true"] #uwp-find-setting-input:focus,
+html.light-mode [data-settings-uwp="true"] #uwp-find-setting-input,
+html.light-mode [data-settings-uwp="true"] #uwp-find-setting-input:focus {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-radius: 0px !important;
+  border: 2px solid #5b2be0 !important;
+}
+
+[data-settings-uwp="true"] #uwp-find-setting-input::placeholder {
+  color: #666666 !important;
+}
+
+[data-settings-uwp="true"] #uwp-optional-features-search,
+[data-settings-uwp="true"] #uwp-optional-features-search:focus,
+html.light-mode [data-settings-uwp="true"] #uwp-optional-features-search,
+html.light-mode [data-settings-uwp="true"] #uwp-optional-features-search:focus {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: #111111 !important;
+  border-radius: 0px !important;
+  border: none !important;
+}
+
 #vplay-native-keyboard {
   position: fixed !important;
   z-index: 2147483647 !important;

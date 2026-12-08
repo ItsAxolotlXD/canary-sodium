@@ -126,6 +126,24 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     description:
       "Places the loading spinner horizontally to the left of the status text on power transition screens (Restarting, Shutting down, Ending session).",
   },
+  {
+    key: "settingsImmersive",
+    name: "Settings Immersive",
+    description:
+      "Unlocks the Windows 8.1 Settings (UWP) immersive PC Settings app with Project Odion options.",
+  },
+  {
+    key: "charmBars",
+    name: "Charm Bars",
+    description:
+      "Displays the Windows 8 Charms bar when moving the pointer into the top-right or bottom-right corner of the screen.",
+  },
+  {
+    key: "metroOobe",
+    name: "Metro OOBE",
+    description:
+      "Switches the Out of Box Experience (OOBE) to a full-screen Windows 8 Metro setup flow with theme color selection, express settings, and account creation.",
+  },
 ];
 
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
@@ -151,6 +169,9 @@ const FALLBACK_RANDOM_IDS: Record<string, string> = {
   fluentMenu: "62948157",
   sunValleyLayout: "85319462",
   newPowerScreenLayout: "47192836",
+  settingsImmersive: "93847125",
+  charmBars: "94726183",
+  metroOobe: "95183724",
 };
 
 function generateRandom8DigitId(existing: Set<string>): string {
@@ -192,7 +213,8 @@ function loadOrCreateViveFeatureIds(): Record<string, string> {
 
   for (const def of VIVE_FEATURE_DEFS) {
     const k = String(def.key);
-    const existingId = k === "refreshedSearchIcon" ? FALLBACK_RANDOM_IDS[k] : stored[k];
+    const existingId =
+      k === "refreshedSearchIcon" ? FALLBACK_RANDOM_IDS[k] : (stored[k] ?? FALLBACK_RANDOM_IDS[k]);
     if (existingId !== stored[k]) changed = true;
     if (typeof existingId === "string" && /^\d{8}$/.test(existingId) && !used.has(existingId)) {
       resolved[k] = existingId;

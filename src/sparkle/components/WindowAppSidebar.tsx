@@ -1271,6 +1271,20 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           { kind: "divider", id: "odion-divider-bottom" },
           {
             kind: "item",
+            id: "odion-insider-program",
+            label: "Insider Program",
+            icon: (
+              <FluentAdaptiveIcon
+                glyph="beaker"
+                legacy={<FlaskConical className="w-[18px] h-[18px] shrink-0" />}
+                className="w-[18px] h-[18px] shrink-0 text-black dark:text-white"
+              />
+            ),
+            active: activeSection === "insider-program",
+            onClick: () => selectOdionSection("insider-program"),
+          },
+          {
+            kind: "item",
             id: "odion-about-sodium",
             label: "About Sodium",
             icon: (

@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SETTINGS } from "../hooks/useSettings";
 import { resolveLegacyLaunchTarget } from "./DirectCommandFlyout";
-import { resolveLegacyCommandTarget } from "../utils/directCommandEngine";
+import {
+  START_OOBE_EVENT,
+  executeDirectCommand,
+  resolveLegacyCommandTarget,
+} from "../utils/directCommandEngine";
 
 describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
   it("resolves photos variants to /gallery (Photos (Legacy))", () => {
@@ -21,34 +27,34 @@ describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
     });
   });
 
-  it("resolves settings-1 variants to /settings (Settings (Legacy))", () => {
+  it("resolves settings-1 and legacy settings variants to /pc-settings (Settings (Legacy))", () => {
     expect(resolveLegacyLaunchTarget("settings-1")).toEqual({
       kind: "route",
-      route: "/settings",
+      route: "/pc-settings",
       label: "Settings (Legacy)",
     });
     expect(resolveLegacyLaunchTarget("settings")).toEqual({
       kind: "route",
-      route: "/settings",
+      route: "/pc-settings",
       label: "Settings (Legacy)",
     });
     expect(resolveLegacyLaunchTarget("/settings-legacy")).toEqual({
       kind: "route",
-      route: "/settings",
+      route: "/pc-settings",
       label: "Settings (Legacy)",
     });
   });
 
-  it("resolves settings-2 and seitings-2 variants to /pc-settings (Settings (Legacy 2))", () => {
+  it("resolves settings-2 and seitings-2 variants to /pc-settings (Settings (Legacy))", () => {
     expect(resolveLegacyLaunchTarget("settings-2")).toEqual({
       kind: "route",
       route: "/pc-settings",
-      label: "Settings (Legacy 2)",
+      label: "Settings (Legacy)",
     });
     expect(resolveLegacyLaunchTarget("seitings-2")).toEqual({
       kind: "route",
       route: "/pc-settings",
-      label: "Settings (Legacy 2)",
+      label: "Settings (Legacy)",
     });
   });
 
@@ -94,5 +100,34 @@ describe("resolveLegacyLaunchTarget (/launch-legacy)", () => {
   it("returns null for empty or unrecognized targets", () => {
     expect(resolveLegacyLaunchTarget("")).toBeNull();
     expect(resolveLegacyLaunchTarget("unknown-app")).toBeNull();
+  });
+
+  it("executes /start-oobe /win8 and /start-oobe /win11 with matching OOBE style events", () => {
+    const events: Array<"metro" | "fluent" | undefined> = [];
+    const listener = (e: Event) => {
+      events.push((e as CustomEvent<{ style?: "metro" | "fluent" }>).detail?.style);
+    };
+    window.addEventListener(START_OOBE_EVENT, listener);
+
+    const onCloseAfterLaunch = vi.fn();
+    const ctx = {
+      settings: DEFAULT_SETTINGS,
+      updateSetting: vi.fn(),
+      onCloseAfterLaunch,
+    };
+
+    const win8Res = executeDirectCommand("/start-oobe /win8", ctx);
+    expect(win8Res.lines[0]?.tone).toBe("success");
+    expect(events).toEqual(["metro"]);
+
+    const win11Res = executeDirectCommand("/start-oobe /win11", ctx);
+    expect(win11Res.lines[0]?.tone).toBe("success");
+    expect(events).toEqual(["metro", "fluent"]);
+    expect(onCloseAfterLaunch).toHaveBeenCalledTimes(2);
+
+    const invalidRes = executeDirectCommand("/start-oobe /unknown", ctx);
+    expect(invalidRes.lines[0]?.tone).toBe("error");
+
+    window.removeEventListener(START_OOBE_EVENT, listener);
   });
 });

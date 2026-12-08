@@ -91,4 +91,79 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     expect(savedPc.deviceName).toBe("sodium-workstation");
     expect(screen.getAllByText("sodium-workstation").length).toBeGreaterThan(0);
   });
+
+  it("renders Insider Program tab above About Sodium with Introduction blocks and Vive Features toggles", async () => {
+    const { getViveFeatures } = await import("../utils/viveFeatures");
+    const viveFeatures = getViveFeatures();
+
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "insider-program" }} />);
+
+    expect(screen.getByRole("heading", { name: "Insider Program" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Introduction" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "What is Sodium Insider Program" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/The Sodium Insider Program is an open testing program/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Functional purpose" })).toBeInTheDocument();
+    expect(screen.getByText(/Early access to new stuff:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Feedback are welcome:/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Have I joined Sodium Insider Program yet?" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Great, you have joined Sodium Insider Program and currently running the latest build of Sodium!",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Vive Features" })).toBeInTheDocument();
+
+    // Verify sidebar places Insider Program directly above About Sodium
+    const navButtons = screen.getAllByRole("button");
+    const insiderIndex = navButtons.findIndex((b) => b.textContent?.includes("Insider Program"));
+    const aboutIndex = navButtons.findIndex((b) => b.textContent?.includes("About Sodium"));
+    expect(insiderIndex).toBeGreaterThan(-1);
+    expect(aboutIndex).toBeGreaterThan(insiderIndex);
+
+    // Verify all Vive features are shown as toggle switches and can be toggled
+    for (const feat of viveFeatures) {
+      expect(screen.getByRole("switch", { name: feat.name })).toBeInTheDocument();
+    }
+
+    const firstFeature = viveFeatures[0]!;
+    const firstSwitch = screen.getByRole("switch", { name: firstFeature.name });
+    const initialChecked = firstSwitch.getAttribute("aria-checked") === "true";
+    fireEvent.click(firstSwitch);
+    expect(firstSwitch.getAttribute("aria-checked")).toBe(String(!initialChecked));
+  });
+
+  it("filters Vive Features by feature name or 8-digit velocity ID and toggles Settings Immersive & Charm Bars", () => {
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "insider-program" }} />);
+
+    const searchInput = screen.getByLabelText("Search Vive Features");
+    expect(searchInput).toBeInTheDocument();
+
+    expect(screen.getByRole("switch", { name: "Settings Immersive" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Charm Bars" })).toBeInTheDocument();
+
+    // Search by feature name
+    fireEvent.change(searchInput, { target: { value: "Charm Bars" } });
+    expect(screen.getByRole("switch", { name: "Charm Bars" })).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Settings Immersive" })).toBeNull();
+
+    // Clear search
+    fireEvent.click(screen.getByRole("button", { name: "Clear Vive Features search" }));
+    expect(screen.getByRole("switch", { name: "Settings Immersive" })).toBeInTheDocument();
+
+    // Search by 8-digit velocity ID for Settings Immersive (93847125)
+    fireEvent.change(searchInput, { target: { value: "93847125" } });
+    const immersiveSwitch = screen.getByRole("switch", { name: "Settings Immersive" });
+    expect(immersiveSwitch).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Charm Bars" })).toBeNull();
+
+    expect(immersiveSwitch.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(immersiveSwitch);
+    expect(immersiveSwitch.getAttribute("aria-checked")).toBe("true");
+  });
 });

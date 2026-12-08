@@ -169,6 +169,7 @@ export const DEFAULT_TILE_LAYOUT: Win8TileConfig[] = [
   { id: "app-direct-command-win32", size: "small", group: 2 },
   { id: "app-watch-win32", size: "small", group: 2 },
   { id: "app-feedback-win32", size: "small", group: 2 },
+  { id: "app-settings-uwp", size: "medium", group: 2 },
 ];
 
 const DEFAULT_GROUP_BY_ID = new Map<string, 1 | 2>(

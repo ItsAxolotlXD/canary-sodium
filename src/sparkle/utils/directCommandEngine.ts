@@ -2,6 +2,8 @@ import { findViveFeatureById, getViveFeatures } from "./viveFeatures";
 import type { SystemSettings } from "../hooks/useSettings";
 import { showAppToast } from "./toast";
 
+export const START_OOBE_EVENT = "sodium:start-oobe";
+
 export interface DirectCommandLine {
   text: string;
   tone?: "default" | "muted" | "success" | "error" | "accent";
@@ -114,14 +116,14 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
     description: "Launch Photos (Legacy)",
   },
   {
-    syntax: "/launch-legacy settings-1",
-    insertText: "/launch-legacy settings-1",
+    syntax: "/launch-legacy settings",
+    insertText: "/launch-legacy settings",
     description: "Launch Settings (Legacy)",
   },
   {
     syntax: "/launch-legacy settings-2",
     insertText: "/launch-legacy settings-2",
-    description: "Launch Settings (Legacy 2)",
+    description: "Launch Settings (Legacy)",
   },
   {
     syntax: "/launch-legacy spotlight",
@@ -199,6 +201,12 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
     insertText: "/win32",
     description: "Open Win32 Design Library",
   },
+  {
+    syntax: "/start-oobe /win8|win11",
+    insertText: "/start-oobe /",
+    description:
+      "Launch Out-of-Box Experience (OOBE) in Windows 8 Metro or Windows 11 Fluent style",
+  },
 ];
 
 export type LegacyLaunchTargetWithExperience =
@@ -221,11 +229,7 @@ export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget
     normalized === "settings-legacy" ||
     normalized === "settings (legacy)" ||
     normalized === "settings-legacy-1" ||
-    normalized === "settings (legacy 1)"
-  ) {
-    return { kind: "route", route: "/settings", label: "Settings (Legacy)" };
-  }
-  if (
+    normalized === "settings (legacy 1)" ||
     normalized === "settings-2" ||
     normalized === "seitings-2" ||
     normalized === "settings-legacy-2" ||
@@ -233,7 +237,7 @@ export const resolveLegacyLaunchTarget = (rawTarget: string): LegacyLaunchTarget
     normalized === "pc-settings" ||
     normalized === "pcsettings"
   ) {
-    return { kind: "route", route: "/pc-settings", label: "Settings (Legacy 2)" };
+    return { kind: "route", route: "/pc-settings", label: "Settings (Legacy)" };
   }
   if (
     normalized === "spotlight" ||
@@ -577,6 +581,10 @@ export function executeDirectCommand(
         {
           text: "  /win32                                 Open Win32 Design Library",
           prefillCommand: "/win32",
+        },
+        {
+          text: "  /start-oobe /win8|win11                Launch OOBE in Metro (win8) or Fluent (win11) style",
+          prefillCommand: "/start-oobe /",
         },
         { text: "  cls                                    Clear command output", tone: "muted" },
       ],
@@ -1058,6 +1066,57 @@ export function executeDirectCommand(
             ? "Current session: SodiumOS. Run /legacy-launch app-experience to launch classic App experience."
             : "Current session: App experience (Sparkle Classic). Run /legacy-launch sodium-os to return.",
           tone: "muted",
+        },
+      ],
+    };
+  }
+
+  // /start-oobe [/win8|win11]
+  if (cmd === "/start-oobe" || cmd === "start-oobe") {
+    const rawFlag = (lowerTokens[1] || "").trim();
+    let style: "metro" | "fluent" | null = null;
+    if (!rawFlag) {
+      style = settings.metroOobe ? "metro" : "fluent";
+    } else if (
+      rawFlag === "/win8" ||
+      rawFlag === "win8" ||
+      rawFlag === "/metro" ||
+      rawFlag === "metro"
+    ) {
+      style = "metro";
+    } else if (
+      rawFlag === "/win11" ||
+      rawFlag === "win11" ||
+      rawFlag === "/fluent" ||
+      rawFlag === "fluent"
+    ) {
+      style = "fluent";
+    }
+
+    if (!style) {
+      return {
+        lines: [
+          { text: `Invalid flag "${tokens[1]}" for /start-oobe.`, tone: "error" },
+          {
+            text: "Usage: /start-oobe /win8|win11",
+            tone: "muted",
+            prefillCommand: "/start-oobe /win8",
+          },
+        ],
+      };
+    }
+
+    window.dispatchEvent(new CustomEvent(START_OOBE_EVENT, { detail: { style } }));
+    const label = style === "metro" ? "Windows 8 Metro" : "Windows 11 Fluent";
+    showAppToast(`Launching ${label} Out-of-Box Experience (OOBE)`, {
+      appName: "Direct Command",
+    });
+    onCloseAfterLaunch?.();
+    return {
+      lines: [
+        {
+          text: `Starting Out-of-Box Experience (OOBE) in ${label} style...`,
+          tone: "success",
         },
       ],
     };

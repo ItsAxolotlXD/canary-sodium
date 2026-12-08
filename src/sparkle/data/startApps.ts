@@ -1,3 +1,5 @@
+import type { SystemSettings } from "../hooks/useSettings";
+
 /** Apps that can appear in the Start menu. Icons are attached in WindowsStartMenu. */
 export interface StartAppDef {
   id: string;
@@ -9,6 +11,8 @@ export interface StartAppDef {
   devOnly?: boolean;
   /** Hidden legacy app only launchable via /launch-legacy command. */
   legacyHidden?: boolean;
+  /** Only listed when the specified SystemSettings boolean Vive flag is enabled. */
+  requiresSetting?: keyof SystemSettings;
 }
 
 export const START_APPS: readonly StartAppDef[] = [
@@ -276,9 +280,10 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   {
     id: "app-pc-settings",
-    label: "Settings (Legacy 2)",
+    label: "Settings (Legacy)",
     route: "/pc-settings",
-    keywords: "pc settings windows 11 system bluetooth network personalization update",
+    keywords:
+      "pc settings legacy windows 11 system bluetooth network personalization update optional features keybinds",
     legacyHidden: true,
   },
   {
@@ -289,19 +294,21 @@ export const START_APPS: readonly StartAppDef[] = [
       "project odion settings winui 3 system network bluetooth personalization apps accounts date time accessibility about sodium",
   },
   {
+    id: "app-settings-uwp",
+    label: "Settings (UWP)",
+    route: "/settings-uwp",
+    keywords:
+      "settings uwp settngs pc settings immersive metro windows 8 project odion personalise devices accounts privacy network",
+    requiresSetting: "settingsImmersive",
+  },
+  {
     id: "app-store",
     label: "Sodium Store",
     route: "/store",
     keywords:
       "sodium store microsoft store apps games essentials productivity entertainment install get app updates cua hang ung dung",
   },
-  {
-    id: "app-settings",
-    label: "Settings",
-    route: "/settings",
-    keywords: "settings cai dat preferences",
-    legacyHidden: true,
-  },
+
   {
     id: "app-sodver",
     label: "About Sodium",

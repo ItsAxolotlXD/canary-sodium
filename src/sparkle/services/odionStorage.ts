@@ -10,6 +10,7 @@ export type OdionNavSection =
   | "accounts"
   | "datetime"
   | "accessibility"
+  | "insider-program"
   | "about-sodium";
 
 export interface OdionSettingsState {
@@ -385,6 +386,14 @@ export function normalizeOdionSection(section?: string): OdionNavSection | null 
   if (s === "accounts" || s === "account") return "accounts";
   if (s === "datetime" || s === "date-and-time" || s === "time") return "datetime";
   if (s === "accessibility") return "accessibility";
+  if (
+    s === "insider-program" ||
+    s === "insider" ||
+    s === "sodium-insider" ||
+    s === "sodium-insider-program"
+  ) {
+    return "insider-program";
+  }
   if (s === "about-sodium" || s === "about") return "about-sodium";
   return null;
 }

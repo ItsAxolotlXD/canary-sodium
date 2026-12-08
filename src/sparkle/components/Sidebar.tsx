@@ -933,7 +933,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (route === "/photopea" && currentRoute === "/photopea") return true;
     if (
       route === "/settings" &&
-      (currentRoute === "/settings" || currentRoute.startsWith("/settings"))
+      (currentRoute === "/settings" ||
+        currentRoute.startsWith("/settings/") ||
+        currentRoute.startsWith("/settings?"))
     )
       return true;
     if (route === "/about" && (currentRoute === "/about" || currentRoute.startsWith("/about")))
