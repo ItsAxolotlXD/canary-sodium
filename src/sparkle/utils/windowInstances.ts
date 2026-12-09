@@ -7,8 +7,26 @@ const baseOf = (route: string): string => route.split("?")[0] ?? route;
 export function getAppGroup(route: string): string {
   const b = baseOf(route);
   if (b === "/" || b === "/home" || b === "/home-preview") return "home";
-  if (b === "/live-tv-win32" || b.startsWith("/live-tv-win32/")) return "watch-win32";
+  if (
+    b === "/watch-metro" ||
+    b.startsWith("/watch-metro/") ||
+    b === "/live-tv-metro" ||
+    b.startsWith("/live-tv-metro/")
+  )
+    return "watch-metro";
   if (b === "/live-tv" || b === "/watch-preview" || b.startsWith("/watch")) return "watch";
+  if (b === "/camera-metro" || b.startsWith("/camera-metro/")) return "camera-metro";
+  if (b === "/store-metro" || b.startsWith("/store-metro/")) return "store-metro";
+  if (b === "/photos-metro" || b.startsWith("/photos-metro/")) return "photos-metro";
+  if (b === "/html-writer-metro" || b.startsWith("/html-writer-metro/")) return "html-writer-metro";
+  if (b === "/feedback-metro" || b.startsWith("/feedback-metro/")) return "feedback-metro";
+  if (
+    b === "/slateboard-metro" ||
+    b.startsWith("/slateboard-metro/") ||
+    b === "/notepad-metro" ||
+    b.startsWith("/notepad-metro/")
+  )
+    return "slateboard-metro";
   if (b === "/news" || b === "/updates" || b.startsWith("/news/") || b.startsWith("/article"))
     return "news";
   if (
@@ -21,7 +39,6 @@ export function getAppGroup(route: string): string {
     return "notes";
   if (b === "/vlc" || b === "/screenbox" || b === "/screenbug") return "screenbox";
   if (b === "/draws" || b.startsWith("/draws/")) return "draws";
-  if (b === "/notepad-win32" || b.startsWith("/notepad-win32/")) return "notepad-win32";
   if (b === "/notepad" || b.startsWith("/notepad/")) return "notepad";
   if (b === "/html-writer" || b.startsWith("/html-writer/")) return "html-writer";
   if (b === "/settings-uwp" || b.startsWith("/settings-uwp/")) return "settings-uwp";
@@ -32,7 +49,6 @@ export function getAppGroup(route: string): string {
     b.startsWith("/settings/")
   )
     return "pc-settings";
-  if (b === "/sodver-win32" || b.startsWith("/sodver-win32/")) return "sodver-win32";
   if (b === "/sodver" || b.startsWith("/sodver/")) return "sodver";
   return b;
 }
@@ -40,13 +56,18 @@ export function getAppGroup(route: string): string {
 const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   home: "/",
   watch: "/live-tv",
-  "watch-win32": "/live-tv-win32",
+  "watch-metro": "/watch-metro",
+  "camera-metro": "/camera-metro",
+  "store-metro": "/store-metro",
+  "photos-metro": "/photos-metro",
+  "html-writer-metro": "/html-writer-metro",
+  "feedback-metro": "/feedback-metro",
+  "slateboard-metro": "/slateboard-metro",
   news: "/news",
   notes: "/notes",
   screenbox: "/screenbox",
   draws: "/draws",
   notepad: "/notepad",
-  "notepad-win32": "/notepad-win32",
   "html-writer": "/html-writer",
   "pc-settings": "/pc-settings",
   "project-odion": "/project-odion",
@@ -56,12 +77,8 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "files-new": "/files-new",
   "task-manager": "/task-manager",
   "direct-command": "/direct-command",
-  "direct-command-win32": "/direct-command-win32",
-  win32: "/win32",
-  "feedback-win32": "/feedback-win32",
   feedback: "/feedback",
   calculator: "/calculator",
-  "calculator-win32": "/calculator-win32",
   weather: "/weather",
   clock: "/clock",
   craftmine: "/craftmine",
@@ -76,13 +93,11 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "google-workspace": "/google-workspace",
   element: "/element",
   "cleanup-recovery": "/cleanup-recovery",
-  "cleanup-recovery-win32": "/cleanup-recovery-win32",
   "registry-editor": "/registry-editor",
   "local-security-policy": "/local-security-policy",
   "control-panel": "/control-panel",
   settings: "/pc-settings",
   sodver: "/sodver",
-  "sodver-win32": "/sodver-win32",
 };
 
 /** The route a fresh window of this app starts on (its home screen, not the current page). */
@@ -98,18 +113,20 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "project-odion",
   "settings-uwp",
   "store",
+  "store-metro",
   "sodver",
-  "sodver-win32",
   "task-manager",
   "sandbox",
   "cleanup-recovery",
-  "cleanup-recovery-win32",
   "registry-editor",
   "local-security-policy",
   "control-panel",
-  "win32",
-  "watch-win32",
-  "feedback-win32",
+  "watch-metro",
+  "camera-metro",
+  "photos-metro",
+  "html-writer-metro",
+  "feedback-metro",
+  "slateboard-metro",
 ]);
 
 export function isSingleInstanceApp(route: string): boolean {

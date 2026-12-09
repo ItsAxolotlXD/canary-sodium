@@ -657,15 +657,6 @@ export const FullscreenDialog: React.FC<DialogProps> = ({
                 >
                   SDK 2.9
                 </p>
-                {navigate && (
-                  <button
-                    type="button"
-                    onClick={() => navigate("/win32")}
-                    className="mt-3 self-start px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-white/85 dark:bg-[#2c3037]/90 hover:bg-white dark:hover:bg-[#363b43] text-[#005fb8] dark:text-[#4cc2ff] border border-black/10 dark:border-white/15 shadow-xs cursor-pointer transition-colors"
-                  >
-                    Win32 Design Library ↗
-                  </button>
-                )}
               </div>
             </div>
           )}

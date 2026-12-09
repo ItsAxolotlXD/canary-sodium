@@ -1007,8 +1007,6 @@ html.light-mode
       #sparkle-oobe-debug-root *,
       #windows-start-menu[data-start-screen="true"],
       #windows-start-menu[data-start-screen="true"] *,
-      .win32-console-surface,
-      .win32-console-surface *,
       .fluent-btn-primary,
       .fluent-btn-primary *,
       #btn-discord-join,
@@ -1080,9 +1078,7 @@ html.light-mode
       #sparkle-oobe-debug-root,
       #sparkle-oobe-debug-root *,
       #windows-start-menu[data-start-screen="true"],
-      #windows-start-menu[data-start-screen="true"] *,
-      .win32-console-surface,
-      .win32-console-surface *
+      #windows-start-menu[data-start-screen="true"] *
     )
   ) {
   color: #000000 !important;
@@ -2695,57 +2691,14 @@ html.window-interacting .window-content-area {
 }
 
 html.windows-mode .window-content-area:not([data-has-embedded-sidebar="true"]),
-html.windows-mode .window-content-area > div:not(.win32-classic-surface),
-html.windows-mode .window-content-area main:not(.win32-classic-surface),
-html.windows-mode.light-mode .window-content-area main:not(.win32-classic-surface),
-html.windows-mode.dark .window-content-area main:not(.win32-classic-surface),
+html.windows-mode .window-content-area > div,
+html.windows-mode .window-content-area main,
+html.windows-mode.light-mode .window-content-area main,
+html.windows-mode.dark .window-content-area main,
 html.windows-mode .window-content-area .vlc-applet,
 html.windows-mode .window-content-area #camera-page {
   background-color: transparent !important;
   background-image: none !important;
-}
-
-html.windows-mode .window-content-area > .win32-classic-surface {
-  background-color: #f0f0f0 !important;
-  color: #111111 !important;
-}
-
-/* Dedicated Win32 window frame: opaque classic #f0f0f0 body + pure white titlebar, separate from WinUI Mica */
-.win32-window-frame,
-html.dark .win32-window-frame,
-html.light-mode .win32-window-frame,
-html:not(.light-mode) .win32-window-frame {
-  background-color: #f0f0f0 !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  color: #111111 !important;
-}
-
-.win32-window-frame [data-win32-titlebar="true"],
-html.dark .win32-window-frame [data-win32-titlebar="true"],
-html.light-mode .win32-window-frame [data-win32-titlebar="true"],
-html:not(.light-mode) .win32-window-frame [data-win32-titlebar="true"] {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-html.window-interacting .win32-window-frame {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  transition: none !important;
-}
-
-html.windows-mode .win32-window-frame .window-content-area > div:not(.win32-console-surface) {
-  background-color: #f0f0f0 !important;
-  color: #111111 !important;
-}
-
-html.windows-mode .win32-window-frame .window-content-area > .win32-console-surface {
-  background-color: #0c0c0c !important;
-  color: #cccccc !important;
 }
 
 html.windows-mode .window-content-area[data-has-embedded-sidebar="true"] {

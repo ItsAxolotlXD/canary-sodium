@@ -1700,15 +1700,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
         onSelect: () => onLaunchRoute("/calculator"),
       },
       {
-        id: "page-calculator-win32",
-        title: "Calculator (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-calculator-win32",
-        keywords: "calculator win32 classic calc.exe windows 7 máy tính cổ điển",
-        type: "page",
-        onSelect: () => onLaunchRoute("/calculator-win32"),
-      },
-      {
         id: "page-weather",
         title: "Weather",
         subtitle: "Open",
@@ -1768,10 +1759,10 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
       },
       {
         id: "page-notepad",
-        title: "Stateboard",
+        title: "Slateboard",
         subtitle: "Open",
         startAppId: "app-notepad",
-        keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
+        keywords: "slateboard notepad text editor markdown plain text ghi chu winui 3",
         type: "page",
         onSelect: () => onLaunchRoute("/notepad"),
       },
@@ -1805,58 +1796,67 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
         onSelect: () => onLaunchRoute("/project-odion"),
       },
       {
-        id: "page-cleanup-recovery-win32",
-        title: "Cleanup and Recover Drives (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-cleanup-recovery-win32",
-        keywords: "cleanup recover drives cleanmgr rstrui win32 classic windows 7",
+        id: "page-watch-metro",
+        title: "Watch (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-watch-metro",
+        keywords: "watch metro full screen live tv channels truyen hinh",
         type: "page",
-        onSelect: () => onLaunchRoute("/cleanup-recovery-win32"),
+        onSelect: () => onLaunchRoute("/watch-metro"),
       },
       {
-        id: "page-win32",
-        title: "Win32",
-        subtitle: "Win32 Design Library",
-        startAppId: "app-win32",
-        keywords: "win32 design principles elements library comctl32 classic controls ui",
+        id: "page-camera-metro",
+        title: "Camera (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-camera-metro",
+        keywords: "camera metro full screen photo webcam may anh",
         type: "page",
-        onSelect: () => onLaunchRoute("/win32"),
+        onSelect: () => onLaunchRoute("/camera-metro"),
       },
       {
-        id: "page-notepad-win32",
-        title: "Slateboard (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-notepad-win32",
-        keywords: "slateboard stateboard notepad.exe win32 classic text editor",
+        id: "page-store-metro",
+        title: "Sodium Store (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-store-metro",
+        keywords: "store metro full screen apps install download cua hang",
         type: "page",
-        onSelect: () => onLaunchRoute("/notepad-win32"),
+        onSelect: () => onLaunchRoute("/store-metro"),
       },
       {
-        id: "page-direct-command-win32",
-        title: "Direct Command (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-direct-command-win32",
-        keywords: "direct command win32 cmd.exe classic console command prompt",
+        id: "page-photos-metro",
+        title: "Photos (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-photos-metro",
+        keywords: "photos metro full screen gallery albums pictures anh",
         type: "page",
-        onSelect: () => onLaunchRoute("/direct-command-win32"),
+        onSelect: () => onLaunchRoute("/photos-metro"),
       },
       {
-        id: "page-watch-win32",
-        title: "Watch (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-watch-win32",
-        keywords: "watch win32 classic live tv tuner wmplayer channels",
+        id: "page-html-writer-metro",
+        title: "HTML Writer (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-html-writer-metro",
+        keywords: "html writer metro full screen code editor css js preview",
         type: "page",
-        onSelect: () => onLaunchRoute("/live-tv-win32"),
+        onSelect: () => onLaunchRoute("/html-writer-metro"),
       },
       {
-        id: "page-feedback-win32",
-        title: "Feedback (Win32)",
-        subtitle: "Classic Win32 App",
-        startAppId: "app-feedback-win32",
-        keywords: "feedback win32 classic property sheet report bug",
+        id: "page-feedback-metro",
+        title: "Feedback (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-feedback-metro",
+        keywords: "feedback metro full screen hub report bug suggestion gop y",
         type: "page",
-        onSelect: () => onLaunchRoute("/feedback-win32"),
+        onSelect: () => onLaunchRoute("/feedback-metro"),
+      },
+      {
+        id: "page-slateboard-metro",
+        title: "Slateboard (Metro)",
+        subtitle: "Metro Full-Screen App",
+        startAppId: "app-slateboard-metro",
+        keywords: "slateboard notepad metro full screen text editor markdown",
+        type: "page",
+        onSelect: () => onLaunchRoute("/slateboard-metro"),
       },
       {
         id: "page-search",
@@ -1937,15 +1937,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
         keywords: "sodver winver about sodium version os build vnext system info",
         type: "tool",
         onSelect: () => onLaunchRoute("/sodver"),
-      },
-      {
-        id: "tool-sodver-win32",
-        title: "About Sodium (Win32)",
-        subtitle: "Classic Win32 · winver",
-        startAppId: "app-sodver-win32",
-        keywords: "sodver winver win32 classic about sodium version os build vnext",
-        type: "tool",
-        onSelect: () => onLaunchRoute("/sodver-win32"),
       },
       {
         id: "flag-spatial-glass",
@@ -3721,10 +3712,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               "page-screenbox": { route: "/screenbox", appId: "app-screenbox" },
                               "page-camera": { route: "/camera", appId: "app-camera" },
                               "page-calculator": { route: "/calculator", appId: "app-calculator" },
-                              "page-calculator-win32": {
-                                route: "/calculator-win32",
-                                appId: "app-calculator-win32",
-                              },
                               "page-weather": { route: "/weather", appId: "app-weather" },
                               "page-clock": { route: "/clock", appId: "app-clock" },
                               "page-file-explorer": {
@@ -3758,26 +3745,33 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 route: "/cleanup-recovery",
                                 appId: "app-cleanup-recovery",
                               },
-                              "page-cleanup-recovery-win32": {
-                                route: "/cleanup-recovery-win32",
-                                appId: "app-cleanup-recovery-win32",
+                              "page-watch-metro": {
+                                route: "/watch-metro",
+                                appId: "app-watch-metro",
                               },
-                              "page-win32": { route: "/win32", appId: "app-win32" },
-                              "page-notepad-win32": {
-                                route: "/notepad-win32",
-                                appId: "app-notepad-win32",
+                              "page-camera-metro": {
+                                route: "/camera-metro",
+                                appId: "app-camera-metro",
                               },
-                              "page-direct-command-win32": {
-                                route: "/direct-command-win32",
-                                appId: "app-direct-command-win32",
+                              "page-store-metro": {
+                                route: "/store-metro",
+                                appId: "app-store-metro",
                               },
-                              "page-watch-win32": {
-                                route: "/live-tv-win32",
-                                appId: "app-watch-win32",
+                              "page-photos-metro": {
+                                route: "/photos-metro",
+                                appId: "app-photos-metro",
                               },
-                              "page-feedback-win32": {
-                                route: "/feedback-win32",
-                                appId: "app-feedback-win32",
+                              "page-html-writer-metro": {
+                                route: "/html-writer-metro",
+                                appId: "app-html-writer-metro",
+                              },
+                              "page-feedback-metro": {
+                                route: "/feedback-metro",
+                                appId: "app-feedback-metro",
+                              },
+                              "page-slateboard-metro": {
+                                route: "/slateboard-metro",
+                                appId: "app-slateboard-metro",
                               },
                               "page-registry-editor": {
                                 route: "/registry-editor",
@@ -3803,10 +3797,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 appId: "app-notes",
                               },
                               "tool-sodver": { route: "/sodver", appId: "app-sodver" },
-                              "tool-sodver-win32": {
-                                route: "/sodver-win32",
-                                appId: "app-sodver-win32",
-                              },
                             };
 
                             const resolveRouteAndApp = (item: SearchAspectItem) => {
@@ -4993,7 +4983,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                                   <button
                                                     type="button"
                                                     onClick={() => {
-                                                      onLaunchRoute("/feedback-win32");
+                                                      onLaunchRoute("/feedback");
                                                       setIsSearchOpen(false);
                                                     }}
                                                     className={actionBtnCls}

@@ -1208,7 +1208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </button>
 
-        {/* Stateboard Tool */}
+        {/* Slateboard Tool */}
         <button
           type="button"
           id="tool-sidebar-notepad"
@@ -1222,7 +1222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <FluentNotepadIcon className="w-4 h-4 shrink-0 text-black dark:text-white" />
-            <span>Stateboard</span>
+            <span>Slateboard</span>
           </div>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 font-medium">
             WinUI 3
@@ -2001,7 +2001,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          {/* 10. Stateboard */}
+          {/* 10. Slateboard */}
           <div className="w-full">
             <button
               type="button"
@@ -2014,7 +2014,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : undefined
               }
               onClick={() => handleNavClick("/notepad")}
-              aria-label="Stateboard"
+              aria-label="Slateboard"
               className={`sidebar-nav-item w-full h-[34px] flex items-center justify-between px-3 cursor-pointer relative text-left rounded-[6px] transition-colors ${
                 currentRoute === "/notepad" || currentRoute.startsWith("/notepad")
                   ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white font-medium shadow-xs"
@@ -2027,7 +2027,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ) : (
                   <FluentNotepadIcon className="w-5 h-5 shrink-0 text-black dark:text-white" />
                 )}
-                <span className="truncate text-[13.5px]">Stateboard</span>
+                <span className="truncate text-[13.5px]">Slateboard</span>
               </div>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-white font-medium">
                 WinUI 3
@@ -2743,7 +2743,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </button>
 
-                {/* 9. Stateboard Icon */}
+                {/* 9. Slateboard Icon */}
                 <button
                   type="button"
                   id="sidebar-collapsed-notepad"
@@ -2755,9 +2755,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : undefined
                   }
                   onClick={() => handleNavClick("/notepad")}
-                  onMouseEnter={(e) => showTooltip("Stateboard", e)}
+                  onMouseEnter={(e) => showTooltip("Slateboard", e)}
                   onMouseLeave={hideTooltip}
-                  aria-label="Stateboard"
+                  aria-label="Slateboard"
                   className={`sidebar-nav-item w-10 h-[34px] rounded-[6px] shrink-0 flex items-center justify-center relative transition-colors cursor-pointer ${
                     currentRoute === "/notepad" || currentRoute.startsWith("/notepad")
                       ? "bg-black/5 dark:bg-white/[0.08] text-black dark:text-white shadow-xs"

@@ -52,7 +52,7 @@ describe("SodiumStore", () => {
     // 4 renamed apps
     expect(START_APPS.find((a) => a.id === "app-file-explorer")?.label).toBe("Flow Explorer");
     expect(START_APPS.find((a) => a.id === "app-files-new")?.label).toBe("Flow");
-    expect(START_APPS.find((a) => a.id === "app-notepad")?.label).toBe("Stateboard");
+    expect(START_APPS.find((a) => a.id === "app-notepad")?.label).toBe("Slateboard");
     expect(START_APPS.find((a) => a.id === "app-text-detector")?.label).toBe("Screensight");
   });
 
@@ -143,9 +143,9 @@ describe("SodiumStore", () => {
 
     const { rerender } = render(<SodiumStore navigate={navigate} searchQuery="" />);
 
-    // Stateboard starts uninstalled and can be installed via Get button
-    const getStateboardBtn = screen.getByRole("button", { name: "Get Stateboard" });
-    fireEvent.click(getStateboardBtn);
+    // Slateboard starts uninstalled and can be installed via Get button
+    const getSlateboardBtn = screen.getByRole("button", { name: "Get Slateboard" });
+    fireEvent.click(getSlateboardBtn);
 
     act(() => {
       vi.advanceTimersByTime(600);

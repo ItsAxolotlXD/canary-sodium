@@ -580,8 +580,8 @@ export function buildAdvancedSearchCorpus({
         ? "Uninstalled · Reinstall in Project Odion"
         : app.externalUrl
           ? "Web App"
-          : route?.includes("win32")
-            ? "Classic Win32 App"
+          : route?.includes("-metro") || route === "/settings-uwp"
+            ? "Metro Full-Screen App"
             : "Installed App",
       sourceLabel: app.externalUrl ? "External Web App" : route || "App",
       keywords: `${app.label} ${app.keywords} ${route || ""} ${app.externalUrl || ""}`,
@@ -920,7 +920,7 @@ export function buildAdvancedSearchCorpus({
     });
   }
 
-  // 6. Notes, HTML Writer docs & Stateboard tabs (DEEP body search)
+  // 6. Notes, HTML Writer docs & Slateboard tabs (DEEP body search)
   items.push(
     {
       id: "action-sticky-note",
@@ -1026,12 +1026,12 @@ export function buildAdvancedSearchCorpus({
       scope: "notes",
       kind: "notepad-tab",
       title,
-      subtitle: "Stateboard Document",
-      sourceLabel: "Stateboard",
+      subtitle: "Slateboard Document",
+      sourceLabel: "Slateboard",
       fileExt: "TXT",
       bodyText: content,
       snippet: content ? buildSnippetAroundMatch(content, "") : "Blank text buffer",
-      keywords: `stateboard notepad text markdown ${title}`,
+      keywords: `slateboard notepad text markdown ${title}`,
       route: "/notepad",
       startAppId: "app-notepad",
       onOpen: () => {

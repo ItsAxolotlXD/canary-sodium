@@ -25,19 +25,27 @@ import {
 } from "../hooks/useSettings";
 import { getWindowMainContentSurfaceStyle, getWindowSidebarSurfaceStyle } from "./WindowAppSidebar";
 
-export function isWin32WindowRoute(route: string): boolean {
+const METRO_APP_BASE_ROUTES = [
+  "/settings-uwp",
+  "/watch-metro",
+  "/live-tv-metro",
+  "/camera-metro",
+  "/store-metro",
+  "/photos-metro",
+  "/html-writer-metro",
+  "/feedback-metro",
+  "/slateboard-metro",
+  "/notepad-metro",
+] as const;
+
+export function isMetroAppRoute(route: string): boolean {
   const base = (route || "/").split(/[?#]/)[0].toLowerCase();
-  return (
-    base === "/win32" ||
-    base.startsWith("/win32/") ||
-    base.endsWith("-win32") ||
-    base.includes("-win32/")
-  );
+  return METRO_APP_BASE_ROUTES.some((prefix) => base === prefix || base.startsWith(`${prefix}/`));
 }
 
 export function isWindowSidebarExcludedRoute(route: string): boolean {
   const base = (route || "/").split(/[?#]/)[0].toLowerCase();
-  if (isWin32WindowRoute(base)) return true;
+  if (isMetroAppRoute(base)) return true;
   if (base === "/file-explorer" || base.startsWith("/file-explorer/")) return true;
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;
@@ -63,12 +71,7 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
   ) {
     return true;
   }
-  if (
-    base === "/calculator" ||
-    base.startsWith("/calculator/") ||
-    base === "/calculator-win32" ||
-    base.startsWith("/calculator-win32/")
-  ) {
+  if (base === "/calculator" || base.startsWith("/calculator/")) {
     return true;
   }
   if (base === "/weather" || base.startsWith("/weather/")) return true;
@@ -87,22 +90,13 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
     base === "/google-workspace" ||
     base === "/element" ||
     base === "/cleanup-recovery" ||
-    base === "/cleanup-recovery-win32" ||
     base === "/registry-editor" ||
     base === "/local-security-policy" ||
-    base === "/control-panel" ||
-    base === "/settings-uwp" ||
-    base.startsWith("/settings-uwp/")
+    base === "/control-panel"
   ) {
     return true;
   }
-  if (
-    base === "/sodver" ||
-    base === "/sodver/" ||
-    base.startsWith("/sodver/") ||
-    base === "/sodver-win32" ||
-    base.startsWith("/sodver-win32/")
-  ) {
+  if (base === "/sodver" || base.startsWith("/sodver/")) {
     return true;
   }
   if (base === "/photos" || base.startsWith("/photos/")) return true;
@@ -197,19 +191,13 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const reduceMotion = settings.reduceAllMotion;
   const isMobileMode = Boolean(settings.mobileMode);
   const isMetroFullscreen = Boolean(windowState.isMetroFullscreen);
-  const isSodverRoute =
-    tab.route === "/sodver" ||
-    tab.route.startsWith("/sodver/") ||
-    tab.route === "/sodver-win32" ||
-    tab.route.startsWith("/sodver-win32/");
-  const isSettingsUwpRoute =
-    tab.route === "/settings-uwp" || tab.route.startsWith("/settings-uwp/");
-  const isWin32Window = isWin32WindowRoute(tab.route);
-  const canMaximize = (!isMetroFullscreen || isSettingsUwpRoute) && !isSodverRoute && !isMobileMode;
+  const isSodverRoute = tab.route === "/sodver" || tab.route.startsWith("/sodver/");
+  const isMetroRoute = isMetroAppRoute(tab.route);
+  const canMaximize = (!isMetroFullscreen || isMetroRoute) && !isSodverRoute && !isMobileMode;
   const effectiveIsMaximized =
     isMetroFullscreen || isMobileMode ? true : canMaximize ? windowState.isMaximized : false;
   const effectiveIsMinimized =
-    (isMetroFullscreen && !isSettingsUwpRoute) || isMobileMode ? false : windowState.isMinimized;
+    (isMetroFullscreen && !isMetroRoute) || isMobileMode ? false : windowState.isMinimized;
   const taskbarLocation = isMobileMode ? "bottom" : settings.taskbarLocation || "bottom";
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
@@ -219,19 +207,15 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         taskbarLocation,
       );
   const uiScaleMult = getWindowsUiScaleMultiplier(settings.windowsUiScale);
-  const titleBarHeight = isWin32Window
+  const titleBarHeight = isMetroRoute
     ? isMobileMode
-      ? 40
-      : 32
-    : isSettingsUwpRoute
-      ? isMobileMode
-        ? 34
-        : 28
-      : settings.windowsUiScale === "small"
-        ? 38
-        : settings.windowsUiScale === "large"
-          ? 48
-          : 42;
+      ? 34
+      : 28
+    : settings.windowsUiScale === "small"
+      ? 38
+      : settings.windowsUiScale === "large"
+        ? 48
+        : 42;
 
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1280,
@@ -441,13 +425,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const effectiveTitleBarHeight =
     isMetroFullscreen || isTitleBarlessRoute
       ? 0
-      : isWin32Window
-        ? titleBarHeight
-        : isMobileMode
+      : isMobileMode
+        ? Math.max(titleBarHeight, 44)
+        : hasMergedTabBar
           ? Math.max(titleBarHeight, 44)
-          : hasMergedTabBar
-            ? Math.max(titleBarHeight, 44)
-            : titleBarHeight;
+          : titleBarHeight;
 
   const latestRef = useRef({
     windowState,
@@ -900,7 +882,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/project-odion" || tab.route.startsWith("/project-odion/");
 
   const isEmbeddedOrFullWinRoute =
-    isWin32Window ||
+    isMetroRoute ||
     tab.route === "/craftmine" ||
     tab.route === "/photopea" ||
     tab.route === "/what-beats-rock" ||
@@ -913,7 +895,6 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route === "/google-workspace" ||
     tab.route === "/element" ||
     tab.route === "/cleanup-recovery" ||
-    tab.route === "/cleanup-recovery-win32" ||
     tab.route === "/registry-editor" ||
     tab.route === "/local-security-policy" ||
     tab.route === "/control-panel";
@@ -922,8 +903,6 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     isEmbeddedOrFullWinRoute ||
     tab.route === "/calculator" ||
     tab.route.startsWith("/calculator/") ||
-    tab.route === "/calculator-win32" ||
-    tab.route.startsWith("/calculator-win32/") ||
     tab.route.startsWith("/draws/") ||
     tab.route === "/html-writer" ||
     tab.route.startsWith("/html-writer/") ||
@@ -931,8 +910,6 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     tab.route.startsWith("/pc-settings/") ||
     tab.route === "/settings" ||
     tab.route.startsWith("/settings/") ||
-    tab.route === "/settings-uwp" ||
-    tab.route.startsWith("/settings-uwp/") ||
     tab.route === "/notepad" ||
     tab.route.startsWith("/notepad/") ||
     tab.route === "/file-explorer" ||
@@ -1093,13 +1070,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         data-window-interacting={isInteracting ? "true" : "false"}
         data-window-minimized={effectiveIsMinimized ? "true" : "false"}
         data-window-snapped={effectiveSnappedSide || "none"}
-        data-window-frame-style={isWin32Window ? "win32" : "winui"}
-        className={`${
-          isWin32Window ? "win32-window-frame" : "windows-mica-frame"
-        } relative w-full h-full flex flex-col overflow-hidden ${
+        data-window-frame-style="winui"
+        className={`windows-mica-frame relative w-full h-full flex flex-col overflow-hidden ${
           isMetroFullscreen || effectiveIsMaximized || isMobileMode
             ? "rounded-none border-0"
-            : isWin32Window || isSettingsUwpRoute
+            : isMetroRoute
               ? isActive
                 ? "rounded-none border border-[#707070]"
                 : "rounded-none border border-[#aaaaaa]"
@@ -1109,13 +1084,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
         } ${
           isMetroFullscreen
             ? "shadow-none"
-            : isWin32Window
-              ? isActive
-                ? "shadow-[0_14px_34px_rgba(0,0,0,0.36)]"
-                : "shadow-[0_4px_14px_rgba(0,0,0,0.2)]"
-              : isActive
-                ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
-                : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
+            : isActive
+              ? "shadow-[0_24px_64px_rgba(0,0,0,0.48),0_4px_16px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/[0.08]"
+              : "shadow-[0_12px_36px_rgba(0,0,0,0.28)]"
         } ${isInteracting ? "select-none" : "transition-[border-radius,box-shadow] duration-200"}`}
       >
         {/* Windows 8 Metro Full-Screen Top Pull-Down-to-Close Bar OR Windows 11 Title Bar */}
@@ -1154,7 +1125,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               className="w-12 h-[2.5px] rounded-full bg-black/25 dark:bg-white/35 opacity-55 group-hover/metro:opacity-95 transition-opacity pointer-events-none"
             />
             <div className="absolute right-1.5 top-0.5 flex items-center gap-0.5 opacity-0 group-hover/metro:opacity-100 group-focus-within/metro:opacity-100 transition-opacity">
-              {isSettingsUwpRoute && !isMobileMode && (
+              {isMetroRoute && !isMobileMode && (
                 <>
                   <button
                     type="button"
@@ -1296,125 +1267,6 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                   legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
                   className="w-3.5 h-3.5"
                 />
-              </button>
-            </div>
-          </div>
-        ) : isWin32Window ? (
-          <div
-            ref={titleBarRef}
-            data-win32-titlebar="true"
-            style={{
-              height: `${effectiveTitleBarHeight}px`,
-              backgroundColor: "#ffffff",
-            }}
-            className={`relative z-10 shrink-0 flex items-center justify-between pl-2.5 pr-0 border-b border-[#dadada] select-none cursor-default ${
-              isActive ? "text-[#111111]" : "text-[#7a7a7a]"
-            }`}
-          >
-            {/* Left: Classic Win32 16px App Icon + Optional Back + Crisp Title */}
-            <div className="flex items-center gap-2 min-w-0 flex-1 h-full pr-2">
-              {canGoBack && onGoBack && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onGoBack();
-                  }}
-                  aria-label="Back in window"
-                  className="w-6 h-6 rounded-none flex items-center justify-center hover:bg-[#e5e5e5] active:bg-[#cacacb] text-current transition-colors cursor-default shrink-0 border-none"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                </button>
-              )}
-              <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                <TabIcon
-                  route={tab.route}
-                  active={isActive}
-                  dynamicIcons={false}
-                  className="w-4 h-4 shrink-0"
-                />
-              </div>
-              <span className="text-[12px] font-normal truncate leading-none tracking-normal">
-                {tab.title}
-              </span>
-            </div>
-
-            {/* Right: Classic Win32 Sharp Rectangular Caption Buttons */}
-            <div className="flex items-stretch justify-end h-full shrink-0">
-              {!isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMinimize();
-                  }}
-                  aria-label={`Minimize ${tab.title}`}
-                  className="w-[46px] h-full rounded-none flex items-center justify-center text-current hover:bg-[#e5e5e5] active:bg-[#cacacb] transition-colors cursor-default border-none"
-                >
-                  <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true">
-                    <line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" strokeWidth="1" />
-                  </svg>
-                </button>
-              )}
-
-              {canMaximize && !isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleMaximize();
-                  }}
-                  aria-label={
-                    effectiveIsMaximized ? `Restore ${tab.title}` : `Maximize ${tab.title}`
-                  }
-                  className="w-[46px] h-full rounded-none flex items-center justify-center text-current hover:bg-[#e5e5e5] active:bg-[#cacacb] transition-colors cursor-default border-none"
-                >
-                  {effectiveIsMaximized ? (
-                    <svg
-                      className="w-2.5 h-2.5"
-                      viewBox="0 0 10 10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      aria-hidden="true"
-                    >
-                      <rect x="0.5" y="2.5" width="7" height="7" />
-                      <polyline points="2.5,2.5 2.5,0.5 9.5,0.5 9.5,7.5 7.5,7.5" />
-                    </svg>
-                  ) : (
-                    <svg
-                      className="w-2.5 h-2.5"
-                      viewBox="0 0 10 10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      aria-hidden="true"
-                    >
-                      <rect x="0.5" y="0.5" width="9" height="9" />
-                    </svg>
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClose();
-                }}
-                aria-label={`Close ${tab.title}`}
-                className={`${isMobileMode ? "w-[48px]" : "w-[46px]"} h-full rounded-none flex items-center justify-center text-current hover:bg-[#e81123] hover:text-white active:bg-[#f1707a] active:text-white transition-colors cursor-default border-none`}
-              >
-                <svg
-                  className="w-2.5 h-2.5"
-                  viewBox="0 0 10 10"
-                  stroke="currentColor"
-                  strokeWidth="1.15"
-                  aria-hidden="true"
-                >
-                  <line x1="1" y1="1" x2="9" y2="9" />
-                  <line x1="9" y1="1" x2="1" y2="9" />
-                </svg>
               </button>
             </div>
           </div>
@@ -1628,7 +1480,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 tab.route.startsWith("/direct-command/") ||
                 isWeatherRoute ||
                 isClockRoute ||
-                isSettingsUwpRoute
+                isMetroRoute
                   ? "overflow-hidden flex flex-col"
                   : "overflow-y-auto overflow-x-hidden"
               } relative ${
@@ -1655,7 +1507,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route.startsWith("/direct-command/") ||
                     isWeatherRoute ||
                     isClockRoute ||
-                    isSettingsUwpRoute
+                    isMetroRoute
                       ? "h-full overflow-hidden"
                       : "min-h-full"
                   } ${
@@ -1688,7 +1540,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route.startsWith("/pc-settings/") ||
                     tab.route === "/settings" ||
                     tab.route.startsWith("/settings/") ||
-                    isSettingsUwpRoute ||
+                    isMetroRoute ||
                     tab.route === "/notepad" ||
                     tab.route.startsWith("/notepad/") ||
                     tab.route === "/file-explorer" ||
@@ -1754,7 +1606,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             aria-label={`Loading ${tab.title}`}
             className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-5"
             style={{
-              backgroundColor: isWin32Window || settings.theme === "light" ? "#ffffff" : "#202020",
+              backgroundColor: settings.theme === "light" ? "#ffffff" : "#202020",
               backgroundImage: "none",
               opacity: 1,
               isolation: "isolate",

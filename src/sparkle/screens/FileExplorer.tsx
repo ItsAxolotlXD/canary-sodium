@@ -3561,7 +3561,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ navigate, routeState
       (entry.linkedSource === "custom" &&
         (entry.kind === "text" || extLower === "md" || extLower === "txt"))
     ) {
-      return "Open in Stateboard";
+      return "Open in Slateboard";
     }
     if (entry.kind === "app" && entry.name.includes("Settings")) return "Open Settings";
     if (entry.kind === "app" && entry.name.includes("HTML")) return "Launch HTML Writer";

@@ -192,16 +192,6 @@ export const Sodver: React.FC<SodverProps> = ({ navigate, onClose }) => {
             )}
             <span>{copied ? "Copied" : "Copy"}</span>
           </button>
-
-          {navigate && (
-            <button
-              type="button"
-              onClick={() => navigate("/sodver-win32")}
-              className="h-8 px-2.5 rounded-[5px] text-[12px] font-medium text-[#1a1a1a] dark:text-[#f5f5f5] bg-white/60 dark:bg-white/[0.05] hover:bg-black/[0.05] dark:hover:bg-white/[0.1] border border-black/[0.08] dark:border-white/[0.1] transition-colors cursor-pointer"
-            >
-              Win32 Classic ↗
-            </button>
-          )}
         </div>
 
         <button

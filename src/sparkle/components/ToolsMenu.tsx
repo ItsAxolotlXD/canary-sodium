@@ -899,7 +899,7 @@ export const ToolsMenu: React.FC<ToolsMenuProps> = ({
                   </span>
                 </button>
 
-                {/* Stateboard */}
+                {/* Slateboard */}
                 <button
                   id="tool-notepad"
                   type="button"
@@ -912,7 +912,7 @@ export const ToolsMenu: React.FC<ToolsMenuProps> = ({
                 >
                   <div className="flex items-center gap-2.5 truncate">
                     <FluentNotepadIcon className="w-4 h-4 shrink-0 text-[#111827] dark:text-white" />
-                    <span className="truncate">Stateboard</span>
+                    <span className="truncate">Slateboard</span>
                   </div>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-[2px] bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-300 font-medium">
                     WinUI 3

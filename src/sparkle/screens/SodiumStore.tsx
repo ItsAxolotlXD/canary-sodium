@@ -54,7 +54,7 @@ interface StoreRouteState {
   sectionNonce?: number;
 }
 
-interface StoreAppMetadata {
+export interface StoreAppMetadata {
   category: StoreCategory;
   publisher: string;
   sizeLabel: string;
@@ -66,7 +66,7 @@ interface StoreAppMetadata {
   bannerTone?: string;
 }
 
-const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
+export const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
   "app-craftmine": {
     category: "Games",
     publisher: "Sodium Interactive",
@@ -95,20 +95,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Standard and scientific calculation modes",
       "Tape history with quick recall",
       "Full physical keyboard support",
-    ],
-  },
-  "app-calculator-win32": {
-    category: "Essentials",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "4 MB",
-    version: "6.1.7601",
-    tagline: "Classic Windows 7 Win32 calc.exe design in parallel with WinUI",
-    description:
-      "Authentic beveled Win32 Calculator with View/Edit/Help menus, sunken LCD readout, Digit Grouping, History tape, and Standard & Scientific layouts.",
-    highlights: [
-      "Authentic Windows 7 calc.exe Win32 UI",
-      "Standard & Scientific classic modes",
-      "Memory keys and physical keyboard entry",
     ],
   },
   "app-camera": {
@@ -213,20 +199,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Desktop shell recovery support",
     ],
   },
-  "app-direct-command-win32": {
-    category: "Essentials",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "3 MB",
-    version: "6.1.vNext",
-    tagline: "Classic Win32 cmd.exe console host with white-titlebar frame",
-    description:
-      "Traditional command-line host supporting `/launch-win32`, `/task-run`, `/vivetool`, Tab completion, and selectable console color palettes.",
-    highlights: [
-      "Classic raster console layout",
-      "Full Direct Command & /launch-win32 engine",
-      "Cmd Black, Navy, and Green CRT schemes",
-    ],
-  },
   "app-task-manager": {
     category: "Essentials",
     publisher: "Sodium System",
@@ -302,20 +274,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     description: "Submit bug reports, feature ideas, and browse community feedback cards.",
     highlights: ["Create feedback posts", "Browse community topics", "Track your submissions"],
   },
-  "app-feedback-win32": {
-    category: "Essentials",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "4 MB",
-    version: "6.1.vNext",
-    tagline: "Classic Win32 Property Sheet for reporting issues and community votes",
-    description:
-      "Classic tabbed Win32 dialog for submitting bug reports, upvoting community posts, and attaching Build vNext diagnostic snapshots.",
-    highlights: [
-      "Shared storage with WinUI Feedback Hub",
-      "Classic Win32 Property Sheet tabs & ListView",
-      "One-click Build vNext diagnostics capture",
-    ],
-  },
   "app-sodver": {
     category: "Essentials",
     publisher: "Sodium System",
@@ -324,20 +282,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     tagline: "View Sodium OS build and Insider evaluation info",
     description: "Displays current Sodium OS version, build number, and platform credits.",
     highlights: ["Build vNext details", "License & Insider status", "Quick system overview"],
-  },
-  "app-sodver-win32": {
-    category: "Essentials",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "2 MB",
-    version: "6.1.vNext",
-    tagline: "Classic Win32 winver.exe About Sodium compatibility dialog",
-    description:
-      "Traditional Windows Win32 About dialog displaying Sodium 27 vNext build details, etched dividers, licensee ownership, and classic OK button.",
-    highlights: [
-      "Classic winver.exe Win32 dialog layout",
-      "Live synced Sodium licensee info",
-      "One-click version copy",
-    ],
   },
   "app-insider": {
     category: "Essentials",
@@ -355,7 +299,7 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     version: "11.2504",
     tagline: "Tabbed plain text and Markdown editor",
     description:
-      "Stateboard gives you fast multi-tab writing, live Markdown formatting, Find & Replace, character/word counts, and Flow Explorer file integration.",
+      "Slateboard gives you fast multi-tab writing, live Markdown formatting, Find & Replace, character/word counts, and Flow Explorer file integration.",
     highlights: [
       "Merged WinUI 3 titlebar tabs",
       "Formatted Markdown & split preview",
@@ -363,20 +307,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     ],
     featured: true,
     bannerTone: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 52%, #1e293b 100%)",
-  },
-  "app-notepad-win32": {
-    category: "Productivity",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "3 MB",
-    version: "6.1.vNext",
-    tagline: "Classic Win32 notepad.exe plain text editor with white title bar",
-    description:
-      "Lightweight Win32 Slateboard featuring File/Edit/Format/View/Help menus, Find & Replace, F5 timestamps, Word Wrap, and crisp status bar.",
-    highlights: [
-      "Classic Win32 notepad.exe menu strip",
-      "F5 Time/Date, Word Wrap, and Font zoom",
-      "Export .txt and persistent drafts",
-    ],
   },
   "app-notes": {
     category: "Productivity",
@@ -578,20 +508,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Live System Restore snapshot checkpoints",
     ],
   },
-  "app-cleanup-recovery-win32": {
-    category: "Essentials",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "9 MB",
-    version: "6.1.7601",
-    tagline: "Classic Win32 Property Sheet for cleanmgr.exe, Recovery Drive & System Restore",
-    description:
-      "Classic Windows 7 Disk Cleanup Property Sheet with CheckedListBox, UAC system file toggle, green progress meter, Recovery Drive wizard, and System Restore table.",
-    highlights: [
-      "Authentic cleanmgr.exe & rstrui.exe Win32 tabs",
-      "Real Recycle Trash & Element cache purge",
-      "Shared restore points & recovery manifests",
-    ],
-  },
   "app-registry-editor": {
     category: "Productivity",
     publisher: "Sodium System",
@@ -648,20 +564,6 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Light and Dark Mica theme tests",
     ],
   },
-  "app-win32": {
-    category: "Productivity",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "12 MB",
-    version: "6.1.vNext",
-    tagline: "Win32 design principles, ComCtl32 controls, and custom element presets",
-    description:
-      "Interactive reference library storing Win32 design principles, color tokens, live ComCtl32 controls, MessageBoxW previews, and saved element presets.",
-    highlights: [
-      "Saved Win32 element presets persisted locally",
-      "Interactive ComCtl32 & ListView controls",
-      "Built-in Win32 app launcher directory",
-    ],
-  },
   "app-watch": {
     category: "Entertainment",
     publisher: "Sodium Media",
@@ -676,18 +578,102 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
       "Adaptive video player controls",
     ],
   },
-  "app-watch-win32": {
+  "app-watch-metro": {
     category: "Entertainment",
-    publisher: "Sodium Classic Win32",
-    sizeLabel: "8 MB",
-    version: "6.1.vNext",
-    tagline: "Classic Win32 TV Tuner with SysListView32 playlist & EPG schedule",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "24 MB",
+    version: "8.1.2026",
+    tagline: "Immersive Windows 8 Metro full-screen live TV theater",
     description:
-      "Stream live TV inside a crisp white-titlebar Win32 host featuring sunken channel playlists, category filters, and toggleable EPG schedule.",
+      "Stream live TV channels edge-to-edge in a sharp-cornered Windows 8 Metro panorama guide with quick channel flipping and EPG schedule.",
     highlights: [
-      "Classic Win32 TV tuner toolbar",
-      "Channel search and EPG schedule pane",
-      "Custom stream launch integration",
+      "Full-screen edge-to-edge Metro playback",
+      "Panorama category channel switcher",
+      "Syncs custom channels and EPG data",
+    ],
+  },
+  "app-camera-metro": {
+    category: "Essentials",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "18 MB",
+    version: "8.1.2026",
+    tagline: "Full-screen Windows 8 Metro camera viewfinder",
+    description:
+      "Capture crisp photos directly from your connected camera in a sleek dark Metro viewfinder with bottom App Bar controls.",
+    highlights: [
+      "Edge-to-edge live webcam viewfinder",
+      "Sharp Metro App Bar filters, timer & grid",
+      "Instant save to Photos and Camera Rolls",
+    ],
+  },
+  "app-store-metro": {
+    category: "Essentials",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "22 MB",
+    version: "8.1.2026",
+    tagline: "Classic Windows 8 horizontal Metro app marketplace",
+    description:
+      "Browse Featured spotlight, Games, Essentials, Productivity, and Entertainment horizontally in authentic Windows 8 Store panorama style.",
+    highlights: [
+      "Horizontal Windows 8 Store panorama",
+      "Synced installs & updates with Sodium Store",
+      "Full-screen tile catalog browsing",
+    ],
+  },
+  "app-photos-metro": {
+    category: "Entertainment",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "32 MB",
+    version: "8.1.2026",
+    tagline: "Immersive full-screen Windows 8 Metro photo & memory hub",
+    description:
+      "Browse photos, favorites, albums, and folders across a dramatic dark-and-teal Windows 8 panorama with full-screen lightbox viewing.",
+    highlights: [
+      "Horizontal Metro photo panorama & pivots",
+      "Synced IndexedDB Photos library & import",
+      "Full-screen lightbox and favorites",
+    ],
+  },
+  "app-html-writer-metro": {
+    category: "Productivity",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "20 MB",
+    version: "8.1.2026",
+    tagline: "Full-screen Windows 8 Metro HTML, CSS, and JS coding studio",
+    description:
+      "Author HTML, CSS, and JavaScript in a full-screen Metro split studio synced with your HTML Writer workspace.",
+    highlights: [
+      "Shared HTML Writer project storage",
+      "Full-screen split Code & Live Preview",
+      "Starter templates & console output",
+    ],
+  },
+  "app-feedback-metro": {
+    category: "Essentials",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "14 MB",
+    version: "8.1.2026",
+    tagline: "Full-screen Metro hub for bug reports, ideas & community votes",
+    description:
+      "Submit suggestions, report issues, and vote on community feedback inside a vibrant Windows 8 Metro purple panorama.",
+    highlights: [
+      "Shared storage with Feedback Hub",
+      "Metro Panorama sections & votes",
+      "One-click Build vNext diagnostics",
+    ],
+  },
+  "app-slateboard-metro": {
+    category: "Productivity",
+    publisher: "Sodium Metro Apps",
+    sizeLabel: "15 MB",
+    version: "8.1.2026",
+    tagline: "Distraction-free full-screen Metro text & Markdown studio",
+    description:
+      "Focus on writing with Slateboard Metro — full-screen edge-to-edge Markdown & plain text workspace synced with Slateboard tabs.",
+    highlights: [
+      "Shared drafts & tabs with Slateboard",
+      "Distraction-free Metro App Bar",
+      "Split Markdown preview & Find/Replace",
     ],
   },
   "app-screenbox": {
@@ -766,7 +752,7 @@ const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
   },
 };
 
-function getMetadataForApp(app: StartAppDef): StoreAppMetadata {
+export function getMetadataForApp(app: StartAppDef): StoreAppMetadata {
   const found = STORE_APP_METADATA[app.id];
   if (found) return found;
   return {

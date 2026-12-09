@@ -62,7 +62,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Built-In WinUI 3 Workspace",
         description:
-          "From Flow Explorer, Notes, Stateboard, and HTML Writer to Screenbox and Photopea, every core experience shares Fluent iconography, adaptive Light/Dark themes, and keyboard shortcuts.",
+          "From Flow Explorer, Notes, Slateboard, and HTML Writer to Screenbox and Photopea, every core experience shares Fluent iconography, adaptive Light/Dark themes, and keyboard shortcuts.",
       },
       {
         title: "Live Broadcasts & Community",
@@ -827,12 +827,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
   {
     id: "app-guide-notepad",
     startAppId: "app-notepad",
-    name: "Stateboard",
+    name: "Slateboard",
     category: "Productivity",
     route: "/notepad",
     tagline: "Multi-tab WinUI 3 plain text and Markdown editor",
     overview:
-      "Stateboard brings Windows 11's tabbed editor experience to Sodium—complete with merged titlebar tabs, character/word/line counts, find & replace, and persistent drafts.",
+      "Slateboard brings Windows 11's tabbed editor experience to Sodium—complete with merged titlebar tabs, character/word/line counts, find & replace, and persistent drafts.",
     capabilities: [
       {
         title: "Tabbed Document Bar",
@@ -846,12 +846,12 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Open Stateboard and start typing immediately in the active tab.",
+      "Open Slateboard and start typing immediately in the active tab.",
       "Click + in the titlebar to add new tabs without opening separate windows.",
       "Save or export plain `.txt` / `.md` content whenever needed.",
     ],
     tips: ["Great for pasting quick notes without leaving your keyboard."],
-    shortcuts: [{ keys: ["Ctrl", "S"], action: "Save current Stateboard document" }],
+    shortcuts: [{ keys: ["Ctrl", "S"], action: "Save current Slateboard document" }],
   },
   {
     id: "app-guide-notes",
@@ -880,7 +880,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       "Export or print documents cleanly when ready to share.",
     ],
     tips: [
-      "Use Stateboard for quick unformatted text and Notes when you need rich formatting, slides, or tables.",
+      "Use Slateboard for quick unformatted text and Notes when you need rich formatting, slides, or tables.",
     ],
   },
   {

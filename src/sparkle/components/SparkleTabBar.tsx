@@ -286,21 +286,6 @@ export const TabIcon: React.FC<{
   if (route.startsWith("/control-panel")) {
     return START_APP_ICONS["app-control-panel"](iconClass);
   }
-  if (route === "/win32" || route.startsWith("/win32/")) {
-    return START_APP_ICONS["app-win32"](iconClass);
-  }
-  if (route === "/live-tv-win32" || route.startsWith("/live-tv-win32/")) {
-    return START_APP_ICONS["app-watch-win32"](iconClass);
-  }
-  if (route === "/notepad-win32" || route.startsWith("/notepad-win32/")) {
-    return START_APP_ICONS["app-notepad-win32"](iconClass);
-  }
-  if (route === "/direct-command-win32" || route.startsWith("/direct-command-win32/")) {
-    return START_APP_ICONS["app-direct-command-win32"](iconClass);
-  }
-  if (route === "/feedback-win32" || route.startsWith("/feedback-win32/")) {
-    return START_APP_ICONS["app-feedback-win32"](iconClass);
-  }
 
   if (settings.newFluentIcons) {
     const resolveRegularGlyph = (): FluentRegularGlyphName => {
@@ -378,12 +363,18 @@ export const TabIcon: React.FC<{
   if (route.startsWith("/news") || route.startsWith("/article") || route.startsWith("/updates")) {
     return <FluentNewsIcon className={`${iconClass} text-black dark:text-white`} />;
   }
+  if (route.startsWith("/watch-metro") || route.startsWith("/live-tv-metro")) {
+    return START_APP_ICONS["app-watch-metro"](iconClass);
+  }
   if (route.startsWith("/live-tv") || route.startsWith("/watch")) {
     return useFluent3DForContent ? (
       <Fluent3DWatchPreviewIcon className={iconClass} />
     ) : (
       <FluentWatchIcon className={`${iconClass} text-black dark:text-white`} />
     );
+  }
+  if (route.startsWith("/photos-metro")) {
+    return START_APP_ICONS["app-photos-metro"](iconClass);
   }
   if (route.startsWith("/photos")) {
     return useFluent3DForContent ? (
@@ -432,15 +423,15 @@ export const TabIcon: React.FC<{
       />
     );
   }
+  if (route.startsWith("/camera-metro")) {
+    return START_APP_ICONS["app-camera-metro"](iconClass);
+  }
   if (route.startsWith("/camera")) {
     return useFluent3DForContent ? (
       <Fluent3DCameraIcon className={iconClass} />
     ) : (
       <FluentCameraIcon className={`${iconClass} text-black dark:text-white`} />
     );
-  }
-  if (route.startsWith("/calculator-win32")) {
-    return START_APP_ICONS["app-calculator-win32"](iconClass);
   }
   if (route.startsWith("/calculator")) {
     return useFluent3DForContent ? (
@@ -477,12 +468,18 @@ export const TabIcon: React.FC<{
       <FluentPhotopeaIcon className={`${iconClass} text-black dark:text-white`} />
     );
   }
+  if (route.startsWith("/slateboard-metro") || route.startsWith("/notepad-metro")) {
+    return START_APP_ICONS["app-slateboard-metro"](iconClass);
+  }
   if (route.startsWith("/notepad")) {
     return useFluent3DForContent ? (
       <Fluent3DNotepadIcon className={iconClass} />
     ) : (
       <FluentNotepadIcon className={`${iconClass} text-black dark:text-white`} />
     );
+  }
+  if (route.startsWith("/html-writer-metro")) {
+    return START_APP_ICONS["app-html-writer-metro"](iconClass);
   }
   if (route.startsWith("/html-writer")) {
     return useFluent3DForContent ? (
@@ -532,6 +529,9 @@ export const TabIcon: React.FC<{
       </span>
     );
   }
+  if (route.startsWith("/store-metro")) {
+    return START_APP_ICONS["app-store-metro"](iconClass);
+  }
   if (route.startsWith("/store")) {
     return <Fluent3DStoreIcon className={iconClass} />;
   }
@@ -541,6 +541,9 @@ export const TabIcon: React.FC<{
     ) : (
       <FluentSettingsIcon className={`${iconClass} text-[#111827] dark:text-white`} />
     );
+  }
+  if (route.startsWith("/feedback-metro")) {
+    return START_APP_ICONS["app-feedback-metro"](iconClass);
   }
   if (route.startsWith("/feedback")) {
     return <FluentPersonFeedbackIcon className={`${iconClass} text-[#111827] dark:text-white`} />;
@@ -552,14 +555,8 @@ export const TabIcon: React.FC<{
     return <FluentLiveTvIcon className={`${iconClass} text-black dark:text-white`} />;
   }
 
-  if (route.startsWith("/cleanup-recovery-win32")) {
-    return START_APP_ICONS["app-cleanup-recovery-win32"](iconClass);
-  }
   if (route.startsWith("/cleanup-recovery")) {
     return START_APP_ICONS["app-cleanup-recovery"](iconClass);
-  }
-  if (route.startsWith("/sodver-win32")) {
-    return START_APP_ICONS["app-sodver-win32"](iconClass);
   }
   if (route.startsWith("/sodver")) {
     return <Fluent3DSodverIcon className={`${iconClass} shrink-0`} />;

@@ -644,13 +644,6 @@ export const ControlPanel: React.FC<{
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate("/cleanup-recovery-win32")}
-                    className="block text-left text-[#0066cc] hover:underline cursor-pointer"
-                  >
-                    Disk Cleanup (Win32)
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => navigate("/local-security-policy")}
                     className="block text-left text-[#0066cc] hover:underline cursor-pointer"
                   >
@@ -825,9 +818,6 @@ export const ControlPanel: React.FC<{
                     <>
                       <AeroButton onClick={() => navigate("/cleanup-recovery")}>
                         Open Cleanup & Recover Drives
-                      </AeroButton>
-                      <AeroButton onClick={() => navigate("/cleanup-recovery-win32")}>
-                        Disk Cleanup (Win32)
                       </AeroButton>
                       <AeroButton onClick={() => navigate("/local-security-policy")}>
                         Local Security Policy

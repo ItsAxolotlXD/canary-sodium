@@ -65,8 +65,8 @@ export const OPEN_DEFAULT_CATEGORIES: readonly OpenDefaultCategoryDef[] = [
     label: "Text & Notes editor",
     description: "Default app for plain text, markdown, and quick notes",
     options: [
-      { route: "/notepad", label: "Stateboard (default)" },
-      { route: "/notepad-win32", label: "Slateboard (Win32)" },
+      { route: "/notepad", label: "Slateboard (default)" },
+      { route: "/slateboard-metro", label: "Slateboard (Metro)" },
       { route: "/notes", label: "Notes" },
     ],
   },
@@ -74,19 +74,13 @@ export const OPEN_DEFAULT_CATEGORIES: readonly OpenDefaultCategoryDef[] = [
     key: "terminal",
     label: "Command prompt",
     description: "Default command line shell and task runner",
-    options: [
-      { route: "/direct-command", label: "Direct Command (default)" },
-      { route: "/direct-command-win32", label: "Direct Command (Win32)" },
-    ],
+    options: [{ route: "/direct-command", label: "Direct Command (default)" }],
   },
   {
     key: "calculator",
     label: "Calculator",
-    description: "Choose between WinUI 3 Calculator or classic Win32 Calc",
-    options: [
-      { route: "/calculator", label: "Calculator (default)" },
-      { route: "/calculator-win32", label: "Calculator (Win32)" },
-    ],
+    description: "Default calculator application",
+    options: [{ route: "/calculator", label: "Calculator (default)" }],
   },
   {
     key: "media",
@@ -94,7 +88,7 @@ export const OPEN_DEFAULT_CATEGORIES: readonly OpenDefaultCategoryDef[] = [
     description: "Default app when launching Watch or media streams",
     options: [
       { route: "/live-tv", label: "Watch (default)" },
-      { route: "/live-tv-win32", label: "Watch (Win32)" },
+      { route: "/watch-metro", label: "Watch (Metro)" },
       { route: "/screenbox", label: "Screenbox" },
     ],
   },
@@ -102,19 +96,13 @@ export const OPEN_DEFAULT_CATEGORIES: readonly OpenDefaultCategoryDef[] = [
     key: "cleanup",
     label: "Disk cleanup & recovery",
     description: "Default utility for drive cleanup and system restore points",
-    options: [
-      { route: "/cleanup-recovery", label: "Cleanup and Recover Drives (default)" },
-      { route: "/cleanup-recovery-win32", label: "Cleanup and Recover Drives (Win32)" },
-    ],
+    options: [{ route: "/cleanup-recovery", label: "Cleanup and Recover Drives (default)" }],
   },
   {
     key: "about",
     label: "About Sodium",
-    description: "Default About Sodium / Winver dialog",
-    options: [
-      { route: "/sodver", label: "About Sodium (default)" },
-      { route: "/sodver-win32", label: "About Sodium (Win32)" },
-    ],
+    description: "Default About Sodium / Sodver dialog",
+    options: [{ route: "/sodver", label: "About Sodium (default)" }],
   },
   {
     key: "feedback",
@@ -122,7 +110,7 @@ export const OPEN_DEFAULT_CATEGORIES: readonly OpenDefaultCategoryDef[] = [
     description: "Default app for submitting feedback and bug reports",
     options: [
       { route: "/feedback", label: "Feedback (default)" },
-      { route: "/feedback-win32", label: "Feedback (Win32)" },
+      { route: "/feedback-metro", label: "Feedback (Metro)" },
     ],
   },
 ];

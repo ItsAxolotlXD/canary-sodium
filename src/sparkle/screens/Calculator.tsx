@@ -570,16 +570,6 @@ export const Calculator: React.FC<CalculatorProps> = ({ navigate }) => {
 
         {!isSettingsView && (
           <div className="flex items-center gap-1">
-            {navigate && (
-              <button
-                type="button"
-                onClick={() => navigate("/calculator-win32")}
-                title="Open Classic Win32 Calculator"
-                className="h-7 px-2 rounded-[5px] text-[11px] font-medium hover:bg-black/[0.06] dark:hover:bg-white/[0.08] opacity-75 hover:opacity-100 transition-colors cursor-pointer border-none"
-              >
-                Win32 ↗
-              </button>
-            )}
             <button
               type="button"
               id="btn-calc-history"

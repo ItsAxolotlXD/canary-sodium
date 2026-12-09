@@ -699,7 +699,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   const installedWorkspaceQuickApps = useMemo(
     () =>
       [
-        { id: "app-notepad", label: "Stateboard", route: "/notepad" },
+        { id: "app-notepad", label: "Slateboard", route: "/notepad" },
         { id: "app-html-writer", label: "HTML Writer", route: "/html-writer" },
         { id: "app-notes", label: "Notes", route: "/notes" },
         { id: "app-draws", label: "Ink Canvas", route: "/draws" },

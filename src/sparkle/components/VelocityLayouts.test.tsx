@@ -201,20 +201,20 @@ describe("Velocity features: FluentMenu, NewPowerScreenLayout & SunValleyLayout"
     expect(notesTile?.getAttribute("data-live-tile")).toBe("notes");
     expect(notesTile?.getAttribute("data-colored-tile")).toBe("false");
 
-    // Enter customize mode and resize Stateboard (medium) -> wide (2x4), verifying 2x4 Live Tile support
+    // Enter customize mode and resize Slateboard (medium) -> wide (2x4), verifying 2x4 Live Tile support
     fireEvent.click(screen.getByRole("button", { name: "Customize tiles" }));
-    const resizeStateboardBtn = screen.getByRole("button", {
-      name: /Resize Stateboard \(medium\)/i,
+    const resizeSlateboardBtn = screen.getByRole("button", {
+      name: /Resize Slateboard \(medium\)/i,
     });
-    fireEvent.click(resizeStateboardBtn);
+    fireEvent.click(resizeSlateboardBtn);
 
-    const stateboardTile = document.querySelector<HTMLElement>('[data-sv-tile-id="app-notepad"]');
-    expect(stateboardTile?.getAttribute("data-tile-size")).toBe("wide");
-    expect(stateboardTile?.getAttribute("data-live-active")).toBe("true");
-    expect(stateboardTile?.getAttribute("data-live-tile")).toBe("generic");
+    const slateboardTile = document.querySelector<HTMLElement>('[data-sv-tile-id="app-notepad"]');
+    expect(slateboardTile?.getAttribute("data-tile-size")).toBe("wide");
+    expect(slateboardTile?.getAttribute("data-live-active")).toBe("true");
+    expect(slateboardTile?.getAttribute("data-live-tile")).toBe("generic");
 
-    // Move Stateboard earlier and verify DOM order / persistence update
-    const moveEarlierBtn = screen.getByRole("button", { name: "Move Stateboard earlier" });
+    // Move Slateboard earlier and verify DOM order / persistence update
+    const moveEarlierBtn = screen.getByRole("button", { name: "Move Slateboard earlier" });
     fireEvent.click(moveEarlierBtn);
     const savedTiles = JSON.parse(
       localStorage.getItem("sparkle_sun_valley_tiles_v1") || "[]",

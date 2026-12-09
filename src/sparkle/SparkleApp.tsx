@@ -82,24 +82,30 @@ const Feedback = React.lazy(() =>
   import("./screens/Feedback").then((m) => ({ default: m.Feedback })),
 );
 const WinUI3 = React.lazy(() => import("./screens/WinUI3").then((m) => ({ default: m.WinUI3 })));
-const Win32Gallery = React.lazy(() =>
-  import("./screens/Win32Gallery").then((m) => ({ default: m.Win32Gallery })),
-);
 const Notepad = React.lazy(() => import("./screens/Notepad").then((m) => ({ default: m.Notepad })));
-const SlateboardWin32 = React.lazy(() =>
-  import("./screens/SlateboardWin32").then((m) => ({ default: m.SlateboardWin32 })),
-);
-const DirectCommandWin32 = React.lazy(() =>
-  import("./screens/DirectCommandWin32").then((m) => ({ default: m.DirectCommandWin32 })),
-);
-const WatchWin32 = React.lazy(() =>
-  import("./screens/WatchWin32").then((m) => ({ default: m.WatchWin32 })),
-);
-const FeedbackWin32 = React.lazy(() =>
-  import("./screens/FeedbackWin32").then((m) => ({ default: m.FeedbackWin32 })),
-);
 const HtmlWriter = React.lazy(() =>
   import("./screens/HtmlWriter").then((m) => ({ default: m.HtmlWriter })),
+);
+const WatchMetro = React.lazy(() =>
+  import("./screens/WatchMetro").then((m) => ({ default: m.WatchMetro })),
+);
+const CameraMetro = React.lazy(() =>
+  import("./screens/CameraMetro").then((m) => ({ default: m.CameraMetro })),
+);
+const StoreMetro = React.lazy(() =>
+  import("./screens/StoreMetro").then((m) => ({ default: m.StoreMetro })),
+);
+const PhotosMetro = React.lazy(() =>
+  import("./screens/PhotosMetro").then((m) => ({ default: m.PhotosMetro })),
+);
+const HtmlWriterMetro = React.lazy(() =>
+  import("./screens/HtmlWriterMetro").then((m) => ({ default: m.HtmlWriterMetro })),
+);
+const FeedbackMetro = React.lazy(() =>
+  import("./screens/FeedbackMetro").then((m) => ({ default: m.FeedbackMetro })),
+);
+const SlateboardMetro = React.lazy(() =>
+  import("./screens/SlateboardMetro").then((m) => ({ default: m.SlateboardMetro })),
 );
 const PcSettings = React.lazy(() =>
   import("./screens/PcSettings").then((m) => ({ default: m.PcSettings })),
@@ -116,9 +122,6 @@ const TaskManager = React.lazy(() =>
 const Calculator = React.lazy(() =>
   import("./screens/Calculator").then((m) => ({ default: m.Calculator })),
 );
-const CalculatorWin32 = React.lazy(() =>
-  import("./screens/CalculatorWin32").then((m) => ({ default: m.CalculatorWin32 })),
-);
 const Weather = React.lazy(() => import("./screens/Weather").then((m) => ({ default: m.Weather })));
 const Clock = React.lazy(() => import("./screens/Clock").then((m) => ({ default: m.Clock })));
 const ProjectOdion = React.lazy(() =>
@@ -131,17 +134,11 @@ const SodiumStore = React.lazy(() =>
   import("./screens/SodiumStore").then((m) => ({ default: m.SodiumStore })),
 );
 const Sodver = React.lazy(() => import("./screens/Sodver").then((m) => ({ default: m.Sodver })));
-const SodverWin32 = React.lazy(() =>
-  import("./screens/SodverWin32").then((m) => ({ default: m.SodverWin32 })),
-);
 const ElementBrowser = React.lazy(() =>
   import("./screens/ElementBrowser").then((m) => ({ default: m.ElementBrowser })),
 );
 const CleanupRecovery = React.lazy(() =>
   import("./screens/CleanupRecovery").then((m) => ({ default: m.CleanupRecovery })),
-);
-const CleanupRecoveryWin32 = React.lazy(() =>
-  import("./screens/CleanupRecoveryWin32").then((m) => ({ default: m.CleanupRecoveryWin32 })),
 );
 const RegistryEditor = React.lazy(() =>
   import("./screens/RegistryEditor").then((m) => ({ default: m.RegistryEditor })),
@@ -166,7 +163,7 @@ import { SPOTLIGHT_COLLECTION_THEME_ID } from "./constants/wallpapers";
 import { useSpotlightCollection, useSpotlightScheduler } from "./services/spotlightService";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { type AppTab } from "./components/SparkleTabBar";
-import { WindowFrame, type AppWindowState } from "./components/WindowFrame";
+import { WindowFrame, isMetroAppRoute, type AppWindowState } from "./components/WindowFrame";
 import { WindowsStartMenu } from "./components/WindowsStartMenu";
 import { WindowsTaskbar } from "./components/WindowsTaskbar";
 import { type VirtualDesktop } from "./components/TaskViewSwitcher";
@@ -215,6 +212,9 @@ import {
 
 export function getRouteTitle(route: string, channel?: Channel): string {
   if (route === "/" || route === "/home" || route === "/home-preview") return "Discover";
+  if (route.startsWith("/live-tv-metro") || route.startsWith("/watch-metro")) {
+    return "Watch (Metro)";
+  }
   if (route.startsWith("/live-tv") || route.startsWith("/watch")) {
     return channel?.name ? channel.name : "Watch";
   }
@@ -224,6 +224,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
     const found = NEWS_DATA.find((n) => n.slug === slug);
     return found ? found.title.replace(/^#\s*/, "") : "Article";
   }
+  if (route.startsWith("/photos-metro")) return "Photos (Metro)";
   if (route.startsWith("/photos")) return "Photos";
   if (route.startsWith("/gallery")) return "Photos (Legacy)";
   if (route.startsWith("/notes") || route.startsWith("/write")) return "Notes";
@@ -239,6 +240,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/google-workspace")) return "Google Workspace";
   if (route.startsWith("/draws")) return "Ink Canvas";
   if (route.startsWith("/vlc")) return "Screenbox";
+  if (route.startsWith("/camera-metro")) return "Camera (Metro)";
   if (route.startsWith("/camera")) return "Camera";
   if (route.startsWith("/settings-uwp")) return "Settings (UWP)";
   if (
@@ -249,34 +251,32 @@ export function getRouteTitle(route: string, channel?: Channel): string {
     route.startsWith("/pc-settings")
   )
     return "Settings (Legacy)";
-  if (route === "/win32" || route.startsWith("/win32/")) return "Win32";
   if (route.startsWith("/winui-3") || route.startsWith("/winui")) return "WinUI 3";
-  if (route.startsWith("/notepad-win32")) return "Slateboard (Win32)";
-  if (route.startsWith("/notepad")) return "Stateboard";
+  if (route.startsWith("/slateboard-metro") || route.startsWith("/notepad-metro")) {
+    return "Slateboard (Metro)";
+  }
+  if (route.startsWith("/notepad")) return "Slateboard";
+  if (route.startsWith("/html-writer-metro")) return "HTML Writer (Metro)";
   if (route.startsWith("/html-writer")) return "HTML Writer";
   if (route.startsWith("/file-explorer")) return "Flow Explorer";
   if (route.startsWith("/files-new")) return "Flow";
   if (route.startsWith("/task-manager")) return "Task Manager";
-  if (route.startsWith("/direct-command-win32")) return "Direct Command (Win32)";
   if (route.startsWith("/direct-command")) return "Direct Command";
-  if (route.startsWith("/live-tv-win32")) return "Watch (Win32)";
-  if (route.startsWith("/calculator-win32")) return "Calculator (Win32)";
   if (route.startsWith("/calculator")) return "Calculator";
   if (route.startsWith("/weather")) return "Weather";
   if (route.startsWith("/clock")) return "Clock";
   if (route.startsWith("/project-odion")) return "Project Odion";
+  if (route.startsWith("/store-metro")) return "Store (Metro)";
   if (route.startsWith("/store")) return "Sodium Store";
-  if (route.startsWith("/feedback-win32")) return "Feedback (Win32)";
+  if (route.startsWith("/feedback-metro")) return "Feedback (Metro)";
   if (route.startsWith("/feedback")) return "Feedback";
   if (route.startsWith("/channels")) return "Channels";
   if (route.startsWith("/favorites")) return "Favorites";
   if (route.startsWith("/test")) return "Test Channels";
   if (route.startsWith("/search")) return "Advanced Search Features";
   if (route.startsWith("/about")) return "About";
-  if (route.startsWith("/sodver-win32")) return "About Sodium (Win32)";
   if (route.startsWith("/sodver")) return "About Sodium";
   if (route.startsWith("/element")) return "Element";
-  if (route.startsWith("/cleanup-recovery-win32")) return "Cleanup and Recover Drives (Win32)";
   if (route.startsWith("/cleanup-recovery")) return "Cleanup and Recover Drives";
   if (route.startsWith("/registry-editor")) return "Registry Editor";
   if (route.startsWith("/local-security-policy")) return "Local Security Policy";
@@ -799,24 +799,6 @@ export default function App() {
       const minY = taskbarLocation === "top" ? taskbarThickness : 0;
       const availW = Math.max(320, vw - (isVerticalTaskbar ? taskbarThickness : 0));
       const availH = Math.max(240, vh - (!isVerticalTaskbar ? taskbarThickness : 0));
-      const isSodverWin32Route = Boolean(
-        routePath && (routePath === "/sodver-win32" || routePath.startsWith("/sodver-win32/")),
-      );
-      if (isSodverWin32Route) {
-        const sodW = Math.min(468, availW);
-        const sodH = Math.min(440, availH);
-        const sodX = Math.max(minX, Math.round(minX + (availW - sodW) / 2));
-        const sodY = Math.max(minY, Math.round(minY + (availH - sodH) / 2));
-        return {
-          x: sodX,
-          y: sodY,
-          width: sodW,
-          height: sodH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
       const isSodverRoute = Boolean(
         routePath && (routePath === "/sodver" || routePath.startsWith("/sodver/")),
       );
@@ -846,25 +828,6 @@ export default function App() {
           zIndex,
         };
       }
-      const isCalculatorWin32Route = Boolean(
-        routePath &&
-        (routePath === "/calculator-win32" || routePath.startsWith("/calculator-win32/")),
-      );
-      if (isCalculatorWin32Route) {
-        const calcW = Math.min(340, availW);
-        const calcH = Math.min(430, availH);
-        const calcX = Math.max(minX, Math.round(minX + (availW - calcW) / 2));
-        const calcY = Math.max(minY, Math.round(minY + (availH - calcH) / 2));
-        return {
-          x: calcX,
-          y: calcY,
-          width: calcW,
-          height: calcH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
       const isCalculatorRoute = Boolean(
         routePath && (routePath === "/calculator" || routePath.startsWith("/calculator/")),
       );
@@ -883,77 +846,7 @@ export default function App() {
           zIndex,
         };
       }
-      const isCleanupWin32Route = Boolean(
-        routePath &&
-        (routePath === "/cleanup-recovery-win32" ||
-          routePath.startsWith("/cleanup-recovery-win32/")),
-      );
-      if (isCleanupWin32Route) {
-        const clnW = Math.min(540, availW);
-        const clnH = Math.min(580, availH);
-        const clnX = Math.max(minX, Math.round(minX + (availW - clnW) / 2));
-        const clnY = Math.max(minY, Math.round(minY + (availH - clnH) / 2));
-        return {
-          x: clnX,
-          y: clnY,
-          width: clnW,
-          height: clnH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
-      if (
-        routePath &&
-        (routePath === "/feedback-win32" || routePath.startsWith("/feedback-win32/"))
-      ) {
-        const fbW = Math.min(720, availW);
-        const fbH = Math.min(560, availH);
-        return {
-          x: Math.max(minX, Math.round(minX + (availW - fbW) / 2)),
-          y: Math.max(minY, Math.round(minY + (availH - fbH) / 2)),
-          width: fbW,
-          height: fbH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
-      if (
-        routePath &&
-        (routePath === "/notepad-win32" || routePath.startsWith("/notepad-win32/"))
-      ) {
-        const npW = Math.min(780, availW);
-        const npH = Math.min(540, availH);
-        return {
-          x: Math.max(minX, Math.round(minX + (availW - npW) / 2)),
-          y: Math.max(minY, Math.round(minY + (availH - npH) / 2)),
-          width: npW,
-          height: npH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
-      if (
-        routePath &&
-        (routePath === "/direct-command-win32" || routePath.startsWith("/direct-command-win32/"))
-      ) {
-        const cmdW = Math.min(820, availW);
-        const cmdH = Math.min(520, availH);
-        return {
-          x: Math.max(minX, Math.round(minX + (availW - cmdW) / 2)),
-          y: Math.max(minY, Math.round(minY + (availH - cmdH) / 2)),
-          width: cmdW,
-          height: cmdH,
-          isMinimized: false,
-          isMaximized: false,
-          zIndex,
-        };
-      }
-      const isSettingsUwpRoute = Boolean(
-        routePath && (routePath === "/settings-uwp" || routePath.startsWith("/settings-uwp/")),
-      );
+      const isMetroRoute = isMetroAppRoute(routePath || "");
       const width = Math.min(1040, Math.max(460, availW - 96));
       const height = Math.min(660, Math.max(340, availH - 72));
       const offsetIdx = index % 6;
@@ -970,8 +863,8 @@ export default function App() {
         width,
         height,
         isMinimized: false,
-        isMaximized: isSettingsUwpRoute,
-        ...(isSettingsUwpRoute ? { isMetroFullscreen: true } : {}),
+        isMaximized: isMetroRoute,
+        ...(isMetroRoute ? { isMetroFullscreen: true } : {}),
         zIndex,
       };
     },
@@ -1906,11 +1799,7 @@ export default function App() {
       const currentTabs = tabsRef.current;
       const targetTab = currentTabs.find((t) => t.id === tabId);
       const isSodverTab = Boolean(
-        targetTab &&
-        (targetTab.route === "/sodver" ||
-          targetTab.route.startsWith("/sodver/") ||
-          targetTab.route === "/sodver-win32" ||
-          targetTab.route.startsWith("/sodver-win32/")),
+        targetTab && (targetTab.route === "/sodver" || targetTab.route.startsWith("/sodver/")),
       );
       setActiveTabId(tabId);
       setWindowStates((prevWs) => {
@@ -1923,10 +1812,7 @@ export default function App() {
             [tabId]: { ...target, isMinimized: false, isMaximized: true, snappedSide: null },
           };
         }
-        const isSettingsUwpTab = Boolean(
-          targetTab &&
-          (targetTab.route === "/settings-uwp" || targetTab.route.startsWith("/settings-uwp/")),
-        );
+        const isMetroTab = Boolean(targetTab && isMetroAppRoute(targetTab.route));
         if (isSodverTab) return updated;
         const target = updated[tabId];
         if (!target) return updated;
@@ -1945,7 +1831,7 @@ export default function App() {
                 }
               : {}),
             isMaximized: nextMaximized,
-            ...(isSettingsUwpTab ? { isMetroFullscreen: nextMaximized } : {}),
+            ...(isMetroTab ? { isMetroFullscreen: nextMaximized } : {}),
             snappedSide: null,
             restoreBounds: null,
           },
@@ -2196,9 +2082,9 @@ export default function App() {
         }
       }
 
-      const isSettingsUwpTarget = base === "/settings-uwp" || base.startsWith("/settings-uwp/");
+      const isMetroTarget = isMetroAppRoute(base);
       const launchMetroFullscreen =
-        !isSettingsUwpTarget &&
+        !isMetroTarget &&
         Boolean(
           resolvedState?.metroFullscreen ||
           (resolvedState?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
@@ -2340,9 +2226,9 @@ export default function App() {
         openOrFocusAppWindow(path, state);
         return;
       }
-      const isSettingsUwpTarget = base === "/settings-uwp" || base.startsWith("/settings-uwp/");
+      const isMetroTarget = isMetroAppRoute(base);
       const launchMetroFullscreen =
-        !isSettingsUwpTarget &&
+        !isMetroTarget &&
         Boolean(
           state?.metroFullscreen ||
           (state?.fromStartScreen && getWin8PersonalizeState().appsOpenFullscreen),
@@ -3118,14 +3004,23 @@ export default function App() {
             />
           );
 
-        case "/live-tv-win32":
+        case "/watch-metro":
+        case "/live-tv-metro":
           return (
-            <WatchWin32
+            <WatchMetro
               currentChannel={activeChannel}
-              onSelectChannel={setCurrentChannel}
+              onSelectChannel={(ch) => {
+                setCurrentChannel(ch);
+              }}
               channels={channels}
               onOpenCustomStreamModal={() => setIsCustomStreamModalOpen(true)}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
               navigate={activeNav}
+              onUpdateChannel={handleUpdateChannel}
+              onRemoveChannel={handleRemoveChannel}
+              onAddChannel={handleAddCustomChannel}
+              routeState={activeState}
             />
           );
 
@@ -3209,14 +3104,11 @@ export default function App() {
         case "/reset-password":
           return <ResetPassword navigate={activeNav} />;
 
-        case "/feedback-win32":
-          return <FeedbackWin32 navigate={activeNav} />;
+        case "/feedback-metro":
+          return <FeedbackMetro navigate={activeNav} routeState={activeState} />;
 
         case "/feedback":
           return <Feedback navigate={activeNav} routeState={activeState} />;
-
-        case "/win32":
-          return <Win32Gallery navigate={activeNav} />;
 
         case "/winui-3":
           return <WinUI3 navigate={activeNav} routeState={activeState} />;
@@ -3270,6 +3162,15 @@ export default function App() {
             />
           );
 
+        case "/photos-metro":
+          return (
+            <PhotosMetro
+              navigate={activeNav}
+              searchQuery={activeSearchQuery}
+              routeState={activeState}
+            />
+          );
+
         case "/photos":
           return (
             <Photos navigate={activeNav} searchQuery={activeSearchQuery} routeState={activeState} />
@@ -3291,6 +3192,9 @@ export default function App() {
         case "/screenbox":
         case "/vlc":
           return <VLC navigate={activeNav} routeState={activeState} />;
+
+        case "/camera-metro":
+          return <CameraMetro navigate={activeNav} />;
 
         case "/camera":
           return <Camera navigate={activeNav} />;
@@ -3395,11 +3299,15 @@ export default function App() {
             />
           );
 
-        case "/notepad-win32":
-          return <SlateboardWin32 navigate={activeNav} />;
+        case "/slateboard-metro":
+        case "/notepad-metro":
+          return <SlateboardMetro navigate={activeNav} routeState={activeState} />;
 
         case "/notepad":
           return <Notepad navigate={activeNav} routeState={activeState} />;
+
+        case "/html-writer-metro":
+          return <HtmlWriterMetro navigate={activeNav} routeState={activeState} />;
 
         case "/html-writer":
           return <HtmlWriter navigate={activeNav} routeState={activeState} />;
@@ -3442,14 +3350,8 @@ export default function App() {
             />
           );
 
-        case "/direct-command-win32":
-          return <DirectCommandWin32 navigate={activeNav} />;
-
         case "/direct-command":
           return <DirectCommandApp navigate={activeNav} />;
-
-        case "/calculator-win32":
-          return <CalculatorWin32 navigate={activeNav} />;
 
         case "/calculator":
           return <Calculator navigate={activeNav} />;
@@ -3472,6 +3374,16 @@ export default function App() {
             />
           );
 
+        case "/store-metro":
+          return (
+            <StoreMetro
+              navigate={activeNav}
+              routeState={activeState}
+              searchQuery={activeSearchQuery}
+              onSearchChange={onActiveSearchChange}
+            />
+          );
+
         case "/store":
           return (
             <SodiumStore
@@ -3480,11 +3392,6 @@ export default function App() {
               searchQuery={activeSearchQuery}
               onSearchChange={onActiveSearchChange}
             />
-          );
-
-        case "/sodver-win32":
-          return (
-            <SodverWin32 navigate={activeNav} onClose={onCloseWindow || (() => activeNav("/"))} />
           );
 
         case "/sodver":
@@ -3497,9 +3404,6 @@ export default function App() {
               routeState={activeState as { initialUrl?: string } | null}
             />
           );
-
-        case "/cleanup-recovery-win32":
-          return <CleanupRecoveryWin32 navigate={activeNav} />;
 
         case "/cleanup-recovery":
           return <CleanupRecovery navigate={activeNav} />;
@@ -3746,26 +3650,13 @@ export default function App() {
                 currentRoute.startsWith("/clock/") ||
                 currentRoute === "/project-odion" ||
                 currentRoute.startsWith("/project-odion/") ||
-                currentRoute === "/settings-uwp" ||
-                currentRoute.startsWith("/settings-uwp/") ||
+                isMetroAppRoute(currentRoute) ||
                 currentRoute === "/direct-command" ||
                 currentRoute.startsWith("/direct-command/") ||
-                currentRoute === "/direct-command-win32" ||
-                currentRoute.startsWith("/direct-command-win32/") ||
-                currentRoute === "/notepad-win32" ||
-                currentRoute.startsWith("/notepad-win32/") ||
-                currentRoute === "/live-tv-win32" ||
-                currentRoute.startsWith("/live-tv-win32/") ||
-                currentRoute === "/feedback-win32" ||
-                currentRoute.startsWith("/feedback-win32/") ||
-                currentRoute === "/win32" ||
-                currentRoute.startsWith("/win32/") ||
                 currentRoute === "/element" ||
                 currentRoute.startsWith("/element/") ||
                 currentRoute === "/cleanup-recovery" ||
                 currentRoute.startsWith("/cleanup-recovery/") ||
-                currentRoute === "/cleanup-recovery-win32" ||
-                currentRoute.startsWith("/cleanup-recovery-win32/") ||
                 currentRoute === "/registry-editor" ||
                 currentRoute.startsWith("/registry-editor/") ||
                 currentRoute === "/local-security-policy" ||
@@ -3964,12 +3855,8 @@ export default function App() {
                     currentRoute === "/camera" ||
                     currentRoute === "/calculator" ||
                     currentRoute.startsWith("/calculator/") ||
-                    currentRoute === "/calculator-win32" ||
-                    currentRoute.startsWith("/calculator-win32/") ||
                     currentRoute === "/sodver" ||
                     currentRoute.startsWith("/sodver/") ||
-                    currentRoute === "/sodver-win32" ||
-                    currentRoute.startsWith("/sodver-win32/") ||
                     currentRoute === "/weather" ||
                     currentRoute.startsWith("/weather/") ||
                     currentRoute === "/clock" ||
@@ -3980,16 +3867,9 @@ export default function App() {
                     currentRoute.startsWith("/store/") ||
                     currentRoute === "/notepad" ||
                     currentRoute.startsWith("/notepad/") ||
-                    currentRoute === "/notepad-win32" ||
-                    currentRoute.startsWith("/notepad-win32/") ||
-                    currentRoute === "/win32" ||
-                    currentRoute.startsWith("/win32/") ||
-                    currentRoute === "/live-tv-win32" ||
-                    currentRoute.startsWith("/live-tv-win32/") ||
-                    currentRoute === "/feedback-win32" ||
-                    currentRoute.startsWith("/feedback-win32/") ||
                     currentRoute === "/html-writer" ||
                     currentRoute.startsWith("/html-writer/") ||
+                    isMetroAppRoute(currentRoute) ||
                     currentRoute === "/pc-settings" ||
                     currentRoute.startsWith("/pc-settings/") ||
                     currentRoute === "/file-explorer" ||
@@ -4000,14 +3880,10 @@ export default function App() {
                     currentRoute.startsWith("/task-manager/") ||
                     currentRoute === "/direct-command" ||
                     currentRoute.startsWith("/direct-command/") ||
-                    currentRoute === "/direct-command-win32" ||
-                    currentRoute.startsWith("/direct-command-win32/") ||
                     currentRoute === "/element" ||
                     currentRoute.startsWith("/element/") ||
                     currentRoute === "/cleanup-recovery" ||
                     currentRoute.startsWith("/cleanup-recovery/") ||
-                    currentRoute === "/cleanup-recovery-win32" ||
-                    currentRoute.startsWith("/cleanup-recovery-win32/") ||
                     currentRoute === "/registry-editor" ||
                     currentRoute.startsWith("/registry-editor/") ||
                     currentRoute === "/local-security-policy" ||
@@ -4307,7 +4183,7 @@ export default function App() {
                           },
                           {
                             id: "desk-new-notepad",
-                            label: "Text Document (Stateboard)",
+                            label: "Text Document (Slateboard)",
                             icon: <FileText className="w-4 h-4" />,
                             onSelect: () => openNewAppWindow("/notepad"),
                           },

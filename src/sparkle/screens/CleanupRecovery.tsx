@@ -368,15 +368,6 @@ export const CleanupRecovery: React.FC<{
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {navigate && (
-            <button
-              type="button"
-              onClick={() => navigate("/cleanup-recovery-win32")}
-              className="h-8 px-2.5 rounded-[7px] text-xs font-medium bg-black/[0.05] dark:bg-white/[0.07] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.07] cursor-pointer transition-colors"
-            >
-              Win32 Classic ↗
-            </button>
-          )}
           <div className="inline-flex p-1 rounded-[8px] bg-black/[0.05] dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.06]">
             <button
               type="button"

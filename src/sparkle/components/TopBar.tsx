@@ -727,9 +727,9 @@ export const TopBar: React.FC<TopBarProps> = ({
       },
       {
         id: "page-notepad",
-        title: "Stateboard",
+        title: "Slateboard",
         subtitle: "Switch page",
-        keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
+        keywords: "slateboard notepad text editor markdown plain text ghi chu winui 3",
         type: "page",
         onSelect: () => navigate("/notepad"),
       },
@@ -2434,7 +2434,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         if (currentRoute.startsWith("/photopea")) return "Search Photopea";
                         if (currentRoute.startsWith("/file-explorer"))
                           return "Search Flow Explorer";
-                        if (currentRoute.startsWith("/notepad")) return "Search Stateboard";
+                        if (currentRoute.startsWith("/notepad")) return "Search Slateboard";
                         if (currentRoute.startsWith("/store")) return "Search on store";
                         if (currentRoute.startsWith("/html-writer")) return "Search HTML Writer";
                         if (currentRoute.startsWith("/pc-settings")) return "Search PC Settings";

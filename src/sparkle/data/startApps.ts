@@ -24,10 +24,10 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords: "watch live tv channels truyen hinh",
   },
   {
-    id: "app-watch-win32",
-    label: "Watch (Win32)",
-    route: "/live-tv-win32",
-    keywords: "watch win32 classic live tv tuner channels wmplayer truyen hinh co dien",
+    id: "app-watch-metro",
+    label: "Watch (Metro)",
+    route: "/watch-metro",
+    keywords: "watch metro uwp fullscreen live tv channels truyen hinh windows 8",
   },
   {
     id: "app-feed",
@@ -40,6 +40,12 @@ export const START_APPS: readonly StartAppDef[] = [
     label: "Photos",
     route: "/photos",
     keywords: "photos winui 3 pictures videos albums memories import anh",
+  },
+  {
+    id: "app-photos-metro",
+    label: "Photos (Metro)",
+    route: "/photos-metro",
+    keywords: "photos metro uwp fullscreen pictures gallery albums windows 8 anh",
   },
   {
     id: "app-gallery",
@@ -58,16 +64,16 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   { id: "app-camera", label: "Camera", route: "/camera", keywords: "camera photo webcam may anh" },
   {
+    id: "app-camera-metro",
+    label: "Camera (Metro)",
+    route: "/camera-metro",
+    keywords: "camera metro uwp fullscreen photo webcam snapshot windows 8 may anh",
+  },
+  {
     id: "app-calculator",
     label: "Calculator",
     route: "/calculator",
     keywords: "calculator calc may tinh standard scientific math toan",
-  },
-  {
-    id: "app-calculator-win32",
-    label: "Calculator (Win32)",
-    route: "/calculator-win32",
-    keywords: "calculator win32 classic calc.exe windows 7 may tinh co dien",
   },
   {
     id: "app-weather",
@@ -170,28 +176,28 @@ export const START_APPS: readonly StartAppDef[] = [
       "direct command cmd terminal console shell task-run element.exe vivetool winui 3 lenh",
   },
   {
-    id: "app-direct-command-win32",
-    label: "Direct Command (Win32)",
-    route: "/direct-command-win32",
-    keywords: "direct command win32 cmd.exe classic console command prompt co dien",
-  },
-  {
     id: "app-notepad",
-    label: "Stateboard",
+    label: "Slateboard",
     route: "/notepad",
-    keywords: "stateboard notepad text editor markdown plain text ghi chu winui 3",
+    keywords: "slateboard notepad text editor markdown plain text ghi chu winui 3",
   },
   {
-    id: "app-notepad-win32",
-    label: "Slateboard (Win32)",
-    route: "/notepad-win32",
-    keywords: "slateboard stateboard notepad.exe win32 classic text editor ghi chu co dien",
+    id: "app-slateboard-metro",
+    label: "Slateboard (Metro)",
+    route: "/slateboard-metro",
+    keywords: "slateboard notepad metro uwp fullscreen text editor markdown windows 8",
   },
   {
     id: "app-html-writer",
     label: "HTML Writer",
     route: "/html-writer",
     keywords: "html writer code editor css js preview winui 3 viet chay html",
+  },
+  {
+    id: "app-html-writer-metro",
+    label: "HTML Writer (Metro)",
+    route: "/html-writer-metro",
+    keywords: "html writer metro uwp fullscreen code editor css js preview windows 8",
   },
   {
     id: "app-text-detector",
@@ -212,13 +218,6 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/cleanup-recovery",
     keywords:
       "cleanup and recover drives cleanup and recover dives disk cleanup recovery drive system restore storage winui 3",
-  },
-  {
-    id: "app-cleanup-recovery-win32",
-    label: "Cleanup and Recover Drives (Win32)",
-    route: "/cleanup-recovery-win32",
-    keywords:
-      "cleanup and recover drives win32 classic cleanmgr.exe rstrui recoverydrive windows 7 co dien",
   },
   {
     id: "app-registry-editor",
@@ -253,12 +252,6 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords: "winui 3 gallery fluent design",
   },
   {
-    id: "app-win32",
-    label: "Win32",
-    route: "/win32",
-    keywords: "win32 design principles gallery library comctl32 classic controls ui",
-  },
-  {
     id: "app-search",
     label: "Advanced Search Features",
     route: "/search",
@@ -267,10 +260,10 @@ export const START_APPS: readonly StartAppDef[] = [
   },
   { id: "app-feedback", label: "Feedback", route: "/feedback", keywords: "feedback gop y" },
   {
-    id: "app-feedback-win32",
-    label: "Feedback (Win32)",
-    route: "/feedback-win32",
-    keywords: "feedback win32 classic property sheet bug report gop y co dien",
+    id: "app-feedback-metro",
+    label: "Feedback (Metro)",
+    route: "/feedback-metro",
+    keywords: "feedback hub metro uwp fullscreen community bug report windows 8 gop y",
   },
   {
     id: "app-discord",
@@ -308,18 +301,19 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords:
       "sodium store microsoft store apps games essentials productivity entertainment install get app updates cua hang ung dung",
   },
+  {
+    id: "app-store-metro",
+    label: "Store (Metro)",
+    route: "/store-metro",
+    keywords:
+      "store metro uwp fullscreen windows 8 apps games essentials productivity entertainment install cua hang",
+  },
 
   {
     id: "app-sodver",
     label: "About Sodium",
     route: "/sodver",
     keywords: "about sodium sodver winver version build os info",
-  },
-  {
-    id: "app-sodver-win32",
-    label: "About Sodium (Win32)",
-    route: "/sodver-win32",
-    keywords: "about sodium sodver winver win32 classic build os info",
   },
   {
     id: "app-insider",

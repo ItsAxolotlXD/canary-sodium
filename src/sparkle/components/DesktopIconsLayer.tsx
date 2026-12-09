@@ -129,17 +129,14 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-task-manager" || r.startsWith("/task-manager")) {
     return <Fluent3DTaskManagerIcon className={cls} />;
   }
-  if (id === "app-direct-command-win32" || r.startsWith("/direct-command-win32")) {
-    return START_APP_ICONS["app-direct-command-win32"](cls);
-  }
   if (id === "app-direct-command" || r.startsWith("/direct-command")) {
     return <Fluent3DDirectCommandIcon className={cls} />;
   }
   if (id === "app-home" || r === "/" || r === "/home") {
     return <Fluent3DHomeIcon className={cls} />;
   }
-  if (id === "app-watch-win32" || r.startsWith("/live-tv-win32")) {
-    return START_APP_ICONS["app-watch-win32"](cls);
+  if (id === "app-watch-metro" || r.startsWith("/watch-metro") || r.startsWith("/live-tv-metro")) {
+    return START_APP_ICONS["app-watch-metro"](cls);
   }
   if (
     id === "app-watch" ||
@@ -151,6 +148,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   }
   if (id === "app-feed" || r.startsWith("/news") || r.startsWith("/updates")) {
     return <Fluent3DArticlesIcon className={cls} />;
+  }
+  if (id === "app-photos-metro" || r.startsWith("/photos-metro")) {
+    return START_APP_ICONS["app-photos-metro"](cls);
   }
   if (id === "app-photos" || r.startsWith("/photos")) {
     return <Fluent3DPhotosIcon className={cls} />;
@@ -167,11 +167,11 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-screenbox" || r.startsWith("/screenbox") || r.startsWith("/vlc")) {
     return <Fluent3DScreenbugIcon className={cls} />;
   }
+  if (id === "app-camera-metro" || r.startsWith("/camera-metro")) {
+    return START_APP_ICONS["app-camera-metro"](cls);
+  }
   if (id === "app-camera" || r.startsWith("/camera")) {
     return <Fluent3DCameraIcon className={cls} />;
-  }
-  if (id === "app-calculator-win32" || r.startsWith("/calculator-win32")) {
-    return START_APP_ICONS["app-calculator-win32"](cls);
   }
   if (id === "app-calculator" || r.startsWith("/calculator")) {
     return <Fluent3DCalculatorIcon className={cls} />;
@@ -188,11 +188,18 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-photopea" || r.startsWith("/photopea")) {
     return <Fluent3DPhotopeaIcon className={cls} />;
   }
-  if (id === "app-notepad-win32" || r.startsWith("/notepad-win32")) {
-    return START_APP_ICONS["app-notepad-win32"](cls);
+  if (
+    id === "app-slateboard-metro" ||
+    r.startsWith("/slateboard-metro") ||
+    r.startsWith("/notepad-metro")
+  ) {
+    return START_APP_ICONS["app-slateboard-metro"](cls);
   }
   if (id === "app-notepad" || r.startsWith("/notepad")) {
     return <Fluent3DNotepadIcon className={cls} />;
+  }
+  if (id === "app-html-writer-metro" || r.startsWith("/html-writer-metro")) {
+    return START_APP_ICONS["app-html-writer-metro"](cls);
   }
   if (id === "app-html-writer" || r.startsWith("/html-writer")) {
     return <Fluent3DHtmlWriterIcon className={cls} />;
@@ -223,29 +230,23 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-insider" || r.startsWith("/test")) {
     return <Fluent3DUpdatesIcon className={cls} />;
   }
-  if (id === "app-win32" || r === "/win32" || r.startsWith("/win32/")) {
-    return START_APP_ICONS["app-win32"](cls);
-  }
   if (id === "app-winui3" || r.startsWith("/winui-3") || r.startsWith("/winui")) {
     return <Fluent3DWinUI3Icon className={cls} />;
   }
-  if (id === "app-feedback-win32" || r.startsWith("/feedback-win32")) {
-    return START_APP_ICONS["app-feedback-win32"](cls);
+  if (id === "app-feedback-metro" || r.startsWith("/feedback-metro")) {
+    return START_APP_ICONS["app-feedback-metro"](cls);
   }
   if (id === "app-feedback" || r.startsWith("/feedback")) {
     return <Fluent3DFeedbackIcon className={cls} />;
   }
-  if (id === "app-cleanup-recovery-win32" || r.startsWith("/cleanup-recovery-win32")) {
-    return START_APP_ICONS["app-cleanup-recovery-win32"](cls);
-  }
   if (id === "app-cleanup-recovery" || r.startsWith("/cleanup-recovery")) {
     return START_APP_ICONS["app-cleanup-recovery"](cls);
   }
-  if (id === "app-sodver-win32" || r.startsWith("/sodver-win32")) {
-    return START_APP_ICONS["app-sodver-win32"](cls);
-  }
   if (id === "app-sodver" || r.startsWith("/sodver")) {
     return <Fluent3DSodverIcon className={cls} />;
+  }
+  if (id === "app-store-metro" || r.startsWith("/store-metro")) {
+    return START_APP_ICONS["app-store-metro"](cls);
   }
   if (id === "app-store" || r.startsWith("/store")) {
     return <Fluent3DStoreIcon className={cls} />;
@@ -1406,7 +1407,7 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
     } else if (isTextLike) {
       list.push({
         id: "desk-icon-notepad",
-        label: "Open with Stateboard",
+        label: "Open with Slateboard",
         icon: <FileText className="w-4 h-4" />,
         onSelect: () => {
           void openDesktopItem(item);
