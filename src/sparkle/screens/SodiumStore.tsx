@@ -10,16 +10,31 @@ import {
   Gamepad2,
   Info,
   Package,
+  Puzzle,
   RefreshCw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
+  Snowflake,
   Sparkles,
   Trash2,
+  UploadCloud,
+  Wand2,
 } from "lucide-react";
 import { SpinningRing } from "../components/SpinningRing";
 import { START_APP_ICONS } from "../components/StartAppIcons";
+import { UnderConstructionModal } from "../components/UnderConstructionModal";
 import type { StartAppDef } from "../data/startApps";
 import { useSettings } from "../hooks/useSettings";
+import {
+  ADDON_CATALOG,
+  installAddOn,
+  uninstallAddOn,
+  updateChristmasConfig,
+  useChristmasHoliday,
+  useInstalledAddOns,
+  type AddOnDefinition,
+} from "../services/addOnStore";
 import {
   getOsAppCatalog,
   installApp,
@@ -39,7 +54,15 @@ import { showAppToast } from "../utils/toast";
 
 export type StoreCategory = "Games" | "Essentials" | "Productivity" | "Entertainment";
 export type StoreSection =
-  "home" | "games" | "essentials" | "productivity" | "entertainment" | "updates" | "settings";
+  | "home"
+  | "creators"
+  | "games"
+  | "essentials"
+  | "productivity"
+  | "entertainment"
+  | "addons"
+  | "updates"
+  | "settings";
 
 interface SodiumStoreProps {
   navigate: (path: string, state?: unknown) => void;
@@ -775,10 +798,12 @@ function asStoreRouteState(value: unknown): StoreRouteState {
 
 function normalizeSection(rawSection?: string): StoreSection {
   switch (rawSection) {
+    case "creators":
     case "games":
     case "essentials":
     case "productivity":
     case "entertainment":
+    case "addons":
     case "updates":
     case "settings":
     case "home":
@@ -801,6 +826,8 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
   const isDark = settings.theme !== "light";
   const reduceMotion = settings.reduceAllMotion;
   const uninstalledAppIds = useUninstalledAppIds();
+  const installedAddOnIds = useInstalledAddOns();
+  const { config: christmasConfig } = useChristmasHoliday();
   const storePrefs = useAppPreferences().store;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -816,6 +843,7 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
   const [updatingAppIds, setUpdatingAppIds] = useState<Record<string, boolean>>({});
   const [lastUpdateCheckLabel, setLastUpdateCheckLabel] = useState<string>("Not checked yet");
   const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [isCreatorConstructionOpen, setIsCreatorConstructionOpen] = useState(false);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -1750,10 +1778,312 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
     );
   };
 
+  const handleInstallAddOn = (addon: AddOnDefinition) => {
+    installAddOn(addon.id);
+    showAppToast(`${addon.name} installed and activated`, {
+      appName: "Sodium Store",
+    });
+  };
+
+  const handleUninstallAddOn = (addon: AddOnDefinition) => {
+    uninstallAddOn(addon.id);
+    showAppToast(`Uninstalled ${addon.name}`, {
+      appName: "Sodium Store",
+    });
+  };
+
+  const renderAddOnIcon = (addon: AddOnDefinition) => {
+    if (addon.id === "addon-christmas-holiday") {
+      return <Snowflake className="w-6 h-6 text-white" />;
+    }
+    if (addon.id === "addon-ultimate-customization") {
+      return <SlidersHorizontal className="w-6 h-6 text-white" />;
+    }
+    return <Wand2 className="w-6 h-6 text-white" />;
+  };
+
+  const renderAddOnsView = () => {
+    const visibleAddOns = trimmedQuery
+      ? ADDON_CATALOG.filter(
+          (addon) =>
+            addon.name.toLowerCase().includes(trimmedQuery) ||
+            addon.category.toLowerCase().includes(trimmedQuery) ||
+            addon.tagline.toLowerCase().includes(trimmedQuery) ||
+            addon.description.toLowerCase().includes(trimmedQuery),
+        )
+      : ADDON_CATALOG;
+
+    return (
+      <div className="w-full space-y-6 pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[22px] font-bold tracking-tight text-[#111827] dark:text-white flex items-center gap-2">
+              <Puzzle className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />
+              <span>Add-ons</span>
+            </h1>
+            <p className="text-[12.5px] text-[#6b7280] dark:text-white/65 mt-0.5">
+              Install Velocity experience packs, deep OS customization tools, and seasonal desktop
+              themes.
+            </p>
+          </div>
+          <div className="text-[12px] font-medium px-3 py-1.5 rounded-[6px] bg-black/[0.05] dark:bg-white/[0.07] text-[#374151] dark:text-white/80 shrink-0 self-start sm:self-auto">
+            {installedAddOnIds.length} / {ADDON_CATALOG.length} active
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {visibleAddOns.map((addon) => {
+            const installed = installedAddOnIds.includes(addon.id);
+            return (
+              <article
+                key={addon.id}
+                data-addon-card={addon.id}
+                className={`rounded-[10px] overflow-hidden flex flex-col justify-between transition-colors ${surfaceCardClass}`}
+              >
+                <div>
+                  <div
+                    style={{ background: addon.accentGradient }}
+                    className="px-5 py-4 text-white flex items-start justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-12 h-12 rounded-[10px] bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
+                        {renderAddOnIcon(addon)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/80">
+                          {addon.category} · v{addon.version} · {addon.sizeLabel}
+                        </div>
+                        <h2 className="text-[17px] font-bold tracking-tight leading-snug">
+                          {addon.name}
+                        </h2>
+                        <div className="text-[12px] text-white/80 truncate">{addon.publisher}</div>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-[5px] text-[11px] font-semibold bg-black/25 border border-white/20 shrink-0">
+                      {installed ? "Installed" : addon.badgeText}
+                    </span>
+                  </div>
+
+                  <div className="p-5 space-y-3.5">
+                    <p className="text-[13px] font-medium text-[#111827] dark:text-white">
+                      {addon.tagline}
+                    </p>
+                    <p className="text-[12.5px] leading-relaxed text-[#4b5563] dark:text-white/75">
+                      {addon.description}
+                    </p>
+
+                    <ul className="space-y-1.5 text-[12px] text-[#374151] dark:text-white/80">
+                      {addon.highlights.map((hl) => (
+                        <li key={hl} className="flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#0067b8] dark:text-[#4cc2ff] shrink-0 mt-0.5" />
+                          <span>{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {addon.velocityKeys && addon.velocityKeys.length > 0 && (
+                      <div className="pt-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280] dark:text-white/55 mb-1.5">
+                          Velocity flags controlled
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {addon.velocityKeys.map((key) => {
+                            const isFlagOn = Boolean(settings[key]);
+                            return (
+                              <span
+                                key={String(key)}
+                                className={`px-2 py-0.5 rounded-[4px] text-[11px] font-mono border ${
+                                  isFlagOn
+                                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                                    : "bg-black/[0.04] dark:bg-white/[0.06] text-[#4b5563] dark:text-white/65 border-black/[0.08] dark:border-white/[0.08]"
+                                }`}
+                              >
+                                {String(key)}: {isFlagOn ? "ON" : "OFF"}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 border-t border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] flex flex-wrap items-center justify-between gap-2.5">
+                  {installed ? (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {addon.id === "addon-ultimate-customization" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => navigate("/project-odion", { appSection: "addons" })}
+                              className={`h-8 px-3 rounded-[5px] text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer border-none ${primaryBtnClass}`}
+                            >
+                              <SlidersHorizontal className="w-3.5 h-3.5" />
+                              <span>Configure in Project Odion</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => navigate("/settings-uwp", { uwpCategory: "addons" })}
+                              className={`h-8 px-3 rounded-[5px] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${secondaryBtnClass}`}
+                            >
+                              <span>Settings UWP</span>
+                            </button>
+                          </>
+                        )}
+                        {addon.id === "addon-christmas-holiday" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateChristmasConfig({ enabled: !christmasConfig.enabled })
+                            }
+                            className={`h-8 px-3 rounded-[5px] text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer border-none ${primaryBtnClass}`}
+                          >
+                            <Snowflake className="w-3.5 h-3.5" />
+                            <span>
+                              {christmasConfig.enabled ? "Decorations On" : "Decorations Paused"}
+                            </span>
+                          </button>
+                        )}
+                        {addon.velocityKeys && (
+                          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
+                            <Check className="w-3.5 h-3.5" />
+                            <span>All pack Velocity flags enabled</span>
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Uninstall ${addon.name}`}
+                        onClick={() => handleUninstallAddOn(addon)}
+                        className={`h-8 px-3.5 rounded-[5px] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${secondaryBtnClass}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Uninstall</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`Install ${addon.name}`}
+                      onClick={() => handleInstallAddOn(addon)}
+                      className={`h-8 px-4 rounded-[5px] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer border-none transition-colors ${primaryBtnClass}`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Install</span>
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderCreatorsView = () => (
+    <div className="w-full space-y-6 pb-10">
+      <div>
+        <h1 className="text-[22px] font-bold tracking-tight text-[#111827] dark:text-white flex items-center gap-2">
+          <UploadCloud className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />
+          <span>Creators</span>
+        </h1>
+        <p className="text-[12.5px] text-[#6b7280] dark:text-white/65 mt-0.5">
+          Join the Sodium Store Creator Program to publish custom add-on experiences, shell mods,
+          and apps.
+        </p>
+      </div>
+
+      <section
+        style={{
+          background: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%)",
+        }}
+        className="rounded-[10px] p-6 sm:p-7 text-white border border-white/15 shadow-sm"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sky-200">
+              Sodium Creator Studio
+            </div>
+            <h2 className="text-[22px] sm:text-[25px] font-bold tracking-tight leading-snug">
+              Build and distribute your own Sodium OS apps &amp; Add-on experiences
+            </h2>
+            <p className="text-[13px] text-white/85 leading-relaxed">
+              Package WinUI 3 apps, custom desktop shells, Velocity experience bundles, and seasonal
+              themes to share directly inside Sodium Store.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsCreatorConstructionOpen(true)}
+              className="h-10 px-5 rounded-[6px] bg-white text-[#0f172a] hover:bg-white/90 text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer border-none transition-colors shadow-xs"
+            >
+              <UploadCloud className="w-4 h-4" />
+              <span>Join as creator</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          {
+            title: "Upload Add-on Experience",
+            desc: "Publish custom Velocity presets, desktop themes, taskbar tweaks, and seasonal decoration packs.",
+            action: "Upload add-on",
+            icon: <Puzzle className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />,
+          },
+          {
+            title: "Publish App Package",
+            desc: "Submit web or native Sodium OS applications with automated icon assets and Store metadata.",
+            action: "Submit app",
+            icon: <Package className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />,
+          },
+          {
+            title: "Creator Portal & Releases",
+            desc: "Manage publisher identity, changelog releases, insider channels, and community installs.",
+            action: "Open creator portal",
+            icon: <Sparkles className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />,
+          },
+        ].map((card) => (
+          <div
+            key={card.title}
+            className={`rounded-[10px] p-5 flex flex-col justify-between gap-4 ${surfaceCardClass}`}
+          >
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-[8px] bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center">
+                {card.icon}
+              </div>
+              <h3 className="text-[15px] font-semibold text-[#111827] dark:text-white">
+                {card.title}
+              </h3>
+              <p className="text-[12.5px] text-[#4b5563] dark:text-white/75 leading-relaxed">
+                {card.desc}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCreatorConstructionOpen(true)}
+              className={`h-8 px-3.5 rounded-[5px] text-[12px] font-medium self-start cursor-pointer transition-colors ${secondaryBtnClass}`}
+            >
+              {card.action}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   const sectionHeadingMap: Record<StoreSection, { title: string; subtitle: string }> = {
     home: {
       title: "Home",
       subtitle: "Discover apps, restore optional Sodium utilities, or manage installed software.",
+    },
+    creators: {
+      title: "Creators",
+      subtitle: "Publish custom apps and Add-on experiences to Sodium Store.",
     },
     games: {
       title: "Games",
@@ -1770,6 +2100,10 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
     entertainment: {
       title: "Entertainment",
       subtitle: "Live TV streams, media playback, photo libraries, and community.",
+    },
+    addons: {
+      title: "Add-ons",
+      subtitle: "Install Experience Packs, Ultimate Customization Tool, and seasonal themes.",
     },
     updates: {
       title: "Get app updates",
@@ -1981,11 +2315,23 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
             ? renderSettingsView()
             : selectedEntry
               ? renderDetailView(selectedEntry)
-              : activeSection === "updates" && !trimmedQuery
-                ? renderUpdatesView()
-                : renderCatalogView()}
+              : activeSection === "creators" && !trimmedQuery
+                ? renderCreatorsView()
+                : activeSection === "addons"
+                  ? renderAddOnsView()
+                  : activeSection === "updates" && !trimmedQuery
+                    ? renderUpdatesView()
+                    : renderCatalogView()}
         </motion.div>
       </AnimatePresence>
+
+      <UnderConstructionModal
+        isOpen={isCreatorConstructionOpen}
+        onClose={() => setIsCreatorConstructionOpen(false)}
+        title="Under construction"
+        description="Under construction - Creators feature is coming soon"
+        buttonText="Close"
+      />
     </div>
   );
 };

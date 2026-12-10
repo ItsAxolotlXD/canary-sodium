@@ -81,6 +81,7 @@ import {
   MOBILE_TASKBAR_HEIGHT_PX,
 } from "../hooks/useSettings";
 import { useNotes } from "../context/NotesContext";
+import { useChristmasHoliday, useUltimateCustomization } from "../services/addOnStore";
 import { type AppTab } from "./SparkleTabBar";
 import { StartMenuRouteIcon, START_APP_ICONS } from "./StartAppIcons";
 import { type AppWindowState } from "./WindowFrame";
@@ -860,16 +861,33 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
   const isFloating =
     !isMobileMode && !isSunValleyLayout && Boolean(settings.floatBar) && !hasMaximizedWindow;
   const isSplitFloating = !isSunValleyLayout && isFloating && Boolean(settings.splitTaskbar);
+  const ult = useUltimateCustomization();
+  const christmas = useChristmasHoliday();
+  const hasUltTaskbar = !isMobileMode && ult.isInstalled && ult.config.taskbar.enabled;
+  const showTaskbarLabels = hasUltTaskbar && ult.config.taskbar.showLabels && !isVertical;
+  const isChristmasGarland =
+    !isMobileMode &&
+    christmas.isInstalled &&
+    christmas.config.enabled &&
+    christmas.config.taskbarGarland;
   const taskbarThickness = isMobileMode
     ? MOBILE_TASKBAR_HEIGHT_PX
-    : isSunValleyLayout
-      ? taskbarScale === "small"
-        ? 40
-        : taskbarScale === "large"
-          ? 52
-          : 44
-      : getTaskbarThicknessPx(taskbarScale, isFloating, taskbarLocation);
-  const effectiveTaskbarBottom = isFloating ? FLOAT_BAR_BOTTOM_GAP_PX : 0;
+    : hasUltTaskbar
+      ? ult.config.taskbar.heightPx
+      : isSunValleyLayout
+        ? taskbarScale === "small"
+          ? 40
+          : taskbarScale === "large"
+            ? 52
+            : 44
+        : getTaskbarThicknessPx(taskbarScale, isFloating, taskbarLocation);
+  const effectiveTaskbarBottom = hasUltTaskbar
+    ? isFloating
+      ? ult.config.taskbar.floatingGapPx
+      : 0
+    : isFloating
+      ? FLOAT_BAR_BOTTOM_GAP_PX
+      : 0;
   const flyoutBottomOffset = isSunValleyLayout
     ? taskbarThickness
     : taskbarThickness + effectiveTaskbarBottom + 8;
@@ -3118,6 +3136,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
           role="region"
           aria-label="Sodium Taskbar"
           data-sun-valley-layout={isSunValleyLayout ? "true" : undefined}
+          data-christmas-garland={isChristmasGarland ? "true" : undefined}
           initial={settings.reduceAllMotion ? false : hiddenAxisPose}
           animate={isDesktopRevealed ? { x: 0, y: 0 } : hiddenAxisPose}
           transition={
@@ -5304,9 +5323,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             onMouseLeave={() => setHoverTooltip(null)}
                             aria-label={pinned.title}
                             className={`taskbar-press-btn relative ${
-                              isSunValleyLayout
-                                ? "w-[46px] h-full rounded-none"
-                                : `${btnSizeClass} rounded-[6px]`
+                              showTaskbarLabels
+                                ? "h-[36px] px-2.5 w-auto max-w-[148px] gap-1.5 rounded-[6px]"
+                                : isSunValleyLayout
+                                  ? "w-[46px] h-full rounded-none"
+                                  : `${btnSizeClass} rounded-[6px]`
                             } flex items-center justify-center shrink-0 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                               isSlotDragged ? "opacity-45 scale-90" : ""
                             }`}
@@ -5345,6 +5366,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 />
                               </motion.span>
                             </span>
+                            {showTaskbarLabels && (
+                              <span className="text-[11.5px] font-medium truncate max-w-[96px]">
+                                {pinned.title}
+                              </span>
+                            )}
                           </motion.div>
                         );
                       }
@@ -5459,9 +5485,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             onMouseLeave={() => setHoverTooltip(null)}
                             aria-label={tab.title}
                             className={`taskbar-press-btn relative ${
-                              isSunValleyLayout
-                                ? "w-[46px] h-full rounded-none"
-                                : `${btnSizeClass} rounded-[6px]`
+                              showTaskbarLabels
+                                ? "h-[36px] px-2.5 w-auto max-w-[148px] gap-1.5 rounded-[6px]"
+                                : isSunValleyLayout
+                                  ? "w-[46px] h-full rounded-none"
+                                  : `${btnSizeClass} rounded-[6px]`
                             } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                               isFocused
                                 ? isSunValleyLayout
@@ -5504,8 +5532,15 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                 />
                               </motion.span>
                             </span>
+                            {showTaskbarLabels && (
+                              <span className="text-[11.5px] font-medium truncate max-w-[96px]">
+                                {tab.title}
+                              </span>
+                            )}
                             <span
-                              className={`absolute transition-all duration-200 ${
+                              data-taskbar-indicator="true"
+                              data-focused={isFocused ? "true" : "false"}
+                              className={`ult-tb-indicator absolute transition-all duration-200 ${
                                 isVertical
                                   ? `rounded-full ${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
                                       isFocused
@@ -5632,9 +5667,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         onMouseLeave={() => setHoverTooltip(null)}
                         aria-label={tab.title}
                         className={`taskbar-press-btn relative ${
-                          isSunValleyLayout
-                            ? "w-[46px] h-full rounded-none"
-                            : `${btnSizeClass} rounded-[6px]`
+                          showTaskbarLabels
+                            ? "h-[36px] px-2.5 w-auto max-w-[148px] gap-1.5 rounded-[6px]"
+                            : isSunValleyLayout
+                              ? "w-[46px] h-full rounded-none"
+                              : `${btnSizeClass} rounded-[6px]`
                         } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-0 outline-none select-none ${
                           isFocused
                             ? isSunValleyLayout
@@ -5677,8 +5714,15 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             />
                           </motion.span>
                         </span>
+                        {showTaskbarLabels && (
+                          <span className="text-[11.5px] font-medium truncate max-w-[96px]">
+                            {tab.title}
+                          </span>
+                        )}
                         <span
-                          className={`absolute transition-all duration-200 ${
+                          data-taskbar-indicator="true"
+                          data-focused={isFocused ? "true" : "false"}
+                          className={`ult-tb-indicator absolute transition-all duration-200 ${
                             isVertical
                               ? `rounded-full ${taskbarLocation === "right" ? "right-[2px]" : "left-[2px]"} top-1/2 -translate-y-1/2 w-[3px] ${
                                   isFocused

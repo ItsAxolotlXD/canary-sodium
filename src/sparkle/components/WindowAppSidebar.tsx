@@ -38,6 +38,7 @@ import {
   Paintbrush,
   Palette,
   PanelBottom,
+  Puzzle,
   RefreshCw,
   Search,
   Shapes,
@@ -47,6 +48,7 @@ import {
   SquarePen,
   ToggleRight,
   Tv,
+  UploadCloud,
   User,
   UserCheck,
   Users,
@@ -71,6 +73,7 @@ import { FluentAdaptiveIcon } from "./FluentRegularIcons";
 import { START_APP_ICONS } from "./StartAppIcons";
 import { DISCOVER_APPS_AZ } from "../data/discoverGuideData";
 import { useSettings } from "../hooks/useSettings";
+import { useIsAddOnInstalled } from "../services/addOnStore";
 import type { Channel } from "../types";
 
 export interface WindowSidebarState {
@@ -309,6 +312,7 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
   searchPlaceholder,
 }) => {
   const { settings } = useSettings();
+  const isUltimateToolInstalled = useIsAddOnInstalled("addon-ultimate-customization");
   const state = asSidebarState(routeState);
   const [tooltip, setTooltip] = useState<{ label: string; top: number; left: number } | null>(null);
   const desktopNavRef = useRef<HTMLDivElement | null>(null);
@@ -512,6 +516,14 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           },
           {
             kind: "item",
+            id: "store-creators",
+            label: "Creators",
+            icon: <UploadCloud className="w-4 h-4 shrink-0" />,
+            active: active === "creators",
+            onClick: () => triggerSection("/store", { appSection: "creators" }),
+          },
+          {
+            kind: "item",
             id: "store-games",
             label: "Games",
             icon: (
@@ -565,6 +577,14 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             ),
             active: active === "entertainment",
             onClick: () => triggerSection("/store", { appSection: "entertainment" }),
+          },
+          {
+            kind: "item",
+            id: "store-addons",
+            label: "Add-ons",
+            icon: <Puzzle className="w-4 h-4 shrink-0" />,
+            active: active === "addons",
+            onClick: () => triggerSection("/store", { appSection: "addons" }),
           },
           { kind: "divider", id: "store-divider" },
           {
@@ -1268,6 +1288,20 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             active: activeSection === "accessibility",
             onClick: () => selectOdionSection("accessibility"),
           },
+          ...(isUltimateToolInstalled
+            ? [
+                {
+                  kind: "item" as const,
+                  id: "odion-addons",
+                  label: "Add-ons",
+                  icon: (
+                    <Puzzle className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+                  ),
+                  active: activeSection === "addons",
+                  onClick: () => selectOdionSection("addons"),
+                },
+              ]
+            : []),
           { kind: "divider", id: "odion-divider-bottom" },
           {
             kind: "item",
@@ -1595,7 +1629,16 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
         },
       ],
     };
-  }, [currentRoute, state, appTitle, navigate, isCompactWindow, onCloseMobile, distinctCategories]);
+  }, [
+    currentRoute,
+    state,
+    appTitle,
+    navigate,
+    isCompactWindow,
+    onCloseMobile,
+    distinctCategories,
+    isUltimateToolInstalled,
+  ]);
 
   const showTooltip = (label: string, e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

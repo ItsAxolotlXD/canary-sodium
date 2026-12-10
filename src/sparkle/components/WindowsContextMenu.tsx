@@ -222,6 +222,7 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
       data-files-new-context-menu={sharpSolid ? "true" : undefined}
       data-win8-context-menu={win8Metro ? "true" : undefined}
       data-fluent-menu={isFluentMenu ? "true" : undefined}
+      data-ultimate-context-menu="true"
       style={
         isFluentMenu
           ? { borderRadius: "0px" }
@@ -529,6 +530,7 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
               key={`submenu-${activeSubmenu.id}`}
               data-windows-context-menu="true"
               data-files-new-context-menu={sharpSolid ? "true" : undefined}
+              data-ultimate-context-menu="true"
               onMouseEnter={cancelSubmenuClose}
               onMouseLeave={scheduleSubmenuClose}
               onContextMenu={(e) => {

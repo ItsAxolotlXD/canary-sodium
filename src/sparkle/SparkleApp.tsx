@@ -32,6 +32,8 @@ import { GlobalToast } from "./components/GlobalToast";
 import { EvaluationWatermark } from "./components/EvaluationWatermark";
 import { TextDetectorOverlay } from "./components/TextDetectorOverlay";
 import { CustomMouseCursor } from "./components/CustomMouseCursor";
+import { ChristmasHolidayOverlay } from "./components/ChristmasHolidayOverlay";
+import "./services/addOnStore";
 import { showAppToast } from "./utils/toast";
 import { HomePreview } from "./screens/HomePreview";
 import { DirectCommandApp } from "./screens/DirectCommandApp";
@@ -4522,6 +4524,7 @@ export default function App() {
 
           <MetroFlipLaunchOverlay transition={globalFlipTransition} />
           <CustomMouseCursor enabled={Boolean(settings.customMouseCursor)} />
+          <ChristmasHolidayOverlay />
           <WindowsCharmBar
             enabled={Boolean(settings.charmBars) && !isLockScreenOpen && !isElementShellCrashed}
             reduceAllMotion={Boolean(settings.reduceAllMotion)}

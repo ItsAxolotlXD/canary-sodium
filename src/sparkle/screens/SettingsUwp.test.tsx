@@ -12,6 +12,7 @@ import {
 } from "../services/openDefaultsStore";
 import { WindowFrame } from "../components/WindowFrame";
 import { SettingsUwp } from "./SettingsUwp";
+import { installAddOn, reloadAddOnStoresFromStorage, uninstallAddOn } from "../services/addOnStore";
 
 const readSystemSettings = () =>
   JSON.parse(localStorage.getItem("waves_system_settings") || "{}") as Record<string, unknown>;
@@ -20,6 +21,7 @@ describe("Settings (UWP) & Settings Immersive gating", () => {
   beforeEach(() => {
     localStorage.clear();
     resetGlobalSettingsToDefault();
+    reloadAddOnStoresFromStorage();
     if (typeof globalThis.PointerEvent === "undefined") {
       globalThis.PointerEvent = MouseEvent as unknown as typeof PointerEvent;
     }
@@ -279,21 +281,38 @@ describe("Settings (UWP) & Settings Immersive gating", () => {
     expect(optSearch.className).toContain("bg-transparent");
     expect(optSearch.parentElement?.className).toContain("bg-transparent");
 
-    // Open defaults -> Out-of-Box Experience (OOBE) defaults to Metro style and switches to Fluent style
+    // Open defaults -> Out-of-Box Experience (OOBE) defaults to Fluent style and switches to Metro style
     fireEvent.click(screen.getByRole("button", { name: "Open defaults" }));
     const oobeSelect = screen.getByLabelText("Out-of-Box Experience (OOBE)") as HTMLSelectElement;
-    expect(oobeSelect.value).toBe("metro");
+    expect(oobeSelect.value).toBe("fluent");
     expect(screen.getByRole("option", { name: "Metro style" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Fluent style" })).toBeInTheDocument();
 
-    fireEvent.change(oobeSelect, { target: { value: "fluent" } });
-    expect(readSystemSettings().metroOobe).toBe(false);
+    fireEvent.change(oobeSelect, { target: { value: "metro" } });
+    expect(readSystemSettings().metroOobe).toBe(true);
 
     // Update and recovery -> Recovery -> Launch Out-of-Box Experience
     fireEvent.click(screen.getByRole("button", { name: "Back to PC settings" }));
     fireEvent.click(screen.getByRole("button", { name: "Update and recovery" }));
     fireEvent.click(screen.getByRole("button", { name: "Recovery" }));
     fireEvent.click(screen.getByRole("button", { name: "Launch Out-of-Box Experience" }));
-    expect(onRestartOobe).toHaveBeenCalledWith("fluent");
+    expect(onRestartOobe).toHaveBeenCalledWith("metro");
+  });
+
+  it("shows Add-ons category in Settings (UWP) only when Sodium Ultimate Customization Tool is installed", () => {
+    const { rerender } = render(<SettingsUwp navigate={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Add-ons" })).toBeNull();
+
+    installAddOn("addon-ultimate-customization");
+    rerender(<SettingsUwp navigate={vi.fn()} />);
+
+    const addOnsBtn = screen.getByRole("button", { name: "Add-ons" });
+    expect(addOnsBtn).toBeInTheDocument();
+    fireEvent.click(addOnsBtn);
+    expect(
+      screen.getByRole("heading", { name: "Add-ons — Ultimate Customization Tool" }),
+    ).toBeInTheDocument();
+
+    uninstallAddOn("addon-ultimate-customization");
   });
 });

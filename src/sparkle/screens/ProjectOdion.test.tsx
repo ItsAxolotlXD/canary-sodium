@@ -4,10 +4,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectOdion } from "./ProjectOdion";
 import { ODION_STORAGE_KEY, PC_SETTINGS_STORAGE_KEY } from "../services/odionStorage";
+import { installAddOn, reloadAddOnStoresFromStorage, uninstallAddOn } from "../services/addOnStore";
 
 describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
   beforeEach(() => {
     localStorage.clear();
+    reloadAddOnStoresFromStorage();
     document.documentElement.classList.remove(
       "accessibility-high-contrast",
       "accessibility-grayscale",
@@ -165,5 +167,29 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     expect(immersiveSwitch.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(immersiveSwitch);
     expect(immersiveSwitch.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows Add-ons customization studio in Project Odion only after installing Sodium Ultimate Customization Tool", async () => {
+    const { unmount } = render(
+      <ProjectOdion navigate={vi.fn()} routeState={{ appSection: "addons" }} />,
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Add-ons — Ultimate Customization Tool" }),
+    ).toBeNull();
+    unmount();
+
+    installAddOn("addon-ultimate-customization");
+    render(
+      <ProjectOdion navigate={vi.fn()} routeState={{ appSection: "addons", sectionNonce: 2 }} />,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Add-ons — Ultimate Customization Tool" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Taskbar" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Start Menu" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "App Icons" })).toBeInTheDocument();
+
+    uninstallAddOn("addon-ultimate-customization");
   });
 });

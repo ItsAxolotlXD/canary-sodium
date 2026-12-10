@@ -92,6 +92,11 @@ import {
   useOpenDefaults,
 } from "../services/openDefaultsStore";
 import { START_APP_ICONS } from "../components/StartAppIcons";
+import {
+  AddOnCustomizationsPanel,
+  type AddOnCustomizerCategory,
+} from "../components/AddOnCustomizationsPanel";
+import { useIsAddOnInstalled } from "../services/addOnStore";
 import { getViveFeatures } from "../utils/viveFeatures";
 import { START_OOBE_EVENT } from "../utils/directCommandEngine";
 import { showAppToast } from "../utils/toast";
@@ -115,6 +120,7 @@ export type UwpCategoryId =
   | "network"
   | "time-language"
   | "ease-of-access"
+  | "addons"
   | "update-recovery";
 
 interface UwpSubPageDef {
@@ -215,6 +221,22 @@ const UWP_CATEGORIES: UwpCategoryDef[] = [
   },
 ];
 
+const UWP_ADDONS_CATEGORY: UwpCategoryDef = {
+  id: "addons",
+  label: "Add-ons",
+  subPages: [
+    { id: "presets", label: "Linux Presets & Shell" },
+    { id: "taskbar", label: "Taskbar" },
+    { id: "startMenu", label: "Start Menu" },
+    { id: "controlCenter", label: "Control Center" },
+    { id: "widgets", label: "Widgets" },
+    { id: "contextMenu", label: "Context Menu" },
+    { id: "searchMenu", label: "Search Menu" },
+    { id: "appIcons", label: "App Icons" },
+    { id: "json", label: "Import / Export JSON" },
+  ],
+};
+
 interface PcBluetoothDeviceItem {
   id: string;
   name: string;
@@ -290,17 +312,20 @@ function loadPcLegacySync(): PcLegacySyncFields {
 function normalizeUwpRouteTarget(
   rawCat?: string | null,
   rawSub?: string | null,
+  allowAddons = false,
 ): { category: UwpCategoryId | null; subPage: string } {
   if (!rawCat) return { category: null, subPage: "" };
   let cat = rawCat;
   let sub = rawSub ?? "";
   if (cat === "personalise") cat = "personalization";
+  if (cat === "add-ons") cat = "addons";
   if (cat === "about-pc-settings") {
     cat = "update-recovery";
     sub = "about-pc-settings";
   }
   if (sub === "insider-vive") sub = "optional-features";
-  const def = UWP_CATEGORIES.find((c) => c.id === cat);
+  const allCats = allowAddons ? [...UWP_CATEGORIES, UWP_ADDONS_CATEGORY] : UWP_CATEGORIES;
+  const def = allCats.find((c) => c.id === cat);
   if (!def) return { category: null, subPage: "" };
   const validSub = sub && def.subPages.some((s) => s.id === sub) ? sub : def.subPages[0].id;
   return { category: def.id, subPage: validSub };
@@ -477,21 +502,54 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
   const uninstalledAppIds = useUninstalledAppIds();
   const win8Personalize = useWin8PersonalizeState();
   const openDefaults = useOpenDefaults();
+  const isUltimateInstalled = useIsAddOnInstalled("addon-ultimate-customization");
+
+  const availableCategories = useMemo(
+    () =>
+      isUltimateInstalled
+        ? [
+            ...UWP_CATEGORIES.slice(0, -1),
+            UWP_ADDONS_CATEGORY,
+            UWP_CATEGORIES[UWP_CATEGORIES.length - 1],
+          ]
+        : UWP_CATEGORIES,
+    [isUltimateInstalled],
+  );
 
   const [activeCategory, setActiveCategory] = useState<UwpCategoryId | null>(
-    () => normalizeUwpRouteTarget(routeState?.uwpCategory, routeState?.uwpSubPage).category,
+    () =>
+      normalizeUwpRouteTarget(routeState?.uwpCategory, routeState?.uwpSubPage, isUltimateInstalled)
+        .category,
   );
   const [activeSubPage, setActiveSubPage] = useState<string>(
-    () => normalizeUwpRouteTarget(routeState?.uwpCategory, routeState?.uwpSubPage).subPage,
+    () =>
+      normalizeUwpRouteTarget(routeState?.uwpCategory, routeState?.uwpSubPage, isUltimateInstalled)
+        .subPage,
   );
 
   useEffect(() => {
     if (routeState?.uwpCategory) {
-      const normalized = normalizeUwpRouteTarget(routeState.uwpCategory, routeState.uwpSubPage);
+      const normalized = normalizeUwpRouteTarget(
+        routeState.uwpCategory,
+        routeState.uwpSubPage,
+        isUltimateInstalled,
+      );
       setActiveCategory(normalized.category);
       setActiveSubPage(normalized.subPage);
     }
-  }, [routeState?.uwpCategory, routeState?.uwpSubPage, routeState?.sectionNonce]);
+  }, [
+    routeState?.uwpCategory,
+    routeState?.uwpSubPage,
+    routeState?.sectionNonce,
+    isUltimateInstalled,
+  ]);
+
+  useEffect(() => {
+    if (activeCategory === "addons" && !isUltimateInstalled) {
+      setActiveCategory(null);
+      setActiveSubPage("");
+    }
+  }, [activeCategory, isUltimateInstalled]);
 
   const [odionState, setOdionState] = useState<OdionSettingsState>(() => loadOdionSettings());
   const [pcSync, setPcSync] = useState<PcLegacySyncFields>(() => loadPcLegacySync());
@@ -618,19 +676,19 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
 
   const openCategory = useCallback(
     (catId: UwpCategoryId | "personalise" | "about-pc-settings", subPageId?: string) => {
-      const normalized = normalizeUwpRouteTarget(catId, subPageId);
+      const normalized = normalizeUwpRouteTarget(catId, subPageId, isUltimateInstalled);
       if (!normalized.category) return;
       setActiveCategory(normalized.category);
       setActiveSubPage(normalized.subPage);
       setIsSearchOpen(false);
       setSearchQuery("");
     },
-    [],
+    [isUltimateInstalled],
   );
 
   const activeCategoryDef = useMemo(
-    () => UWP_CATEGORIES.find((c) => c.id === activeCategory) ?? null,
-    [activeCategory],
+    () => availableCategories.find((c) => c.id === activeCategory) ?? null,
+    [availableCategories, activeCategory],
   );
 
   const activeWallpaper = resolveDesktopWallpaper(settings);
@@ -847,9 +905,21 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
         keywords: "about pc settings version uwp build update recovery",
         onSelect: () => openCategory("update-recovery", "about-pc-settings"),
       },
+      ...(isUltimateInstalled
+        ? [
+            {
+              id: "uwp-s-addons",
+              label: "Add-ons — Ultimate Customization Tool",
+              categoryLabel: "Add-ons",
+              keywords:
+                "addons add-ons ultimate customization linux taskbar start menu control center widgets context menu search icons",
+              onSelect: () => openCategory("addons", "presets"),
+            },
+          ]
+        : []),
     ];
     return base;
-  }, [openCategory]);
+  }, [openCategory, isUltimateInstalled]);
 
   const filteredSearchItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -1034,6 +1104,25 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
           </div>
         </div>
       );
+    }
+
+    if (activeCategory === "addons" && isUltimateInstalled) {
+      const validTab: AddOnCustomizerCategory = (
+        [
+          "presets",
+          "taskbar",
+          "startMenu",
+          "controlCenter",
+          "widgets",
+          "contextMenu",
+          "searchMenu",
+          "appIcons",
+          "json",
+        ] as const
+      ).includes(activeSubPage as AddOnCustomizerCategory)
+        ? (activeSubPage as AddOnCustomizerCategory)
+        : "presets";
+      return <AddOnCustomizationsPanel variant="uwp" initialCategory={validTab} />;
     }
 
     if (activeCategory === "personalization") {
@@ -3223,7 +3312,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                 }
                 className="space-y-0.5"
               >
-                {UWP_CATEGORIES.map((cat) => (
+                {availableCategories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"

@@ -13,13 +13,17 @@ import {
   resetToDefaultApps,
   uninstallApp,
 } from "../services/appInstallStore";
+import { reloadAddOnStoresFromStorage } from "../services/addOnStore";
+import { resetGlobalSettingsToDefault } from "../hooks/useSettings";
 import { getAppGroup, getAppLaunchRoute, isSingleInstanceApp } from "../utils/windowInstances";
 import { getStartAppIdForRoute } from "../components/StartAppIcons";
 
 describe("SodiumStore", () => {
   beforeEach(() => {
     localStorage.clear();
+    resetGlobalSettingsToDefault();
     resetToDefaultApps();
+    reloadAddOnStoresFromStorage();
     if (typeof globalThis.ResizeObserver === "undefined") {
       globalThis.ResizeObserver = class {
         observe() {}
@@ -122,13 +126,27 @@ describe("SodiumStore", () => {
 
     expect(sidebarButtons).toEqual([
       "Home",
+      "Creators",
       "Games",
       "Essentials",
       "Productivity",
       "Entertainment",
+      "Add-ons",
       "Get app updates",
       "Settings",
     ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Creators" }));
+    expect(navigate).toHaveBeenCalledWith(
+      "/store",
+      expect.objectContaining({ appSection: "creators" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add-ons" }));
+    expect(navigate).toHaveBeenCalledWith(
+      "/store",
+      expect.objectContaining({ appSection: "addons" }),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Games" }));
     expect(navigate).toHaveBeenCalledWith(
@@ -237,5 +255,61 @@ describe("SodiumStore", () => {
       expect(getStartAppIdForRoute(app.route)).toBe(app.id);
       expect(isAppUninstalled(app.id)).toBe(false);
     }
+  });
+
+  it("shows Under construction - Creators feature is coming soon when joining Creators tab", async () => {
+    render(
+      <SodiumStore
+        navigate={vi.fn()}
+        routeState={{ appSection: "creators", sectionNonce: 1 }}
+        searchQuery=""
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Creators" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Join as creator" }));
+    expect(
+      await screen.findByText("Under construction - Creators feature is coming soon"),
+    ).toBeInTheDocument();
+  });
+
+  it("renders all 4 Add-ons in Store Add-ons page and toggles Velocity packs on install/uninstall", () => {
+    render(
+      <SodiumStore
+        navigate={vi.fn()}
+        routeState={{ appSection: "addons", sectionNonce: 1 }}
+        searchQuery=""
+      />,
+    );
+
+    expect(screen.getByText("Windows 8 MetroUI Experience Pack")).toBeInTheDocument();
+    expect(screen.getByText("Windows Sun Valley Experience Pack")).toBeInTheDocument();
+    expect(screen.getByText("Sodium Ultimate Customization Tool")).toBeInTheDocument();
+    expect(screen.getByText("Christmas Holiday Celebration Pack")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Install Windows 8 MetroUI Experience Pack" }),
+    );
+    let sys = JSON.parse(localStorage.getItem("waves_system_settings") || "{}") as Record<
+      string,
+      unknown
+    >;
+    expect(sys.startScreen).toBe(true);
+    expect(sys.metroDialog).toBe(true);
+    expect(sys.settingsImmersive).toBe(true);
+    expect(sys.charmBars).toBe(true);
+    expect(sys.metroOobe).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Install Windows Sun Valley Experience Pack" }),
+    );
+    sys = JSON.parse(localStorage.getItem("waves_system_settings") || "{}") as Record<
+      string,
+      unknown
+    >;
+    expect(sys.sunValleyLayout).toBe(true);
+    expect(sys.fluentMenu).toBe(true);
+    expect(sys.coloredTiles).toBe(true);
+    expect(sys.newPowerScreenLayout).toBe(true);
   });
 });

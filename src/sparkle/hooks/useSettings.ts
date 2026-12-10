@@ -203,8 +203,8 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   radiusCornerTestVersion: 1,
   webViewWidgetsExperience: true,
   webViewWidgetsExperienceVersion: 1,
-  startScreen: true,
-  startScreenVersion: 2,
+  startScreen: false,
+  startScreenVersion: 3,
   metroDialog: false,
   metroDialogVersion: 1,
   fluentMenu: false,
@@ -219,8 +219,8 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   settingsImmersiveVersion: 1,
   charmBars: false,
   charmBarsVersion: 1,
-  metroOobe: true,
-  metroOobeVersion: 2,
+  metroOobe: false,
+  metroOobeVersion: 3,
   windowsWallpaper: DEFAULT_WALLPAPER_ID,
   wallpaperVersion: 3,
   spotlightInterval: "1m",
@@ -489,10 +489,12 @@ export const getStoredSettings = (): SystemSettings => {
         webViewWidgetsExperienceVersion: 1,
         startScreen: (() => {
           const isMobile = typeof parsed.mobileMode === "boolean" ? parsed.mobileMode : false;
-          if (isMobile) {
-            return typeof parsed.startScreenMobile === "boolean" ? parsed.startScreenMobile : true;
-          }
-          if (parsed.startScreenVersion === 2) {
+          if (parsed.startScreenVersion === 3) {
+            if (isMobile) {
+              return typeof parsed.startScreenMobile === "boolean"
+                ? parsed.startScreenMobile
+                : false;
+            }
             if (typeof parsed.startScreenDesktop === "boolean") {
               return parsed.startScreenDesktop;
             }
@@ -500,13 +502,13 @@ export const getStoredSettings = (): SystemSettings => {
               return parsed.startScreen;
             }
           }
-          return true;
+          return false;
         })(),
-        startScreenVersion: 2,
-        ...(parsed.startScreenVersion === 2 && typeof parsed.startScreenDesktop === "boolean"
+        startScreenVersion: 3,
+        ...(parsed.startScreenVersion === 3 && typeof parsed.startScreenDesktop === "boolean"
           ? { startScreenDesktop: parsed.startScreenDesktop }
           : {}),
-        ...(typeof parsed.startScreenMobile === "boolean"
+        ...(parsed.startScreenVersion === 3 && typeof parsed.startScreenMobile === "boolean"
           ? { startScreenMobile: parsed.startScreenMobile }
           : {}),
         metroDialog:
@@ -548,10 +550,10 @@ export const getStoredSettings = (): SystemSettings => {
             : false,
         charmBarsVersion: 1,
         metroOobe:
-          parsed.metroOobeVersion === 2 && typeof parsed.metroOobe === "boolean"
+          parsed.metroOobeVersion === 3 && typeof parsed.metroOobe === "boolean"
             ? parsed.metroOobe
-            : true,
-        metroOobeVersion: 2,
+            : false,
+        metroOobeVersion: 3,
         windowsWallpaper:
           parsed.wallpaperVersion === 3 &&
           WINDOWS_WALLPAPERS.some((w) => w.id === parsed.windowsWallpaper)
@@ -983,13 +985,13 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     if (nextMobile) {
       extraUpdates.startScreenDesktop =
         settingsStore.startScreenDesktop ??
-        (settingsStore.mobileMode ? true : settingsStore.startScreen);
-      extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
+        (settingsStore.mobileMode ? false : settingsStore.startScreen);
+      extraUpdates.startScreen = settingsStore.startScreenMobile ?? false;
     } else {
       extraUpdates.startScreenMobile =
         settingsStore.startScreenMobile ??
-        (settingsStore.mobileMode ? settingsStore.startScreen : true);
-      extraUpdates.startScreen = settingsStore.startScreenDesktop ?? true;
+        (settingsStore.mobileMode ? settingsStore.startScreen : false);
+      extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
     }
   }
   if (key === "startScreen") {
@@ -1013,7 +1015,7 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
-    startScreenVersion: 2,
+    startScreenVersion: 3,
     metroDialogVersion: 1,
     fluentMenuVersion: 1,
     sunValleyLayoutVersion: 1,
@@ -1021,7 +1023,7 @@ export const updateGlobalSetting = <K extends keyof SystemSettings>(
     newPowerScreenLayoutVersion: 1,
     settingsImmersiveVersion: 1,
     charmBarsVersion: 1,
-    metroOobeVersion: 2,
+    metroOobeVersion: 3,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,
@@ -1057,16 +1059,16 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     if (nextMobile) {
       extraUpdates.startScreenDesktop =
         settingsStore.startScreenDesktop ??
-        (settingsStore.mobileMode ? true : settingsStore.startScreen);
+        (settingsStore.mobileMode ? false : settingsStore.startScreen);
       if (typeof newSettings.startScreen !== "boolean") {
-        extraUpdates.startScreen = settingsStore.startScreenMobile ?? true;
+        extraUpdates.startScreen = settingsStore.startScreenMobile ?? false;
       }
     } else {
       extraUpdates.startScreenMobile =
         settingsStore.startScreenMobile ??
-        (settingsStore.mobileMode ? settingsStore.startScreen : true);
+        (settingsStore.mobileMode ? settingsStore.startScreen : false);
       if (typeof newSettings.startScreen !== "boolean") {
-        extraUpdates.startScreen = settingsStore.startScreenDesktop ?? true;
+        extraUpdates.startScreen = settingsStore.startScreenDesktop ?? false;
       }
     }
   }
@@ -1094,7 +1096,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     updatedFluentIconsVersion: 1,
     radiusCornerTestVersion: 1,
     webViewWidgetsExperienceVersion: 1,
-    startScreenVersion: 2,
+    startScreenVersion: 3,
     metroDialogVersion: 1,
     fluentMenuVersion: 1,
     sunValleyLayoutVersion: 1,
@@ -1102,7 +1104,7 @@ export const updateMultipleSettings = (newSettings: Partial<SystemSettings>) => 
     newPowerScreenLayoutVersion: 1,
     settingsImmersiveVersion: 1,
     charmBarsVersion: 1,
-    metroOobeVersion: 2,
+    metroOobeVersion: 3,
     splitTaskbarVersion: 1,
     customMouseCursorVersion: 1,
     wallpaperVersion: 3,

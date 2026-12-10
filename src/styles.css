@@ -13366,3 +13366,207 @@ html.accessibility-high-contrast .winui-settings-card {
 html.light-mode.accessibility-high-contrast .winui-settings-card {
   border-color: rgba(0, 0, 0, 0.48) !important;
 }
+
+/* ===== Sodium Ultimate Customization Tool & Christmas Holiday Pack ===== */
+@keyframes christmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+html[data-ult-mono="true"] #windows-taskbar,
+html[data-ult-mono="true"] #windows-start-menu,
+html[data-ult-mono="true"] #windows-control-center,
+html[data-ult-mono="true"] #windows-widgets-board,
+html[data-ult-mono="true"] #windows-taskbar-search-flyout,
+html[data-ult-mono="true"] [data-ultimate-context-menu="true"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+}
+
+html[data-ult-crisp-borders="true"] #windows-taskbar,
+html[data-ult-crisp-borders="true"] #windows-start-menu,
+html[data-ult-crisp-borders="true"] #windows-control-center,
+html[data-ult-crisp-borders="true"] #windows-widgets-board,
+html[data-ult-crisp-borders="true"] #windows-taskbar-search-flyout,
+html[data-ult-crisp-borders="true"] [data-ultimate-context-menu="true"] {
+  box-shadow: 0 0 0 1px var(--ult-accent, rgba(255, 255, 255, 0.35)), 0 18px 42px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Taskbar deep tweaks */
+html[data-ult-taskbar="true"] #windows-taskbar {
+  border-radius: var(--ult-tb-radius) !important;
+  background-color: var(--ult-tb-bg) !important;
+  backdrop-filter: blur(var(--ult-tb-blur)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-tb-blur)) saturate(175%) !important;
+  border: var(--ult-tb-border) !important;
+}
+
+html[data-ult-taskbar="true"] #windows-taskbar [data-taskbar-icon-row="true"] {
+  gap: var(--ult-tb-icon-gap) !important;
+}
+
+html[data-ult-taskbar="true"] #windows-taskbar .ult-tb-indicator[data-focused="true"] {
+  background-color: var(--ult-tb-accent) !important;
+}
+
+html[data-ult-taskbar="true"][data-ult-taskbar-indicator="dot"] #windows-taskbar .ult-tb-indicator {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 9999px !important;
+}
+
+html[data-ult-taskbar="true"][data-ult-taskbar-indicator="underline"] #windows-taskbar .ult-tb-indicator {
+  width: 18px !important;
+  height: 2.5px !important;
+  border-radius: 2px !important;
+}
+
+html[data-ult-taskbar="true"][data-ult-taskbar-indicator="full-bar"] #windows-taskbar .ult-tb-indicator {
+  width: 72% !important;
+  height: 3px !important;
+  border-radius: 3px !important;
+}
+
+/* Start Menu deep tweaks */
+html[data-ult-start="true"] #windows-start-menu {
+  max-width: var(--ult-start-width) !important;
+  max-height: var(--ult-start-height) !important;
+  border-radius: var(--ult-start-radius) !important;
+  background-color: var(--ult-start-bg) !important;
+  backdrop-filter: blur(var(--ult-start-blur)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-start-blur)) saturate(175%) !important;
+  border: var(--ult-start-border) !important;
+}
+
+html[data-ult-start="true"] #windows-start-menu .grid[class*="grid-cols-"] {
+  grid-template-columns: repeat(var(--ult-start-cols, 6), minmax(0, 1fr));
+}
+
+html[data-ult-start="true"] #windows-start-menu button[data-start-app-id],
+html[data-ult-start="true"] #windows-start-menu .rounded-xl {
+  border-radius: var(--ult-start-tile-radius) !important;
+}
+
+/* Control Center deep tweaks */
+html[data-ult-control-center="true"] #windows-control-center {
+  width: var(--ult-cc-width) !important;
+  max-width: calc(100vw - 16px) !important;
+  border-radius: var(--ult-cc-radius) !important;
+  background-color: var(--ult-cc-bg) !important;
+  backdrop-filter: blur(var(--ult-cc-blur)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-cc-blur)) saturate(175%) !important;
+  border: var(--ult-cc-border) !important;
+}
+
+html[data-ult-control-center="true"] #windows-control-center button {
+  border-radius: var(--ult-cc-tile-radius) !important;
+}
+
+html[data-ult-control-center="true"] #windows-control-center [aria-pressed="true"] {
+  background-color: var(--ult-cc-accent) !important;
+}
+
+/* Widgets board deep tweaks */
+html[data-ult-widgets="true"] #windows-widgets-board {
+  border-radius: var(--ult-widgets-radius) !important;
+  backdrop-filter: blur(var(--ult-widgets-blur)) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-widgets-blur)) saturate(170%) !important;
+}
+
+html[data-ult-widgets="true"] #windows-widgets-board > *,
+html[data-ult-widgets="true"] #windows-widgets-board [class*="rounded-"] {
+  border-radius: var(--ult-widgets-card-radius);
+}
+
+html[data-ult-widgets="true"] #windows-widgets-board .winui-settings-card,
+html[data-ult-widgets="true"] #windows-widgets-board [data-widget-card="true"] {
+  background-color: var(--ult-widgets-card-bg) !important;
+}
+
+/* Context Menu deep tweaks */
+html[data-ult-context-menu="true"] [data-ultimate-context-menu="true"],
+html[data-ult-context-menu="true"] [data-windows-context-menu="true"] {
+  min-width: var(--ult-menu-width) !important;
+  border-radius: var(--ult-menu-radius) !important;
+  background-color: var(--ult-menu-bg) !important;
+  backdrop-filter: blur(var(--ult-menu-blur)) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-menu-blur)) saturate(170%) !important;
+  border: var(--ult-menu-border) !important;
+}
+
+html[data-ult-context-menu="true"] [data-ultimate-context-menu="true"] [role="menuitem"],
+html[data-ult-context-menu="true"] [data-ultimate-context-menu="true"] button {
+  padding-top: var(--ult-menu-pad-y) !important;
+  padding-bottom: var(--ult-menu-pad-y) !important;
+}
+
+html[data-ult-context-menu="true"] [data-ultimate-context-menu="true"] [role="menuitem"]:hover,
+html[data-ult-context-menu="true"] [data-ultimate-context-menu="true"] button:hover {
+  background-color: var(--ult-menu-hover) !important;
+}
+
+/* Search Menu deep tweaks */
+html[data-ult-search-menu="true"] #windows-taskbar-search-flyout {
+  max-width: var(--ult-search-width) !important;
+  border-radius: var(--ult-search-radius) !important;
+  background-color: var(--ult-search-bg) !important;
+  backdrop-filter: blur(var(--ult-search-blur)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ult-search-blur)) saturate(175%) !important;
+}
+
+html[data-ult-search-menu="true"] #windows-taskbar-search-flyout input[type="text"],
+html[data-ult-search-menu="true"] #windows-taskbar-search-flyout input[type="search"] {
+  border-radius: var(--ult-search-input-radius) !important;
+  border-color: var(--ult-search-accent) !important;
+}
+
+/* App Icons deep tweaks */
+html[data-ult-icons="true"] .sodium-app-icon-root {
+  transform: scale(var(--ult-icon-scale, 1));
+  border-radius: var(--ult-icon-radius, 0px);
+  filter: var(--ult-icon-filter, none);
+  overflow: hidden;
+  transition: transform 160ms ease, filter 160ms ease, border-radius 160ms ease;
+}
+
+html[data-ult-icons="true"][data-ult-icon-plate="true"] .sodium-app-icon-root {
+  background: var(--ult-icon-plate-bg);
+  border: var(--ult-icon-plate-border);
+  padding: 4px;
+}
+
+/* Christmas Holiday Celebration Pack taskbar garland */
+html[data-ult-christmas="true"] #windows-taskbar[data-christmas-garland="true"] {
+  position: relative;
+}
+
+html[data-ult-christmas="true"] #windows-taskbar[data-christmas-garland="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ef4444 0px,
+    #ef4444 12px,
+    #16a34a 12px,
+    #16a34a 24px,
+    #facc15 24px,
+    #facc15 34px,
+    #38bdf8 34px,
+    #38bdf8 44px
+  );
+  opacity: 0.9;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+

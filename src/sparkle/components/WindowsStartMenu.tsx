@@ -73,6 +73,7 @@ import { useNotes } from "../context/NotesContext";
 import { useAuthSession } from "../services/authSession";
 import { resolveAccountProfile } from "../services/odionStorage";
 import { isAppUninstalled, useUninstalledAppIds } from "../services/appInstallStore";
+import { useUltimateCustomization } from "../services/addOnStore";
 import { NEWS_DATA } from "../data/news";
 import { START_APPS } from "../data/startApps";
 import { usePinState, pinActions, isRoutePinnedToTaskbar } from "../services/pinStore";
@@ -170,6 +171,9 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
   const session = useAuthSession();
   const uninstalledAppIds = useUninstalledAppIds();
   const { settings, updateSetting } = useSettings();
+  const { isInstalled: isUltInstalled, config: ultConfig } = useUltimateCustomization();
+  const hideUltRecommended =
+    isUltInstalled && ultConfig.startMenu.enabled && ultConfig.startMenu.hideRecommended;
   const { notes, setActiveNoteId } = useNotes();
   const [pcProfile, setPcProfile] = useState<{
     userName?: string;
@@ -1739,6 +1743,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
 
                     {/* Recommended Section */}
                     {!isStartConcept &&
+                      !hideUltRecommended &&
                       !query.trim() &&
                       !showAllApps &&
                       recommendedItems.length > 0 && (

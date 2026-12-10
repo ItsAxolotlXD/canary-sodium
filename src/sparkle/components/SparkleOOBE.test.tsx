@@ -17,8 +17,8 @@ describe("Metro OOBE Vive velocity & Windows 8 OOBE wizard", () => {
     resetGlobalSettingsToDefault();
   });
 
-  it("enables Metro OOBE by default and registers it in Vive features", () => {
-    expect(DEFAULT_SETTINGS.metroOobe).toBe(true);
+  it("disables Metro OOBE by default and registers it in Vive features", () => {
+    expect(DEFAULT_SETTINGS.metroOobe).toBe(false);
     const features = getViveFeatures();
     const metroOobe = features.find((f) => f.key === "metroOobe");
     expect(metroOobe).toBeDefined();
@@ -27,14 +27,14 @@ describe("Metro OOBE Vive velocity & Windows 8 OOBE wizard", () => {
     expect(searchViveFeatures("Metro OOBE").some((f) => f.key === "metroOobe")).toBe(true);
   });
 
-  it("switches to Windows 11 Fluent OOBE when styleOverride='fluent' is passed", () => {
-    render(<SparkleOOBE isOpen styleOverride="fluent" onComplete={vi.fn()} />);
+  it("renders Windows 11 Fluent OOBE by default", () => {
+    render(<SparkleOOBE isOpen onComplete={vi.fn()} />);
     expect(document.querySelector("#sparkle-oobe-root[data-metro-oobe='true']")).toBeNull();
     expect(screen.getByText("Choose app theme preferences")).toBeInTheDocument();
   });
 
-  it("renders Windows 8 Metro OOBE by default with Personalize, Express Settings, Account, and existing setup steps", async () => {
-    render(<SparkleOOBE isOpen onComplete={vi.fn()} />);
+  it("renders Windows 8 Metro OOBE when metro style is enabled with Personalize, Express Settings, Account, and existing setup steps", async () => {
+    render(<SparkleOOBE isOpen styleOverride="metro" onComplete={vi.fn()} />);
 
     const root = document.querySelector("#sparkle-oobe-root[data-metro-oobe='true']");
     expect(root).toBeTruthy();

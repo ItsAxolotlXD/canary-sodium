@@ -116,6 +116,8 @@ import {
   updateWin8PersonalizeState,
   useWin8PersonalizeState,
 } from "../services/win8PersonalizeStore";
+import { AddOnCustomizationsPanel } from "../components/AddOnCustomizationsPanel";
+import { useIsAddOnInstalled } from "../services/addOnStore";
 import { getViveFeatures } from "../utils/viveFeatures";
 
 interface ProjectOdionProps {
@@ -232,15 +234,30 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   const session = useAuthSession();
   const spotlight = useSpotlightCollection();
   const uninstalledAppIds = useUninstalledAppIds();
+  const isUltimateInstalled = useIsAddOnInstalled("addon-ultimate-customization");
 
-  const [activePage, setActivePage] = useState<OdionNavSection>(
-    () => normalizeOdionSection(routeState?.appSection) || "home",
-  );
+  const [activePage, setActivePage] = useState<OdionNavSection>(() => {
+    const mapped = normalizeOdionSection(routeState?.appSection);
+    if (mapped === "addons" && !isUltimateInstalled) return "home";
+    return mapped || "home";
+  });
 
   useEffect(() => {
     const mapped = normalizeOdionSection(routeState?.appSection);
-    if (mapped) setActivePage(mapped);
-  }, [routeState?.appSection, routeState?.sectionNonce]);
+    if (mapped) {
+      if (mapped === "addons" && !isUltimateInstalled) {
+        setActivePage("home");
+      } else {
+        setActivePage(mapped);
+      }
+    }
+  }, [routeState?.appSection, routeState?.sectionNonce, isUltimateInstalled]);
+
+  useEffect(() => {
+    if (activePage === "addons" && !isUltimateInstalled) {
+      setActivePage("home");
+    }
+  }, [activePage, isUltimateInstalled]);
 
   const [odionState, setOdionState] = useState<OdionSettingsState>(() => loadOdionSettings());
   const [btCategories, setBtCategories] = useState<OdionBluetoothCategory[]>(
@@ -693,8 +710,26 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
       },
     }));
 
-    return [...baseEntries, ...viveEntries, ...appEntries];
-  }, [odionState.deviceName, osAppCatalog, selectPage, uninstalledAppIds]);
+    const addOnEntries: SettingsSearchEntry[] = isUltimateInstalled
+      ? [
+          {
+            id: "odion-sec-addons",
+            title: "Add-ons — Ultimate Customization Tool",
+            sectionLabel: "Add-ons",
+            description:
+              "Deep Linux-inspired customization for Taskbar, Start Menu, Control Center, Widgets, Menus & Icons",
+            keywords:
+              "addons add-ons ultimate customization linux taskbar start control center widgets context menu search icons",
+            onSelect: () => {
+              setTitleSearchQuery("");
+              selectPage("addons");
+            },
+          },
+        ]
+      : [];
+
+    return [...baseEntries, ...addOnEntries, ...viveEntries, ...appEntries];
+  }, [odionState.deviceName, osAppCatalog, selectPage, uninstalledAppIds, isUltimateInstalled]);
 
   const installedWorkspaceQuickApps = useMemo(
     () =>
@@ -3302,6 +3337,9 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           {activePage === "accounts" && renderAccounts()}
           {activePage === "datetime" && renderDateTime()}
           {activePage === "accessibility" && renderAccessibility()}
+          {activePage === "addons" && isUltimateInstalled && (
+            <AddOnCustomizationsPanel variant="odion" />
+          )}
           {activePage === "insider-program" && renderInsiderProgram()}
           {activePage === "about-sodium" && renderAboutSodium()}
         </motion.div>

@@ -472,12 +472,20 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
 };
 
 export const START_APP_ICONS: Record<string, StartAppIconRenderer> = Object.fromEntries(
-  Object.entries(RAW_START_APP_ICONS).map(([appId, renderer]) => [
-    appId,
-    appId !== "app-search" && START_APP_FLUENT_REGULAR_META[appId]
-      ? withNewFluentRegular(appId, renderer)
-      : renderer,
-  ]),
+  Object.entries(RAW_START_APP_ICONS).map(([appId, renderer]) => {
+    const resolved =
+      appId !== "app-search" && START_APP_FLUENT_REGULAR_META[appId]
+        ? withNewFluentRegular(appId, renderer)
+        : renderer;
+    return [
+      appId,
+      (cls = "w-8 h-8") => (
+        <span className="sodium-app-icon-root inline-flex items-center justify-center shrink-0">
+          {resolved(cls)}
+        </span>
+      ),
+    ];
+  }),
 );
 
 export function getStartAppIdForRoute(route: string): string {

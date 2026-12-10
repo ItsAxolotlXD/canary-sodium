@@ -91,8 +91,12 @@ describe("StartScreen Vive feature", () => {
     expect(findViveFeatureById(id ?? "")?.name).toBe("StartScreen");
   });
 
-  it("is enabled by default", () => {
-    expect(DEFAULT_SETTINGS.startScreen).toBe(true);
+  it("is disabled by default (all Windows 8 / Metro UI Vive features default to off)", () => {
+    expect(DEFAULT_SETTINGS.startScreen).toBe(false);
+    expect(DEFAULT_SETTINGS.metroDialog).toBe(false);
+    expect(DEFAULT_SETTINGS.settingsImmersive).toBe(false);
+    expect(DEFAULT_SETTINGS.charmBars).toBe(false);
+    expect(DEFAULT_SETTINGS.metroOobe).toBe(false);
   });
 });
 
