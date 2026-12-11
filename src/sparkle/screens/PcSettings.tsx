@@ -229,7 +229,7 @@ const NAV_CATEGORIES: NavCategoryDef[] = [
     icon: Paintbrush,
     iconColor: "text-indigo-500 dark:text-indigo-400",
     keywords:
-      "themes wallpaper color mode light dark taskbar mica transparency colored tiles spatial glass font scale auto hide sidebar",
+      "themes wallpaper color mode light dark dockbar mica transparency colored tiles spatial glass font scale auto hide sidebar",
   },
   {
     id: "apps",
@@ -918,7 +918,7 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                       {[
                         { label: "Storage", icon: HardDrive, target: "system" as PcCategoryId },
                         {
-                          label: "Taskbar",
+                          label: "Dockbar",
                           icon: PanelBottom,
                           target: "personalization" as PcCategoryId,
                         },
@@ -1898,9 +1898,9 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
 
               <div className={rowClass}>
                 <div>
-                  <div className="text-[13.5px] font-medium">Center taskbar icons</div>
+                  <div className="text-[13.5px] font-medium">Center dockbar icons</div>
                   <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-                    Sodium 27 centered taskbar alignment
+                    Sodium 27 centered dockbar alignment
                   </div>
                 </div>
                 <WinSwitch
@@ -1911,9 +1911,9 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
 
               <div className={rowClass}>
                 <div>
-                  <div className="text-[13.5px] font-medium">Split taskbar</div>
+                  <div className="text-[13.5px] font-medium">Split dockbar</div>
                   <div className="text-[12px] text-[#6b7280] dark:text-[#9ca3af]">
-                    Separate floating taskbar into Weather, App icons, and Tray icons
+                    Separate floating dockbar into Weather, App icons, and Tray icons
                   </div>
                 </div>
                 <WinSwitch
@@ -1932,19 +1932,19 @@ export const PcSettings: React.FC<PcSettingsProps> = ({
                   },
                   {
                     key: "taskbarScale",
-                    label: "Taskbar size",
+                    label: "Dockbar size",
                     command: "/taskbar /si",
                     value: settings.taskbarScale || "default",
                   },
                   {
                     key: "taskbarAlignment",
-                    label: "Taskbar alignment",
+                    label: "Dockbar alignment",
                     command: "/taskbar /alignment",
                     value: settings.taskbarAlignment || "center",
                   },
                   {
                     key: "taskbarLocation",
-                    label: "Taskbar location",
+                    label: "Dockbar location",
                     command: "/taskbar /location",
                     value: settings.taskbarLocation || "bottom",
                   },

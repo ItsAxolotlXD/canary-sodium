@@ -111,7 +111,7 @@ const LOCAL_DIAGNOSTICS_KEY = "sodium_feedback_diagnostics_v1";
 
 const FEEDBACK_CATEGORIES = [
   "Live TV & Watch",
-  "Desktop & Taskbar",
+  "Desktop & Dockbar",
   "Start Menu & Search",
   "Settings & Personalization",
   "Gallery & Photos",
@@ -178,10 +178,10 @@ const SEEDED_COMMUNITY_FEEDBACKS: FeedbackEntry[] = [
   {
     id: "comm-3",
     type: "problem",
-    title: "Taskbar widgets board occasionally takes an extra frame to animate on cold open",
+    title: "Dockbar widgets board occasionally takes an extra frame to animate on cold open",
     description:
       "On first open after boot, the Widgets board acrylic panel fades in slightly before the weather forecast cards finish populating.",
-    category: "Desktop & Taskbar",
+    category: "Desktop & Dockbar",
     subCategory: "Widgets",
     status: "We're working on this",
     isPublic: true,
@@ -199,7 +199,7 @@ const SEEDED_COMMUNITY_FEEDBACKS: FeedbackEntry[] = [
     title: "Love the Windows 11 Mica blur and Fluent icons across Settings and File Explorer",
     description:
       "The layered Mica translucency, smooth window snapping, and responsive keyboard shortcuts feel remarkably cohesive across every built-in app.",
-    category: "Desktop & Taskbar",
+    category: "Desktop & Dockbar",
     subCategory: "Fluent Design",
     status: "We've made improvements",
     isPublic: true,

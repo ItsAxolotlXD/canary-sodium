@@ -210,6 +210,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-pc-settings" || r.startsWith("/pc-settings")) {
     return <Fluent3DPcSettingsIcon className={cls} />;
   }
+  if (id === "app-settings-uwp2" || r === "/settings-uwp2" || r.startsWith("/settings-uwp2/")) {
+    return START_APP_ICONS["app-settings-uwp2"](cls);
+  }
   if (id === "app-settings-uwp" || r.startsWith("/settings-uwp")) {
     return START_APP_ICONS["app-settings-uwp"](cls);
   }
@@ -1459,15 +1462,15 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
       const isPinnedTaskbar = isRoutePinnedToTaskbar(pinState.taskbarPins, item.route);
       list.push({
         id: "desk-icon-pin-taskbar",
-        label: isPinnedTaskbar ? "Unpin from taskbar" : "Pin to taskbar",
+        label: isPinnedTaskbar ? "Unpin from dockbar" : "Pin to dockbar",
         icon: isPinnedTaskbar ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />,
         onSelect: () => {
           if (isPinnedTaskbar) {
             pinActions.unpinFromTaskbar(item.route!);
-            showAppToast(`Unpinned ${item.name} from taskbar`, { appName: "Taskbar" });
+            showAppToast(`Unpinned ${item.name} from dockbar`, { appName: "Dockbar" });
           } else {
             pinActions.pinToTaskbar(item.route!, item.name);
-            showAppToast(`Pinned ${item.name} to taskbar`, { appName: "Taskbar" });
+            showAppToast(`Pinned ${item.name} to dockbar`, { appName: "Dockbar" });
           }
         },
       });
@@ -1871,7 +1874,7 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
                     ? [
                         {
                           id: "mobile-app-taskbar-pin",
-                          label: isOnTaskbar ? "Unpin from taskbar" : "Pin to taskbar",
+                          label: isOnTaskbar ? "Unpin from dockbar" : "Pin to dockbar",
                           icon: isOnTaskbar ? (
                             <PinOff className="w-4 h-4" />
                           ) : (
@@ -1880,13 +1883,13 @@ const DesktopIconsLayerInner: React.FC<DesktopIconsLayerProps> = ({
                           onSelect: () => {
                             if (isOnTaskbar) {
                               pinActions.unpinFromTaskbar(app.route!);
-                              showAppToast(`Unpinned ${app.label} from taskbar`, {
-                                appName: "Taskbar",
+                              showAppToast(`Unpinned ${app.label} from dockbar`, {
+                                appName: "Dockbar",
                               });
                             } else {
                               pinActions.pinToTaskbar(app.route!, app.label);
-                              showAppToast(`Pinned ${app.label} to taskbar`, {
-                                appName: "Taskbar",
+                              showAppToast(`Pinned ${app.label} to dockbar`, {
+                                appName: "Dockbar",
                               });
                             }
                           },

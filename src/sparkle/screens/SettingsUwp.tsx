@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimationSettings } from "../components/AnimationSettings";
+import { SettingsUwp2Shell } from "./SettingsUwp2Shell";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
@@ -109,6 +111,7 @@ interface SettingsUwpProps {
     sectionNonce?: number;
   } | null;
   onRestartOobe?: (style?: "metro" | "fluent" | null) => void;
+  variant?: "metro" | "windows10";
 }
 
 export type UwpCategoryId =
@@ -140,7 +143,7 @@ const UWP_CATEGORIES: UwpCategoryDef[] = [
     label: "Personalization",
     subPages: [
       { id: "lockscreen", label: "Lock screen" },
-      { id: "background", label: "Desktop, Taskbar & Color mode" },
+      { id: "background", label: "Desktop, Dockbar & Color mode" },
       { id: "startscreen", label: "Start Screen & Tiles" },
     ],
   },
@@ -205,6 +208,7 @@ const UWP_CATEGORIES: UwpCategoryDef[] = [
     label: "Ease of Access",
     subPages: [
       { id: "vision", label: "Display & Vision" },
+      { id: "animations", label: "Animations" },
       { id: "keyboard-mouse", label: "Keyboard & Cursor" },
       { id: "other-options", label: "Other options" },
     ],
@@ -226,7 +230,7 @@ const UWP_ADDONS_CATEGORY: UwpCategoryDef = {
   label: "Add-ons",
   subPages: [
     { id: "presets", label: "Linux Presets & Shell" },
-    { id: "taskbar", label: "Taskbar" },
+    { id: "taskbar", label: "Dockbar" },
     { id: "startMenu", label: "Start Menu" },
     { id: "controlCenter", label: "Control Center" },
     { id: "widgets", label: "Widgets" },
@@ -478,6 +482,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
   navigate,
   routeState,
   onRestartOobe,
+  variant = "metro",
 }) => {
   const { settings, updateSetting } = useSettings();
 
@@ -758,9 +763,9 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
       },
       {
         id: "uwp-s-color",
-        label: "Desktop theme, Taskbar & Color mode",
+        label: "Desktop theme, Dockbar & Color mode",
         categoryLabel: "Personalization",
-        keywords: "light dark color mode spatial glass transparency mica taskbar alignment scale",
+        keywords: "light dark color mode spatial glass transparency mica dockbar alignment scale",
         onSelect: () => openCategory("personalization", "background"),
       },
       {
@@ -912,7 +917,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
               label: "Add-ons — Ultimate Customization Tool",
               categoryLabel: "Add-ons",
               keywords:
-                "addons add-ons ultimate customization linux taskbar start menu control center widgets context menu search icons",
+                "addons add-ons ultimate customization linux dockbar start menu control center widgets context menu search icons",
               onSelect: () => openCategory("addons", "presets"),
             },
           ]
@@ -1305,7 +1310,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
         return (
           <div className="max-w-[680px] space-y-6">
             <h2 className="text-[26px] font-light text-[#5b2be0]">
-              Desktop, Taskbar &amp; Color mode
+              Desktop, Dockbar &amp; Color mode
             </h2>
 
             <div className="space-y-2.5">
@@ -1379,27 +1384,27 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
             </div>
 
             <div className="pt-2 border-t border-black/10 space-y-5">
-              <div className="text-[18px] font-light text-[#5b2be0]">Taskbar &amp; Shell Scale</div>
+              <div className="text-[18px] font-light text-[#5b2be0]">Dockbar &amp; Shell Scale</div>
 
               <MetroSwitch
                 checked={pcSync.taskbarCentered}
                 onToggle={() => updatePcSync("taskbarCentered", !pcSync.taskbarCentered)}
-                label="Center taskbar icons"
-                description="Sodium 27 centered taskbar alignment"
+                label="Center dockbar icons"
+                description="Sodium 27 centered dockbar alignment"
               />
 
               <MetroSwitch
                 checked={pcSync.taskbarAutoHide}
                 onToggle={() => updatePcSync("taskbarAutoHide", !pcSync.taskbarAutoHide)}
-                label="Auto-hide taskbar"
-                description="Automatically collapse the taskbar when inactive"
+                label="Auto-hide dockbar"
+                description="Automatically collapse the dockbar when inactive"
               />
 
               <MetroSwitch
                 checked={Boolean(settings.splitTaskbar)}
                 onToggle={() => updateSetting("splitTaskbar", !settings.splitTaskbar)}
-                label="Split taskbar"
-                description="Separate floating taskbar into Weather, App icons, and Tray icons"
+                label="Split dockbar"
+                description="Separate floating dockbar into Weather, App icons, and Tray icons"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1418,9 +1423,9 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                 </label>
 
                 <label className="block space-y-1 text-[13px]">
-                  <span className="font-semibold">Taskbar size</span>
+                  <span className="font-semibold">Dockbar size</span>
                   <select
-                    aria-label="Taskbar size"
+                    aria-label="Dockbar size"
                     value={settings.taskbarScale || "default"}
                     onChange={(e) => updateSetting("taskbarScale", e.target.value as never)}
                     className="w-full h-8 px-2.5 border border-[#767676] bg-white text-[13px]"
@@ -1432,9 +1437,9 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                 </label>
 
                 <label className="block space-y-1 text-[13px]">
-                  <span className="font-semibold">Taskbar alignment</span>
+                  <span className="font-semibold">Dockbar alignment</span>
                   <select
-                    aria-label="Taskbar alignment"
+                    aria-label="Dockbar alignment"
                     value={settings.taskbarAlignment || "center"}
                     onChange={(e) => updateSetting("taskbarAlignment", e.target.value as never)}
                     className="w-full h-8 px-2.5 border border-[#767676] bg-white text-[13px]"
@@ -1445,9 +1450,9 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                 </label>
 
                 <label className="block space-y-1 text-[13px]">
-                  <span className="font-semibold">Taskbar location</span>
+                  <span className="font-semibold">Dockbar location</span>
                   <select
-                    aria-label="Taskbar location"
+                    aria-label="Dockbar location"
                     value={settings.taskbarLocation || "bottom"}
                     onChange={(e) => updateSetting("taskbarLocation", e.target.value as never)}
                     className="w-full h-8 px-2.5 border border-[#767676] bg-white text-[13px]"
@@ -2809,7 +2814,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
             checked={odionState.use24HourClock}
             onToggle={() => updateOdionState({ use24HourClock: !odionState.use24HourClock })}
             label="24-hour clock"
-            description="Display taskbar and lock screen clocks in 24-hour format"
+            description="Display dockbar and lock screen clocks in 24-hour format"
           />
 
           <MetroSwitch
@@ -2817,8 +2822,8 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
             onToggle={() =>
               updateOdionState({ showSecondsInClock: !odionState.showSecondsInClock })
             }
-            label="Show seconds in taskbar clock"
-            description="Include seconds on the taskbar system clock"
+            label="Show seconds in dockbar clock"
+            description="Include seconds on the dockbar system clock"
           />
 
           <div className="flex items-center gap-3">
@@ -2842,6 +2847,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
     }
 
     if (activeCategory === "ease-of-access") {
+      if (activeSubPage === "animations") return <AnimationSettings />;
       if (activeSubPage === "vision") {
         return (
           <div className="max-w-[660px] space-y-6">
@@ -3176,13 +3182,33 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
   const reduceMotion = Boolean(settings.reduceAllMotion);
   const pageKey = `${activeCategory ?? "root"}:${activeSubPage || "index"}`;
 
+  if (variant === "windows10") {
+    return (
+      <SettingsUwp2Shell
+        activeCategory={activeCategory}
+        activeSubPage={activeSubPage}
+        reduceMotion={reduceMotion}
+        category={activeCategoryDef}
+        availableCategories={availableCategories}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        searchResults={filteredSearchItems}
+        openCategory={openCategory}
+        setActiveSubPage={setActiveSubPage}
+        goHome={() => { setActiveCategory(null); setActiveSubPage(""); }}
+      >
+        {activeCategory && renderRightContent()}
+      </SettingsUwp2Shell>
+    );
+  }
+
   return (
     <div
       data-settings-uwp="true"
       className="h-full w-full flex flex-col md:flex-row bg-white text-[#111111] overflow-hidden select-text [&_input]:rounded-none [&_select]:rounded-none"
     >
-      {/* Left Deep-Purple Navigation Rail (Windows 8.1 PC Settings style) */}
-      <aside className="w-full md:w-[272px] lg:w-[288px] md:h-full shrink-0 bg-[#21084a] text-white flex flex-col select-none overflow-hidden">
+      {/* Left Navigation Rail (Windows 8.1 PC Settings style) */}
+      <aside className="w-full md:w-[272px] lg:w-[288px] md:h-full shrink-0 bg-[#106FA5] text-white flex flex-col select-none overflow-hidden">
         {/* Top Header: either "PC settings" OR Circular Back + Category Name */}
         <div className="px-6 pt-5 pb-4 flex items-center justify-between gap-2">
           {activeCategoryDef ? (
@@ -3202,7 +3228,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                   setActiveSubPage("");
                 }}
                 aria-label="Back to PC settings"
-                className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center hover:bg-white hover:text-[#21084a] transition-colors cursor-pointer bg-transparent text-white shrink-0"
+                className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center hover:bg-white hover:text-[#106FA5] transition-colors cursor-pointer bg-transparent text-white shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
               </button>

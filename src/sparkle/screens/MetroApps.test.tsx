@@ -91,6 +91,9 @@ describe("Metro full-screen apps, Win32 removal & Slateboard rename", () => {
     expect(isMetroAppRoute("/live-tv-metro")).toBe(true);
     expect(isMetroAppRoute("/notepad-metro")).toBe(true);
     expect(isMetroAppRoute("/settings-uwp")).toBe(true);
+    expect(isMetroAppRoute("/settings-uwp2")).toBe(true);
+    expect(isMetroAppRoute("/settings-uwp2/privacy")).toBe(true);
+    expect(isMetroAppRoute("/settings-uwp20")).toBe(false);
 
     expect(isMetroAppRoute("/live-tv")).toBe(false);
     expect(isMetroAppRoute("/notepad")).toBe(false);

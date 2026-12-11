@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AnimationSettings } from "../components/AnimationSettings";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -267,6 +268,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     null,
   );
   const [isStandaloneSidebarCollapsed, setIsStandaloneSidebarCollapsed] = useState(false);
+  const [showAnimationSettings, setShowAnimationSettings] = useState(false);
 
   // Home rename PC modal state
   const [isRenamePcOpen, setIsRenamePcOpen] = useState(false);
@@ -608,10 +610,10 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
       },
       {
         id: "odion-dt-format",
-        title: "24-hour clock & taskbar seconds",
+        title: "24-hour clock & dockbar seconds",
         sectionLabel: "Date and time",
         description: "Use 24-hour format and show seconds on system clock",
-        keywords: "24 hour am pm seconds taskbar clock format first day week",
+        keywords: "24 hour am pm seconds dockbar clock format first day week",
         onSelect: () => jumpTo("datetime", "24-hour clock"),
       },
       {
@@ -717,9 +719,9 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             title: "Add-ons — Ultimate Customization Tool",
             sectionLabel: "Add-ons",
             description:
-              "Deep Linux-inspired customization for Taskbar, Start Menu, Control Center, Widgets, Menus & Icons",
+              "Deep Linux-inspired customization for Dockbar, Start Menu, Control Center, Widgets, Menus & Icons",
             keywords:
-              "addons add-ons ultimate customization linux taskbar start control center widgets context menu search icons",
+              "addons add-ons ultimate customization linux dockbar start control center widgets context menu search icons",
             onSelect: () => {
               setTitleSearchQuery("");
               selectPage("addons");
@@ -2154,7 +2156,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
                 Apps open from Start Screen always appear full-screen
               </div>
               <div style={{ color: palette.textMuted }} className="text-[11.5px] mt-0.5">
-                Launch apps without the taskbar or window buttons; drag down from the top edge to
+                Launch apps without the dockbar or window buttons; drag down from the top edge to
                 exit
               </div>
             </div>
@@ -2390,7 +2392,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             Date and time
           </h1>
           <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
-            Configure current system clock, time zone, and taskbar display format
+            Configure current system clock, time zone, and dockbar display format
           </p>
         </div>
 
@@ -2495,7 +2497,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
               <div style={{ color: palette.textMuted }} className="text-[11.5px]">
                 {odionState.setTimeZoneAutomatically
                   ? "Turn off automatic time zone to choose manually"
-                  : "Applied to Taskbar clock and Date & time preview"}
+                  : "Applied to Dockbar clock and Date & time preview"}
               </div>
             </div>
             <div className="min-w-[260px] max-w-full">
@@ -2520,7 +2522,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           </div>
         </section>
 
-        {/* Format & Taskbar Clock */}
+        {/* Format & Dockbar Clock */}
         <section
           data-odion-block="true"
           style={borderlessBlockStyle}
@@ -2532,7 +2534,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
               <div className="min-w-0">
                 <div className="text-[13.5px] font-medium">24-hour clock</div>
                 <div style={{ color: palette.textMuted }} className="text-[11.5px]">
-                  Display time in 24-hour notation on the Taskbar and lock screen
+                  Display time in 24-hour notation on the Dockbar and lock screen
                 </div>
               </div>
             </div>
@@ -2548,7 +2550,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             className="px-5 py-3.5 flex items-center justify-between gap-4"
           >
             <div>
-              <div className="text-[13.5px] font-medium">Show seconds in taskbar clock</div>
+              <div className="text-[13.5px] font-medium">Show seconds in dockbar clock</div>
               <div style={{ color: palette.textMuted }} className="text-[11.5px]">
                 Updates the system tray clock every second (uses slightly more power)
               </div>
@@ -2558,7 +2560,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
               onToggle={() =>
                 updateOdionState({ showSecondsInClock: !odionState.showSecondsInClock })
               }
-              label="Show seconds in taskbar clock"
+              label="Show seconds in dockbar clock"
             />
           </div>
 
@@ -2598,6 +2600,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   };
 
   const renderAccessibility = () => {
+    if (showAnimationSettings) return <AnimationSettings onBack={() => setShowAnimationSettings(false)} />;
     const scaleIndex = typeof settings.fontScale === "number" ? settings.fontScale : 2;
     const scaleLabel = FONT_SCALE_LABELS[scaleIndex] || FONT_SCALE_LABELS[2];
 
@@ -2611,6 +2614,10 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             Make Sodium easier to see, hear, and navigate across desktop and apps
           </p>
         </div>
+
+        <button type="button" onClick={() => setShowAnimationSettings(true)} className="w-full rounded-lg px-5 py-4 text-left flex items-center justify-between" style={borderlessBlockStyle}>
+          <span className="font-semibold">Animations</span><ChevronRight className="w-4 h-4" />
+        </button>
 
         {/* Vision: Text size & UI scale */}
         <section
@@ -2745,7 +2752,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             <div>
               <div className="text-[13.5px] font-medium">Transparency effects</div>
               <div style={{ color: palette.textMuted }} className="text-[11.5px]">
-                Enable Acrylic &amp; Mica translucency in surfaces, Start, and Taskbar
+                Enable Acrylic &amp; Mica translucency in surfaces, Start, and Dockbar
               </div>
             </div>
             <WinUIToggleSwitch

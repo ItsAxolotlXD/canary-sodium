@@ -295,6 +295,12 @@ export const START_APPS: readonly StartAppDef[] = [
     requiresSetting: "settingsImmersive",
   },
   {
+    id: "app-settings-uwp2",
+    label: "Settings (UWP 2)",
+    route: "/settings-uwp2",
+    keywords: "settings uwp 2 windows 10 system devices personalization privacy network",
+  },
+  {
     id: "app-store",
     label: "Sodium Store",
     route: "/store",

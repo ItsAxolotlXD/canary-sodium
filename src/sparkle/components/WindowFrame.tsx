@@ -27,6 +27,7 @@ import { getWindowMainContentSurfaceStyle, getWindowSidebarSurfaceStyle } from "
 
 const METRO_APP_BASE_ROUTES = [
   "/settings-uwp",
+  "/settings-uwp2",
   "/watch-metro",
   "/live-tv-metro",
   "/camera-metro",
@@ -46,6 +47,7 @@ export function isMetroAppRoute(route: string): boolean {
 export function isWindowSidebarExcludedRoute(route: string): boolean {
   const base = (route || "/").split(/[?#]/)[0].toLowerCase();
   if (isMetroAppRoute(base)) return true;
+  if (base === "/settings-uwp2" || base.startsWith("/settings-uwp2/")) return true;
   if (base === "/file-explorer" || base.startsWith("/file-explorer/")) return true;
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;
@@ -188,7 +190,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const { settings } = useSettings();
   const isFeedbackRoute = tab.route === "/feedback" || tab.route.startsWith("/feedback/");
   const dynamicIcons = settings.dynamicSidebarIcons !== false;
-  const reduceMotion = settings.reduceAllMotion;
+  const reduceMotion = settings.reduceAllMotion || !settings.animateWindows;
   const isMobileMode = Boolean(settings.mobileMode);
   const isMetroFullscreen = Boolean(windowState.isMetroFullscreen);
   const isSodverRoute = tab.route === "/sodver" || tab.route.startsWith("/sodver/");
@@ -246,15 +248,17 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     setIsWinSidebarDrawerOpen(false);
   }, [tab.route]);
 
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
   useLayoutEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotionRef.current) {
       setShowLaunchSplash(false);
       return;
     }
     setShowLaunchSplash(true);
     const timer = window.setTimeout(() => setShowLaunchSplash(false), 220);
     return () => window.clearTimeout(timer);
-  }, [tab.id, reduceMotion]);
+  }, [tab.id]);
 
   useEffect(() => {
     const onResize = () => {
@@ -1457,7 +1461,8 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             (isCompactWindow || settings.sidebarPosition !== "right") &&
             embeddedSidebarNode}
 
-          <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
+          <div className={`relative flex-1 min-w-0 min-h-0 overflow-hidden ${settings.reduceAllMotion || settings.animateWindowControls === false ? "no-window-control-animation" : ""}`}>
+            <style>{`.no-window-control-animation :is(button, input, select, textarea, [role="switch"], [role="checkbox"], [role="radio"]) { animation-duration: 0s !important; transition-duration: 0s !important; }`}</style>
             <div
               data-has-embedded-sidebar={showEmbeddedSidebar ? "true" : "false"}
               style={
@@ -1604,7 +1609,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
           <div
             role="status"
             aria-label={`Loading ${tab.title}`}
-            className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-5"
+            className="pointer-events-none absolute inset-0 z-[100] flex flex-col items-center justify-center gap-5"
             style={{
               backgroundColor: settings.theme === "light" ? "#ffffff" : "#202020",
               backgroundImage: "none",

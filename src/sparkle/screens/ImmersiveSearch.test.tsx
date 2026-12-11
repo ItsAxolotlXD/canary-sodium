@@ -47,15 +47,15 @@ describe("ImmersiveSearch (Advanced Search Features)", () => {
     expect(screen.getByText("= 36")).toBeInTheDocument();
 
     // Velocity flag inline toggle
-    fireEvent.change(searchInput, { target: { value: "Split taskbar" } });
-    const splitToggles = screen.getAllByRole("switch", { name: /Toggle Split taskbar/i });
+    fireEvent.change(searchInput, { target: { value: "Split dockbar" } });
+    const splitToggles = screen.getAllByRole("switch", { name: /Toggle Split dockbar/i });
     expect(splitToggles.length).toBeGreaterThan(0);
     fireEvent.click(splitToggles[0]!);
     expect(splitToggles[0]!.getAttribute("aria-checked")).toBe("true");
 
     // Scope filtering
     fireEvent.click(screen.getByRole("button", { name: /Settings & Flags/i }));
-    expect(screen.getAllByText(/Split taskbar/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Split dockbar/i).length).toBeGreaterThan(0);
 
     // Pin / Unpin Start action in Inspector
     fireEvent.change(searchInput, { target: { value: "Project Odion" } });

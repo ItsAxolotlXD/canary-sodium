@@ -52,12 +52,12 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
   {
     syntax: "/taskbar /si /small|default|large",
     insertText: "/taskbar /si /",
-    description: "Modifies the taskbar scale",
+    description: "Modifies the dockbar scale",
   },
   {
     syntax: "/taskbar /alignment /center|left",
     insertText: "/taskbar /alignment /",
-    description: "Adjust taskbar alignment",
+    description: "Adjust dockbar alignment",
   },
   {
     syntax: "/taskbar /location /bottom|top|left|right",
@@ -67,7 +67,7 @@ export const DIRECT_COMMAND_SUGGESTIONS: DirectCommandSuggestion[] = [
   {
     syntax: "/taskbar /split /on|off",
     insertText: "/taskbar /split /",
-    description: "Split floating taskbar into Weather, App icons, and Tray islands",
+    description: "Split floating dockbar into Weather, App icons, and Tray islands",
   },
   {
     syntax: "/vivetool /list",
@@ -470,19 +470,19 @@ export function executeDirectCommand(
           prefillCommand: "/search /appearance /",
         },
         {
-          text: "  /taskbar /si /small|default|large      Modifies the taskbar scale",
+          text: "  /taskbar /si /small|default|large      Modifies the dockbar scale",
           prefillCommand: "/taskbar /si /",
         },
         {
-          text: "  /taskbar /alignment /center|left       Adjust taskbar alignment",
+          text: "  /taskbar /alignment /center|left       Adjust dockbar alignment",
           prefillCommand: "/taskbar /alignment /",
         },
         {
-          text: "  /taskbar /location /bottom|top|left|right Change taskbar location",
+          text: "  /taskbar /location /bottom|top|left|right Change dockbar location",
           prefillCommand: "/taskbar /location /",
         },
         {
-          text: "  /taskbar /split /on|off                Split floating taskbar into separate islands",
+          text: "  /taskbar /split /on|off                Split floating dockbar into separate islands",
           prefillCommand: "/taskbar /split /",
         },
         {
@@ -809,9 +809,9 @@ export function executeDirectCommand(
     if (sub === "/appearance" && (val === "/box" || val === "/button")) {
       const style = val.slice(1) as "box" | "button";
       updateSetting("taskbarSearchStyle", style);
-      showAppToast(`Taskbar search style set to ${style}`, { source: "settings" });
+      showAppToast(`Dockbar search style set to ${style}`, { source: "settings" });
       return {
-        lines: [{ text: `Taskbar search appearance changed to "${style}".`, tone: "success" }],
+        lines: [{ text: `Dockbar search appearance changed to "${style}".`, tone: "success" }],
       };
     }
     return {
@@ -829,15 +829,15 @@ export function executeDirectCommand(
     if (sub === "/si" && (val === "/small" || val === "/default" || val === "/large")) {
       const scale = val.slice(1) as "small" | "default" | "large";
       updateSetting("taskbarScale", scale);
-      showAppToast(`Taskbar scale set to ${scale}`, { source: "settings" });
-      return { lines: [{ text: `Taskbar scale updated to "${scale}".`, tone: "success" }] };
+      showAppToast(`Dockbar scale set to ${scale}`, { source: "settings" });
+      return { lines: [{ text: `Dockbar scale updated to "${scale}".`, tone: "success" }] };
     }
     if (sub === "/alignment" && (val === "/center" || val === "/left")) {
       const alignment = val.slice(1) as "center" | "left";
       updateSetting("taskbarAlignment", alignment);
-      showAppToast(`Taskbar alignment set to ${alignment}`, { source: "settings" });
+      showAppToast(`Dockbar alignment set to ${alignment}`, { source: "settings" });
       return {
-        lines: [{ text: `Taskbar alignment adjusted to "${alignment}".`, tone: "success" }],
+        lines: [{ text: `Dockbar alignment adjusted to "${alignment}".`, tone: "success" }],
       };
     }
     if (
@@ -846,21 +846,21 @@ export function executeDirectCommand(
     ) {
       const location = val.slice(1) as "bottom" | "top" | "left" | "right";
       updateSetting("taskbarLocation", location);
-      showAppToast(`Taskbar location set to ${location}`, { source: "settings" });
+      showAppToast(`Dockbar location set to ${location}`, { source: "settings" });
       return {
-        lines: [{ text: `Taskbar location changed to "${location}".`, tone: "success" }],
+        lines: [{ text: `Dockbar location changed to "${location}".`, tone: "success" }],
       };
     }
     if (sub === "/split" && (val === "/on" || val === "/off")) {
       const enabled = val === "/on";
       updateSetting("splitTaskbar", enabled);
-      showAppToast(enabled ? "Split taskbar enabled" : "Split taskbar disabled", {
+      showAppToast(enabled ? "Split dockbar enabled" : "Split dockbar disabled", {
         source: "settings",
       });
       return {
         lines: [
           {
-            text: `Split taskbar ${enabled ? "enabled" : "disabled"}.`,
+            text: `Split dockbar ${enabled ? "enabled" : "disabled"}.`,
             tone: "success",
           },
         ],

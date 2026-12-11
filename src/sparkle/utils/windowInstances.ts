@@ -41,6 +41,7 @@ export function getAppGroup(route: string): string {
   if (b === "/draws" || b.startsWith("/draws/")) return "draws";
   if (b === "/notepad" || b.startsWith("/notepad/")) return "notepad";
   if (b === "/html-writer" || b.startsWith("/html-writer/")) return "html-writer";
+  if (b === "/settings-uwp2" || b.startsWith("/settings-uwp2/")) return "settings-uwp2";
   if (b === "/settings-uwp" || b.startsWith("/settings-uwp/")) return "settings-uwp";
   if (
     b === "/pc-settings" ||
@@ -72,6 +73,7 @@ const GROUP_LAUNCH_ROUTES: Record<string, string> = {
   "pc-settings": "/pc-settings",
   "project-odion": "/project-odion",
   "settings-uwp": "/settings-uwp",
+  "settings-uwp2": "/settings-uwp2",
   store: "/store",
   "file-explorer": "/file-explorer",
   "files-new": "/files-new",
@@ -112,6 +114,7 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "pc-settings",
   "project-odion",
   "settings-uwp",
+  "settings-uwp2",
   "store",
   "store-metro",
   "sodver",

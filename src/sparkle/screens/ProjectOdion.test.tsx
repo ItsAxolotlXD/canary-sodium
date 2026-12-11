@@ -44,7 +44,7 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     fireEvent.click(use24hSwitch);
     expect(use24hSwitch.getAttribute("aria-checked")).toBe("true");
 
-    const secondsSwitch = screen.getByRole("switch", { name: "Show seconds in taskbar clock" });
+    const secondsSwitch = screen.getByRole("switch", { name: "Show seconds in dockbar clock" });
     fireEvent.click(secondsSwitch);
     expect(secondsSwitch.getAttribute("aria-checked")).toBe("true");
 
@@ -186,7 +186,7 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     expect(
       await screen.findByRole("heading", { name: "Add-ons — Ultimate Customization Tool" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Taskbar" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Dockbar" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Start Menu" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "App Icons" })).toBeInTheDocument();
 

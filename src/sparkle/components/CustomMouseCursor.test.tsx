@@ -74,13 +74,13 @@ describe("Split taskbar and CustomMouseCursor settings", () => {
       updateSetting,
     });
     expect(updateSetting).toHaveBeenCalledWith("splitTaskbar", true);
-    expect(onRes.lines[0]?.text).toContain("Split taskbar enabled");
+    expect(onRes.lines[0]?.text).toContain("Split dockbar enabled");
 
     const offRes = executeDirectCommand("/taskbar /split /off", {
       settings: { ...DEFAULT_SETTINGS, splitTaskbar: true },
       updateSetting,
     });
     expect(updateSetting).toHaveBeenCalledWith("splitTaskbar", false);
-    expect(offRes.lines[0]?.text).toContain("Split taskbar disabled");
+    expect(offRes.lines[0]?.text).toContain("Split dockbar disabled");
   });
 });

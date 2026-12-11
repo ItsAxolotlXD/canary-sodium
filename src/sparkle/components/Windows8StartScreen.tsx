@@ -2292,7 +2292,7 @@ export const Windows8StartScreen: React.FC<Windows8StartScreenProps> = ({
         const targetRoute = contextApp.route;
         list.push({
           id: "tile-taskbar-pin",
-          label: isOnTaskbar ? "Unpin from taskbar" : "Pin to taskbar",
+          label: isOnTaskbar ? "Unpin from dockbar" : "Pin to dockbar",
           icon: isOnTaskbar ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />,
           onSelect: () =>
             isOnTaskbar

@@ -1543,7 +1543,7 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
         {
           kind: "item",
           id: "discover-basic-taskbar",
-          label: "Taskbar",
+          label: "Dockbar",
           icon: (
             <FluentAdaptiveIcon
               glyph="windowApps"

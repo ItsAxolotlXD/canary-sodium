@@ -1295,7 +1295,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     },
     {
       title: "Pin windows & layouts",
-      body: "Drag taskbar icons to reorder them, or right-click the desktop to switch wallpapers and themes.",
+      body: "Drag dockbar icons to reorder them, or right-click the desktop to switch wallpapers and themes.",
     },
   ];
 
@@ -2608,16 +2608,16 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
       {isOpen && (
         <motion.div
           key="windows-widgets-dashboard-portal"
-          initial={settings.reduceAllMotion ? false : { x: "-104%", opacity: 0.4 }}
+          initial={settings.reduceAllMotion || !settings.animateDockFlyouts ? false : { x: "-104%", opacity: 0.4 }}
           animate={{
             x: 0,
             opacity: 1,
-            transition: settings.reduceAllMotion
-              ? { duration: 0 }
-              : { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
-          }}
-          exit={
-            settings.reduceAllMotion
+          transition: settings.reduceAllMotion || !settings.animateDockFlyouts
+            ? { duration: 0 }
+            : { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
+        }}
+        exit={
+          settings.reduceAllMotion || !settings.animateDockFlyouts
               ? undefined
               : {
                   x: "-104%",
@@ -3546,7 +3546,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                             <div>
                               <div className="text-[13.5px] font-medium">Notifications</div>
                               <div className="text-[11.5px]" style={mutedTextStyle}>
-                                Manage taskbar notifications from your widgets and boards
+                                Manage dockbar notifications from your widgets and boards
                               </div>
                             </div>
                           </div>

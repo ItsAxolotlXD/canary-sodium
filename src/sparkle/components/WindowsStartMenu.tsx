@@ -834,16 +834,16 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
           {isOpen && isSunValleyLayout ? (
             <motion.div
               key="sun-valley-start-menu-wrapper"
-              initial={settings.reduceAllMotion ? false : { y: "100%", opacity: 0.92 }}
+              initial={(settings.reduceAllMotion || !settings.animateDockFlyouts) ? false : { y: "100%", opacity: 0.92 }}
               animate={{
                 y: 0,
                 opacity: 1,
-                transition: settings.reduceAllMotion
+                transition: (settings.reduceAllMotion || !settings.animateDockFlyouts)
                   ? { duration: 0 }
                   : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
               }}
               exit={
-                settings.reduceAllMotion
+                (settings.reduceAllMotion || !settings.animateDockFlyouts)
                   ? undefined
                   : {
                       y: "100%",
@@ -862,7 +862,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                 powerMenuRef={powerMenuRef}
                 isLightMode={isLightMode}
                 uiScaleMult={uiScaleMult}
-                reduceAllMotion={Boolean(settings.reduceAllMotion)}
+                reduceAllMotion={Boolean((settings.reduceAllMotion || !settings.animateDockFlyouts))}
                 displayAccountName={displayAccountName}
                 displayAvatar={displayAvatar}
                 allApps={pinnedApps}
@@ -898,7 +898,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                 displayAccountName={displayAccountName}
                 displayAvatar={displayAvatar}
                 uiScaleMult={uiScaleMult}
-                reduceAllMotion={Boolean(settings.reduceAllMotion)}
+                reduceAllMotion={Boolean((settings.reduceAllMotion || !settings.animateDockFlyouts))}
                 startPinnedApps={startScreenPinnedApps}
                 allApps={startScreenApps}
                 channels={channels}
@@ -916,7 +916,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
             <motion.div
               key="windows-start-menu-wrapper"
               initial={
-                settings.reduceAllMotion
+                (settings.reduceAllMotion || !settings.animateDockFlyouts)
                   ? false
                   : taskbarLocation === "top"
                     ? { y: "-100%" }
@@ -929,12 +929,12 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
               animate={{
                 x: 0,
                 y: 0,
-                transition: settings.reduceAllMotion
+                transition: (settings.reduceAllMotion || !settings.animateDockFlyouts)
                   ? { duration: 0 }
                   : { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
               }}
               exit={
-                settings.reduceAllMotion
+                (settings.reduceAllMotion || !settings.animateDockFlyouts)
                   ? undefined
                   : {
                       ...(taskbarLocation === "top"
@@ -1124,7 +1124,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                             onClick={(e) => e.stopPropagation()}
                           >
                             <motion.div
-                              {...(settings.reduceAllMotion
+                              {...((settings.reduceAllMotion || !settings.animateDockFlyouts)
                                 ? {
                                     initial: { opacity: 1 },
                                     animate: { opacity: 1 },
@@ -1947,7 +1947,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                               onClick={(e) => e.stopPropagation()}
                             >
                               <motion.div
-                                {...(settings.reduceAllMotion
+                                {...((settings.reduceAllMotion || !settings.animateDockFlyouts)
                                   ? {
                                       initial: { opacity: 1 },
                                       animate: { opacity: 1 },
@@ -2249,7 +2249,7 @@ const WindowsStartMenuInner: React.FC<WindowsStartMenuProps> = ({
                     ? [
                         {
                           id: "start-app-taskbar-pin",
-                          label: isOnTaskbar ? "Unpin from taskbar" : "Pin to taskbar",
+                          label: isOnTaskbar ? "Unpin from dockbar" : "Pin to dockbar",
                           icon: isOnTaskbar ? (
                             <PinOff className="w-4 h-4" />
                           ) : (

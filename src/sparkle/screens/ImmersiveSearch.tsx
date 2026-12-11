@@ -99,7 +99,7 @@ const QUICK_PROMPTS: Array<{ label: string; query: string; hint: string }> = [
   { label: "Velocity ID", query: "96642006", hint: "RefreshedSearchIcon flag" },
   { label: "Inline Math", query: "15% of 240", hint: "Instant calculation" },
   { label: "Command", query: "/task-run", hint: "Direct Command tools" },
-  { label: "Taskbar", query: "Split taskbar", hint: "System toggle" },
+  { label: "Dockbar", query: "Split dockbar", hint: "System toggle" },
   { label: "Regex", query: "/^VTV\\d/", hint: "Pattern match channels" },
 ];
 
@@ -574,7 +574,7 @@ export const ImmersiveSearch: React.FC<ImmersiveSearchProps> = ({
             Select a result to inspect
           </div>
           <p className="text-[12px] mt-1 max-w-[240px]">
-            Preview content snippets, toggle Velocity flags, pin to Start or taskbar, and launch in
+            Preview content snippets, toggle Velocity flags, pin to Start or dockbar, and launch in
             a new window.
           </p>
         </div>
@@ -727,12 +727,12 @@ export const ImmersiveSearch: React.FC<ImmersiveSearchProps> = ({
               onClick={() => {
                 if (isTaskbarPinned) {
                   pinActions.unpinFromTaskbar(pinRouteTarget);
-                  showAppToast(`Unpinned ${selectedItem.title} from taskbar`, {
+                  showAppToast(`Unpinned ${selectedItem.title} from dockbar`, {
                     appName: "Advanced Search Features",
                   });
                 } else {
                   pinActions.pinToTaskbar(pinRouteTarget, selectedItem.title);
-                  showAppToast(`Pinned ${selectedItem.title} to taskbar`, {
+                  showAppToast(`Pinned ${selectedItem.title} to dockbar`, {
                     appName: "Advanced Search Features",
                   });
                 }
@@ -744,7 +744,7 @@ export const ImmersiveSearch: React.FC<ImmersiveSearchProps> = ({
               ) : (
                 <Pin className="w-4 h-4 opacity-80 shrink-0" />
               )}
-              <span>{isTaskbarPinned ? "Unpin from taskbar" : "Pin to taskbar"}</span>
+              <span>{isTaskbarPinned ? "Unpin from dockbar" : "Pin to dockbar"}</span>
             </button>
           )}
 

@@ -6,7 +6,7 @@ import { DiscoverBasicShowcase } from "./DiscoverBasicShowcase";
 describe("DiscoverBasicShowcase", () => {
   it.each([
     ["basic-start-menu", "Start menu preview"],
-    ["basic-taskbar", "Taskbar & Aero Snap preview"],
+    ["basic-taskbar", "Dockbar & Aero Snap preview"],
     ["basic-search", "Search flyout preview"],
     ["basic-task-view", "Task View & Virtual Desktops preview"],
     ["basic-control-center", "Control center preview"],

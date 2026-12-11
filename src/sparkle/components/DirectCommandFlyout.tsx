@@ -189,7 +189,7 @@ export const DirectCommandFlyout: React.FC<DirectCommandFlyoutProps> = ({
         <motion.div
           key="windows-direct-command-flyout-wrapper"
           initial={
-            settings.reduceAllMotion
+            (settings.reduceAllMotion || !settings.animateDockFlyouts)
               ? false
               : isMobileMode
                 ? { y: "100%", opacity: 0 }
@@ -201,12 +201,12 @@ export const DirectCommandFlyout: React.FC<DirectCommandFlyoutProps> = ({
             x: 0,
             y: 0,
             opacity: 1,
-            transition: settings.reduceAllMotion
+            transition: (settings.reduceAllMotion || !settings.animateDockFlyouts)
               ? { duration: 0 }
               : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
           }}
           exit={
-            settings.reduceAllMotion
+            (settings.reduceAllMotion || !settings.animateDockFlyouts)
               ? undefined
               : isMobileMode
                 ? {
