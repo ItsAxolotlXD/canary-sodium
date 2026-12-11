@@ -3184,8 +3184,8 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
       data-settings-uwp="true"
       className="h-full w-full flex flex-col md:flex-row bg-white text-[#111111] overflow-hidden select-text [&_input]:rounded-none [&_select]:rounded-none"
     >
-      {/* Left Deep-Purple Navigation Rail (Windows 8.1 PC Settings style) */}
-      <aside className="w-full md:w-[272px] lg:w-[288px] md:h-full shrink-0 bg-[#21084a] text-white flex flex-col select-none overflow-hidden">
+      {/* Left Navigation Rail (Windows 8.1 PC Settings style) */}
+      <aside className="w-full md:w-[272px] lg:w-[288px] md:h-full shrink-0 bg-[#106FA5] text-white flex flex-col select-none overflow-hidden">
         {/* Top Header: either "PC settings" OR Circular Back + Category Name */}
         <div className="px-6 pt-5 pb-4 flex items-center justify-between gap-2">
           {activeCategoryDef ? (
@@ -3205,7 +3205,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
                   setActiveSubPage("");
                 }}
                 aria-label="Back to PC settings"
-                className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center hover:bg-white hover:text-[#21084a] transition-colors cursor-pointer bg-transparent text-white shrink-0"
+                className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center hover:bg-white hover:text-[#106FA5] transition-colors cursor-pointer bg-transparent text-white shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
               </button>
