@@ -488,7 +488,7 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
         {win8Metro ? (
           renderMainMenuBody()
         ) : (
-          <motion.div {...(opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}>
+          <motion.div {...(settings.reduceAllMotion || !settings.animateContextMenus ? { initial: false as const, transition: { duration: 0 } } : opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}>
             {renderMainMenuBody()}
           </motion.div>
         )}
@@ -550,7 +550,7 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
               className={`${sharpSolid ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
             >
               <motion.div
-                {...(activeSubmenu.opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}
+                {...(settings.reduceAllMotion || !settings.animateContextMenus ? { initial: false as const, transition: { duration: 0 } } : activeSubmenu.opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}
               >
                 {renderSubmenuBody()}
               </motion.div>

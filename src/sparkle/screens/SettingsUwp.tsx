@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimationSettings } from "../components/AnimationSettings";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
@@ -205,6 +206,7 @@ const UWP_CATEGORIES: UwpCategoryDef[] = [
     label: "Ease of Access",
     subPages: [
       { id: "vision", label: "Display & Vision" },
+      { id: "animations", label: "Animations" },
       { id: "keyboard-mouse", label: "Keyboard & Cursor" },
       { id: "other-options", label: "Other options" },
     ],
@@ -2842,6 +2844,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
     }
 
     if (activeCategory === "ease-of-access") {
+      if (activeSubPage === "animations") return <AnimationSettings />;
       if (activeSubPage === "vision") {
         return (
           <div className="max-w-[660px] space-y-6">

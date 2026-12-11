@@ -2608,16 +2608,16 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
       {isOpen && (
         <motion.div
           key="windows-widgets-dashboard-portal"
-          initial={settings.reduceAllMotion ? false : { x: "-104%", opacity: 0.4 }}
+          initial={settings.reduceAllMotion || !settings.animateDockFlyouts ? false : { x: "-104%", opacity: 0.4 }}
           animate={{
             x: 0,
             opacity: 1,
-            transition: settings.reduceAllMotion
-              ? { duration: 0 }
-              : { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
-          }}
-          exit={
-            settings.reduceAllMotion
+          transition: settings.reduceAllMotion || !settings.animateDockFlyouts
+            ? { duration: 0 }
+            : { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
+        }}
+        exit={
+          settings.reduceAllMotion || !settings.animateDockFlyouts
               ? undefined
               : {
                   x: "-104%",

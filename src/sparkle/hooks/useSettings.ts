@@ -41,6 +41,11 @@ export interface SystemSettings {
   searchChannelNumber: boolean;
   searchSettings: boolean;
   reduceAllMotion: boolean;
+  animateWindows: boolean;
+  animateDock: boolean;
+  animateDockFlyouts: boolean;
+  animateContextMenus: boolean;
+  animateWindowControls: boolean;
   animateSidebar: boolean;
   animateModals: boolean;
   animatePageTransitions: boolean;
@@ -159,6 +164,11 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   searchChannelNumber: true,
   searchSettings: true,
   reduceAllMotion: false,
+  animateWindows: true,
+  animateDock: true,
+  animateDockFlyouts: true,
+  animateContextMenus: true,
+  animateWindowControls: true,
   animateSidebar: true,
   animateModals: true,
   animatePageTransitions: true,

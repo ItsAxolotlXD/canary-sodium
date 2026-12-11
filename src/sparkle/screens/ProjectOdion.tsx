@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AnimationSettings } from "../components/AnimationSettings";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -267,6 +268,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     null,
   );
   const [isStandaloneSidebarCollapsed, setIsStandaloneSidebarCollapsed] = useState(false);
+  const [showAnimationSettings, setShowAnimationSettings] = useState(false);
 
   // Home rename PC modal state
   const [isRenamePcOpen, setIsRenamePcOpen] = useState(false);
@@ -2598,6 +2600,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   };
 
   const renderAccessibility = () => {
+    if (showAnimationSettings) return <AnimationSettings onBack={() => setShowAnimationSettings(false)} />;
     const scaleIndex = typeof settings.fontScale === "number" ? settings.fontScale : 2;
     const scaleLabel = FONT_SCALE_LABELS[scaleIndex] || FONT_SCALE_LABELS[2];
 
@@ -2611,6 +2614,10 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
             Make Sodium easier to see, hear, and navigate across desktop and apps
           </p>
         </div>
+
+        <button type="button" onClick={() => setShowAnimationSettings(true)} className="w-full rounded-lg px-5 py-4 text-left flex items-center justify-between" style={borderlessBlockStyle}>
+          <span className="font-semibold">Animations</span><ChevronRight className="w-4 h-4" />
+        </button>
 
         {/* Vision: Text size & UI scale */}
         <section
