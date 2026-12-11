@@ -45,7 +45,7 @@ import {
   Fluent3DWeatherIcon,
   Fluent3DWinUI3Icon,
 } from "./Fluent3DIcons";
-import { FluentHomeIcon } from "./FluentIcons";
+import { FluentHomeIcon, FluentSettingsIcon } from "./FluentIcons";
 import { FluentRegularBadgeIcon, START_APP_FLUENT_REGULAR_META } from "./FluentRegularIcons";
 import { RefreshedSearchAppIcon } from "./RefreshedSearchAppIcon";
 
@@ -350,6 +350,11 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     (cls) => <Fluent3DPcSettingsIcon className={cls} />,
   ),
   "app-project-odion": (cls = "w-8 h-8") => <Fluent3DProjectOdionIcon className={cls} />,
+  "app-settings-uwp2": (cls = "w-8 h-8") => (
+    <div className={`${cls} flex items-center justify-center bg-[#007e88] text-white shrink-0`}>
+      <FluentSettingsIcon className="w-[70%] h-[70%]" />
+    </div>
+  ),
   "app-settings-uwp": (cls = "w-8 h-8") => (
     <svg viewBox="0 0 36 36" className={`${cls} shrink-0`} aria-hidden="true">
       <rect x="2" y="2" width="32" height="32" rx="4" fill="#5b2be0" />
@@ -654,6 +659,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/project-odion")) {
     return "app-project-odion";
+  }
+  if (cleanRoute === "/settings-uwp2" || cleanRoute.startsWith("/settings-uwp2/")) {
+    return "app-settings-uwp2";
   }
   if (cleanRoute.startsWith("/settings-uwp")) {
     return "app-settings-uwp";

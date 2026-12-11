@@ -46,6 +46,7 @@ export function isMetroAppRoute(route: string): boolean {
 export function isWindowSidebarExcludedRoute(route: string): boolean {
   const base = (route || "/").split(/[?#]/)[0].toLowerCase();
   if (isMetroAppRoute(base)) return true;
+  if (base === "/settings-uwp2" || base.startsWith("/settings-uwp2/")) return true;
   if (base === "/file-explorer" || base.startsWith("/file-explorer/")) return true;
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;

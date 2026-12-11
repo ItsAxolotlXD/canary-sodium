@@ -520,6 +520,9 @@ export const TabIcon: React.FC<{
   if (route.startsWith("/project-odion")) {
     return <Fluent3DProjectOdionIcon className={iconClass} />;
   }
+  if (route === "/settings-uwp2" || route.startsWith("/settings-uwp2/")) {
+    return START_APP_ICONS["app-settings-uwp2"](iconClass);
+  }
   if (route.startsWith("/settings-uwp")) {
     return (
       <span

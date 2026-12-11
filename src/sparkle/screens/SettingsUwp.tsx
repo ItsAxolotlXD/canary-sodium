@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimationSettings } from "../components/AnimationSettings";
+import { SettingsUwp2Shell } from "./SettingsUwp2Shell";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
@@ -110,6 +111,7 @@ interface SettingsUwpProps {
     sectionNonce?: number;
   } | null;
   onRestartOobe?: (style?: "metro" | "fluent" | null) => void;
+  variant?: "metro" | "windows10";
 }
 
 export type UwpCategoryId =
@@ -480,6 +482,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
   navigate,
   routeState,
   onRestartOobe,
+  variant = "metro",
 }) => {
   const { settings, updateSetting } = useSettings();
 
@@ -3178,6 +3181,25 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
 
   const reduceMotion = Boolean(settings.reduceAllMotion);
   const pageKey = `${activeCategory ?? "root"}:${activeSubPage || "index"}`;
+
+  if (variant === "windows10") {
+    return (
+      <SettingsUwp2Shell
+        activeCategory={activeCategory}
+        activeSubPage={activeSubPage}
+        category={activeCategoryDef}
+        availableCategories={availableCategories}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        searchResults={filteredSearchItems}
+        openCategory={openCategory}
+        setActiveSubPage={setActiveSubPage}
+        goHome={() => { setActiveCategory(null); setActiveSubPage(""); }}
+      >
+        {activeCategory && renderRightContent()}
+      </SettingsUwp2Shell>
+    );
+  }
 
   return (
     <div

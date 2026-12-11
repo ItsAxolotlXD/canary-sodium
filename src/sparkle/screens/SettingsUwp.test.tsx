@@ -48,6 +48,21 @@ describe("Settings (UWP) & Settings Immersive gating", () => {
     expect(entry?.keywords).toContain("settngs");
   });
 
+  it("opens Windows 10 settings and reuses the existing settings controls and search", () => {
+    const entry = START_APPS.find((app) => app.id === "app-settings-uwp2");
+    expect(entry?.route).toBe("/settings-uwp2");
+    render(<SettingsUwp navigate={vi.fn()} variant="windows10" />);
+    expect(screen.getByRole("heading", { name: "Windows Settings" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Privacy Location/ }));
+    const toggle = screen.getByRole("switch", { name: "SmartScreen Filter" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Windows Settings" }));
+    fireEvent.change(screen.getByLabelText("Find a setting"), { target: { value: "bluetooth" } });
+    fireEvent.click(screen.getByRole("button", { name: /Bluetooth & peripherals/ }));
+    expect(screen.getByRole("heading", { name: "Bluetooth & devices" })).toBeInTheDocument();
+  });
+
   it("renders Windows 8 PC settings Personalization root overview and supports drill-down & back navigation", () => {
     const { container } = render(<SettingsUwp navigate={vi.fn()} />);
 

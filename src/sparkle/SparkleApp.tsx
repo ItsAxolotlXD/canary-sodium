@@ -244,6 +244,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/vlc")) return "Screenbox";
   if (route.startsWith("/camera-metro")) return "Camera (Metro)";
   if (route.startsWith("/camera")) return "Camera";
+  if (route === "/settings-uwp2" || route.startsWith("/settings-uwp2/")) return "Settings (UWP 2)";
   if (route.startsWith("/settings-uwp")) return "Settings (UWP)";
   if (
     route === "/settings" ||
@@ -3366,6 +3367,16 @@ export default function App() {
 
         case "/project-odion":
           return <ProjectOdion navigate={activeNav} routeState={activeState} />;
+
+        case "/settings-uwp2":
+          return (
+            <SettingsUwp
+              navigate={activeNav}
+              routeState={activeState}
+              onRestartOobe={handleRestartOobe}
+              variant="windows10"
+            />
+          );
 
         case "/settings-uwp":
           return (

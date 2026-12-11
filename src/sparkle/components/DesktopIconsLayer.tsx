@@ -210,6 +210,9 @@ function renderAppIcon(item: DesktopIconItem, _sizePx: number) {
   if (id === "app-pc-settings" || r.startsWith("/pc-settings")) {
     return <Fluent3DPcSettingsIcon className={cls} />;
   }
+  if (id === "app-settings-uwp2" || r === "/settings-uwp2" || r.startsWith("/settings-uwp2/")) {
+    return START_APP_ICONS["app-settings-uwp2"](cls);
+  }
   if (id === "app-settings-uwp" || r.startsWith("/settings-uwp")) {
     return START_APP_ICONS["app-settings-uwp"](cls);
   }
