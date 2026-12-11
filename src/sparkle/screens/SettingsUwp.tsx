@@ -3187,6 +3187,7 @@ export const SettingsUwp: React.FC<SettingsUwpProps> = ({
       <SettingsUwp2Shell
         activeCategory={activeCategory}
         activeSubPage={activeSubPage}
+        reduceMotion={reduceMotion}
         category={activeCategoryDef}
         availableCategories={availableCategories}
         searchQuery={searchQuery}

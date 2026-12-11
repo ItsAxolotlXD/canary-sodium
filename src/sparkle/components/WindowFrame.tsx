@@ -27,6 +27,7 @@ import { getWindowMainContentSurfaceStyle, getWindowSidebarSurfaceStyle } from "
 
 const METRO_APP_BASE_ROUTES = [
   "/settings-uwp",
+  "/settings-uwp2",
   "/watch-metro",
   "/live-tv-metro",
   "/camera-metro",
