@@ -3134,7 +3134,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
         <motion.footer
           id="windows-taskbar"
           role="region"
-          aria-label="Sodium Taskbar"
+          aria-label="Sodium Dockbar"
           data-sun-valley-layout={isSunValleyLayout ? "true" : undefined}
           data-christmas-garland={isChristmasGarland ? "true" : undefined}
           initial={(settings.reduceAllMotion || settings.animateDock === false) ? false : hiddenAxisPose}
@@ -4944,7 +4944,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                                     if (isTaskbarPinned) {
                                                       pinActions.unpinFromTaskbar(route);
                                                       showAppToast(
-                                                        `Unpinned ${selectedItem.title} from taskbar`,
+                                                        `Unpinned ${selectedItem.title} from dockbar`,
                                                         { source: "search" },
                                                       );
                                                     } else {
@@ -4953,7 +4953,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                                         selectedItem.title,
                                                       );
                                                       showAppToast(
-                                                        `Pinned ${selectedItem.title} to taskbar`,
+                                                        `Pinned ${selectedItem.title} to dockbar`,
                                                         { source: "search" },
                                                       );
                                                     }
@@ -4967,8 +4967,8 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                                                   )}
                                                   <span>
                                                     {isTaskbarPinned
-                                                      ? "Unpin from taskbar"
-                                                      : "Pin to taskbar"}
+                                                      ? "Unpin from dockbar"
+                                                      : "Pin to dockbar"}
                                                   </span>
                                                 </button>
                                               )}
@@ -6873,7 +6873,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             ) : (
                               <Pin className="w-3.5 h-3.5" />
                             )}
-                            <span>{onTaskbar ? "Unpin from taskbar" : "Pin to taskbar"}</span>
+                            <span>{onTaskbar ? "Unpin from dockbar" : "Pin to dockbar"}</span>
                           </button>
                         </>
                       );

@@ -243,7 +243,7 @@ export const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     version: "27.1.0",
     tagline: "Core system, personalization, accounts, and apps hub",
     description:
-      "Configure Sodium OS themes, wallpapers, taskbar layout, Bluetooth & network settings, accounts, and installed applications.",
+      "Configure Sodium OS themes, wallpapers, dockbar layout, Bluetooth & network settings, accounts, and installed applications.",
     highlights: [
       "Required core OS settings experience",
       "Real-time personalization & wallpapers",
@@ -271,7 +271,7 @@ export const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     version: "27.1.0",
     tagline: "Interactive guide to Sodium OS features and apps",
     description:
-      "Explore Start, Taskbar, Widgets, snapping, and interactive walkthroughs for every built-in Sodium experience.",
+      "Explore Start, Dockbar, Widgets, snapping, and interactive walkthroughs for every built-in Sodium experience.",
     highlights: [
       "Interactive OS showcase panels",
       "Complete A–Z app documentation",
@@ -470,7 +470,7 @@ export const STORE_APP_METADATA: Record<string, StoreAppMetadata> = {
     highlights: [
       "Quick access to playlists & podcasts",
       "Embedded player & external window launch",
-      "Taskbar & Start menu pinning",
+      "Dockbar & Start menu pinning",
     ],
   },
   "app-eaglercraft": {
@@ -2031,7 +2031,7 @@ export const SodiumStore: React.FC<SodiumStoreProps> = ({
         {[
           {
             title: "Upload Add-on Experience",
-            desc: "Publish custom Velocity presets, desktop themes, taskbar tweaks, and seasonal decoration packs.",
+            desc: "Publish custom Velocity presets, desktop themes, dockbar tweaks, and seasonal decoration packs.",
             action: "Upload add-on",
             icon: <Puzzle className="w-5 h-5 text-[#0067b8] dark:text-[#4cc2ff]" />,
           },

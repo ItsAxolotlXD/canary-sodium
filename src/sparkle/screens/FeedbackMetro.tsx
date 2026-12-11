@@ -56,7 +56,7 @@ const LOCAL_DIAGNOSTICS_KEY = "sodium_feedback_diagnostics_v1";
 
 const CATEGORIES = [
   "Live TV & Watch",
-  "Desktop & Taskbar",
+  "Desktop & Dockbar",
   "Start Menu & Search",
   "Settings & Personalization",
   "Gallery & Photos",
@@ -97,10 +97,10 @@ const SEEDED_COMMUNITY: FeedbackEntry[] = [
   {
     id: "comm-3",
     type: "problem",
-    title: "Taskbar widgets board occasionally takes an extra frame on cold open",
+    title: "Dockbar widgets board occasionally takes an extra frame on cold open",
     description:
       "Pre-warming weather forecast cards before drawer open would make the animation instantaneous.",
-    category: "Desktop & Taskbar",
+    category: "Desktop & Dockbar",
     status: "We're working on this",
     isPublic: true,
     votes: 1482,

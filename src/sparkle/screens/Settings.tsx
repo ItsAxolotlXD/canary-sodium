@@ -52,7 +52,7 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   immersiveSearch: "Immersive search",
   refreshedSearchIcon: "Refreshed Search Icon",
   floatBar: "FloatBar",
-  splitTaskbar: "Split taskbar",
+  splitTaskbar: "Split dockbar",
   customMouseCursor: "CustomMouseCursor",
   startLayoutConcept: "StartLayoutConcept",
   discoverFunctional: "DiscoverFunctional",
@@ -348,7 +348,7 @@ export const Settings: React.FC<SettingsProps> = ({
     "open settings",
     "tab mới",
     "new tab",
-    "Split taskbar",
+    "Split dockbar",
     "split taskbar",
     "taskbar",
     "floatbar",
@@ -405,10 +405,10 @@ export const Settings: React.FC<SettingsProps> = ({
       },
       {
         id: "legacy-sec-interface",
-        title: "Appearance & Taskbar",
+        title: "Appearance & Dockbar",
         sectionLabel: "Settings (Legacy)",
-        description: "Theme, Spatial Glass, Super Dark Mode, Split taskbar, Font scaling",
-        keywords: "appearance interface light dark spatial glass split taskbar floatbar font",
+        description: "Theme, Spatial Glass, Super Dark Mode, Split dockbar, Font scaling",
+        keywords: "appearance interface light dark spatial glass split dockbar floatbar font",
         onSelect: () => {
           setSearchQuery("Appearance");
           document
@@ -706,7 +706,7 @@ export const Settings: React.FC<SettingsProps> = ({
                           id="float-bar-description"
                           className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
                         >
-                          Floats the SodiumOS Mode taskbar with rounded corners above the bottom
+                          Floats the SodiumOS Mode dockbar with rounded corners above the bottom
                           edge, and automatically docks flush to the screen corners whenever a
                           window is maximized.
                         </p>
@@ -1585,7 +1585,7 @@ export const Settings: React.FC<SettingsProps> = ({
                         id="sun-valley-layout-description"
                         className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
                       >
-                        Moves the desktop taskbar and Start menu to the left with the docked
+                        Moves the desktop dockbar and Start menu to the left with the docked
                         &ldquo;Type here to search&rdquo; bar, compact navigation rail, A–Z app
                         list, and grouped Sun Valley Live Tiles.
                       </p>
@@ -2578,7 +2578,7 @@ export const Settings: React.FC<SettingsProps> = ({
                 )}
 
                 {matchesSearch([
-                  "Split taskbar",
+                  "Split dockbar",
                   "split",
                   "taskbar",
                   "floatbar",
@@ -2597,10 +2597,10 @@ export const Settings: React.FC<SettingsProps> = ({
                   >
                     <div className="min-w-0 flex-1 pr-2">
                       <div className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2">
-                        <span>Split taskbar</span>
+                        <span>Split dockbar</span>
                       </div>
                       <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-normal">
-                        Splits the floating taskbar into separate Weather, App icons, and Tray icons
+                        Splits the floating dockbar into separate Weather, App icons, and Tray icons
                         islands instead of one joined bar.
                       </div>
                     </div>
@@ -2608,7 +2608,7 @@ export const Settings: React.FC<SettingsProps> = ({
                       id="toggle-split-taskbar"
                       type="button"
                       role="switch"
-                      aria-label="Split taskbar"
+                      aria-label="Split dockbar"
                       aria-checked={draftSettings.splitTaskbar}
                       onClick={(e) => {
                         e.stopPropagation();

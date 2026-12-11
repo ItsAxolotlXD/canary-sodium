@@ -650,10 +650,10 @@ export const DiscoverBasicShowcase: React.FC<DiscoverBasicShowcaseProps> = ({ to
   // 2. REAL TASKBAR + AERO SNAP COPY
   if (topicId === "basic-taskbar") {
     return (
-      <section className="space-y-2.5" aria-label="Real Taskbar and Aero Snap preview">
+      <section className="space-y-2.5" aria-label="Real Dockbar and Aero Snap preview">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[15.5px] font-semibold">Taskbar & Aero Snap preview</h2>
+            <h2 className="text-[15.5px] font-semibold">Dockbar & Aero Snap preview</h2>
             <p className="text-[12px] text-black/60 dark:text-white/60">
               Compare FloatBar (centered), Left-aligned, and Mobile Dock alongside 50/50 Aero Snap.
             </p>

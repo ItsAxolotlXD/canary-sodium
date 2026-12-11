@@ -1295,7 +1295,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
     },
     {
       title: "Pin windows & layouts",
-      body: "Drag taskbar icons to reorder them, or right-click the desktop to switch wallpapers and themes.",
+      body: "Drag dockbar icons to reorder them, or right-click the desktop to switch wallpapers and themes.",
     },
   ];
 
@@ -3546,7 +3546,7 @@ export const WindowsWidgetsBoard: React.FC<WindowsWidgetsBoardProps> = ({
                             <div>
                               <div className="text-[13.5px] font-medium">Notifications</div>
                               <div className="text-[11.5px]" style={mutedTextStyle}>
-                                Manage taskbar notifications from your widgets and boards
+                                Manage dockbar notifications from your widgets and boards
                               </div>
                             </div>
                           </div>

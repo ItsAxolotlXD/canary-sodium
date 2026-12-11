@@ -412,7 +412,7 @@ const CONTROL_CATEGORIES: ControlPanelCategory[] = [
     tasks: [
       { label: "Change the desktop background", category: "appearance" },
       { label: "Customize Aero transparency & theme", category: "appearance" },
-      { label: "Configure taskbar and Start screen", category: "appearance" },
+      { label: "Configure dockbar and Start screen", category: "appearance" },
     ],
   },
   {
@@ -1200,9 +1200,9 @@ export const ControlPanel: React.FC<{
                 </div>
               </div>
 
-              {/* Window Color & Taskbar */}
+              {/* Window Color & Dockbar */}
               <div className="p-4 rounded-[4px] border border-[#d6e2f0] space-y-3">
-                <div className="font-semibold text-[#003399]">Window Color & Taskbar</div>
+                <div className="font-semibold text-[#003399]">Window Color & Dockbar</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1 block">
                     <span className="text-[#475569] block">System Theme</span>
@@ -1216,7 +1216,7 @@ export const ControlPanel: React.FC<{
                     </select>
                   </label>
                   <label className="space-y-1 block">
-                    <span className="text-[#475569] block">Taskbar Location</span>
+                    <span className="text-[#475569] block">Dockbar Location</span>
                     <select
                       value={settings.taskbarLocation || "bottom"}
                       onChange={(e) =>
@@ -1234,7 +1234,7 @@ export const ControlPanel: React.FC<{
                     </select>
                   </label>
                   <label className="space-y-1 block">
-                    <span className="text-[#475569] block">Taskbar Alignment</span>
+                    <span className="text-[#475569] block">Dockbar Alignment</span>
                     <select
                       value={settings.taskbarAlignment || "center"}
                       onChange={(e) =>
@@ -1282,7 +1282,7 @@ export const ControlPanel: React.FC<{
                       checked={Boolean(settings.floatBar)}
                       onChange={(e) => updateSetting("floatBar", e.target.checked)}
                     />
-                    <span>Floating taskbar style (FloatBar)</span>
+                    <span>Floating dockbar style (FloatBar)</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -1290,7 +1290,7 @@ export const ControlPanel: React.FC<{
                       checked={Boolean(settings.splitTaskbar)}
                       onChange={(e) => updateSetting("splitTaskbar", e.target.checked)}
                     />
-                    <span>Split taskbar (Weather | App icons | Tray icons)</span>
+                    <span>Split dockbar (Weather | App icons | Tray icons)</span>
                   </label>
                 </div>
               </div>

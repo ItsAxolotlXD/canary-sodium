@@ -432,7 +432,7 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
                   <h2 className="text-[16px] font-semibold">No matching guide entries</h2>
                   <p className="text-[13px] text-black/65 dark:text-white/65 max-w-[420px] mx-auto">
                     Try searching for an app like File Explorer, Notes, or Screenbox, or explore
-                    Basic controls such as Taskbar and Task View.
+                    Basic controls such as Dockbar and Task View.
                   </p>
                 </div>
                 {onSearchChange && (
@@ -563,7 +563,7 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
                           Everything you can do in Sodium
                         </h1>
                         <p className="text-[13.5px] sm:text-[14px] text-black/70 dark:text-white/75 leading-relaxed">
-                          Explore how the Start menu, Taskbar, Aero Snap, Task View, and Control
+                          Explore how the Start menu, Dockbar, Aero Snap, Task View, and Control
                           center work together—plus step-by-step guides for all{" "}
                           <span className="tabular-nums font-medium">
                             {DISCOVER_APPS_AZ.length}

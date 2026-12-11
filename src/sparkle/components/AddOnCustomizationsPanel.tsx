@@ -56,7 +56,7 @@ const CATEGORY_TABS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "presets", label: "Linux Presets", icon: Terminal },
-  { id: "taskbar", label: "Taskbar", icon: PanelBottom },
+  { id: "taskbar", label: "Dockbar", icon: PanelBottom },
   { id: "startMenu", label: "Start Menu", icon: LayoutGrid },
   { id: "controlCenter", label: "Control Center", icon: SlidersHorizontal },
   { id: "widgets", label: "Widgets", icon: AppWindow },
@@ -310,7 +310,7 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
             <span>Add-ons — Ultimate Customization Tool</span>
           </h2>
           <p className={`text-[12.5px] mt-0.5 ${mutedTextCls}`}>
-            Deep Linux-inspired shell customization across Taskbar, Start Menu, Control Center,
+            Deep Linux-inspired shell customization across Dockbar, Start Menu, Control Center,
             Widgets, Menus, and Icons.
           </p>
         </div>
@@ -425,7 +425,7 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
             </div>
             {renderToggleRow(
               "Monospace shell typography",
-              "Use crisp developer monospace typography across desktop taskbar, Start menu, and widgets (tiling WM feel)",
+              "Use crisp developer monospace typography across desktop dockbar, Start menu, and widgets (tiling WM feel)",
               config.global.fontMonoOverride,
               () =>
                 updateUltimateSection("global", {
@@ -456,7 +456,7 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
               </div>
               {renderToggleRow(
                 "Enable Christmas Decorations",
-                "Master switch for snowfall, top fairy lights, taskbar garland, and holiday badges",
+                "Master switch for snowfall, top fairy lights, dockbar garland, and holiday badges",
                 christmasConfig.enabled,
                 () => updateChristmasConfig({ enabled: !christmasConfig.enabled }),
               )}
@@ -483,8 +483,8 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
                 () => updateChristmasConfig({ fairyLights: !christmasConfig.fairyLights }),
               )}
               {renderToggleRow(
-                "Taskbar holiday garland & corner ornaments",
-                "Subtle pine & holly accents along the taskbar and desktop corners",
+                "Dockbar holiday garland & corner ornaments",
+                "Subtle pine & holly accents along the dockbar and desktop corners",
                 christmasConfig.taskbarGarland,
                 () =>
                   updateChristmasConfig({
@@ -497,17 +497,17 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
         </div>
       )}
 
-      {/* Taskbar Tab */}
+      {/* Dockbar Tab */}
       {activeTab === "taskbar" && (
         <div className={cardCls}>
           {renderToggleRow(
-            "Enable Taskbar customization",
-            "Override Sodium taskbar geometry, glass blur, border, spacing, labels, and active indicator styling",
+            "Enable Dockbar customization",
+            "Override Sodium dockbar geometry, glass blur, border, spacing, labels, and active indicator styling",
             config.taskbar.enabled,
             () => updateUltimateSection("taskbar", { enabled: !config.taskbar.enabled }),
           )}
           {renderSliderRow(
-            "Taskbar thickness / height",
+            "Dockbar thickness / height",
             config.taskbar.heightPx,
             36,
             72,
@@ -553,8 +553,8 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
             (val) => updateUltimateSection("taskbar", { enabled: true, indicatorStyle: val }),
           )}
           {renderToggleRow(
-            "Show window title labels on taskbar buttons",
-            "Linux/XFCE-style expanded app labels alongside pinned & open taskbar buttons",
+            "Show window title labels on dockbar buttons",
+            "Linux/XFCE-style expanded app labels alongside pinned & open dockbar buttons",
             config.taskbar.showLabels,
             () =>
               updateUltimateSection("taskbar", {
@@ -563,8 +563,8 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
               }),
           )}
           {renderToggleRow(
-            "Taskbar elevation shadow",
-            "Render soft depth shadow beneath the taskbar surface",
+            "Dockbar elevation shadow",
+            "Render soft depth shadow beneath the dockbar surface",
             config.taskbar.shadowEnabled,
             () =>
               updateUltimateSection("taskbar", {
@@ -839,7 +839,7 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
         <div className={cardCls}>
           {renderToggleRow(
             "Enable Search Menu customization",
-            "Style the Taskbar Search flyout width, input radius, frosted background, and result density",
+            "Style the Dockbar Search flyout width, input radius, frosted background, and result density",
             config.searchMenu.enabled,
             () => updateUltimateSection("searchMenu", { enabled: !config.searchMenu.enabled }),
           )}
@@ -896,7 +896,7 @@ export const AddOnCustomizationsPanel: React.FC<AddOnCustomizationsPanelProps> =
             <div>
               <div className="text-[13px] font-semibold">Live App Icon Theme Preview</div>
               <div className={`text-[12px] ${mutedTextCls}`}>
-                Applies across Desktop, Taskbar, Start Menu, and Search results.
+                Applies across Desktop, Dockbar, Start Menu, and Search results.
               </div>
             </div>
             <div className="flex items-center gap-3 flex-wrap">

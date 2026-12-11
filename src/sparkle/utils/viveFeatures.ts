@@ -46,7 +46,7 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     key: "floatBar",
     name: "FloatBar",
     description:
-      "Floats the SodiumOS Mode taskbar with rounded corners and snaps it back to screen corners when a window is maximized.",
+      "Floats the SodiumOS Mode dockbar with rounded corners and snaps it back to screen corners when a window is maximized.",
   },
   {
     key: "startLayoutConcept",
@@ -118,7 +118,7 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
     key: "sunValleyLayout",
     name: "SunValleyLayout",
     description:
-      "Switches the desktop taskbar and Start menu to the left-aligned Sun Valley layout with a docked search box, left navigation rail, A–Z app list, and grouped Live Tiles.",
+      "Switches the desktop dockbar and Start menu to the left-aligned Sun Valley layout with a docked search box, left navigation rail, A–Z app list, and grouped Live Tiles.",
   },
   {
     key: "newPowerScreenLayout",

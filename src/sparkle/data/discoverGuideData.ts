@@ -79,7 +79,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Launch apps from Start or Desktop",
         detail:
-          "Click the Start button on the taskbar or open any icon directly from the desktop grid to launch an app window.",
+          "Click the Start button on the dockbar or open any icon directly from the desktop grid to launch an app window.",
       },
       {
         title: "Organize with Aero Snap & Virtual Desktops",
@@ -89,7 +89,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Customize your workspace",
         detail:
-          "Open Control center from the taskbar tray to toggle Light/Dark themes, Acrylic translucency, or Mobile mode at any time.",
+          "Open Control center from the dockbar tray to toggle Light/Dark themes, Acrylic translucency, or Mobile mode at any time.",
       },
     ],
     shortcuts: [
@@ -114,7 +114,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Pinned Grid & Synchronization",
         description:
-          "Right-click any app icon in Start to pin or unpin it from Start or the Taskbar. Pins stay synchronized automatically across both menus.",
+          "Right-click any app icon in Start to pin or unpin it from Start or the Dockbar. Pins stay synchronized automatically across both menus.",
       },
       {
         title: "All Apps A–Z & Instant Filter",
@@ -136,12 +136,12 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Open Start",
         detail:
-          "Click the Windows Start icon on the centered (or left-aligned) taskbar to reveal the Acrylic Start flyout.",
+          "Click the Windows Start icon on the centered (or left-aligned) dockbar to reveal the Acrylic Start flyout.",
       },
       {
         title: "Pin or unpin your daily tools",
         detail:
-          "Right-click (or long-press in Mobile mode) any app tile to open its Fluent context menu and choose Pin to Start or Pin to taskbar.",
+          "Right-click (or long-press in Mobile mode) any app tile to open its Fluent context menu and choose Pin to Start or Pin to dockbar.",
       },
       {
         title: "Jump straight to All apps",
@@ -160,15 +160,15 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
   {
     id: "basic-taskbar",
     group: "Basic",
-    title: "Taskbar",
+    title: "Dockbar",
     subtitle: "Basics · Window switching, Aero Snap, and System Tray",
     summary:
-      "Sodium's Taskbar keeps Start, Search, Task View, pinned apps, and active windows anchored at your chosen screen edge—bottom, top, left, or right—with live hover previews and right-click context actions.",
+      "Sodium's Dockbar keeps Start, Search, Task View, pinned apps, and active windows anchored at your chosen screen edge—bottom, top, left, or right—with live hover previews and right-click context actions.",
     highlights: [
       {
         title: "Flexible Alignment & Floating Bar",
         description:
-          "Center icons like Windows 11 or align them to the left, adjust taskbar thickness, or enable floating taskbar style in Settings.",
+          "Center icons like Windows 11 or align them to the left, adjust dockbar thickness, or enable floating dockbar style in Settings.",
       },
       {
         title: "Active App Indicators & Multi-Instance",
@@ -183,14 +183,14 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Streamlined Mobile Dock",
         description:
-          "In Mobile mode, the taskbar simplifies down to Search, Start, and Task View, while the clock and system status move to a clean top bar.",
+          "In Mobile mode, the dockbar simplifies down to Search, Start, and Task View, while the clock and system status move to a clean top bar.",
       },
     ],
     steps: [
       {
         title: "Pin favorite apps for one-click launch",
         detail:
-          "Right-click an open app icon on the taskbar and select Pin to taskbar so it stays available even when closed.",
+          "Right-click an open app icon on the dockbar and select Pin to dockbar so it stays available even when closed.",
       },
       {
         title: "Snap two apps side by side",
@@ -200,7 +200,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Configure edge & scale",
         detail:
-          "Visit Settings -> Interface to adjust taskbar position (Bottom, Top, Left, Right), icon scale, and auto-hide behavior.",
+          "Visit Settings -> Interface to adjust dockbar position (Bottom, Top, Left, Right), icon scale, and auto-hide behavior.",
       },
     ],
     shortcuts: [
@@ -217,7 +217,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
     title: "Advanced Search Features",
     subtitle: "Basics · Unified WinUI 3 deep search across Sodium",
     summary:
-      "Taskbar Search and Advanced Search Features locate apps, settings, Velocity flags, files, notes, HTML docs, live TV channels, and EPG programs from one keyboard-friendly experience.",
+      "Dockbar Search and Advanced Search Features locate apps, settings, Velocity flags, files, notes, HTML docs, live TV channels, and EPG programs from one keyboard-friendly experience.",
     highlights: [
       {
         title: "Instant App & Keyword Matching",
@@ -239,7 +239,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Trigger Search",
         detail:
-          "Click the Search icon on the taskbar or open the Search app from Start to focus the input immediately.",
+          "Click the Search icon on the dockbar or open the Search app from Start to focus the input immediately.",
       },
       {
         title: "Navigate with keyboard",
@@ -287,7 +287,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Open Task View",
         detail:
-          "Click the Task View button next to Start/Search on the taskbar to zoom smoothly into the Acrylic overview.",
+          "Click the Task View button next to Start/Search on the dockbar to zoom smoothly into the Acrylic overview.",
       },
       {
         title: "Create & organize Virtual Desktops",
@@ -334,7 +334,7 @@ export const DISCOVER_TOPICS: readonly DiscoverGuideTopic[] = [
       {
         title: "Open Control center",
         detail:
-          "Click the network/sound/battery cluster at the far right of the desktop taskbar (or the top-right status icons in Mobile mode).",
+          "Click the network/sound/battery cluster at the far right of the desktop dockbar (or the top-right status icons in Mobile mode).",
       },
       {
         title: "Try Mobile mode",
@@ -499,7 +499,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Launch Calculator from Start or pin it to your taskbar for instant access.",
+      "Launch Calculator from Start or pin it to your dockbar for instant access.",
       "Type numbers directly on your keyboard or click keypad buttons.",
       "Switch modes via the top mode selector when advanced functions are needed.",
     ],
@@ -973,7 +973,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Open Photos from Start, Taskbar Search, or Desktop and click Import in the titlebar to pick photos, videos, or a folder.",
+      "Open Photos from Start, Dockbar Search, or Desktop and click Import in the titlebar to pick photos, videos, or a folder.",
       "Browse All Photos, Memories, My Albums, Shared Albums, Favorites, or Folders in the NavigationView sidebar.",
       "Click any photo or video to open the WinUI 3 viewer, edit adjustments, or favorite and organize it into folders and albums.",
     ],
@@ -1037,7 +1037,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       },
     ],
     howToUse: [
-      "Click the Search taskbar icon or open Search from Start.",
+      "Click the Search dockbar icon or open Search from Start.",
       "Type any keyword and click or press Enter on a result to launch it.",
     ],
     tips: ["Press Esc anytime to close the Search window or flyout."],
@@ -1144,7 +1144,7 @@ export const DISCOVER_APPS_AZ: readonly DiscoverAppGuideItem[] = [
       {
         title: "Fluent Iconography Catalog",
         description:
-          "Browse both crisp line glyphs and 3D Colore app icons used throughout Start, Taskbar, and app sidebars.",
+          "Browse both crisp line glyphs and 3D Colore app icons used throughout Start, Dockbar, and app sidebars.",
       },
     ],
     howToUse: [
