@@ -1310,8 +1310,8 @@ export default function App() {
       setIsBootVideoFinished(!settings.animatedBootScreen);
       setBootRunId((prev) => prev + 1);
       setIsSplashFinished(false);
-      setPowerTransition(null);
     }
+    setPowerTransition(null);
   }, [powerTransition, settings.animatedBootScreen]);
   const [isUnderConstructionOpen, setIsUnderConstructionOpen] = useState(false);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);

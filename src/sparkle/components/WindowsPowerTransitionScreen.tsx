@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useSettings } from "../hooks/useSettings";
 import { SpinningRing } from "./SpinningRing";
 
 interface WindowsPowerTransitionScreenProps {
@@ -16,6 +17,8 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
   ringSize = 48,
   onFinish,
 }) => {
+  const { settings } = useSettings();
+  const isNewPowerScreenLayout = Boolean(settings.newPowerScreenLayout);
   const [phase, setPhase] = useState<"status" | "blank" | "done">("status");
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
@@ -63,7 +66,7 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
       role="status"
       aria-live="polite"
       aria-label={label}
-      data-power-screen-layout="horizontal"
+      data-power-screen-layout={isNewPowerScreenLayout ? "horizontal" : "stacked"}
       className="fixed inset-0 z-[100001] flex items-center justify-center select-none cursor-none bg-[#1D0741] text-white"
       style={{
         backgroundColor: "#1D0741",
