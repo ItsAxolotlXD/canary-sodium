@@ -1253,7 +1253,9 @@ export default function App() {
   );
   const [isSplashFinished, setIsSplashFinished] = useState(false);
   const [bootRunId, setBootRunId] = useState(0);
-  const [powerTransition, setPowerTransition] = useState<"restarting" | null>(null);
+  const [powerTransition, setPowerTransition] = useState<"restarting" | "shutting-down" | null>(
+    null,
+  );
   const powerBusyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -1276,7 +1278,7 @@ export default function App() {
   }, [isOobeOpen, isSandboxVm]);
 
   const startPowerTransitionWithBusyCursor = useCallback(
-    (mode: "restarting") => {
+    (mode: "restarting" | "shutting-down") => {
       setIsStartMenuOpen(false);
       if (powerBusyTimerRef.current || powerTransition) return;
 
@@ -1298,6 +1300,9 @@ export default function App() {
 
   const handleRestartSystem = useCallback(() => {
     startPowerTransitionWithBusyCursor("restarting");
+  }, [startPowerTransitionWithBusyCursor]);
+  const handleShutdownSystem = useCallback(() => {
+    startPowerTransitionWithBusyCursor("shutting-down");
   }, [startPowerTransitionWithBusyCursor]);
 
   const handlePowerTransitionFinish = useCallback(() => {
@@ -3558,6 +3563,9 @@ export default function App() {
               onCloseWindow={handleCloseTab}
               onMinimizeWindow={handleMinimizeWindow}
               onOpenHelp={() => setIsHelpModalOpen(true)}
+              onShutdown={handleShutdownSystem}
+              onRestart={handleRestartSystem}
+              onLock={handleLockScreen}
             />
           )}
 

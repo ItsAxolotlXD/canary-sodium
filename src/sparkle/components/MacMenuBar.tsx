@@ -19,6 +19,9 @@ type MacMenuBarProps = {
   onCloseWindow: (tabId: string) => void;
   onMinimizeWindow: (tabId: string) => void;
   onOpenHelp: () => void;
+  onShutdown: () => void;
+  onRestart: () => void;
+  onLock: () => void;
 };
 
 export function MacMenuBar({
@@ -31,8 +34,12 @@ export function MacMenuBar({
   onCloseWindow,
   onMinimizeWindow,
   onOpenHelp,
+  onShutdown,
+  onRestart,
+  onLock,
 }: MacMenuBarProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [isSleeping, setIsSleeping] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const currentTab = tabs.find((tab) => tab.id === activeTabId);
@@ -45,6 +52,13 @@ export function MacMenuBar({
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!isSleeping) return;
+    const wake = () => setIsSleeping(false);
+    window.addEventListener("keydown", wake, { once: true });
+    return () => window.removeEventListener("keydown", wake);
+  }, [isSleeping]);
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
@@ -129,9 +143,18 @@ export function MacMenuBar({
     {
       label: "Sodium",
       items: [
-        { label: "About This Desktop", action: () => onOpenApp("/about") },
+        { label: "About Sodium", action: () => onOpenApp("/about") },
+        {
+          label: "Mission Control",
+          action: () => document.getElementById("btn-taskbar-taskview")?.click(),
+        },
+        { label: "Activity Monitor", action: () => onOpenApp("/task-manager") },
+        { label: "System Preferences", action: () => onOpenApp("/pc-settings") },
         { separator: true, label: "" },
-        { label: "System Settings…", action: () => onOpenApp("/pc-settings") },
+        { label: "Shut Down", action: onShutdown },
+        { label: "Restart", action: onRestart },
+        { label: "Sleep", action: () => setIsSleeping(true) },
+        { label: "Lock", action: onLock },
       ],
     },
     {
@@ -251,6 +274,14 @@ export function MacMenuBar({
         </nav>
       </div>
 
+      {isSleeping && (
+        <button
+          type="button"
+          aria-label="Wake Sodium"
+          onClick={() => setIsSleeping(false)}
+          className="fixed inset-0 z-[2147483602] cursor-default bg-black/90"
+        />
+      )}
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <span className="hidden items-center gap-1.5 sm:flex" aria-label="Connected to Wi-Fi">
           <Wifi className="h-4 w-4" aria-hidden="true" />
