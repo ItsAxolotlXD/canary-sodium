@@ -839,6 +839,11 @@ export function resolveDesktopWallpaper(settings: SystemSettings): WallpaperOpti
         : DEFAULT_WALLPAPER_ID;
     return getWallpaperById(fallbackId);
   }
+  if (settings.windowsWallpaper === DEFAULT_WALLPAPER_ID) {
+    return getWallpaperById(
+      settings.theme === "light" ? "placeholder-light" : DEFAULT_WALLPAPER_ID,
+    );
+  }
   return getWallpaperById(settings.windowsWallpaper);
 }
 
@@ -871,9 +876,19 @@ export function resolveLockWallpaper(
         ? settings.spotlightStaticWallpaper
         : null) ||
       DEFAULT_WALLPAPER_ID;
-    return getWallpaperById(fallbackId);
+    return getWallpaperById(
+      fallbackId === DEFAULT_WALLPAPER_ID && settings.theme === "light"
+        ? "placeholder-light"
+        : fallbackId,
+    );
   }
-  return getWallpaperById(customLockWallpaperId || settings.windowsWallpaper);
+  const wallpaperId = customLockWallpaperId || settings.windowsWallpaper;
+  if (wallpaperId === DEFAULT_WALLPAPER_ID) {
+    return getWallpaperById(
+      settings.theme === "light" ? "placeholder-light" : DEFAULT_WALLPAPER_ID,
+    );
+  }
+  return getWallpaperById(wallpaperId);
 }
 
 // Initialize current settings and apply them to DOM immediately

@@ -1,13 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Check, ChevronRight } from "lucide-react";
-import {
-  contextMenuMotionProps,
-  contextMenuUpMotionProps,
-  flyoutPanelClassName,
-  flyoutPanelStyle,
-} from "./FlyoutDropdown";
+import { flyoutPanelClassName, flyoutPanelStyle } from "./FlyoutDropdown";
 import { useSettings } from "../hooks/useSettings";
 
 export interface WindowsContextMenuItem {
@@ -52,13 +46,9 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
     id: string;
     items: WindowsContextMenuItem[];
     anchorRect: { left: number; right: number; top: number; bottom: number };
-    opensUpward: boolean;
   } | null>(null);
   const [submenuPos, setSubmenuPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  const [opensUpward] = useState(() =>
-    typeof window !== "undefined" ? y > window.innerHeight - 240 : false,
-  );
   const [position, setPosition] = useState(() => {
     const vw = typeof window !== "undefined" ? window.innerWidth : 800;
     const vh = typeof window !== "undefined" ? window.innerHeight : 600;
@@ -198,7 +188,6 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
       MENU_MARGIN,
       Math.min(rect.top - topShift, vh - estH - MENU_MARGIN),
     );
-    const subOpensUpward = rect.top - 4 + estH > vh - MENU_MARGIN;
     setSubmenuPos({ left: initialLeft, top: initialTop });
     setActiveSubmenu({
       id: item.id,
@@ -209,7 +198,6 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
         top: rect.top,
         bottom: rect.bottom,
       },
-      opensUpward: subOpensUpward,
     });
   };
 
@@ -485,46 +473,38 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        {win8Metro ? (
-          renderMainMenuBody()
-        ) : (
-          <motion.div {...(settings.reduceAllMotion || !settings.animateContextMenus ? { initial: false as const, transition: { duration: 0 } } : opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}>
-            {renderMainMenuBody()}
-          </motion.div>
-        )}
+        {renderMainMenuBody()}
       </div>
 
-      {win8Metro ? (
-        activeSubmenu && (
-          <div
-            ref={submenuRef}
-            key={`submenu-${activeSubmenu.id}`}
-            data-windows-context-menu="true"
-            data-win8-context-menu="true"
-            onMouseEnter={cancelSubmenuClose}
-            onMouseLeave={scheduleSubmenuClose}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: "fixed",
-              left: submenuPos.left,
-              top: submenuPos.top,
-              zIndex: 2147483647,
-              overflow: "clip",
-              borderRadius: "0px",
-            }}
-            className="pointer-events-auto"
-          >
-            {renderSubmenuBody()}
-          </div>
-        )
-      ) : (
-        <AnimatePresence>
-          {activeSubmenu && (
+      {win8Metro
+        ? activeSubmenu && (
+            <div
+              ref={submenuRef}
+              key={`submenu-${activeSubmenu.id}`}
+              data-windows-context-menu="true"
+              data-win8-context-menu="true"
+              onMouseEnter={cancelSubmenuClose}
+              onMouseLeave={scheduleSubmenuClose}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: "fixed",
+                left: submenuPos.left,
+                top: submenuPos.top,
+                zIndex: 2147483647,
+                overflow: "clip",
+                borderRadius: "0px",
+              }}
+              className="pointer-events-auto"
+            >
+              {renderSubmenuBody()}
+            </div>
+          )
+        : activeSubmenu && (
             <div
               ref={submenuRef}
               key={`submenu-${activeSubmenu.id}`}
@@ -549,15 +529,9 @@ export const WindowsContextMenu: React.FC<WindowsContextMenuProps> = ({
               }}
               className={`${sharpSolid ? "" : "fluent-context-menu-wrapper "}pointer-events-auto`}
             >
-              <motion.div
-                {...(settings.reduceAllMotion || !settings.animateContextMenus ? { initial: false as const, transition: { duration: 0 } } : activeSubmenu.opensUpward ? contextMenuUpMotionProps : contextMenuMotionProps)}
-              >
-                {renderSubmenuBody()}
-              </motion.div>
+              {renderSubmenuBody()}
             </div>
           )}
-        </AnimatePresence>
-      )}
     </>,
     document.body,
   );

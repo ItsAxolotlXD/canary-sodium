@@ -1199,80 +1199,16 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             }`}
           >
             <div className="flex-1 h-[24px] pointer-events-auto cursor-default" />
-            <div className="flex items-stretch justify-end h-[32px] shrink-0 pointer-events-auto">
-              {!isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMinimize();
-                  }}
-                  aria-label={`Minimize ${tab.title}`}
-                  className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
-                >
-                  <FluentAdaptiveIcon
-                    glyph="subtract"
-                    legacy={<Minus className="w-3.5 h-3.5 stroke-[1.75]" />}
-                    className="w-3.5 h-3.5"
-                  />
-                </button>
-              )}
-
-              {canMaximize && !isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleMaximize();
-                  }}
-                  aria-label={
-                    effectiveIsMaximized ? `Restore ${tab.title}` : `Maximize ${tab.title}`
-                  }
-                  className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
-                >
-                  {effectiveIsMaximized ? (
-                    <FluentAdaptiveIcon
-                      glyph="windowMultiple"
-                      legacy={
-                        <svg
-                          className="w-3 h-3"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.2"
-                        >
-                          <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
-                          <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
-                        </svg>
-                      }
-                      className="w-3.5 h-3.5"
-                    />
-                  ) : (
-                    <FluentAdaptiveIcon
-                      glyph="square"
-                      legacy={<Square className="w-3 h-3 stroke-[1.75]" />}
-                      className="w-3.5 h-3.5"
-                    />
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClose();
-                }}
-                aria-label={`Close ${tab.title}`}
-                className={`${isMobileMode ? "w-[48px]" : "w-[44px]"} h-full flex items-center justify-center hover:bg-[#c42b1c] hover:text-white active:bg-[#b32619] active:text-white transition-colors cursor-pointer border-none`}
-              >
-                <FluentAdaptiveIcon
-                  glyph="dismiss"
-                  legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
-                  className="w-3.5 h-3.5"
-                />
-              </button>
-            </div>
+            <MacWindowControls
+              className="h-8 pointer-events-auto"
+              title={tab.title}
+              isMobileMode={isMobileMode}
+              canMaximize={canMaximize}
+              isMaximized={effectiveIsMaximized}
+              onMinimize={onMinimize}
+              onToggleMaximize={onToggleMaximize}
+              onClose={onClose}
+            />
           </div>
         ) : (
           <div
@@ -1372,80 +1308,16 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             )}
 
             {/* Right: Windows 11 Caption Controls (Mobile mode hides Minimize & Maximize/Restore) */}
-            <div className="flex items-stretch justify-end h-full shrink-0">
-              {!isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMinimize();
-                  }}
-                  aria-label={`Minimize ${tab.title}`}
-                  className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
-                >
-                  <FluentAdaptiveIcon
-                    glyph="subtract"
-                    legacy={<Minus className="w-3.5 h-3.5 stroke-[1.75]" />}
-                    className="w-3.5 h-3.5"
-                  />
-                </button>
-              )}
-
-              {canMaximize && !isMobileMode && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleMaximize();
-                  }}
-                  aria-label={
-                    effectiveIsMaximized ? `Restore ${tab.title}` : `Maximize ${tab.title}`
-                  }
-                  className="w-[42px] h-full flex items-center justify-center hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/10 dark:active:bg-white/15 transition-colors cursor-pointer border-none"
-                >
-                  {effectiveIsMaximized ? (
-                    <FluentAdaptiveIcon
-                      glyph="windowMultiple"
-                      legacy={
-                        <svg
-                          className="w-3 h-3"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.2"
-                        >
-                          <rect x="1.5" y="3.5" width="7" height="7" rx="1" />
-                          <path d="M3.5 3.5V2.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.5" />
-                        </svg>
-                      }
-                      className="w-3.5 h-3.5"
-                    />
-                  ) : (
-                    <FluentAdaptiveIcon
-                      glyph="square"
-                      legacy={<Square className="w-3 h-3 stroke-[1.75]" />}
-                      className="w-3.5 h-3.5"
-                    />
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClose();
-                }}
-                aria-label={`Close ${tab.title}`}
-                className={`${isMobileMode ? "w-[48px]" : "w-[44px]"} h-full flex items-center justify-center hover:bg-[#c42b1c] hover:text-white active:bg-[#b32619] active:text-white transition-colors cursor-pointer border-none`}
-              >
-                <FluentAdaptiveIcon
-                  glyph="dismiss"
-                  legacy={<X className="w-3.5 h-3.5 stroke-[1.8]" />}
-                  className="w-3.5 h-3.5"
-                />
-              </button>
-            </div>
+            <MacWindowControls
+              className="h-full"
+              title={tab.title}
+              isMobileMode={isMobileMode}
+              canMaximize={canMaximize}
+              isMaximized={effectiveIsMaximized}
+              onMinimize={onMinimize}
+              onToggleMaximize={onToggleMaximize}
+              onClose={onClose}
+            />
           </div>
         )}
 
@@ -1461,7 +1333,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             (isCompactWindow || settings.sidebarPosition !== "right") &&
             embeddedSidebarNode}
 
-          <div className={`relative flex-1 min-w-0 min-h-0 overflow-hidden ${settings.reduceAllMotion || settings.animateWindowControls === false ? "no-window-control-animation" : ""}`}>
+          <div
+            className={`relative flex-1 min-w-0 min-h-0 overflow-hidden ${settings.reduceAllMotion || settings.animateWindowControls === false ? "no-window-control-animation" : ""}`}
+          >
             <style>{`.no-window-control-animation :is(button, input, select, textarea, [role="switch"], [role="checkbox"], [role="radio"]) { animation-duration: 0s !important; transition-duration: 0s !important; }`}</style>
             <div
               data-has-embedded-sidebar={showEmbeddedSidebar ? "true" : "false"}
@@ -1674,5 +1548,85 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     </motion.section>
   );
 };
+
+function MacWindowControls({
+  className,
+  title,
+  isMobileMode,
+  canMaximize,
+  isMaximized,
+  onMinimize,
+  onToggleMaximize,
+  onClose,
+}: {
+  className: string;
+  title: string;
+  isMobileMode: boolean;
+  canMaximize: boolean;
+  isMaximized: boolean;
+  onMinimize: () => void;
+  onToggleMaximize: () => void;
+  onClose: () => void;
+}) {
+  const buttonClass =
+    "size-3 shrink-0 rounded-full border border-black/20 shadow-sm transition-[filter,transform] hover:brightness-110 active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
+
+  return (
+    <div
+      role="group"
+      aria-label={`Window controls for ${title}`}
+      className={`flex shrink-0 items-center gap-2 px-3 ${className}`}
+    >
+      {!isMobileMode && (
+        <>
+          <button
+            type="button"
+            aria-label={`Close ${title}`}
+            title={`Close ${title}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onClose();
+            }}
+            className={`${buttonClass} bg-[#ff5f57]`}
+          />
+          <button
+            type="button"
+            aria-label={`Minimize ${title}`}
+            title={`Minimize ${title}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onMinimize();
+            }}
+            className={`${buttonClass} bg-[#febc2e]`}
+          />
+          {canMaximize && (
+            <button
+              type="button"
+              aria-label={`${isMaximized ? "Restore" : "Maximize"} ${title}`}
+              title={`${isMaximized ? "Restore" : "Maximize"} ${title}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggleMaximize();
+              }}
+              className={`${buttonClass} bg-[#28c840]`}
+            />
+          )}
+        </>
+      )}
+      {isMobileMode && (
+        <button
+          type="button"
+          aria-label={`Close ${title}`}
+          title={`Close ${title}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClose();
+          }}
+          className={`${buttonClass} bg-[#ff5f57]`}
+        />
+      )}
+    </div>
+  );
+}
 
 export const WindowFrame = React.memo(WindowFrameInner);

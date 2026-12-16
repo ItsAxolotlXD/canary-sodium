@@ -86,6 +86,7 @@ const DOCK_TABS: TabItem[] = [
     image: FLUENT_ICON_URLS.search,
     icon: FluentSearchIcon,
   },
+  { id: "dock-launchpad", label: "Launchpad", isAction: true, icon: LayoutGrid },
   { id: "dock-more", label: "More", isAction: true, image: MORE_ICON, icon: LayoutGrid },
 ];
 
@@ -260,6 +261,11 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   };
 
   const handleTabClick = (item: TabItem) => {
+    if (item.id === "dock-launchpad") {
+      setIsToolsOpen(false);
+      window.dispatchEvent(new CustomEvent("sodium:open-launchpad"));
+      return;
+    }
     if (item.id === "dock-more") {
       setIsToolsOpen((prev) => !prev);
       return;

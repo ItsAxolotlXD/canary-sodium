@@ -6,6 +6,7 @@ import { cascadeFrom, getAppGroup, isSingleInstanceApp } from "./utils/windowIns
 import { Sidebar } from "./components/Sidebar";
 import { WindowAppSidebar } from "./components/WindowAppSidebar";
 import { TopBar } from "./components/TopBar";
+import { MacMenuBar } from "./components/MacMenuBar";
 import { BottomDock } from "./components/BottomDock";
 import { SpotlightModal } from "./components/SpotlightModal";
 import { CustomStreamModal } from "./components/CustomStreamModal";
@@ -1252,7 +1253,9 @@ export default function App() {
   );
   const [isSplashFinished, setIsSplashFinished] = useState(false);
   const [bootRunId, setBootRunId] = useState(0);
-  const [powerTransition, setPowerTransition] = useState<"restarting" | null>(null);
+  const [powerTransition, setPowerTransition] = useState<"restarting" | "shutting-down" | null>(
+    null,
+  );
   const powerBusyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -1275,7 +1278,7 @@ export default function App() {
   }, [isOobeOpen, isSandboxVm]);
 
   const startPowerTransitionWithBusyCursor = useCallback(
-    (mode: "restarting") => {
+    (mode: "restarting" | "shutting-down") => {
       setIsStartMenuOpen(false);
       if (powerBusyTimerRef.current || powerTransition) return;
 
@@ -1298,14 +1301,17 @@ export default function App() {
   const handleRestartSystem = useCallback(() => {
     startPowerTransitionWithBusyCursor("restarting");
   }, [startPowerTransitionWithBusyCursor]);
+  const handleShutdownSystem = useCallback(() => {
+    startPowerTransitionWithBusyCursor("shutting-down");
+  }, [startPowerTransitionWithBusyCursor]);
 
   const handlePowerTransitionFinish = useCallback(() => {
     if (powerTransition === "restarting") {
       setIsBootVideoFinished(!settings.animatedBootScreen);
       setBootRunId((prev) => prev + 1);
       setIsSplashFinished(false);
-      setPowerTransition(null);
     }
+    setPowerTransition(null);
   }, [powerTransition, settings.animatedBootScreen]);
   const [isUnderConstructionOpen, setIsUnderConstructionOpen] = useState(false);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
@@ -3530,6 +3536,7 @@ export default function App() {
       return Boolean(ws?.isMetroFullscreen && !ws?.isMinimized);
     }),
   );
+  const showMacMenuBar = isWindowsMode && !isMobileMode && !hasActiveMetroFullscreenWindow;
 
   return (
     <NativeKeyboardProvider>
@@ -3545,6 +3552,23 @@ export default function App() {
                 : "bg-[#f9f9f9] dark:bg-[#1b1f24]"
           } text-[#111827] dark:text-[#E0E0E6] flex font-sans selection:bg-[#d946ef] selection:text-white dark:selection:bg-[#ff2d92] dark:selection:text-white relative`}
         >
+          {showMacMenuBar && (
+            <MacMenuBar
+              activeTitle={currentRoute}
+              tabs={tabs}
+              activeTabId={activeTabId}
+              activeDesktopId={activeDesktopId}
+              onOpenApp={openOrFocusAppWindow}
+              onFocusWindow={focusWindow}
+              onCloseWindow={handleCloseTab}
+              onMinimizeWindow={handleMinimizeWindow}
+              onOpenHelp={() => setIsHelpModalOpen(true)}
+              onShutdown={handleShutdownSystem}
+              onRestart={handleRestartSystem}
+              onLock={handleLockScreen}
+            />
+          )}
+
           {/* Fixed atmospheric cosmic / Windows Mode OOBE wallpaper background */}
           <div
             id="fixed-app-background-solid"
@@ -3645,7 +3669,10 @@ export default function App() {
                     : {
                         paddingBottom:
                           taskbarLocation === "bottom" ? `${taskbarThickness}px` : undefined,
-                        paddingTop: taskbarLocation === "top" ? `${taskbarThickness}px` : undefined,
+                        paddingTop:
+                          showMacMenuBar || taskbarLocation === "top"
+                            ? `calc(${showMacMenuBar ? "28px + env(safe-area-inset-top, 0px)" : "0px"} + ${taskbarLocation === "top" ? `${taskbarThickness}px` : "0px"})`
+                            : undefined,
                         paddingLeft:
                           taskbarLocation === "left" ? `${taskbarThickness}px` : undefined,
                         paddingRight:
@@ -3718,8 +3745,8 @@ export default function App() {
                     : isMobileMode
                       ? `calc(100vh - ${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX}px)`
                       : isVerticalTaskbar
-                        ? "100vh"
-                        : `calc(100vh - ${taskbarThickness}px)`,
+                        ? `calc(100vh${showMacMenuBar ? " - 28px - env(safe-area-inset-top, 0px)" : ""})`
+                        : `calc(100vh - ${taskbarThickness}px${showMacMenuBar ? " - 28px - env(safe-area-inset-top, 0px)" : ""})`,
                 }}
                 className={`windows-desktop-workspace relative z-[1] flex-1 w-full overflow-hidden !bg-transparent transition-opacity duration-150 ${
                   isDesktopRefreshing ? "opacity-70" : "opacity-100"

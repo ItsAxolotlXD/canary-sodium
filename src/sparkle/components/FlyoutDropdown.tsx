@@ -27,28 +27,12 @@ export const flyoutPanelStyle: React.CSSProperties = {
 };
 
 export const contextMenuMotionProps = {
-  initial: { y: "-100%" },
-  animate: {
-    y: "0%",
-    transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
-  },
-  exit: {
-    y: "-100%",
-    transition: { duration: 0.26, ease: [0.4, 0, 0.2, 1] as const },
-  },
+  initial: false,
+  animate: { y: "0%" },
+  exit: { y: "0%", transition: { duration: 0 } },
 };
 
-export const contextMenuUpMotionProps = {
-  initial: { y: "100%" },
-  animate: {
-    y: "0%",
-    transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
-  },
-  exit: {
-    y: "100%",
-    transition: { duration: 0.26, ease: [0.4, 0, 0.2, 1] as const },
-  },
-};
+export const contextMenuUpMotionProps = contextMenuMotionProps;
 
 export function FlyoutDropdown<T extends string>({
   value,

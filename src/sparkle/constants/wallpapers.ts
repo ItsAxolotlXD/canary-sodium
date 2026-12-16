@@ -18,10 +18,20 @@ export const WINDOWS_WALLPAPERS: WallpaperOption[] = [
     id: "placeholder",
     label: "Placeholder",
     mode: "dark",
-    image: "/assets/aistudio/image_344aba46.png",
+    image:
+      "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-a61S9iAC0SqZF83dC0yfSpL0QmdnAu.webp",
     accent: "#4cc2ff",
     taskbarBg: "bg-[#1c2026]/90",
     isDefault: true,
+  },
+  {
+    id: "placeholder-light",
+    label: "Placeholder Light",
+    mode: "light",
+    image:
+      "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-HJw5LfUMD7WPrKR2pwm4qPNuBNELcx.webp",
+    accent: "#0067b8",
+    taskbarBg: "bg-white/85",
   },
   {
     id: "sodium-server-2027",
@@ -55,8 +65,8 @@ export const getWallpaperForMode = (
     return SPOTLIGHT_COLLECTION_THEME_ID;
   }
   const current = getWallpaperById(currentWallpaperId);
-  if (current.id === DEFAULT_WALLPAPER_ID) {
-    return DEFAULT_WALLPAPER_ID;
+  if (current.id === DEFAULT_WALLPAPER_ID || current.id === "placeholder-light") {
+    return mode === "light" ? "placeholder-light" : DEFAULT_WALLPAPER_ID;
   }
   const baseFamily = current.id.replace(/-(light|dark)$/, "");
   const candidateId = `${baseFamily}-${mode}`;

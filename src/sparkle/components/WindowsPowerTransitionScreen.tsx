@@ -67,7 +67,7 @@ export const WindowsPowerTransitionScreen: React.FC<WindowsPowerTransitionScreen
       aria-live="polite"
       aria-label={label}
       data-power-screen-layout={isNewPowerScreenLayout ? "horizontal" : "stacked"}
-      className="fixed inset-0 z-[100001] flex flex-col items-center justify-center select-none cursor-none bg-[#1D0741] text-white"
+      className="fixed inset-0 z-[100001] flex items-center justify-center select-none cursor-none bg-[#1D0741] text-white"
       style={{
         backgroundColor: "#1D0741",
         fontFamily:

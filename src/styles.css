@@ -1724,7 +1724,7 @@ html.light-mode
     .app-search-box input
   ):not(.search-box input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="button"]
-  ):not([type="submit"]):not([type="color"]):not([type="file"]),
+  ):not([type="submit"]):not([type="color"]):not([type="file"]):not(#launchpad-dialog input),
 html.light-mode textarea {
   background-color: #fbfbfb !important;
   background: #fbfbfb !important;
@@ -1740,7 +1740,7 @@ html.light-mode
     .app-search-box input
   ):not(.search-box input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="button"]
-  ):not([type="submit"]):not([type="color"]):not([type="file"]):focus,
+  ):not([type="submit"]):not([type="color"]):not([type="file"]):not(#launchpad-dialog input):focus,
 html.light-mode textarea:focus {
   background-color: #ffffff !important;
   background: #ffffff !important;
@@ -13386,7 +13386,9 @@ html[data-ult-mono="true"] #windows-control-center,
 html[data-ult-mono="true"] #windows-widgets-board,
 html[data-ult-mono="true"] #windows-taskbar-search-flyout,
 html[data-ult-mono="true"] [data-ultimate-context-menu="true"] {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace !important;
 }
 
 html[data-ult-crisp-borders="true"] #windows-taskbar,
@@ -13395,7 +13397,9 @@ html[data-ult-crisp-borders="true"] #windows-control-center,
 html[data-ult-crisp-borders="true"] #windows-widgets-board,
 html[data-ult-crisp-borders="true"] #windows-taskbar-search-flyout,
 html[data-ult-crisp-borders="true"] [data-ultimate-context-menu="true"] {
-  box-shadow: 0 0 0 1px var(--ult-accent, rgba(255, 255, 255, 0.35)), 0 18px 42px rgba(0, 0, 0, 0.45) !important;
+  box-shadow:
+    0 0 0 1px var(--ult-accent, rgba(255, 255, 255, 0.35)),
+    0 18px 42px rgba(0, 0, 0, 0.45) !important;
 }
 
 /* Taskbar deep tweaks */
@@ -13421,13 +13425,17 @@ html[data-ult-taskbar="true"][data-ult-taskbar-indicator="dot"] #windows-taskbar
   border-radius: 9999px !important;
 }
 
-html[data-ult-taskbar="true"][data-ult-taskbar-indicator="underline"] #windows-taskbar .ult-tb-indicator {
+html[data-ult-taskbar="true"][data-ult-taskbar-indicator="underline"]
+  #windows-taskbar
+  .ult-tb-indicator {
   width: 18px !important;
   height: 2.5px !important;
   border-radius: 2px !important;
 }
 
-html[data-ult-taskbar="true"][data-ult-taskbar-indicator="full-bar"] #windows-taskbar .ult-tb-indicator {
+html[data-ult-taskbar="true"][data-ult-taskbar-indicator="full-bar"]
+  #windows-taskbar
+  .ult-tb-indicator {
   width: 72% !important;
   height: 3px !important;
   border-radius: 3px !important;
@@ -13532,7 +13540,10 @@ html[data-ult-icons="true"] .sodium-app-icon-root {
   border-radius: var(--ult-icon-radius, 0px);
   filter: var(--ult-icon-filter, none);
   overflow: hidden;
-  transition: transform 160ms ease, filter 160ms ease, border-radius 160ms ease;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease,
+    border-radius 160ms ease;
 }
 
 html[data-ult-icons="true"][data-ult-icon-plate="true"] .sodium-app-icon-root {
@@ -13570,3 +13581,157 @@ html[data-ult-christmas="true"] #windows-taskbar[data-christmas-garland="true"]:
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
 }
 
+/* Shared translucent context-menu treatment across desktop shells and the menubar. */
+html.radius-corner-test .fluent-context-menu-wrapper,
+html.radius-corner-test .fluent-context-menu-wrapper .fluent-context-menu,
+html.radius-corner-test [data-windows-context-menu="true"],
+html.radius-corner-test [data-windows-context-menu="true"] [role="menu"],
+html.radius-corner-test [data-macos-context-menu="true"] {
+  border-radius: 15px !important;
+}
+
+html.radius-corner-test .fluent-context-menu-wrapper [role="menuitem"],
+html.radius-corner-test [data-windows-context-menu="true"] [role="menuitem"],
+html.radius-corner-test [data-macos-context-menu="true"] [role="menuitem"] {
+  border-radius: 4px !important;
+}
+
+.fluent-context-menu-wrapper .fluent-context-menu,
+.fluent-context-menu-wrapper [role="menu"],
+[data-windows-context-menu="true"] [role="menu"],
+[data-windows-context-menu="true"][role="menu"],
+[data-macos-context-menu="true"] {
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 15px !important;
+  background-color: rgba(248, 248, 248, 0.84) !important;
+  color: #171717 !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.08) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+  animation: none !important;
+}
+
+html:not(.light-mode) .fluent-context-menu-wrapper .fluent-context-menu,
+html:not(.light-mode) .fluent-context-menu-wrapper [role="menu"],
+html:not(.light-mode) [data-windows-context-menu="true"] [role="menu"],
+html:not(.light-mode) [data-windows-context-menu="true"][role="menu"],
+html:not(.light-mode) [data-macos-context-menu="true"] {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(38, 39, 42, 0.88) !important;
+  color: #f5f5f5 !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    0 1px 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+.fluent-context-menu-wrapper [role="menuitem"],
+[data-windows-context-menu="true"] [role="menuitem"],
+[data-macos-context-menu="true"] [role="menuitem"] {
+  min-height: 30px !important;
+  height: auto !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  animation: none !important;
+}
+
+.fluent-context-menu-wrapper [role="menuitem"]:hover,
+.fluent-context-menu-wrapper [role="menuitem"]:focus-visible,
+[data-windows-context-menu="true"] [role="menuitem"]:hover,
+[data-windows-context-menu="true"] [role="menuitem"]:focus-visible,
+[data-macos-context-menu="true"] [role="menuitem"]:hover,
+[data-macos-context-menu="true"] [role="menuitem"]:focus-visible {
+  background-color: #2788ef !important;
+  color: #ffffff !important;
+}
+
+.fluent-context-menu-wrapper [role="menuitem"]:hover *,
+.fluent-context-menu-wrapper [role="menuitem"]:focus-visible *,
+[data-windows-context-menu="true"] [role="menuitem"]:hover *,
+[data-windows-context-menu="true"] [role="menuitem"]:focus-visible *,
+[data-macos-context-menu="true"] [role="menuitem"]:hover *,
+[data-macos-context-menu="true"] [role="menuitem"]:focus-visible * {
+  color: inherit !important;
+}
+
+.fluent-context-menu-wrapper [role="separator"],
+[data-windows-context-menu="true"] [role="separator"],
+[data-macos-context-menu="true"] [role="separator"] {
+  height: 1px !important;
+  margin: 4px 2px !important;
+  background-color: rgba(0, 0, 0, 0.16) !important;
+}
+
+html:not(.light-mode) .fluent-context-menu-wrapper [role="separator"],
+html:not(.light-mode) [data-windows-context-menu="true"] [role="separator"],
+html:not(.light-mode) [data-macos-context-menu="true"] [role="separator"] {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html body .launchpad-overlay {
+  background: rgba(4, 18, 67, 0.3) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+html body #launchpad-dialog,
+html body #launchpad-dialog [class*="text-white"] {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+html body #launchpad-dialog input,
+html.light-mode body #launchpad-dialog input {
+  background-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+}
+
+#launchpad-dialog input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+#launchpad-dialog .launchpad-app-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  scrollbar-width: none;
+}
+
+@media (min-width: 640px) {
+  #launchpad-dialog .launchpad-app-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  #launchpad-dialog .launchpad-app-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+#launchpad-dialog .launchpad-app-grid::-webkit-scrollbar {
+  display: none;
+}
+
+#launchpad-dialog .launchpad-app-icon .sodium-app-icon-root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+#launchpad-dialog .launchpad-app-icon img,
+#launchpad-dialog .launchpad-app-icon svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
