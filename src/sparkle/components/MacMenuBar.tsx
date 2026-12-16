@@ -258,7 +258,7 @@ export function MacMenuBar({
   return (
     <div
       ref={rootRef}
-      className="fixed inset-x-0 top-0 z-[2147483600] flex h-8 items-center justify-between border-b border-black/10 bg-white/75 px-2 text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
+      className="fixed inset-x-0 top-0 z-[2147483600] flex h-[calc(2rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-black/10 bg-white/75 px-2 pt-[env(safe-area-inset-top,0px)] text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
       aria-label="macOS-style menu bar"
     >
       <div className="flex min-w-0 items-center gap-1">
