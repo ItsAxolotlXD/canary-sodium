@@ -1,0 +1,321 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Battery, Command, Wifi } from "lucide-react";
+
+type MenuItem = {
+  label: string;
+  shortcut?: string;
+  disabled?: boolean;
+  separator?: boolean;
+  action?: () => void;
+};
+
+type MacMenuBarProps = {
+  activeTitle: string;
+  tabs: Array<{ id: string; title: string; route: string; desktopId?: string }>;
+  activeTabId: string;
+  activeDesktopId: string;
+  onOpenApp: (route: string) => void;
+  onFocusWindow: (tabId: string) => void;
+  onCloseWindow: (tabId: string) => void;
+  onMinimizeWindow: (tabId: string) => void;
+  onOpenHelp: () => void;
+};
+
+export function MacMenuBar({
+  activeTitle,
+  tabs,
+  activeTabId,
+  activeDesktopId,
+  onOpenApp,
+  onFocusWindow,
+  onCloseWindow,
+  onMinimizeWindow,
+  onOpenHelp,
+}: MacMenuBarProps) {
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  const rootRef = useRef<HTMLDivElement>(null);
+  const currentTab = tabs.find((tab) => tab.id === activeTabId);
+  const desktopTabs = useMemo(
+    () => tabs.filter((tab) => (tab.desktopId || "desktop-1") === activeDesktopId),
+    [tabs, activeDesktopId],
+  );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpenMenu(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpenMenu(null);
+        rootRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (event.key === "ArrowDown" && target?.dataset.menuLabel) {
+        event.preventDefault();
+        const menuLabel = target.dataset.menuLabel;
+        setOpenMenu(menuLabel);
+        window.requestAnimationFrame(() => {
+          rootRef.current
+            ?.querySelector<HTMLButtonElement>(
+              `[data-menu="${menuLabel}"] [role="menuitem"]:not(:disabled)`,
+            )
+            ?.focus();
+        });
+        return;
+      }
+
+      if (
+        ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) &&
+        target?.getAttribute("role") === "menuitem"
+      ) {
+        const items = Array.from(
+          target
+            .closest('[role="menu"]')
+            ?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [],
+        );
+        const currentIndex = items.indexOf(target as HTMLButtonElement);
+        if (items.length) {
+          event.preventDefault();
+          const nextIndex =
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? items.length - 1
+                : (currentIndex + (event.key === "ArrowDown" ? 1 : items.length - 1)) %
+                  items.length;
+          items[nextIndex].focus();
+        }
+        return;
+      }
+
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      if (
+        target?.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName || "")
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === "n") {
+        event.preventDefault();
+        onOpenApp("/notes");
+        setOpenMenu(null);
+      } else if (key === "w" && activeTabId) {
+        event.preventDefault();
+        onCloseWindow(activeTabId);
+        setOpenMenu(null);
+      } else if (key === "m" && activeTabId) {
+        event.preventDefault();
+        onMinimizeWindow(activeTabId);
+        setOpenMenu(null);
+      }
+    };
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeTabId, onCloseWindow, onMinimizeWindow, onOpenApp]);
+
+  const menus: Array<{ label: string; items: MenuItem[] }> = [
+    {
+      label: "Sodium",
+      items: [
+        { label: "About This Desktop", action: () => onOpenApp("/about") },
+        { separator: true, label: "" },
+        { label: "System Settings…", action: () => onOpenApp("/pc-settings") },
+      ],
+    },
+    {
+      label: "File",
+      items: [
+        { label: "New Note", shortcut: "⌘N", action: () => onOpenApp("/notes") },
+        { label: "Open Photos", action: () => onOpenApp("/photos") },
+        { separator: true, label: "" },
+        {
+          label: "Close Window",
+          shortcut: "⌘W",
+          disabled: !activeTabId,
+          action: () => activeTabId && onCloseWindow(activeTabId),
+        },
+      ],
+    },
+    {
+      label: "Edit",
+      items: [
+        { label: "Undo", shortcut: "⌘Z", disabled: true },
+        { label: "Redo", shortcut: "⇧⌘Z", disabled: true },
+        { separator: true, label: "" },
+        { label: "Select All", shortcut: "⌘A", action: () => document.execCommand("selectAll") },
+      ],
+    },
+    {
+      label: "Window",
+      items: [
+        {
+          label: "Minimize",
+          shortcut: "⌘M",
+          disabled: !activeTabId,
+          action: () => activeTabId && onMinimizeWindow(activeTabId),
+        },
+        { separator: true, label: "" },
+        ...desktopTabs.map((tab) => ({
+          label: `${tab.id === activeTabId ? "✓  " : ""}${tab.title || tab.route}`,
+          action: () => onFocusWindow(tab.id),
+        })),
+      ],
+    },
+    {
+      label: "Help",
+      items: [{ label: "Sodium Help", action: onOpenHelp }],
+    },
+  ];
+
+  const formattedDate = new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(now);
+
+  return (
+    <div
+      ref={rootRef}
+      className="fixed inset-x-0 top-0 z-[2147483600] flex h-8 items-center justify-between border-b border-black/10 bg-white/75 px-2 text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
+      aria-label="macOS-style menu bar"
+    >
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="relative">
+          <button
+            type="button"
+            className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+            aria-label="Sodium menu"
+            aria-haspopup="menu"
+            aria-expanded={openMenu === "Sodium"}
+            data-menu-label="Sodium"
+            onClick={() => setOpenMenu(openMenu === "Sodium" ? null : "Sodium")}
+          >
+            <Command className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Sodium</span>
+          </button>
+          {openMenu === "Sodium" && (
+            <MenuPopup
+              items={menus[0].items}
+              menuLabel="Sodium"
+              onSelect={() => setOpenMenu(null)}
+            />
+          )}
+        </div>
+        <span
+          className="mx-1 hidden h-4 w-px bg-black/15 dark:bg-white/15 sm:block"
+          aria-hidden="true"
+        />
+        <span
+          className="max-w-28 truncate px-1 font-semibold sm:max-w-40"
+          title={currentTab?.title || activeTitle}
+        >
+          {currentTab?.title || activeTitle || "Desktop"}
+        </span>
+        <nav className="ml-1 flex items-center" aria-label="Application menus">
+          {menus.slice(1).map((menu) => (
+            <div className="relative" key={menu.label}>
+              <button
+                type="button"
+                className={`h-7 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10 ${openMenu === menu.label ? "bg-black/10 dark:bg-white/10" : ""}`}
+                aria-haspopup="menu"
+                aria-expanded={openMenu === menu.label}
+                data-menu-label={menu.label}
+                onClick={() => setOpenMenu(openMenu === menu.label ? null : menu.label)}
+                onMouseEnter={() => openMenu && setOpenMenu(menu.label)}
+              >
+                {menu.label}
+              </button>
+              {openMenu === menu.label && (
+                <MenuPopup
+                  items={menu.items}
+                  menuLabel={menu.label}
+                  onSelect={() => setOpenMenu(null)}
+                />
+              )}
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <span className="hidden items-center gap-1.5 sm:flex" aria-label="Connected to Wi-Fi">
+          <Wifi className="h-4 w-4" aria-hidden="true" />
+          <Battery className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div
+          className="flex h-7 items-center gap-1 rounded px-1.5 tabular-nums"
+          aria-label={`Date and time: ${formattedDate}`}
+          title={formattedDate}
+        >
+          <span className="hidden md:inline">{formattedDate}</span>
+          <span className="md:hidden">
+            {new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(now)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MenuPopup({
+  items,
+  menuLabel,
+  onSelect,
+  align = "left",
+}: {
+  items: MenuItem[];
+  menuLabel: string;
+  onSelect: () => void;
+  align?: "left" | "right";
+}) {
+  return (
+    <div
+      role="menu"
+      data-macos-context-menu="true"
+      data-menu={menuLabel}
+      className={`absolute top-[calc(100%+3px)] ${align === "right" ? "right-0" : "left-0"} z-[2147483601] min-w-56 overflow-hidden rounded-lg border border-black/10 bg-white/90 p-1.5 text-[#202124] shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#25262a]/95 dark:text-[#f5f5f7]`}
+    >
+      {items.map((item, index) =>
+        item.separator ? (
+          <div
+            key={`separator-${index}`}
+            className="my-1 h-px bg-black/10 dark:bg-white/10"
+            role="separator"
+          />
+        ) : (
+          <button
+            key={`${item.label}-${index}`}
+            type="button"
+            role="menuitem"
+            disabled={item.disabled}
+            onClick={() => {
+              item.action?.();
+              onSelect();
+            }}
+            className="flex h-8 w-full items-center justify-between gap-8 rounded-md px-2.5 text-left text-[13px] outline-none hover:bg-blue-600 hover:text-white focus-visible:bg-blue-600 focus-visible:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-current"
+          >
+            <span className="truncate">{item.label}</span>
+            {item.shortcut && <span className="shrink-0 text-xs opacity-60">{item.shortcut}</span>}
+          </button>
+        ),
+      )}
+      {items.length === 0 && (
+        <p className="px-2.5 py-2 text-xs text-black/55 dark:text-white/55">No open windows</p>
+      )}
+    </div>
+  );
+}
