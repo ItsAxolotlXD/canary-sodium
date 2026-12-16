@@ -62,6 +62,7 @@ import {
   Shield,
   Star,
   Trash2,
+  LayoutGrid,
 } from "lucide-react";
 import { WindowsContextMenu } from "./WindowsContextMenu";
 import { TaskViewSwitcher, type VirtualDesktop } from "./TaskViewSwitcher";
@@ -84,6 +85,7 @@ import { useNotes } from "../context/NotesContext";
 import { useChristmasHoliday, useUltimateCustomization } from "../services/addOnStore";
 import { type AppTab } from "./SparkleTabBar";
 import { StartMenuRouteIcon, START_APP_ICONS } from "./StartAppIcons";
+import { Launchpad } from "./Launchpad";
 import { type AppWindowState } from "./WindowFrame";
 import {
   Fluent3DWatchIcon,
@@ -1536,9 +1538,10 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
     } catch {}
   };
 
-  const taskbarLayoutTransition = (settings.reduceAllMotion || settings.animateDock === false)
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 460, damping: 34, mass: 0.85 };
+  const taskbarLayoutTransition =
+    settings.reduceAllMotion || settings.animateDock === false
+      ? { duration: 0 }
+      : { type: "spring" as const, stiffness: 460, damping: 34, mass: 0.85 };
 
   const TASKBAR_BOUNCE_DURATION_SEC = 0.85;
   const TASKBAR_BOUNCE_TIMEOUT_MS = 920;
@@ -2901,17 +2904,22 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
 
   return (
     <>
+      <Launchpad onLaunchRoute={onLaunchRoute} />
       {!isHiddenByMetroFullscreen && isMobileMode && (
         <motion.header
           id="windows-mobile-topbar"
           role="region"
           aria-label="Sodium Mobile Status Bar"
-          initial={(settings.reduceAllMotion || settings.animateDock === false) ? false : { x: 0, y: -(MOBILE_TOP_BAR_HEIGHT_PX + 12) }}
+          initial={
+            settings.reduceAllMotion || settings.animateDock === false
+              ? false
+              : { x: 0, y: -(MOBILE_TOP_BAR_HEIGHT_PX + 12) }
+          }
           animate={
             isDesktopRevealed ? { x: 0, y: 0 } : { x: 0, y: -(MOBILE_TOP_BAR_HEIGHT_PX + 12) }
           }
           transition={
-            (settings.reduceAllMotion || settings.animateDock === false)
+            settings.reduceAllMotion || settings.animateDock === false
               ? { duration: 0 }
               : {
                   duration: 0.48,
@@ -3039,7 +3047,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 )}
               </AnimatePresence>
             </div>
-
           </div>
         </motion.header>
       )}
@@ -3051,10 +3058,12 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
           aria-label="Sodium Dockbar"
           data-sun-valley-layout={isSunValleyLayout ? "true" : undefined}
           data-christmas-garland={isChristmasGarland ? "true" : undefined}
-          initial={(settings.reduceAllMotion || settings.animateDock === false) ? false : hiddenAxisPose}
+          initial={
+            settings.reduceAllMotion || settings.animateDock === false ? false : hiddenAxisPose
+          }
           animate={isDesktopRevealed ? { x: 0, y: 0 } : hiddenAxisPose}
           transition={
-            (settings.reduceAllMotion || settings.animateDock === false)
+            settings.reduceAllMotion || settings.animateDock === false
               ? { duration: 0 }
               : {
                   duration: 0.48,
@@ -3293,8 +3302,27 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                     }`
               }
             >
-              {/* Desktop order: Start first */}
+              {/* Desktop order: Start and Launchpad first */}
               {!isMobileMode && startButtonEl}
+              {!isMobileMode && (
+                <button
+                  id="btn-taskbar-launchpad"
+                  type="button"
+                  aria-label="Launchpad"
+                  title="Launchpad"
+                  onClick={() => {
+                    onCloseStartMenu();
+                    onCloseDirectCommand();
+                    setIsSearchOpen(false);
+                    setIsQuickSettingsOpen(false);
+                    setIsTaskViewOpen(false);
+                    window.dispatchEvent(new CustomEvent("sodium:open-launchpad"));
+                  }}
+                  className={`${btnSizeClass} taskbar-press-btn flex shrink-0 items-center justify-center rounded-[6px] border-none transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.08]`}
+                >
+                  <LayoutGrid className="size-5" aria-hidden="true" />
+                </button>
+              )}
 
               {/* Search Box or Search Icon Button based on taskbarSearchStyle */}
               <motion.div
@@ -3521,7 +3549,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         <motion.div
                           key="windows-taskbar-search-flyout-wrapper"
                           initial={
-                            (settings.reduceAllMotion || settings.animateDockFlyouts === false)
+                            settings.reduceAllMotion || settings.animateDockFlyouts === false
                               ? false
                               : taskbarLocation === "top"
                                 ? { y: "-100%" }
@@ -3534,12 +3562,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                           animate={{
                             x: 0,
                             y: 0,
-                            transition: (settings.reduceAllMotion || settings.animateDockFlyouts === false)
-                              ? { duration: 0 }
-                              : { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+                            transition:
+                              settings.reduceAllMotion || settings.animateDockFlyouts === false
+                                ? { duration: 0 }
+                                : { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
                           }}
                           exit={
-                            (settings.reduceAllMotion || settings.animateDockFlyouts === false)
+                            settings.reduceAllMotion || settings.animateDockFlyouts === false
                               ? undefined
                               : {
                                   ...(taskbarLocation === "top"
@@ -5070,7 +5099,9 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                       wallpaperUrl={resolveDesktopWallpaper(settings).image}
                       isMobileMode={isMobileMode}
                       isLightMode={isLightMode}
-                      reduceMotion={Boolean(settings.reduceAllMotion || settings.animateDockFlyouts === false)}
+                      reduceMotion={Boolean(
+                        settings.reduceAllMotion || settings.animateDockFlyouts === false,
+                      )}
                       topInsetPx={
                         isMobileMode
                           ? MOBILE_TOP_BAR_HEIGHT_PX
@@ -5144,11 +5175,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             role="button"
                             layout="position"
                             initial={
-                              (settings.reduceAllMotion || settings.animateDock === false) ? false : { opacity: 0, scale: 0.72, y: 12 }
+                              settings.reduceAllMotion || settings.animateDock === false
+                                ? false
+                                : { opacity: 0, scale: 0.72, y: 12 }
                             }
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={
-                              (settings.reduceAllMotion || settings.animateDock === false)
+                              settings.reduceAllMotion || settings.animateDock === false
                                 ? undefined
                                 : { opacity: 0, scale: 0.72, y: 12 }
                             }
@@ -5268,7 +5301,8 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               <motion.span
                                 className="inline-flex items-center justify-center"
                                 animate={
-                                  !(settings.reduceAllMotion || settings.animateDock === false) && isBouncing
+                                  !(settings.reduceAllMotion || settings.animateDock === false) &&
+                                  isBouncing
                                     ? taskbarBounceKeyframes
                                     : { y: 0, scale: 1 }
                                 }
@@ -5301,11 +5335,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                             role="button"
                             layout="position"
                             initial={
-                              (settings.reduceAllMotion || settings.animateDock === false) ? false : { opacity: 0, scale: 0.72, y: 12 }
+                              settings.reduceAllMotion || settings.animateDock === false
+                                ? false
+                                : { opacity: 0, scale: 0.72, y: 12 }
                             }
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={
-                              (settings.reduceAllMotion || settings.animateDock === false)
+                              settings.reduceAllMotion || settings.animateDock === false
                                 ? undefined
                                 : { opacity: 0, scale: 0.72, y: 12 }
                             }
@@ -5434,7 +5470,8 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                               <motion.span
                                 className="inline-flex items-center justify-center"
                                 animate={
-                                  !(settings.reduceAllMotion || settings.animateDock === false) && isBouncing
+                                  !(settings.reduceAllMotion || settings.animateDock === false) &&
+                                  isBouncing
                                     ? taskbarBounceKeyframes
                                     : { y: 0, scale: 1 }
                                 }
@@ -5489,11 +5526,15 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         role="button"
                         layout="position"
                         initial={
-                          (settings.reduceAllMotion || settings.animateDock === false) ? false : { opacity: 0, scale: 0.72, y: 12 }
+                          settings.reduceAllMotion || settings.animateDock === false
+                            ? false
+                            : { opacity: 0, scale: 0.72, y: 12 }
                         }
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={
-                          (settings.reduceAllMotion || settings.animateDock === false) ? undefined : { opacity: 0, scale: 0.72, y: 12 }
+                          settings.reduceAllMotion || settings.animateDock === false
+                            ? undefined
+                            : { opacity: 0, scale: 0.72, y: 12 }
                         }
                         transition={{ layout: taskbarLayoutTransition, duration: 0.2 }}
                         tabIndex={0}
@@ -5616,7 +5657,8 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                           <motion.span
                             className="inline-flex items-center justify-center"
                             animate={
-                              !(settings.reduceAllMotion || settings.animateDock === false) && isBouncing
+                              !(settings.reduceAllMotion || settings.animateDock === false) &&
+                              isBouncing
                                 ? taskbarBounceKeyframes
                                 : { y: 0, scale: 1 }
                             }
@@ -5845,7 +5887,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                   )}
                 </AnimatePresence>
               </div>
-
             </div>
           )}
         </motion.footer>
@@ -5860,7 +5901,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 key="windows-control-center"
                 ref={quickSettingsRef}
                 initial={
-                  (settings.reduceAllMotion || settings.animateDockFlyouts === false)
+                  settings.reduceAllMotion || settings.animateDockFlyouts === false
                     ? false
                     : isMobileMode
                       ? { y: -24, opacity: 0 }
@@ -5870,12 +5911,13 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                   x: 0,
                   y: 0,
                   opacity: 1,
-                  transition: (settings.reduceAllMotion || settings.animateDockFlyouts === false)
-                    ? { duration: 0 }
-                    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                  transition:
+                    settings.reduceAllMotion || settings.animateDockFlyouts === false
+                      ? { duration: 0 }
+                      : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
                 }}
                 exit={
-                  (settings.reduceAllMotion || settings.animateDockFlyouts === false)
+                  settings.reduceAllMotion || settings.animateDockFlyouts === false
                     ? undefined
                     : isMobileMode
                       ? {

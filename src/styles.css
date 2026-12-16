@@ -1724,7 +1724,7 @@ html.light-mode
     .app-search-box input
   ):not(.search-box input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="button"]
-  ):not([type="submit"]):not([type="color"]):not([type="file"]),
+  ):not([type="submit"]):not([type="color"]):not([type="file"]):not(#launchpad-dialog input),
 html.light-mode textarea {
   background-color: #fbfbfb !important;
   background: #fbfbfb !important;
@@ -1740,7 +1740,7 @@ html.light-mode
     .app-search-box input
   ):not(.search-box input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="button"]
-  ):not([type="submit"]):not([type="color"]):not([type="file"]):focus,
+  ):not([type="submit"]):not([type="color"]):not([type="file"]):not(#launchpad-dialog input):focus,
 html.light-mode textarea:focus {
   background-color: #ffffff !important;
   background: #ffffff !important;
@@ -13671,4 +13671,51 @@ html:not(.light-mode) .fluent-context-menu-wrapper [role="separator"],
 html:not(.light-mode) [data-windows-context-menu="true"] [role="separator"],
 html:not(.light-mode) [data-macos-context-menu="true"] [role="separator"] {
   background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html body .launchpad-overlay {
+  background: rgba(4, 18, 67, 0.3) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+html body #launchpad-dialog,
+html body #launchpad-dialog [class*="text-white"] {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+html body #launchpad-dialog input,
+html.light-mode body #launchpad-dialog input {
+  background-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+}
+
+#launchpad-dialog input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+#launchpad-dialog .launchpad-app-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  scrollbar-width: none;
+}
+
+@media (min-width: 640px) {
+  #launchpad-dialog .launchpad-app-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  #launchpad-dialog .launchpad-app-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+#launchpad-dialog .launchpad-app-grid::-webkit-scrollbar {
+  display: none;
 }
