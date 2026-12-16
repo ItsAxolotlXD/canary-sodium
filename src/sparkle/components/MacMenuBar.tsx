@@ -1,8 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Battery, Command, Wifi } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Activity,
+  Battery,
+  Info,
+  LockKeyhole,
+  Moon,
+  Power,
+  RotateCcw,
+  Settings2,
+  Wifi,
+  AppWindow,
+} from "lucide-react";
 
 type MenuItem = {
   label: string;
+  icon?: ReactNode;
   shortcut?: string;
   disabled?: boolean;
   separator?: boolean;
@@ -43,6 +55,10 @@ export function MacMenuBar({
   const [now, setNow] = useState(() => new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const currentTab = tabs.find((tab) => tab.id === activeTabId);
+  const menuBarTitle =
+    activeTitle === "/" || activeTitle === "/address"
+      ? "Desktop"
+      : currentTab?.title || activeTitle || "Desktop";
   const desktopTabs = useMemo(
     () => tabs.filter((tab) => (tab.desktopId || "desktop-1") === activeDesktopId),
     [tabs, activeDesktopId],
@@ -141,20 +157,49 @@ export function MacMenuBar({
 
   const menus: Array<{ label: string; items: MenuItem[] }> = [
     {
-      label: "Sodium",
+      label: "Direct Command",
       items: [
-        { label: "About Sodium", action: () => onOpenApp("/about") },
+        {
+          label: "About Sodium",
+          icon: <Info className="h-4 w-4" aria-hidden="true" />,
+          action: () => onOpenApp("/about"),
+        },
         {
           label: "Mission Control",
+          icon: <AppWindow className="h-4 w-4" aria-hidden="true" />,
           action: () => document.getElementById("btn-taskbar-taskview")?.click(),
         },
-        { label: "Activity Monitor", action: () => onOpenApp("/task-manager") },
-        { label: "System Preferences", action: () => onOpenApp("/pc-settings") },
+        {
+          label: "Activity Monitor",
+          icon: <Activity className="h-4 w-4" aria-hidden="true" />,
+          action: () => onOpenApp("/task-manager"),
+        },
+        {
+          label: "System Preferences",
+          icon: <Settings2 className="h-4 w-4" aria-hidden="true" />,
+          action: () => onOpenApp("/pc-settings"),
+        },
         { separator: true, label: "" },
-        { label: "Shut Down", action: onShutdown },
-        { label: "Restart", action: onRestart },
-        { label: "Sleep", action: () => setIsSleeping(true) },
-        { label: "Lock", action: onLock },
+        {
+          label: "Shut Down",
+          icon: <Power className="h-4 w-4" aria-hidden="true" />,
+          action: onShutdown,
+        },
+        {
+          label: "Restart",
+          icon: <RotateCcw className="h-4 w-4" aria-hidden="true" />,
+          action: onRestart,
+        },
+        {
+          label: "Sleep",
+          icon: <Moon className="h-4 w-4" aria-hidden="true" />,
+          action: () => setIsSleeping(true),
+        },
+        {
+          label: "Lock",
+          icon: <LockKeyhole className="h-4 w-4" aria-hidden="true" />,
+          action: onLock,
+        },
       ],
     },
     {
@@ -221,19 +266,27 @@ export function MacMenuBar({
           <button
             type="button"
             className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
-            aria-label="Sodium menu"
+            aria-label="Direct Command menu"
             aria-haspopup="menu"
-            aria-expanded={openMenu === "Sodium"}
-            data-menu-label="Sodium"
-            onClick={() => setOpenMenu(openMenu === "Sodium" ? null : "Sodium")}
+            aria-expanded={openMenu === "Direct Command"}
+            data-menu-label="Direct Command"
+            onClick={() => {
+              const willOpen = openMenu !== "Direct Command";
+              setOpenMenu(willOpen ? "Direct Command" : null);
+              if (willOpen) window.dispatchEvent(new CustomEvent("sparkle:close-control-center"));
+            }}
           >
-            <Command className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Sodium</span>
+            <img
+              src="/assets/aistudio/direct_command_6240d59d.png"
+              alt=""
+              aria-hidden="true"
+              className="h-4 w-4 object-contain"
+            />
           </button>
-          {openMenu === "Sodium" && (
+          {openMenu === "Direct Command" && (
             <MenuPopup
               items={menus[0].items}
-              menuLabel="Sodium"
+              menuLabel="Direct Command"
               onSelect={() => setOpenMenu(null)}
             />
           )}
@@ -242,11 +295,8 @@ export function MacMenuBar({
           className="mx-1 hidden h-4 w-px bg-black/15 dark:bg-white/15 sm:block"
           aria-hidden="true"
         />
-        <span
-          className="max-w-28 truncate px-1 font-semibold sm:max-w-40"
-          title={currentTab?.title || activeTitle}
-        >
-          {currentTab?.title || activeTitle || "Desktop"}
+        <span className="max-w-28 truncate px-1 font-semibold sm:max-w-40" title={menuBarTitle}>
+          {menuBarTitle}
         </span>
         <nav className="ml-1 flex items-center" aria-label="Application menus">
           {menus.slice(1).map((menu) => (
@@ -282,21 +332,35 @@ export function MacMenuBar({
           className="fixed inset-0 z-[2147483602] cursor-default bg-black/90"
         />
       )}
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <span className="hidden items-center gap-1.5 sm:flex" aria-label="Connected to Wi-Fi">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setOpenMenu(null);
+            window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
+          }}
+          className="flex h-7 items-center gap-1.5 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          aria-label="Open Control Center: Wi-Fi and battery"
+          title="Control Center"
+        >
           <Wifi className="h-4 w-4" aria-hidden="true" />
           <Battery className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div
-          className="flex h-7 items-center gap-1 rounded px-1.5 tabular-nums"
-          aria-label={`Date and time: ${formattedDate}`}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setOpenMenu(null);
+            window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
+          }}
+          className="flex h-7 items-center gap-1 rounded px-1.5 tabular-nums hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          aria-label={`Open Control Center. Date and time: ${formattedDate}`}
           title={formattedDate}
         >
           <span className="hidden md:inline">{formattedDate}</span>
           <span className="md:hidden">
             {new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(now)}
           </span>
-        </div>
+        </button>
       </div>
     </div>
   );
@@ -339,7 +403,14 @@ function MenuPopup({
             }}
             className="flex h-8 w-full items-center justify-between gap-8 rounded-md px-2.5 text-left text-[13px] outline-none hover:bg-blue-600 hover:text-white focus-visible:bg-blue-600 focus-visible:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-current"
           >
-            <span className="truncate">{item.label}</span>
+            <span className="flex min-w-0 items-center gap-2.5">
+              {item.icon && (
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center opacity-75">
+                  {item.icon}
+                </span>
+              )}
+              <span className="truncate">{item.label}</span>
+            </span>
             {item.shortcut && <span className="shrink-0 text-xs opacity-60">{item.shortcut}</span>}
           </button>
         ),

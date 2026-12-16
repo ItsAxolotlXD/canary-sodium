@@ -13587,7 +13587,7 @@ html.radius-corner-test .fluent-context-menu-wrapper .fluent-context-menu,
 html.radius-corner-test [data-windows-context-menu="true"],
 html.radius-corner-test [data-windows-context-menu="true"] [role="menu"],
 html.radius-corner-test [data-macos-context-menu="true"] {
-  border-radius: 8px !important;
+  border-radius: 15px !important;
 }
 
 html.radius-corner-test .fluent-context-menu-wrapper [role="menuitem"],
@@ -13602,7 +13602,7 @@ html.radius-corner-test [data-macos-context-menu="true"] [role="menuitem"] {
 [data-windows-context-menu="true"][role="menu"],
 [data-macos-context-menu="true"] {
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  border-radius: 8px !important;
+  border-radius: 15px !important;
   background-color: rgba(248, 248, 248, 0.84) !important;
   color: #171717 !important;
   box-shadow:

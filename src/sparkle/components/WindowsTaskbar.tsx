@@ -615,15 +615,6 @@ interface WindowsTaskbarProps {
   onSelectChannel: (channel: Channel) => void;
 }
 
-interface TaskbarClockProps {
-  clockTextSizeClass: string;
-  heightClass: string;
-  isVertical?: boolean;
-  isMobileTopBar?: boolean;
-  isSunValley?: boolean;
-  onClick: () => void;
-}
-
 interface ClockFormatPrefs {
   use24HourClock: boolean;
   showSecondsInClock: boolean;
@@ -1194,6 +1185,7 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
 
   // Taskbar popovers & Control Center quick state
   const [isQuickSettingsOpen, setIsQuickSettingsOpen] = useState(false);
+  const [isControlCenterFromMenuBar, setIsControlCenterFromMenuBar] = useState(false);
   const [isCustomizingControls, setIsCustomizingControls] = useState(false);
   const [controlCenterIds, setControlCenterIds] = useState<ControlCenterItemId[]>(() =>
     readControlCenterLayout(),
@@ -1210,9 +1202,27 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
   const volume = pcQuickState.soundVolume;
 
   useEffect(() => {
+    const openFromMenuBar = () => {
+      setIsControlCenterFromMenuBar(true);
+      setIsQuickSettingsOpen(true);
+    };
+    const closeFromMenuBar = () => {
+      setIsQuickSettingsOpen(false);
+      setIsControlCenterFromMenuBar(false);
+    };
+    window.addEventListener("sparkle:open-control-center", openFromMenuBar);
+    window.addEventListener("sparkle:close-control-center", closeFromMenuBar);
+    return () => {
+      window.removeEventListener("sparkle:open-control-center", openFromMenuBar);
+      window.removeEventListener("sparkle:close-control-center", closeFromMenuBar);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isQuickSettingsOpen) {
       setIsCustomizingControls(false);
       setDraggedControlId(null);
+      setIsControlCenterFromMenuBar(false);
     }
   }, [isQuickSettingsOpen]);
 
@@ -2932,21 +2942,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
             isDesktopRevealed ? "" : "pointer-events-none"
           }`}
         >
-          <div className="flex items-center gap-1 min-w-0">
-            <TaskbarClock
-              clockTextSizeClass={clockTextSizeClass}
-              heightClass="h-[28px]"
-              isMobileTopBar
-              onClick={() => {
-                onCloseDirectCommand();
-                setIsTrayOverflowOpen(false);
-                setIsSearchOpen(false);
-                setIsTaskViewOpen(false);
-                setIsQuickSettingsOpen((prev) => !prev);
-              }}
-            />
-          </div>
-
           <div className="flex items-center gap-1 shrink-0">
             <div className="relative">
               <button
@@ -3045,87 +3040,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
               </AnimatePresence>
             </div>
 
-            <button
-              id="btn-taskbar-quick-settings"
-              type="button"
-              onClick={() => {
-                onCloseDirectCommand();
-                setIsTrayOverflowOpen(false);
-                setIsSearchOpen(false);
-                setIsTaskViewOpen(false);
-                setIsQuickSettingsOpen((prev) => !prev);
-              }}
-              aria-label="Quick settings"
-              className={`taskbar-press-btn h-[28px] px-2.5 rounded-[7px] flex items-center transition-colors cursor-pointer border-none ${
-                isQuickSettingsOpen
-                  ? "bg-black/10 dark:bg-white/[0.14]"
-                  : "hover:bg-black/[0.06] dark:hover:bg-white/[0.09]"
-              }`}
-            >
-              <span className="taskbar-press-icon inline-flex items-center gap-2">
-                {pcQuickState.airplaneMode ? (
-                  <FluentAdaptiveIcon
-                    glyph="wifiOff"
-                    legacy={<Plane className="w-3.5 h-3.5" />}
-                    className="w-3.5 h-3.5"
-                  />
-                ) : (
-                  <FluentAdaptiveIcon
-                    glyph="wifi"
-                    legacy={<Wifi className="w-3.5 h-3.5" />}
-                    className="w-3.5 h-3.5"
-                  />
-                )}
-                {isMuted ? (
-                  <FluentAdaptiveIcon
-                    glyph="speakerMute"
-                    legacy={<VolumeX className="w-3.5 h-3.5" />}
-                    className="w-3.5 h-3.5"
-                  />
-                ) : (
-                  <FluentAdaptiveIcon
-                    glyph="speaker"
-                    legacy={<Volume2 className="w-3.5 h-3.5" />}
-                    className="w-3.5 h-3.5"
-                  />
-                )}
-              </span>
-            </button>
-
-            <button
-              id="btn-taskbar-direct-command"
-              type="button"
-              onClick={() => {
-                onCloseStartMenu();
-                setIsSearchOpen(false);
-                setIsQuickSettingsOpen(false);
-                setIsTrayOverflowOpen(false);
-                setIsTaskViewOpen(false);
-                onToggleDirectCommand();
-              }}
-              aria-label="Direct Command"
-              aria-expanded={isDirectCommandOpen}
-              className={`taskbar-press-btn w-[28px] h-[28px] rounded-[7px] flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
-                isDirectCommandOpen
-                  ? "bg-black/10 dark:bg-white/[0.14]"
-                  : "hover:bg-black/[0.06] dark:hover:bg-white/[0.09]"
-              }`}
-            >
-              <span className="taskbar-press-icon inline-flex items-center justify-center">
-                <FluentAdaptiveIcon
-                  glyph="windowConsole"
-                  legacy={
-                    <img
-                      src="/assets/aistudio/direct_command_6240d59d.png"
-                      alt="Direct Command"
-                      draggable={false}
-                      className="w-[18px] h-[18px] object-contain select-none pointer-events-none"
-                    />
-                  }
-                  className="w-[18px] h-[18px] text-[#111827] dark:text-white"
-                />
-              </span>
-            </button>
           </div>
         </motion.header>
       )}
@@ -5932,121 +5846,6 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                 </AnimatePresence>
               </div>
 
-              <div className={`relative ${isSunValleyLayout ? "h-full" : ""}`}>
-                <button
-                  id="btn-taskbar-quick-settings"
-                  type="button"
-                  onClick={() => {
-                    onCloseDirectCommand();
-                    setIsTrayOverflowOpen(false);
-                    setIsQuickSettingsOpen((prev) => !prev);
-                  }}
-                  aria-label="Quick settings"
-                  className={`taskbar-press-btn ${
-                    isVertical
-                      ? "w-9 py-1.5 px-1 justify-center rounded-[5px]"
-                      : isSunValleyLayout
-                        ? "h-full px-2.5 rounded-none"
-                        : "h-[34px] px-2 rounded-[5px]"
-                  } flex items-center transition-colors cursor-pointer border-none ${
-                    isQuickSettingsOpen
-                      ? "bg-black/10 dark:bg-white/[0.14]"
-                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                  }`}
-                >
-                  <span
-                    className={`taskbar-press-icon inline-flex items-center ${isVertical ? "flex-col gap-1" : "gap-2"}`}
-                  >
-                    {pcQuickState.airplaneMode ? (
-                      <Plane className="w-3.5 h-3.5" />
-                    ) : (
-                      <FluentAdaptiveIcon
-                        glyph="wifi"
-                        legacy={<Wifi className="w-3.5 h-3.5" />}
-                        className="w-3.5 h-3.5"
-                      />
-                    )}
-                    {isMuted ? (
-                      <FluentAdaptiveIcon
-                        glyph="speakerMute"
-                        legacy={<VolumeX className="w-3.5 h-3.5" />}
-                        className="w-3.5 h-3.5"
-                      />
-                    ) : (
-                      <FluentAdaptiveIcon
-                        glyph="speaker"
-                        legacy={<Volume2 className="w-3.5 h-3.5" />}
-                        className="w-3.5 h-3.5"
-                      />
-                    )}
-                  </span>
-                </button>
-              </div>
-
-              <div
-                className={`flex items-center shrink-0 ${
-                  isVertical
-                    ? "flex-col gap-1 w-full"
-                    : isSunValleyLayout
-                      ? "gap-0 h-full"
-                      : "gap-0"
-                }`}
-              >
-                <TaskbarClock
-                  clockTextSizeClass={clockTextSizeClass}
-                  heightClass={
-                    isFloating ? (taskbarScale === "small" ? "h-[30px]" : "h-[36px]") : "h-[36px]"
-                  }
-                  isVertical={isVertical}
-                  isSunValley={isSunValleyLayout}
-                  onClick={() => {
-                    onCloseDirectCommand();
-                    setIsQuickSettingsOpen((prev) => !prev);
-                  }}
-                />
-
-                {/* Direct Command icon placed tightly to the right / below Clock Tray */}
-                <button
-                  id="btn-taskbar-direct-command"
-                  type="button"
-                  onClick={() => {
-                    onCloseStartMenu();
-                    setIsSearchOpen(false);
-                    setIsQuickSettingsOpen(false);
-                    setIsTrayOverflowOpen(false);
-                    setIsTaskViewOpen(false);
-                    onToggleDirectCommand();
-                  }}
-                  onMouseEnter={(e) => showTooltip("Direct Command", e)}
-                  onMouseLeave={() => setHoverTooltip(null)}
-                  aria-label="Direct Command"
-                  aria-expanded={isDirectCommandOpen}
-                  className={`taskbar-press-btn ${
-                    isSunValleyLayout
-                      ? "w-[36px] h-full rounded-none"
-                      : `${directCmdBtnSizeClass} rounded-[6px]`
-                  } flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer border-none ${
-                    isDirectCommandOpen
-                      ? "bg-black/10 dark:bg-white/[0.14]"
-                      : "hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                  }`}
-                >
-                  <span className="taskbar-press-icon inline-flex items-center justify-center">
-                    <FluentAdaptiveIcon
-                      glyph="windowConsole"
-                      legacy={
-                        <img
-                          src="/assets/aistudio/direct_command_6240d59d.png"
-                          alt="Direct Command"
-                          draggable={false}
-                          className={`${appIconSizeClass} object-contain select-none pointer-events-none`}
-                        />
-                      }
-                      className={`${appIconSizeClass} select-none pointer-events-none`}
-                    />
-                  </span>
-                </button>
-              </div>
             </div>
           )}
         </motion.footer>
@@ -6091,35 +5890,41 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
                         }
                 }
                 style={
-                  isMobileMode
+                  isControlCenterFromMenuBar
                     ? {
-                        top: `${MOBILE_TOP_BAR_HEIGHT_PX + 8}px`,
-                        right: "10px",
-                        left: "10px",
-                        marginLeft: "auto",
-                        marginRight: "auto",
-                        zIndex: 9500,
+                        top: "40px",
+                        right: "12px",
+                        zIndex: 2147483599,
                       }
-                    : {
-                        bottom:
-                          taskbarLocation === "top"
-                            ? undefined
-                            : taskbarLocation === "bottom"
-                              ? `${flyoutBottomOffset}px`
-                              : "12px",
-                        top: taskbarLocation === "top" ? `${flyoutBottomOffset}px` : undefined,
-                        left: taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
-                        right:
-                          taskbarLocation === "left"
-                            ? undefined
-                            : taskbarLocation === "right"
-                              ? `${flyoutBottomOffset}px`
-                              : "12px",
-                        zIndex: 9500,
-                      }
+                    : isMobileMode
+                      ? {
+                          top: `${MOBILE_TOP_BAR_HEIGHT_PX + 8}px`,
+                          right: "10px",
+                          left: "10px",
+                          marginLeft: "auto",
+                          marginRight: "auto",
+                          zIndex: 9500,
+                        }
+                      : {
+                          bottom:
+                            taskbarLocation === "top"
+                              ? undefined
+                              : taskbarLocation === "bottom"
+                                ? `${flyoutBottomOffset}px`
+                                : "12px",
+                          top: taskbarLocation === "top" ? `${flyoutBottomOffset}px` : undefined,
+                          left: taskbarLocation === "left" ? `${flyoutBottomOffset}px` : undefined,
+                          right:
+                            taskbarLocation === "left"
+                              ? undefined
+                              : taskbarLocation === "right"
+                                ? `${flyoutBottomOffset}px`
+                                : "12px",
+                          zIndex: 9500,
+                        }
                 }
                 className={
-                  isMobileMode
+                  isMobileMode && !isControlCenterFromMenuBar
                     ? "fixed w-[calc(100vw-20px)] max-w-[396px]"
                     : "fixed w-[356px] max-w-[calc(100vw-24px)]"
                 }
