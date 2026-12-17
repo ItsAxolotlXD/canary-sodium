@@ -3056,6 +3056,11 @@ const WindowsTaskbarInner: React.FC<WindowsTaskbarProps> = ({
           id="windows-taskbar"
           role="region"
           aria-label="Sodium Dockbar"
+          data-aqua-dock={
+            !isMobileMode && !isVertical && !isSunValleyLayout && taskbarLocation === "bottom"
+              ? "true"
+              : undefined
+          }
           data-sun-valley-layout={isSunValleyLayout ? "true" : undefined}
           data-christmas-garland={isChristmasGarland ? "true" : undefined}
           initial={

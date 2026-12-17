@@ -2144,6 +2144,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header
+      id="sodium-menubar"
       className={`w-full ${
         settings.tabbedSparkle
           ? "h-14 pt-1 pl-1.5 sm:pl-2.5 md:pl-3 pr-2 sm:pr-4 md:pr-6"
@@ -2189,7 +2190,11 @@ export const TopBar: React.FC<TopBarProps> = ({
         )}
 
         {isTopBarMode && (
-          <nav className="hidden xl:flex items-center gap-1 shrink-0" aria-label="Main Navigation">
+          <nav
+            id="sodium-menubar-navigation"
+            className="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center gap-1 shrink-0"
+            aria-label="Main Navigation"
+          >
             {/* Home */}
             <button
               id="btn-topbar-nav-home"
