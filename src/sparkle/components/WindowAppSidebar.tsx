@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { SpeakerSettings24Regular } from "@fluentui/react-icons";
 import {
   Accessibility,
   Bluetooth,
@@ -1232,7 +1233,9 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             kind: "item",
             id: "odion-sounds",
             label: "Sounds control panel",
-            icon: <Music className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />,
+            icon: (
+              <SpeakerSettings24Regular className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+            ),
             active: activeSection === "sounds",
             onClick: () => selectOdionSection("sounds"),
           },

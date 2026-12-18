@@ -35,6 +35,21 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     );
   });
 
+  it("migrates the old notification default to Funk and keeps other sound choices", () => {
+    localStorage.setItem(
+      "sodium_system_sounds_v1",
+      JSON.stringify({ Notification: "default", Alert: "classic" }),
+    );
+
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "sounds" }} />);
+
+    expect(screen.getByRole("combobox", { name: "Notification sound" })).toHaveValue("funk");
+    expect(screen.getByRole("combobox", { name: "Alert sound" })).toHaveValue("classic");
+    expect(JSON.parse(localStorage.getItem(SYSTEM_SOUND_STORAGE_KEY) || "{}").Notification).toBe(
+      "funk",
+    );
+  });
+
   it("previews system sounds and persists the custom notification sound choice", () => {
     render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "sounds" }} />);
 
@@ -43,7 +58,9 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
       screen.getByRole("button", { name: "Play Hardware connected sound" }),
     ).toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Notification sound" }), {
+    const notificationSound = screen.getByRole("combobox", { name: "Notification sound" });
+    expect(notificationSound).toHaveValue("funk");
+    fireEvent.change(notificationSound, {
       target: { value: "funk" },
     });
 

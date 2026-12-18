@@ -1469,7 +1469,8 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         })}
       </section>
       <p style={{ color: palette.textMuted }} className="text-[11.5px] leading-relaxed">
-        Sound choices are saved in this browser. Funk is available as a custom Notification sound.
+        Sound choices are saved in this browser. Funk is the default Notification sound; other
+        presets include Chime, Digital, Marimba, and Retro.
       </p>
     </div>
   );
