@@ -27,6 +27,7 @@ export interface SystemSettings {
   spatialGlassVersion?: number;
   spatialGlassOpacity: number; // 0 to 100 (%)
   spatialGlassBlur: number; // 0 to 100 (%)
+  liquidGlass: boolean;
   disableShinyOutline?: boolean;
   dockToSidebar: boolean;
   fontScale: number; // 0: Cực nhỏ, 1: Nhỏ, 2: Trung bình, 3: Lớn, 4: Cực lớn
@@ -150,6 +151,7 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   spatialGlassVersion: 3,
   spatialGlassOpacity: 20, // 20% mặc định cho Dark mode
   spatialGlassBlur: 10, // 10%
+  liquidGlass: true,
   disableShinyOutline: false,
   dockToSidebar: true,
   fontScale: 2, // Mặc định là "Trung bình" (quy chuẩn chuẩn cho cả desktop nhỏ và mobile)
@@ -413,6 +415,10 @@ export const getStoredSettings = (): SystemSettings => {
           parsed.spatialGlassVersion === 3 && typeof parsed.spatialGlassBlur === "number"
             ? Math.max(0, Math.min(100, parsed.spatialGlassBlur))
             : 10,
+        liquidGlass:
+          typeof parsed.liquidGlass === "boolean"
+            ? parsed.liquidGlass
+            : DEFAULT_SETTINGS.liquidGlass,
         disableShinyOutline: false,
         customKeybinds: {
           ...DEFAULT_KEYBINDS,
@@ -789,15 +795,18 @@ export const applySystemSettings = (settings: SystemSettings) => {
   document.documentElement.classList.toggle("spatial-glass-dark-content", isDarkContent);
   document.documentElement.classList.toggle("spatial-glass-under-40", isUnder40);
 
+  document.documentElement.classList.toggle("no-shiny-outline", !settings.liquidGlass);
+  document.body?.classList.toggle("no-shiny-outline", !settings.liquidGlass);
+
   if (!isSpatialGlassActive) {
-    document.documentElement.classList.add("no-spatial-glass", "no-shiny-outline");
-    document.body?.classList.add("no-spatial-glass", "no-shiny-outline");
+    document.documentElement.classList.add("no-spatial-glass");
+    document.body?.classList.add("no-spatial-glass");
     document.documentElement.style.setProperty("--spatial-glass-opacity", "0");
     document.documentElement.style.setProperty("--spatial-glass-bg", "rgba(24, 24, 27, 0.85)");
     document.documentElement.style.setProperty("--spatial-glass-blur", "0px");
   } else {
-    document.documentElement.classList.remove("no-spatial-glass", "no-shiny-outline");
-    document.body?.classList.remove("no-spatial-glass", "no-shiny-outline");
+    document.documentElement.classList.remove("no-spatial-glass");
+    document.body?.classList.remove("no-spatial-glass");
     const opacityVal = opacity / 100;
     const blurPx = Math.round((blur / 100) * 40);
     document.documentElement.style.setProperty("--spatial-glass-opacity", String(opacityVal));

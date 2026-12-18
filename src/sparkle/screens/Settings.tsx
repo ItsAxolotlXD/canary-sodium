@@ -34,6 +34,7 @@ const SETTING_LABELS: Partial<Record<keyof SystemSettings, string>> = {
   spatialGlass: "Spatial glass",
   spatialGlassOpacity: "Spatial glass opacity",
   spatialGlassBlur: "Spatial glass blur",
+  liquidGlass: "Liquid Glass",
   autoHideSidebar: "Auto-hide sidebar",
   hoverToExpand: "Hover to expand",
   nativeKeyboard: "Touch keyboard",
@@ -242,6 +243,10 @@ export const Settings: React.FC<SettingsProps> = ({
         document.body?.classList.remove("light-mode");
       }
     }
+    if (key === "liquidGlass") {
+      document.documentElement.classList.toggle("no-shiny-outline", !value);
+      document.body?.classList.toggle("no-shiny-outline", !value);
+    }
     if (key === "disableShinyOutline") {
       if (value) {
         document.documentElement.classList.add("no-shiny-outline");
@@ -267,6 +272,8 @@ export const Settings: React.FC<SettingsProps> = ({
     "Velocity",
     "vivetool",
     "tabbed sodium",
+    "liquid glass",
+    "shiny glassy borders",
     "tabbed",
     "windows mode",
     "windows 11",
@@ -558,6 +565,98 @@ export const Settings: React.FC<SettingsProps> = ({
               className="overflow-hidden"
             >
               <div className="space-y-2.5 bg-transparent pt-0.5">
+                {matchesSearch([
+                  "Liquid Glass",
+                  "Shiny glassy borders across UI elements",
+                  "glass outline",
+                  "Vive",
+                  "Vive Features",
+                  getViveFeatureId("liquidGlass"),
+                ]) && (
+                  <motion.div
+                    variants={slideUpVariant}
+                    initial="hidden"
+                    animate="visible"
+                    custom={elementIndex++}
+                    id="setting-velocity-liquid-glass"
+                    onClick={() =>
+                      triggerVelocityFeatureToggle("liquidGlass", !draftSettings.liquidGlass)
+                    }
+                    className="settings-block-card rounded-[6px] bg-white dark:bg-[#2c3037] shadow-xs px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-[#363b43] transition-colors border-none"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
+                      <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                        <svg
+                          className="w-6 h-6 text-[#0078d4] dark:text-[#4cc2ff]"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect
+                            x="3"
+                            y="3"
+                            width="18"
+                            height="18"
+                            rx="6"
+                            fill="currentColor"
+                            fillOpacity="0.12"
+                          />
+                          <rect
+                            x="3"
+                            y="3"
+                            width="18"
+                            height="18"
+                            rx="6"
+                            stroke="currentColor"
+                            strokeOpacity="0.8"
+                          />
+                          <path d="M6 7c2-2 4-2 6-2" stroke="white" strokeOpacity="0.8" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          id="liquid-glass-label"
+                          className="font-normal text-sm text-[#111827] dark:text-white flex flex-wrap items-center gap-2"
+                          style={{ fontWeight: 400 }}
+                        >
+                          <span>Liquid Glass</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] uppercase tracking-wider bg-[#0078d4]/10 dark:bg-[#4cc2ff]/20 text-[#0078d4] dark:text-[#4cc2ff] font-semibold">
+                            Vive
+                          </span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] font-mono bg-black/5 dark:bg-white/10 text-[#6B7280] dark:text-[#9CA3AF]">
+                            ID: {getViveFeatureId("liquidGlass")}
+                          </span>
+                        </div>
+                        <p
+                          id="liquid-glass-description"
+                          className="mt-1 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF]"
+                        >
+                          Shiny glassy borders across UI elements
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      id="toggle-liquid-glass"
+                      type="button"
+                      role="switch"
+                      aria-labelledby="liquid-glass-label"
+                      aria-describedby="liquid-glass-description"
+                      aria-checked={draftSettings.liquidGlass}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerVelocityFeatureToggle("liquidGlass", !draftSettings.liquidGlass);
+                      }}
+                      className="toggle-switch-btn focus:outline-none shrink-0 border-none"
+                    >
+                      <span className="toggle-switch-thumb" />
+                    </button>
+                  </motion.div>
+                )}
+
                 {/* 1. Tabbed Sodium (Vive Feature) */}
                 {matchesSearch([
                   "Tabbed Sodium",

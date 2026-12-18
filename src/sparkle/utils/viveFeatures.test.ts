@@ -7,6 +7,21 @@ import {
 } from "./viveFeatures";
 import { DEFAULT_SETTINGS } from "../hooks/useSettings";
 
+describe("Liquid Glass Vive feature", () => {
+  it("is registered with an 8-digit ID and the requested description", () => {
+    const id = getViveFeatureId("liquidGlass");
+    expect(id).toMatch(/^\d{8}$/);
+    expect(findViveFeatureById(id ?? "")?.name).toBe("Liquid Glass");
+    expect(findViveFeatureById(id ?? "")?.description).toBe(
+      "Shiny glassy borders across UI elements",
+    );
+  });
+
+  it("is enabled by default to preserve the current glass outline appearance", () => {
+    expect(DEFAULT_SETTINGS.liquidGlass).toBe(true);
+  });
+});
+
 describe("StartLayoutConcept Vive feature", () => {
   it("is registered with an 8-digit ID", () => {
     const id = getViveFeatureId("startLayoutConcept");
