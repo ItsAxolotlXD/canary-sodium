@@ -3671,7 +3671,7 @@ export default function App() {
                           taskbarLocation === "bottom" ? `${taskbarThickness}px` : undefined,
                         paddingTop:
                           showMacMenuBar || taskbarLocation === "top"
-                            ? `calc(${showMacMenuBar ? "28px + env(safe-area-inset-top, 0px)" : "0px"} + ${taskbarLocation === "top" ? `${taskbarThickness}px` : "0px"})`
+                            ? `calc(${showMacMenuBar ? "48px + env(safe-area-inset-top, 0px)" : "0px"} + ${taskbarLocation === "top" ? `${taskbarThickness}px` : "0px"})`
                             : undefined,
                         paddingLeft:
                           taskbarLocation === "left" ? `${taskbarThickness}px` : undefined,
@@ -3745,8 +3745,8 @@ export default function App() {
                     : isMobileMode
                       ? `calc(100vh - ${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX}px)`
                       : isVerticalTaskbar
-                        ? `calc(100vh${showMacMenuBar ? " - 28px - env(safe-area-inset-top, 0px)" : ""})`
-                        : `calc(100vh - ${taskbarThickness}px${showMacMenuBar ? " - 28px - env(safe-area-inset-top, 0px)" : ""})`,
+                        ? `calc(100vh${showMacMenuBar ? " - 48px - env(safe-area-inset-top, 0px)" : ""})`
+                        : `calc(100vh - ${taskbarThickness}px${showMacMenuBar ? " - 48px - env(safe-area-inset-top, 0px)" : ""})`,
                 }}
                 className={`windows-desktop-workspace relative z-[1] flex-1 w-full overflow-hidden !bg-transparent transition-opacity duration-150 ${
                   isDesktopRefreshing ? "opacity-70" : "opacity-100"
@@ -4561,7 +4561,12 @@ export default function App() {
             )}
 
           <MetroFlipLaunchOverlay transition={globalFlipTransition} />
-          <CustomMouseCursor enabled={Boolean(settings.customMouseCursor)} />
+          <CustomMouseCursor
+            enabled={Boolean(settings.customMouseCursor)}
+            size={settings.customMouseCursorSize}
+            color={settings.customMouseCursorColor}
+            style={settings.customMouseCursorStyle}
+          />
           <ChristmasHolidayOverlay />
           <WindowsCharmBar
             enabled={Boolean(settings.charmBars) && !isLockScreenOpen && !isElementShellCrashed}

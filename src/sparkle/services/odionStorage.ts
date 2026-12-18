@@ -4,12 +4,14 @@ import { getAccountLabel } from "./authSession";
 export type OdionNavSection =
   | "home"
   | "system"
+  | "sounds"
   | "network"
   | "personalization"
   | "apps"
   | "accounts"
   | "datetime"
   | "accessibility"
+  | "mouse-cursors"
   | "addons"
   | "insider-program"
   | "about-sodium";
@@ -381,12 +383,14 @@ export function normalizeOdionSection(section?: string): OdionNavSection | null 
   const s = section.toLowerCase().trim();
   if (s === "home") return "home";
   if (s === "system") return "system";
+  if (s === "sounds" || s === "sound" || s === "sounds-control-panel") return "sounds";
   if (s === "network" || s === "network-and-connection") return "network";
   if (s === "personalization") return "personalization";
   if (s === "apps" || s === "apps-and-features") return "apps";
   if (s === "accounts" || s === "account") return "accounts";
   if (s === "datetime" || s === "date-and-time" || s === "time") return "datetime";
   if (s === "accessibility") return "accessibility";
+  if (s === "mouse-cursors" || s === "mouse" || s === "cursors") return "mouse-cursors";
   if (s === "addons" || s === "add-ons") return "addons";
   if (
     s === "insider-program" ||

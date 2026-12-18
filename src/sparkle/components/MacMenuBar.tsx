@@ -7,6 +7,7 @@ import {
   Moon,
   Power,
   RotateCcw,
+  Search,
   Settings2,
   Wifi,
   AppWindow,
@@ -258,14 +259,14 @@ export function MacMenuBar({
   return (
     <div
       ref={rootRef}
-      className="fixed inset-x-0 top-0 z-[2147483600] flex h-[calc(2rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-black/10 bg-white/75 px-2 pt-[env(safe-area-inset-top,0px)] text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
+      className="fixed inset-x-0 top-0 z-[2147483600] flex h-[calc(3rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-black/10 bg-white/75 px-2 pt-[env(safe-area-inset-top,0px)] text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
       aria-label="macOS-style menu bar"
     >
       <div className="flex min-w-0 items-center gap-1">
         <div className="relative">
           <button
             type="button"
-            className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+            className="flex h-9 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
             aria-label="Direct Command menu"
             aria-haspopup="menu"
             aria-expanded={openMenu === "Direct Command"}
@@ -303,7 +304,7 @@ export function MacMenuBar({
             <div className="relative" key={menu.label}>
               <button
                 type="button"
-                className={`h-7 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10 ${openMenu === menu.label ? "bg-black/10 dark:bg-white/10" : ""}`}
+                className={`h-9 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10 ${openMenu === menu.label ? "bg-black/10 dark:bg-white/10" : ""}`}
                 aria-haspopup="menu"
                 aria-expanded={openMenu === menu.label}
                 data-menu-label={menu.label}
@@ -324,6 +325,20 @@ export function MacMenuBar({
         </nav>
       </div>
 
+      <button
+        type="button"
+        onClick={() => {
+          setOpenMenu(null);
+          window.dispatchEvent(new CustomEvent("vplay:focus-topbar-search"));
+        }}
+        className="mac-menu-bar-search absolute left-1/2 flex h-8 w-36 -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-black/[0.045] px-3 text-left text-black/55 shadow-sm transition-colors hover:bg-black/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/65 dark:hover:bg-white/[0.13] sm:w-48 md:w-56"
+        aria-label="Open search"
+        title="Search"
+      >
+        <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="truncate">Search</span>
+      </button>
+
       {isSleeping && (
         <button
           type="button"
@@ -339,7 +354,7 @@ export function MacMenuBar({
             setOpenMenu(null);
             window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
           }}
-          className="flex h-7 items-center gap-1.5 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          className="flex h-9 items-center gap-1.5 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           aria-label="Open Control Center: Wi-Fi and battery"
           title="Control Center"
         >

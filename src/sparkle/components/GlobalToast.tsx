@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { AppToastDetail, AppToastSource } from "../utils/toast";
-import { TOAST_NOTIFICATION_SOUND_SRC } from "../constants/assets";
+import { playSystemSound } from "../utils/systemSounds";
 
 const TOAST_SOURCES: Record<AppToastSource, { label: string; Icon: typeof Settings }> = {
   settings: { label: "Settings", Icon: Settings },
@@ -44,18 +44,6 @@ const formatActionText = (text: string) => {
 export const GlobalToast: React.FC = () => {
   const [toast, setToast] = useState<AppToastDetail | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    try {
-      const audio = new Audio(TOAST_NOTIFICATION_SOUND_SRC);
-      audio.preload = "auto";
-      audio.volume = 0.65;
-      audioRef.current = audio;
-    } catch (e) {
-      console.warn("Init toast audio failed", e);
-    }
-  }, []);
 
   useEffect(() => {
     const handleShowToast = (e: Event) => {
@@ -65,25 +53,7 @@ export const GlobalToast: React.FC = () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       setToast(customEvent.detail);
 
-      // Play Windows Notify System Generic sound
-      try {
-        if (audioRef.current) {
-          audioRef.current.currentTime = 0;
-          audioRef.current.play().catch(() => {
-            try {
-              const fallbackAudio = new Audio(TOAST_NOTIFICATION_SOUND_SRC);
-              fallbackAudio.volume = 0.65;
-              fallbackAudio.play().catch(() => {});
-            } catch {}
-          });
-        } else {
-          const freshAudio = new Audio(TOAST_NOTIFICATION_SOUND_SRC);
-          freshAudio.volume = 0.65;
-          freshAudio.play().catch(() => {});
-        }
-      } catch (err) {
-        console.warn("Toast sound play error:", err);
-      }
+      playSystemSound("Notification");
 
       const displayDuration = customEvent.detail.duration || 4500;
       timerRef.current = setTimeout(() => {
