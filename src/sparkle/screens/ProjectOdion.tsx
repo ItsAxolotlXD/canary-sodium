@@ -27,6 +27,8 @@ import {
   Maximize2,
   Menu,
   Moon,
+  Music,
+  Play,
   MousePointer2,
   Paintbrush,
   Plane,
@@ -120,6 +122,15 @@ import {
 import { AddOnCustomizationsPanel } from "../components/AddOnCustomizationsPanel";
 import { useIsAddOnInstalled } from "../services/addOnStore";
 import { getViveFeatures } from "../utils/viveFeatures";
+import {
+  loadSystemSoundProfile,
+  playSystemSound,
+  saveSystemSoundProfile,
+  SYSTEM_SOUND_NAMES,
+  SYSTEM_SOUND_STYLES,
+  type SystemSoundName,
+  type SystemSoundStyle,
+} from "../utils/systemSounds";
 
 interface ProjectOdionProps {
   navigate: (path: string, state?: unknown) => void;
@@ -261,6 +272,13 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   }, [activePage, isUltimateInstalled]);
 
   const [odionState, setOdionState] = useState<OdionSettingsState>(() => loadOdionSettings());
+  const [systemSoundProfile, setSystemSoundProfile] = useState(loadSystemSoundProfile);
+
+  const updateSystemSoundStyle = (name: SystemSoundName, style: SystemSoundStyle) => {
+    const next = { ...systemSoundProfile, [name]: style };
+    setSystemSoundProfile(next);
+    saveSystemSoundProfile(next);
+  };
   const [btCategories, setBtCategories] = useState<OdionBluetoothCategory[]>(
     () => DEFAULT_ODION_BLUETOOTH_CATEGORIES,
   );
@@ -466,6 +484,15 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         description: "Display brightness, sound volume, energy saver, night light",
         keywords: "system display audio sound brightness power energy battery",
         onSelect: () => jumpTo("system", "System"),
+      },
+      {
+        id: "odion-sec-sounds",
+        title: "Sounds control panel",
+        sectionLabel: "Settings page",
+        description: "Preview and customize Alert, Notification, hardware, and other system sounds",
+        keywords:
+          "sounds sound panel notification toast alert beep hardware connected disconnected failed battery navigation proximity audio",
+        onSelect: () => jumpTo("sounds", "Sounds control panel"),
       },
       {
         id: "odion-sys-brightness",
@@ -1368,6 +1395,82 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           />
         </div>
       </section>
+    </div>
+  );
+
+  const renderSounds = () => (
+    <div className="max-w-[780px] space-y-5">
+      <div>
+        <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+          Sounds control panel
+        </h1>
+        <p style={{ color: palette.textMuted }} className="text-[13px] mt-1">
+          Preview and customize the sounds used by system events and notification toasts.
+        </p>
+      </div>
+
+      <section
+        data-odion-block="true"
+        aria-label="System sounds"
+        style={borderlessBlockStyle}
+        className="rounded-[8px] overflow-hidden border-0 outline-none"
+      >
+        {SYSTEM_SOUND_NAMES.map((name, index) => {
+          const options =
+            name === "Notification"
+              ? SYSTEM_SOUND_STYLES
+              : SYSTEM_SOUND_STYLES.filter((option) => option.value !== "funk");
+          return (
+            <div
+              key={name}
+              style={index > 0 ? { borderTop: `1px solid ${palette.divider}` } : undefined}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="w-9 h-9 rounded-[7px] bg-black/[0.06] dark:bg-white/[0.08] flex items-center justify-center shrink-0">
+                  <Music className="w-4 h-4 text-black dark:text-white" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13.5px] font-medium">{name}</div>
+                  <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                    {name === "Notification"
+                      ? "Plays with new notification toasts"
+                      : "System event sound"}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 pl-12 sm:pl-0">
+                <select
+                  aria-label={`${name} sound`}
+                  value={systemSoundProfile[name]}
+                  onChange={(event) =>
+                    updateSystemSoundStyle(name, event.target.value as SystemSoundStyle)
+                  }
+                  className="h-[32px] min-w-[148px] px-2.5 rounded-[5px] bg-white dark:bg-[#1f2329] border border-black/15 dark:border-white/15 text-[12px] font-medium outline-none cursor-pointer"
+                >
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => playSystemSound(name)}
+                  aria-label={`Play ${name} sound`}
+                  className="h-8 px-3 rounded-[5px] flex items-center gap-1.5 bg-black/[0.06] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.14] text-current text-[12px] font-medium transition-colors cursor-pointer border-none"
+                >
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  Play
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+      <p style={{ color: palette.textMuted }} className="text-[11.5px] leading-relaxed">
+        Sound choices are saved in this browser. Funk is available as a custom Notification sound.
+      </p>
     </div>
   );
 
@@ -2600,7 +2703,8 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
   };
 
   const renderAccessibility = () => {
-    if (showAnimationSettings) return <AnimationSettings onBack={() => setShowAnimationSettings(false)} />;
+    if (showAnimationSettings)
+      return <AnimationSettings onBack={() => setShowAnimationSettings(false)} />;
     const scaleIndex = typeof settings.fontScale === "number" ? settings.fontScale : 2;
     const scaleLabel = FONT_SCALE_LABELS[scaleIndex] || FONT_SCALE_LABELS[2];
 
@@ -2615,8 +2719,14 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           </p>
         </div>
 
-        <button type="button" onClick={() => setShowAnimationSettings(true)} className="w-full rounded-lg px-5 py-4 text-left flex items-center justify-between" style={borderlessBlockStyle}>
-          <span className="font-semibold">Animations</span><ChevronRight className="w-4 h-4" />
+        <button
+          type="button"
+          onClick={() => setShowAnimationSettings(true)}
+          className="w-full rounded-lg px-5 py-4 text-left flex items-center justify-between"
+          style={borderlessBlockStyle}
+        >
+          <span className="font-semibold">Animations</span>
+          <ChevronRight className="w-4 h-4" />
         </button>
 
         {/* Vision: Text size & UI scale */}
@@ -3338,6 +3448,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         >
           {activePage === "home" && renderHome()}
           {activePage === "system" && renderSystem()}
+          {activePage === "sounds" && renderSounds()}
           {activePage === "network" && renderNetwork()}
           {activePage === "personalization" && renderPersonalization()}
           {activePage === "apps" && renderApps()}

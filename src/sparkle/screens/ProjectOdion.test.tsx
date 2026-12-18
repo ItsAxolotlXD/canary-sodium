@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectOdion } from "./ProjectOdion";
 import { ODION_STORAGE_KEY, PC_SETTINGS_STORAGE_KEY } from "../services/odionStorage";
+import { SYSTEM_SOUND_STORAGE_KEY } from "../utils/systemSounds";
 import { installAddOn, reloadAddOnStoresFromStorage, uninstallAddOn } from "../services/addOnStore";
 
 describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
@@ -31,6 +32,23 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     document.documentElement.classList.remove(
       "accessibility-high-contrast",
       "accessibility-grayscale",
+    );
+  });
+
+  it("previews system sounds and persists the custom notification sound choice", () => {
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "sounds" }} />);
+
+    expect(screen.getByRole("heading", { name: "Sounds control panel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Play Hardware connected sound" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Notification sound" }), {
+      target: { value: "funk" },
+    });
+
+    expect(JSON.parse(localStorage.getItem(SYSTEM_SOUND_STORAGE_KEY) || "{}").Notification).toBe(
+      "funk",
     );
   });
 

@@ -1230,6 +1230,14 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           },
           {
             kind: "item",
+            id: "odion-sounds",
+            label: "Sounds control panel",
+            icon: <Music className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />,
+            active: activeSection === "sounds",
+            onClick: () => selectOdionSection("sounds"),
+          },
+          {
+            kind: "item",
             id: "odion-network",
             label: "Network and connection",
             icon: (
