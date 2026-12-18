@@ -112,6 +112,29 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     expect(saved.highContrast).toBe(true);
   });
 
+  it("customizes and persists the Mouse cursors page settings", () => {
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "mouse-cursors" }} />);
+
+    expect(screen.getByRole("heading", { name: "Mouse cursors" })).toBeInTheDocument();
+    const cursorSwitch = screen.getByRole("switch", { name: "Use custom mouse cursor" });
+    fireEvent.click(cursorSwitch);
+    expect(cursorSwitch).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.change(screen.getByRole("slider", { name: "Cursor size" }), {
+      target: { value: "130" },
+    });
+    fireEvent.change(screen.getByLabelText("Custom cursor color"), {
+      target: { value: "#ff8800" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Outline cursor style/ }));
+
+    const saved = JSON.parse(localStorage.getItem("waves_system_settings") || "{}");
+    expect(saved.customMouseCursor).toBe(true);
+    expect(saved.customMouseCursorSize).toBe(130);
+    expect(saved.customMouseCursorColor).toBe("#ff8800");
+    expect(saved.customMouseCursorStyle).toBe("outline");
+  });
+
   it("renders About Sodium specifications and supports inline PC rename", () => {
     render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "about-sodium" }} />);
 

@@ -11,6 +11,7 @@ export type OdionNavSection =
   | "accounts"
   | "datetime"
   | "accessibility"
+  | "mouse-cursors"
   | "addons"
   | "insider-program"
   | "about-sodium";
@@ -389,6 +390,7 @@ export function normalizeOdionSection(section?: string): OdionNavSection | null 
   if (s === "accounts" || s === "account") return "accounts";
   if (s === "datetime" || s === "date-and-time" || s === "time") return "datetime";
   if (s === "accessibility") return "accessibility";
+  if (s === "mouse-cursors" || s === "mouse" || s === "cursors") return "mouse-cursors";
   if (s === "addons" || s === "add-ons") return "addons";
   if (
     s === "insider-program" ||

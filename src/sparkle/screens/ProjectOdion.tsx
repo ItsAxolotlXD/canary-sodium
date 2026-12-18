@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimationSettings } from "../components/AnimationSettings";
+import { HandSelectCursorSvg, NormalCursorSvg } from "../components/CustomMouseCursor";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -644,6 +645,14 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
         onSelect: () => jumpTo("datetime", "24-hour clock"),
       },
       {
+        id: "odion-sec-mouse-cursors",
+        title: "Mouse cursors",
+        sectionLabel: "Settings page",
+        description: "Enable and customize cursor size, color, and style",
+        keywords: "mouse pointer cursor custom size color style accessibility",
+        onSelect: () => jumpTo("mouse-cursors", "Mouse cursors"),
+      },
+      {
         id: "odion-sec-accessibility",
         title: "Accessibility",
         sectionLabel: "Settings page",
@@ -669,10 +678,10 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
       },
       {
         id: "odion-acc-interaction",
-        title: "Cursor, keyboard & captions",
+        title: "Keyboard & captions",
         sectionLabel: "Accessibility",
-        description: "Custom Sodium cursor, touch keyboard, sticky keys, mono audio",
-        keywords: "cursor pointer touch keyboard sticky keys captions mono audio flash",
+        description: "Touch keyboard, sticky keys, mono audio, and captions",
+        keywords: "touch keyboard sticky keys captions mono audio flash",
         onSelect: () => jumpTo("accessibility", "Interaction"),
       },
       {
@@ -2703,6 +2712,183 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
     );
   };
 
+  const renderMouseCursors = () => {
+    const cursorColors = [
+      { value: "#38bdf8", label: "Sky blue" },
+      { value: "#ffffff", label: "White" },
+      { value: "#facc15", label: "Yellow" },
+      { value: "#fb7185", label: "Rose" },
+      { value: "#a3e635", label: "Lime" },
+      { value: "#c084fc", label: "Violet" },
+    ];
+    const cursorStyleOptions = [
+      { value: "classic" as const, label: "Classic", description: "Filled with a clear dark edge" },
+      { value: "solid" as const, label: "Solid", description: "Bold color with a crisp outline" },
+      { value: "outline" as const, label: "Outline", description: "Lightweight, unfilled shape" },
+    ];
+
+    return (
+      <div className="max-w-[780px] space-y-5">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.015em] leading-tight">
+            Mouse cursors
+          </h1>
+          <p style={{ color: palette.textMuted }} className="text-[12.5px] mt-1">
+            Choose how the pointer looks across your Sodium desktop and apps.
+          </p>
+        </div>
+
+        <section
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[13.5px] font-medium">Use custom mouse cursor</div>
+              <div style={{ color: palette.textMuted }} className="text-[11.5px]">
+                Replace the system pointer with Sodium&apos;s custom arrow and hand cursors
+              </div>
+            </div>
+            <WinUIToggleSwitch
+              checked={Boolean(settings.customMouseCursor)}
+              onToggle={() => updateSetting("customMouseCursor", !settings.customMouseCursor)}
+              label="Use custom mouse cursor"
+            />
+          </div>
+        </section>
+
+        <section
+          aria-label="Cursor preview"
+          style={borderlessBlockStyle}
+          className="rounded-[8px] min-h-[150px] px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-5 overflow-hidden"
+        >
+          <div>
+            <div className="text-[13px] font-semibold">Preview</div>
+            <p style={{ color: palette.textMuted }} className="text-[11.5px] mt-1">
+              Arrow for the desktop · hand for interactive controls
+            </p>
+          </div>
+          <div className="flex items-center gap-10 rounded-[8px] px-8 py-5 bg-black/[0.04] dark:bg-white/[0.06]">
+            <div className="flex flex-col items-center gap-2">
+              <NormalCursorSvg
+                color={settings.customMouseCursorColor}
+                style={settings.customMouseCursorStyle}
+                width={(24 * settings.customMouseCursorSize) / 100}
+                height={(24 * settings.customMouseCursorSize) / 100}
+              />
+              <span style={{ color: palette.textMuted }} className="text-[11px]">
+                Default
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <HandSelectCursorSvg
+                color={settings.customMouseCursorColor}
+                style={settings.customMouseCursorStyle}
+                width={(26 * settings.customMouseCursorSize) / 100}
+                height={(26 * settings.customMouseCursorSize) / 100}
+              />
+              <span style={{ color: palette.textMuted }} className="text-[11px]">
+                Select
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          style={borderlessBlockStyle}
+          className="rounded-[8px] overflow-hidden border-0 outline-none"
+        >
+          <div className="px-5 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[13.5px] font-medium">Cursor size</div>
+                <p style={{ color: palette.textMuted }} className="text-[11.5px] mt-1">
+                  Adjust pointer size from compact to extra large
+                </p>
+              </div>
+              <span className="text-[12px] font-medium tabular-nums">
+                {settings.customMouseCursorSize}%
+              </span>
+            </div>
+            <div className="mt-3">
+              <WinUISlider
+                value={settings.customMouseCursorSize}
+                min={70}
+                max={160}
+                label="Cursor size"
+                onChange={(value) => updateSetting("customMouseCursorSize", value)}
+              />
+            </div>
+          </div>
+          <div style={{ borderTop: `1px solid ${palette.divider}` }} className="px-5 py-4">
+            <div className="text-[13.5px] font-medium">Cursor color</div>
+            <p style={{ color: palette.textMuted }} className="text-[11.5px] mt-1">
+              Pick a high-visibility color or choose your own
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {cursorColors.map((cursorColor) => (
+                <button
+                  key={cursorColor.value}
+                  type="button"
+                  aria-label={`${cursorColor.label} cursor color`}
+                  aria-pressed={settings.customMouseCursorColor === cursorColor.value}
+                  onClick={() => updateSetting("customMouseCursorColor", cursorColor.value)}
+                  className={`size-8 rounded-full border-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067b8] ${
+                    settings.customMouseCursorColor === cursorColor.value
+                      ? "border-[#0067b8] dark:border-[#4cc2ff] ring-2 ring-[#0067b8]/25"
+                      : "border-black/15 dark:border-white/25"
+                  }`}
+                  style={{ backgroundColor: cursorColor.value }}
+                />
+              ))}
+              <label className="flex items-center gap-2 text-[12px] font-medium cursor-pointer">
+                Custom
+                <input
+                  type="color"
+                  aria-label="Custom cursor color"
+                  value={settings.customMouseCursorColor}
+                  onChange={(event) => updateSetting("customMouseCursorColor", event.target.value)}
+                  className="size-8 rounded-md border-0 bg-transparent cursor-pointer"
+                />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section style={borderlessBlockStyle} className="rounded-[8px] px-5 py-4">
+          <div className="text-[13.5px] font-medium">Cursor style</div>
+          <p style={{ color: palette.textMuted }} className="text-[11.5px] mt-1">
+            Select a shape treatment for both pointer states
+          </p>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {cursorStyleOptions.map((option) => {
+              const selected = settings.customMouseCursorStyle === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-label={`${option.label} cursor style`}
+                  aria-pressed={selected}
+                  onClick={() => updateSetting("customMouseCursorStyle", option.value)}
+                  className={`rounded-[7px] p-3 text-left border cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067b8] ${
+                    selected
+                      ? "border-[#0067b8] dark:border-[#4cc2ff] bg-[#0067b8]/[0.07] dark:bg-[#4cc2ff]/[0.1]"
+                      : "border-black/10 dark:border-white/10 bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <span className="block text-[12.5px] font-semibold">{option.label}</span>
+                  <span style={{ color: palette.textMuted }} className="block text-[11px] mt-1">
+                    {option.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    );
+  };
+
   const renderAccessibility = () => {
     if (showAnimationSettings)
       return <AnimationSettings onBack={() => setShowAnimationSettings(false)} />;
@@ -2891,29 +3077,12 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           </div>
         </section>
 
-        {/* Interaction, Pointer, Keyboard & Captions */}
+        {/* Keyboard & Captions */}
         <section
           data-odion-block="true"
           style={borderlessBlockStyle}
           className="rounded-[8px] overflow-hidden border-0 outline-none"
         >
-          <div className="px-5 py-3.5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <MousePointer2 className="w-4 h-4 text-black dark:text-white shrink-0" />
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-medium">Custom Sodium mouse pointer</div>
-                <div style={{ color: palette.textMuted }} className="text-[11.5px]">
-                  Use high-visibility Sodium normal &amp; hand cursors across interactive elements
-                </div>
-              </div>
-            </div>
-            <WinUIToggleSwitch
-              checked={Boolean(settings.customMouseCursor)}
-              onToggle={() => updateSetting("customMouseCursor", !settings.customMouseCursor)}
-              label="Custom Sodium mouse pointer"
-            />
-          </div>
-
           <div
             style={{ borderTop: `1px solid ${palette.divider}` }}
             className="px-5 py-3.5 flex items-center justify-between gap-4"
@@ -3455,6 +3624,7 @@ export const ProjectOdion: React.FC<ProjectOdionProps> = ({ navigate, routeState
           {activePage === "apps" && renderApps()}
           {activePage === "accounts" && renderAccounts()}
           {activePage === "datetime" && renderDateTime()}
+          {activePage === "mouse-cursors" && renderMouseCursors()}
           {activePage === "accessibility" && renderAccessibility()}
           {activePage === "addons" && isUltimateInstalled && (
             <AddOnCustomizationsPanel variant="odion" />

@@ -10,6 +10,19 @@ describe("CustomMouseCursor", () => {
     expect(screen.queryByTestId("custom-mouse-cursor")).not.toBeInTheDocument();
   });
 
+  it("applies the selected cursor size, color, and outline style", () => {
+    render(<CustomMouseCursor enabled size={125} color="#facc15" style="outline" />);
+
+    const cursor = screen.getByTestId("custom-mouse-cursor");
+    const arrow = cursor.querySelector("svg");
+    const path = arrow?.querySelector("path");
+
+    expect(arrow).toHaveAttribute("width", "30");
+    expect(arrow).toHaveAttribute("height", "30");
+    expect(path).toHaveAttribute("fill", "transparent");
+    expect(path).toHaveAttribute("stroke", "#facc15");
+  });
+
   it("switches between normal pointer and hand select pointer based on hovered target", () => {
     render(
       <div>

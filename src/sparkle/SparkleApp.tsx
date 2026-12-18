@@ -4561,7 +4561,12 @@ export default function App() {
             )}
 
           <MetroFlipLaunchOverlay transition={globalFlipTransition} />
-          <CustomMouseCursor enabled={Boolean(settings.customMouseCursor)} />
+          <CustomMouseCursor
+            enabled={Boolean(settings.customMouseCursor)}
+            size={settings.customMouseCursorSize}
+            color={settings.customMouseCursorColor}
+            style={settings.customMouseCursorStyle}
+          />
           <ChristmasHolidayOverlay />
           <WindowsCharmBar
             enabled={Boolean(settings.charmBars) && !isLockScreenOpen && !isElementShellCrashed}

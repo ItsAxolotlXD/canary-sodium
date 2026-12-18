@@ -1291,6 +1291,16 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           },
           {
             kind: "item",
+            id: "odion-mouse-cursors",
+            label: "Mouse cursors",
+            icon: (
+              <MousePointerClick className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+            ),
+            active: activeSection === "mouse-cursors",
+            onClick: () => selectOdionSection("mouse-cursors"),
+          },
+          {
+            kind: "item",
             id: "odion-accessibility",
             label: "Accessibility",
             icon: (

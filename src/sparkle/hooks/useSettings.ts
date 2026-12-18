@@ -77,6 +77,9 @@ export interface SystemSettings {
   splitTaskbarVersion?: number;
   customMouseCursor: boolean;
   customMouseCursorVersion?: number;
+  customMouseCursorSize: number;
+  customMouseCursorColor: string;
+  customMouseCursorStyle: "classic" | "solid" | "outline";
   startLayoutConcept: boolean;
   startLayoutConceptVersion?: number;
   discoverFunctional: boolean;
@@ -201,6 +204,9 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   splitTaskbarVersion: 1,
   customMouseCursor: false,
   customMouseCursorVersion: 1,
+  customMouseCursorSize: 100,
+  customMouseCursorColor: "#38bdf8",
+  customMouseCursorStyle: "classic",
   startLayoutConcept: true,
   startLayoutConceptVersion: 1,
   discoverFunctional: false,
@@ -454,6 +460,19 @@ export const getStoredSettings = (): SystemSettings => {
             ? parsed.customMouseCursor
             : false,
         customMouseCursorVersion: 1,
+        customMouseCursorSize:
+          typeof parsed.customMouseCursorSize === "number"
+            ? Math.max(70, Math.min(160, parsed.customMouseCursorSize))
+            : DEFAULT_SETTINGS.customMouseCursorSize,
+        customMouseCursorColor:
+          typeof parsed.customMouseCursorColor === "string" &&
+          /^#[0-9a-f]{6}$/i.test(parsed.customMouseCursorColor)
+            ? parsed.customMouseCursorColor
+            : DEFAULT_SETTINGS.customMouseCursorColor,
+        customMouseCursorStyle:
+          parsed.customMouseCursorStyle === "solid" || parsed.customMouseCursorStyle === "outline"
+            ? parsed.customMouseCursorStyle
+            : "classic",
         startLayoutConcept:
           parsed.startLayoutConceptVersion === 1
             ? typeof parsed.startLayoutConcept === "boolean"
