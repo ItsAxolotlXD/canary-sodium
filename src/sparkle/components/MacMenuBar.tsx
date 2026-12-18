@@ -331,7 +331,7 @@ export function MacMenuBar({
           setOpenMenu(null);
           window.dispatchEvent(new CustomEvent("vplay:focus-topbar-search"));
         }}
-        className="absolute left-1/2 flex h-8 w-36 -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-black/[0.045] px-3 text-left text-black/55 shadow-sm transition-colors hover:bg-black/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/65 dark:hover:bg-white/[0.13] sm:w-48 md:w-56"
+        className="mac-menu-bar-search absolute left-1/2 flex h-8 w-36 -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-black/[0.045] px-3 text-left text-black/55 shadow-sm transition-colors hover:bg-black/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/65 dark:hover:bg-white/[0.13] sm:w-48 md:w-56"
         aria-label="Open search"
         title="Search"
       >
