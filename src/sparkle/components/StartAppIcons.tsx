@@ -226,6 +226,15 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
       />
     </div>
   ),
+  "app-finder": (cls = "w-8 h-8") => (
+    <img
+      src="/finder/finder-icon.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`${cls} shrink-0 rounded-[24%] object-contain`}
+    />
+  ),
   "app-notes": appImageIcon(
     "app-notes",
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-AthSjl2Q87IEHjfIyfr3mwB41ko0Pd.png",
@@ -541,6 +550,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute === "/messages" || cleanRoute.startsWith("/messages/")) {
     return "app-messages";
+  }
+  if (cleanRoute === "/finder" || cleanRoute.startsWith("/finder/")) {
+    return "app-finder";
   }
   if (
     cleanRoute.startsWith("/notes") ||

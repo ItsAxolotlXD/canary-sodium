@@ -1,0 +1,1815 @@
+/* macOS Finder-inspired app. Every selector is scoped to Finder. */
+
+.finder-app,
+.finder-toolbar-portal {
+  color-scheme: light;
+  --finder-bg: #ffffff;
+  --finder-surface: #f7f7f8;
+  --finder-sidebar-bg: rgba(235, 235, 238, 0.96);
+  --finder-toolbar-bg: rgba(244, 244, 246, 0.97);
+  --finder-text: #1d1d1f;
+  --finder-secondary: #6e6e73;
+  --finder-tertiary: #8e8e93;
+  --finder-border: rgba(0, 0, 0, 0.1);
+  --finder-border-strong: rgba(0, 0, 0, 0.16);
+  --finder-hover: rgba(0, 0, 0, 0.055);
+  --finder-pressed: rgba(0, 0, 0, 0.095);
+  --finder-control-bg: rgba(0, 0, 0, 0.055);
+  --finder-control-active: rgba(255, 255, 255, 0.98);
+  --finder-accent: #0a7aff;
+  --finder-accent-soft: rgba(10, 122, 255, 0.11);
+  --finder-icon-blue: #0a7aff;
+  --finder-folder-top: #7fcaff;
+  --finder-folder-bottom: #419df2;
+  --finder-paper: #ffffff;
+  --finder-paper-border: rgba(0, 0, 0, 0.08);
+  --finder-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 4px 10px rgba(0, 0, 0, 0.08);
+  --finder-popover-bg: rgba(252, 252, 253, 0.97);
+  --finder-popover-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --finder-scroll-thumb: rgba(0, 0, 0, 0.22);
+  --finder-toast-bg: rgba(35, 35, 38, 0.93);
+  --finder-toast-text: #ffffff;
+  --finder-quicklook-backdrop: rgba(28, 28, 34, 0.32);
+  --finder-toolbar-height: 52px;
+}
+
+html.dark .finder-app,
+html.dark .finder-toolbar-portal,
+html:not(.light-mode) .finder-app,
+html:not(.light-mode) .finder-toolbar-portal {
+  color-scheme: dark;
+  --finder-bg: #1c1c1e;
+  --finder-surface: #242426;
+  --finder-sidebar-bg: rgba(38, 38, 42, 0.94);
+  --finder-toolbar-bg: rgba(47, 47, 51, 0.96);
+  --finder-text: #f5f5f7;
+  --finder-secondary: #a1a1a6;
+  --finder-tertiary: #8e8e93;
+  --finder-border: rgba(255, 255, 255, 0.1);
+  --finder-border-strong: rgba(255, 255, 255, 0.17);
+  --finder-hover: rgba(255, 255, 255, 0.075);
+  --finder-pressed: rgba(255, 255, 255, 0.13);
+  --finder-control-bg: rgba(255, 255, 255, 0.08);
+  --finder-control-active: rgba(255, 255, 255, 0.18);
+  --finder-accent: #0a84ff;
+  --finder-accent-soft: rgba(10, 132, 255, 0.24);
+  --finder-icon-blue: #4da3ff;
+  --finder-folder-top: #59aaef;
+  --finder-folder-bottom: #2d7ed6;
+  --finder-paper: #f3f3f5;
+  --finder-paper-border: rgba(255, 255, 255, 0.14);
+  --finder-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.32);
+  --finder-popover-bg: rgba(44, 44, 48, 0.97);
+  --finder-popover-shadow:
+    0 22px 58px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --finder-scroll-thumb: rgba(255, 255, 255, 0.24);
+  --finder-toast-bg: rgba(238, 238, 244, 0.94);
+  --finder-toast-text: #18181c;
+  --finder-quicklook-backdrop: rgba(0, 0, 0, 0.52);
+}
+
+.finder-app {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--finder-bg);
+  color: var(--finder-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  outline: none;
+}
+
+.finder-app--embedded {
+  height: 100%;
+}
+
+.finder-app--standalone {
+  height: calc(100vh - 64px);
+  min-height: 560px;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.finder-app button,
+.finder-toolbar-portal button {
+  font-family: inherit;
+}
+
+.finder-app button:focus-visible,
+.finder-toolbar-portal button:focus-visible {
+  outline: 2px solid var(--finder-accent);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Unified toolbar (ported into the window title bar when embedded)
+   -------------------------------------------------------------------------- */
+
+.finder-toolbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex: 0 0 var(--finder-toolbar-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: var(--finder-toolbar-height);
+  min-width: 0;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--finder-border);
+  background: var(--finder-toolbar-bg);
+  color: var(--finder-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  cursor: default;
+  backdrop-filter: blur(26px) saturate(1.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  box-sizing: border-box;
+}
+
+.finder-toolbar-portal {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.finder-tb-left {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.finder-tb-nav {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1px;
+}
+
+.finder-tb-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--finder-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-tb-right {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.finder-tb-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--finder-text);
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.finder-tb-btn:hover:not(:disabled) {
+  background: var(--finder-hover);
+}
+
+.finder-tb-btn:active:not(:disabled) {
+  background: var(--finder-pressed);
+}
+
+.finder-tb-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.finder-segmented {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--finder-border);
+  border-radius: 8px;
+  background: var(--finder-control-bg);
+}
+
+.finder-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--finder-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.finder-seg-btn:hover {
+  color: var(--finder-text);
+}
+
+.finder-seg-btn.is-active {
+  background: var(--finder-control-active);
+  color: var(--finder-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.finder-tb-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--finder-border);
+}
+
+.finder-tb-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.finder-tb-anchor {
+  position: relative;
+  display: flex;
+}
+
+.finder-search {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.finder-search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 178px;
+  height: 28px;
+  padding: 0 5px 0 8px;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 7px;
+  background: var(--finder-bg);
+  color: var(--finder-tertiary);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+  box-sizing: border-box;
+}
+
+.finder-search-field:focus-within {
+  border-color: var(--finder-accent);
+  box-shadow: 0 0 0 3px var(--finder-accent-soft);
+}
+
+.finder-search-field > svg {
+  flex-shrink: 0;
+}
+
+.finder-search-field input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: text;
+}
+
+.finder-search-field input::placeholder {
+  color: var(--finder-tertiary);
+}
+
+.finder-search-action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--finder-secondary);
+  cursor: pointer;
+}
+
+.finder-search-action:hover {
+  background: var(--finder-hover);
+  color: var(--finder-text);
+}
+
+.finder-toolbar[data-compact="true"] {
+  gap: 4px;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.finder-toolbar[data-compact="true"] .finder-tb-title {
+  display: none;
+}
+
+.finder-toolbar[data-compact="true"] .finder-tb-right {
+  gap: 4px;
+}
+
+.finder-toolbar[data-compact="true"] .finder-tb-divider {
+  display: none;
+}
+
+.finder-toolbar[data-compact="true"] .finder-search-field {
+  width: 132px;
+}
+
+.finder-toolbar[data-compact="true"] .finder-tb-left {
+  flex: 0 0 auto;
+}
+
+/* Popovers anchored to toolbar buttons */
+
+.finder-popover {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 90;
+  min-width: 224px;
+  padding: 6px;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 11px;
+  background: var(--finder-popover-bg);
+  color: var(--finder-text);
+  box-shadow: var(--finder-popover-shadow);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  animation: finder-popover-in 0.14s ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes finder-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.finder-popover-title {
+  max-width: 240px;
+  margin: 4px 8px 8px;
+  overflow: hidden;
+  color: var(--finder-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-popover-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.finder-popover-item:hover:not(:disabled),
+.finder-popover-item:focus-visible:not(:disabled) {
+  background: var(--finder-accent);
+  color: #ffffff;
+  outline: none;
+}
+
+.finder-popover-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.finder-menu-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--finder-border);
+}
+
+.finder-menu-label {
+  margin: 6px 8px 4px;
+  color: var(--finder-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.finder-menu-check {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.finder-more-menu {
+  width: 230px;
+}
+
+.finder-share-popover {
+  width: 268px;
+  min-width: 268px;
+}
+
+.finder-share-row {
+  gap: 10px;
+  padding: 7px 8px;
+  white-space: normal;
+}
+
+.finder-share-badge {
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--finder-control-bg);
+  color: var(--finder-text);
+}
+
+.finder-popover-item:hover .finder-share-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.finder-share-art {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.finder-share-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.finder-share-text strong {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.finder-share-text small {
+  overflow: hidden;
+  color: var(--finder-secondary);
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.finder-popover-item:hover .finder-share-text small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.finder-tag-popover {
+  width: 194px;
+  min-width: 194px;
+}
+
+.finder-tag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.finder-tag-dot {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+}
+
+.finder-tag-option-label {
+  flex: 1 1 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Workspace, sidebar, and main pane
+   -------------------------------------------------------------------------- */
+
+.finder-workspace {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--finder-bg);
+}
+
+.finder-sidebar {
+  display: flex;
+  flex: 0 0 186px;
+  flex-direction: column;
+  width: 186px;
+  min-height: 0;
+  padding: 8px 7px;
+  border-right: 1px solid var(--finder-border);
+  background: var(--finder-sidebar-bg);
+  box-sizing: border-box;
+}
+
+.finder-sidebar--overlay {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 55;
+  width: 214px;
+  flex-basis: 214px;
+  border-right: 1px solid var(--finder-border-strong);
+  background: var(--finder-popover-bg);
+  box-shadow: 14px 0 36px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+}
+
+.finder-sidebar-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 1px;
+  overflow-y: auto;
+  scrollbar-color: var(--finder-scroll-thumb) transparent;
+  scrollbar-width: thin;
+}
+
+.finder-sidebar-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.finder-sidebar-section h2 {
+  margin: 0 8px 3px;
+  color: var(--finder-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.finder-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 25px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+  box-sizing: border-box;
+}
+
+.finder-sidebar-item:hover {
+  background: var(--finder-hover);
+}
+
+.finder-sidebar-item.is-active {
+  background: var(--finder-pressed);
+  font-weight: 500;
+}
+
+.finder-sidebar-icon {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--finder-icon-blue);
+}
+
+.finder-side-tag {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0 2.5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+
+.finder-sidebar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-sidebar-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.24);
+  cursor: default;
+}
+
+.finder-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--finder-bg);
+  scrollbar-color: var(--finder-scroll-thumb) transparent;
+  scrollbar-width: thin;
+}
+
+/* --------------------------------------------------------------------------
+   Icon grid
+   -------------------------------------------------------------------------- */
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 20px 8px;
+  align-content: start;
+  min-height: 100%;
+  padding: 22px 18px 30px;
+  box-sizing: border-box;
+}
+
+.finder-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 4px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  cursor: default;
+  outline: none;
+  transition: background-color 0.12s ease;
+}
+
+.finder-tile:hover {
+  background: var(--finder-hover);
+}
+
+.finder-tile.is-selected {
+  background: var(--finder-accent-soft);
+}
+
+.finder-tile-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 86px;
+  pointer-events: none;
+}
+
+.finder-tile-name {
+  display: -webkit-box;
+  max-width: 100%;
+  padding: 1px 5px;
+  overflow: hidden;
+  color: var(--finder-text);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.finder-tile.is-selected .finder-tile-name {
+  background: var(--finder-accent);
+  color: #ffffff;
+  border-radius: 4px;
+}
+
+.finder-tile-tag {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--finder-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Item thumbnails
+   -------------------------------------------------------------------------- */
+
+.finder-folder {
+  --finder-folder-w: 84px;
+  --finder-folder-h: 64px;
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: var(--finder-folder-w);
+  height: var(--finder-folder-h);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.16));
+}
+
+.finder-folder--mini {
+  --finder-folder-w: 27px;
+  --finder-folder-h: 21px;
+  filter: none;
+}
+
+.finder-folder--large {
+  --finder-folder-w: 196px;
+  --finder-folder-h: 148px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.22));
+}
+
+.finder-folder-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 24%;
+  border-radius: 55% 55% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, var(--finder-folder-top), var(--finder-folder-bottom));
+}
+
+.finder-folder-body {
+  position: absolute;
+  inset: 16% 0 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 5% 8% 8% 8% / 8% 10% 10% 10%;
+  background: linear-gradient(180deg, var(--finder-folder-top) 0%, var(--finder-folder-bottom) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.finder-folder-peek {
+  position: absolute;
+  top: 18%;
+  right: 8%;
+  display: block;
+  width: 42%;
+  height: 62%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12%;
+  object-fit: cover;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.finder-photo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--finder-control-bg);
+  box-shadow: var(--finder-shadow);
+}
+
+.finder-photo--grid {
+  width: 86px;
+  height: 68px;
+}
+
+.finder-photo--mini {
+  width: 26px;
+  height: 22px;
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.finder-photo--large {
+  width: min(360px, 50vw);
+  max-height: 300px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.finder-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.finder-app-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+}
+
+.finder-app-tile--mini {
+  width: 26px;
+  height: 24px;
+}
+
+.finder-app-tile--large {
+  width: 132px;
+  height: 132px;
+}
+
+.finder-app-tile .finder-app-art {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.finder-app-tile--mini .finder-app-art {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.finder-app-tile--large .finder-app-art {
+  width: 118px !important;
+  height: 118px !important;
+}
+
+.finder-doc {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 84px;
+}
+
+.finder-doc--mini {
+  width: 26px;
+  height: 24px;
+}
+
+.finder-doc--large {
+  width: 158px;
+  height: 196px;
+}
+
+.finder-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 56px;
+  height: 74px;
+  overflow: hidden;
+  border: 1px solid var(--finder-paper-border);
+  border-radius: 4px;
+  background: var(--finder-paper);
+  box-shadow: var(--finder-shadow);
+  box-sizing: border-box;
+}
+
+.finder-paper-accent {
+  flex: 0 0 14px;
+  width: 100%;
+  background: var(--finder-doc-accent, #8e8e93);
+  opacity: 0.92;
+}
+
+.finder-paper-lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 7px 7px 6px;
+  box-sizing: border-box;
+}
+
+.finder-paper-lines i {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--finder-text);
+  opacity: 0.17;
+}
+
+.finder-paper-lines i:nth-child(2) {
+  width: 82%;
+}
+
+.finder-paper-lines i:nth-child(3) {
+  width: 92%;
+}
+
+.finder-paper-lines i:nth-child(4) {
+  width: 58%;
+}
+
+.finder-doc--cover .finder-paper {
+  justify-content: flex-start;
+  gap: 4px;
+  width: 64px;
+  height: 82px;
+  padding: 4px 4px 5px;
+}
+
+.finder-doc--cover .finder-paper > img {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.finder-doc--cover .finder-paper-lines {
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 0 2px 1px;
+}
+
+.finder-doc--cover .finder-paper-lines i:nth-child(n + 3) {
+  display: none;
+}
+
+.finder-kind-badge {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+.finder-kind-badge--pdf {
+  background: #e5483d;
+}
+
+.finder-kind-badge--word {
+  background: #2b6fd6;
+}
+
+.finder-kind-badge--sheet {
+  background: #2ea44f;
+}
+
+.finder-kind-badge--zip {
+  background: #7a7f8a;
+}
+
+.finder-doc--mini .finder-paper {
+  width: 17px;
+  height: 22px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.finder-doc--mini .finder-paper-accent {
+  flex-basis: 4px;
+}
+
+.finder-doc--mini .finder-paper-lines {
+  gap: 2px;
+  padding: 3px 3px;
+}
+
+.finder-doc--mini .finder-paper-lines i {
+  height: 1.2px;
+}
+
+.finder-doc--mini .finder-paper-lines i:nth-child(n + 3) {
+  display: none;
+}
+
+.finder-doc--mini.finder-doc--cover .finder-paper {
+  gap: 1px;
+  padding: 1.5px;
+}
+
+.finder-doc--mini .finder-kind-badge {
+  display: none;
+}
+
+.finder-doc--large .finder-paper {
+  width: 132px;
+  height: 172px;
+  border-radius: 8px;
+}
+
+.finder-doc--large .finder-paper-accent {
+  flex-basis: 34px;
+}
+
+.finder-doc--large .finder-paper-lines {
+  gap: 9px;
+  padding: 16px 15px;
+}
+
+.finder-doc--large .finder-paper-lines i {
+  height: 5px;
+  border-radius: 3px;
+}
+
+.finder-doc--large.finder-doc--cover .finder-paper {
+  gap: 9px;
+  width: 150px;
+  height: 190px;
+  padding: 8px 8px 9px;
+}
+
+.finder-doc--large.finder-doc--cover .finder-paper > img {
+  border-radius: 4px;
+}
+
+.finder-doc--large.finder-doc--cover .finder-paper-lines {
+  gap: 5px;
+  padding: 0 3px 1px;
+}
+
+.finder-doc--large .finder-kind-badge {
+  right: 0;
+  bottom: 2px;
+  min-width: 38px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   List view
+   -------------------------------------------------------------------------- */
+
+.finder-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 8px 10px 24px;
+  box-sizing: border-box;
+}
+
+.finder-list-head,
+.finder-list-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 2.5fr) minmax(112px, 1fr) 88px minmax(124px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+}
+
+.finder-list-head {
+  flex-shrink: 0;
+  height: 28px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--finder-border);
+  color: var(--finder-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.finder-list-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-list-row {
+  flex-shrink: 0;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: default;
+  box-sizing: border-box;
+}
+
+.finder-list-row:hover {
+  background: var(--finder-hover);
+}
+
+.finder-list-row.is-selected {
+  background: var(--finder-accent);
+  color: #ffffff;
+}
+
+.finder-list-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.finder-list-icon {
+  display: inline-flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+}
+
+.finder-list-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-list-row > span:not(.finder-list-name) {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.82;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Column view
+   -------------------------------------------------------------------------- */
+
+.finder-columns {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.finder-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 6px;
+  overflow-y: auto;
+  scrollbar-color: var(--finder-scroll-thumb) transparent;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+.finder-column + .finder-column {
+  flex: 1.15 1 0;
+  border-left: 1px solid var(--finder-border);
+}
+
+.finder-column-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: default;
+  box-sizing: border-box;
+}
+
+.finder-column-row:hover {
+  background: var(--finder-hover);
+}
+
+.finder-column-row.is-selected {
+  background: var(--finder-accent);
+  color: #ffffff;
+}
+
+.finder-column-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-column-chevron {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.finder-column--preview {
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
+}
+
+.finder-column-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 240px;
+  text-align: center;
+}
+
+.finder-column-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 108px;
+  transform: scale(1.16);
+}
+
+.finder-column-preview h3 {
+  max-width: 100%;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.finder-primary-btn {
+  height: 28px;
+  padding: 0 13px;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 6px;
+  background: var(--finder-control-active);
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.finder-primary-btn:hover {
+  background: var(--finder-hover);
+}
+
+.finder-primary-btn:active {
+  background: var(--finder-pressed);
+}
+
+.finder-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  width: min(220px, 100%);
+  margin: 0;
+  text-align: left;
+}
+
+.finder-meta dt {
+  color: var(--finder-tertiary);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.finder-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.finder-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--finder-secondary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.finder-preview-tag i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.finder-column-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--finder-tertiary);
+  text-align: center;
+}
+
+.finder-column-hint p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   Gallery view
+   -------------------------------------------------------------------------- */
+
+.finder-gallery {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.finder-gallery-stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.finder-gallery-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.finder-gallery-meta {
+  max-width: 212px;
+  text-align: left;
+}
+
+.finder-gallery-meta h3 {
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.finder-gallery-meta p {
+  margin: 0 0 2px;
+  color: var(--finder-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.finder-gallery-meta .finder-preview-tag {
+  margin-top: 8px;
+}
+
+.finder-gallery-strip {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 10px 14px 13px;
+  overflow-x: auto;
+  border-top: 1px solid var(--finder-border);
+  background: var(--finder-surface);
+  scrollbar-color: var(--finder-scroll-thumb) transparent;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+.finder-gallery-thumb {
+  display: flex;
+  flex: 0 0 76px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--finder-text);
+  font: inherit;
+  cursor: default;
+}
+
+.finder-gallery-thumb:hover {
+  background: var(--finder-hover);
+}
+
+.finder-gallery-thumb.is-selected {
+  border-color: var(--finder-accent);
+  background: var(--finder-accent-soft);
+}
+
+.finder-gallery-thumb > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Quick Look
+   -------------------------------------------------------------------------- */
+
+.finder-quicklook {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--finder-quicklook-backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: finder-quicklook-in 0.16s ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes finder-quicklook-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.finder-quicklook-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(500px, 100%);
+  max-height: 100%;
+  padding: 28px 26px 22px;
+  overflow: auto;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 16px;
+  background: var(--finder-popover-bg);
+  color: var(--finder-text);
+  box-shadow: var(--finder-popover-shadow);
+  cursor: default;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.finder-quicklook-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--finder-control-bg);
+  color: var(--finder-text);
+  cursor: pointer;
+}
+
+.finder-quicklook-close:hover {
+  background: var(--finder-hover);
+}
+
+.finder-quicklook-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  max-width: 100%;
+}
+
+.finder-quicklook-art > * {
+  max-width: 100%;
+}
+
+.finder-quicklook-meta {
+  max-width: 100%;
+}
+
+.finder-quicklook-meta h2 {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.finder-quicklook-meta p {
+  margin: 0;
+  color: var(--finder-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.finder-quicklook-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--finder-control-bg);
+  color: var(--finder-secondary);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.finder-quicklook-tag i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   Empty state and toast
+   -------------------------------------------------------------------------- */
+
+.finder-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  padding: 36px 24px;
+  color: var(--finder-secondary);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.finder-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 6px;
+  color: var(--finder-tertiary);
+}
+
+.finder-empty h2 {
+  margin: 0;
+  color: var(--finder-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.finder-empty p {
+  max-width: 300px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.finder-empty button {
+  height: 28px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--finder-border-strong);
+  border-radius: 6px;
+  background: var(--finder-control-bg);
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.finder-empty button:hover {
+  background: var(--finder-hover);
+}
+
+.finder-toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 95;
+  max-width: 82%;
+  padding: 7px 13px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--finder-toast-bg);
+  color: var(--finder-toast-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  transform: translateX(-50%);
+  animation: finder-toast-in 0.18s ease-out;
+}
+
+@keyframes finder-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive adjustments based on the Finder window width
+   -------------------------------------------------------------------------- */
+
+@container (max-width: 720px) {
+  .finder-list-head,
+  .finder-list-row {
+    grid-template-columns: minmax(150px, 1fr) 104px 70px;
+  }
+
+  .finder-list-head span:nth-child(4),
+  .finder-list-row > span:nth-child(4) {
+    display: none;
+  }
+}
+
+@container (max-width: 640px) {
+  .finder-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 16px 4px;
+    padding: 16px 12px 24px;
+  }
+
+  .finder-tile-art {
+    height: 78px;
+  }
+
+  .finder-photo--grid {
+    width: 76px;
+    height: 60px;
+  }
+
+  .finder-folder {
+    --finder-folder-w: 76px;
+    --finder-folder-h: 58px;
+  }
+
+  .finder-doc {
+    width: 62px;
+    height: 78px;
+  }
+
+  .finder-columns {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .finder-column {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .finder-column + .finder-column {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--finder-border);
+    border-left: 0;
+  }
+
+  .finder-column--preview {
+    min-height: 260px;
+  }
+}
+
+@container (max-width: 500px) {
+  .finder-list-head,
+  .finder-list-row {
+    grid-template-columns: minmax(0, 1fr) 70px;
+    gap: 8px;
+  }
+
+  .finder-list-head span:nth-child(2),
+  .finder-list-row > span:nth-child(2) {
+    display: none;
+  }
+
+  .finder-gallery-stage {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .finder-photo--large {
+    width: min(300px, 78cqw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finder-app *,
+  .finder-toolbar-portal * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

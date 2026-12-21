@@ -60,6 +60,13 @@ export const START_APPS: readonly StartAppDef[] = [
     route: "/messages",
     keywords: "messages imessage chat texting conversations tin nhan",
   },
+  {
+    id: "app-finder",
+    label: "Finder",
+    route: "/finder",
+    keywords:
+      "finder macos files folders documents recents shared icloud airdrop tags desktop downloads applications tim kiem tep thu muc",
+  },
   { id: "app-notes", label: "Notes", route: "/notes", keywords: "notes notepad write ghi chu" },
   { id: "app-draws", label: "Ink Canvas", route: "/draws", keywords: "ink canvas draws paint ve" },
   {

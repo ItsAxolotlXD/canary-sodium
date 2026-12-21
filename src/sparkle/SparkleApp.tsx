@@ -6,7 +6,7 @@ import { cascadeFrom, getAppGroup, isSingleInstanceApp } from "./utils/windowIns
 import { Sidebar } from "./components/Sidebar";
 import { WindowAppSidebar } from "./components/WindowAppSidebar";
 import { TopBar } from "./components/TopBar";
-import { MacMenuBar } from "./components/MacMenuBar";
+import { MAC_MENU_BAR_HEIGHT_PX, MacMenuBar } from "./components/MacMenuBar";
 import { BottomDock } from "./components/BottomDock";
 import { SpotlightModal } from "./components/SpotlightModal";
 import { CustomStreamModal } from "./components/CustomStreamModal";
@@ -59,6 +59,9 @@ const ImmersiveSearch = React.lazy(() =>
 );
 const MessagesApp = React.lazy(() =>
   import("./screens/MessagesApp").then((m) => ({ default: m.MessagesApp })),
+);
+const FinderApp = React.lazy(() =>
+  import("./screens/FinderApp").then((m) => ({ default: m.FinderApp })),
 );
 const NotesApp = React.lazy(() =>
   import("./screens/NotesApp").then((m) => ({ default: m.NotesApp })),
@@ -234,6 +237,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/photos")) return "Photos";
   if (route.startsWith("/gallery")) return "Photos (Legacy)";
   if (route === "/messages" || route.startsWith("/messages/")) return "Messages";
+  if (route === "/finder" || route.startsWith("/finder/")) return "Finder";
   if (route.startsWith("/notes") || route.startsWith("/write")) return "Notes";
   if (route.startsWith("/craftmine")) return "Craftmine";
   if (route.startsWith("/photopea")) return "Photopea";
@@ -2976,6 +2980,9 @@ export default function App() {
           />
         );
       }
+      if (activeRoute === "/finder" || activeRoute.startsWith("/finder/")) {
+        return <FinderApp navigate={activeNav} />;
+      }
       if (activeRoute === "/pc-settings" || activeRoute.startsWith("/pc-settings/")) {
         const subCat = activeRoute.startsWith("/pc-settings/")
           ? activeRoute.replace("/pc-settings/", "").split(/[/?#]/)[0]
@@ -3544,6 +3551,9 @@ export default function App() {
     }),
   );
   const showMacMenuBar = isWindowsMode && !isMobileMode && !hasActiveMetroFullscreenWindow;
+  const menuBarTopInset = showMacMenuBar
+    ? `calc(${MAC_MENU_BAR_HEIGHT_PX}px + env(safe-area-inset-top, 0px))`
+    : "0px";
 
   return (
     <NativeKeyboardProvider>
@@ -3569,6 +3579,8 @@ export default function App() {
               onFocusWindow={focusWindow}
               onCloseWindow={handleCloseTab}
               onMinimizeWindow={handleMinimizeWindow}
+              onToggleMaximizeWindow={handleToggleMaximizeWindow}
+              isActiveWindowMaximized={Boolean(windowStates[activeTabId]?.isMaximized)}
               onOpenHelp={() => setIsHelpModalOpen(true)}
               onShutdown={handleShutdownSystem}
               onRestart={handleRestartSystem}
@@ -3678,7 +3690,7 @@ export default function App() {
                           taskbarLocation === "bottom" ? `${taskbarThickness}px` : undefined,
                         paddingTop:
                           showMacMenuBar || taskbarLocation === "top"
-                            ? `calc(${showMacMenuBar ? "48px + env(safe-area-inset-top, 0px)" : "0px"} + ${taskbarLocation === "top" ? `${taskbarThickness}px` : "0px"})`
+                            ? `calc(${menuBarTopInset} + ${taskbarLocation === "top" ? `${taskbarThickness}px` : "0px"})`
                             : undefined,
                         paddingLeft:
                           taskbarLocation === "left" ? `${taskbarThickness}px` : undefined,
@@ -3752,8 +3764,8 @@ export default function App() {
                     : isMobileMode
                       ? `calc(100vh - ${MOBILE_TOP_BAR_HEIGHT_PX + MOBILE_TASKBAR_HEIGHT_PX}px)`
                       : isVerticalTaskbar
-                        ? `calc(100vh${showMacMenuBar ? " - 48px - env(safe-area-inset-top, 0px)" : ""})`
-                        : `calc(100vh - ${taskbarThickness}px${showMacMenuBar ? " - 48px - env(safe-area-inset-top, 0px)" : ""})`,
+                        ? `calc(100vh${showMacMenuBar ? ` - ${MAC_MENU_BAR_HEIGHT_PX}px - env(safe-area-inset-top, 0px)` : ""})`
+                        : `calc(100vh - ${taskbarThickness}px${showMacMenuBar ? ` - ${MAC_MENU_BAR_HEIGHT_PX}px - env(safe-area-inset-top, 0px)` : ""})`,
                 }}
                 className={`windows-desktop-workspace relative z-[1] flex-1 w-full overflow-hidden !bg-transparent transition-opacity duration-150 ${
                   isDesktopRefreshing ? "opacity-70" : "opacity-100"
