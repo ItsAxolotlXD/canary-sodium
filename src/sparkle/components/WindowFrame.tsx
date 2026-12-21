@@ -52,6 +52,7 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;
   if (base === "/direct-command" || base.startsWith("/direct-command/")) return true;
+  if (base === "/messages" || base.startsWith("/messages/")) return true;
   if (base === "/notepad" || base.startsWith("/notepad/")) return true;
   if (
     base === "/notes" ||
@@ -882,6 +883,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
 
   const isWeatherRoute = tab.route === "/weather" || tab.route.startsWith("/weather/");
   const isClockRoute = tab.route === "/clock" || tab.route.startsWith("/clock/");
+  const isMessagesRoute = tab.route === "/messages" || tab.route.startsWith("/messages/");
   const isProjectOdionRoute =
     tab.route === "/project-odion" || tab.route.startsWith("/project-odion/");
 
@@ -929,6 +931,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     isFeedbackRoute ||
     isWeatherRoute ||
     isClockRoute ||
+    isMessagesRoute ||
     isProjectOdionRoute;
 
   const baseWinRoute = (tab.route || "/").split(/[?#]/)[0].toLowerCase();
@@ -1359,6 +1362,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 tab.route.startsWith("/direct-command/") ||
                 isWeatherRoute ||
                 isClockRoute ||
+                isMessagesRoute ||
                 isMetroRoute
                   ? "overflow-hidden flex flex-col"
                   : "overflow-y-auto overflow-x-hidden"
@@ -1386,6 +1390,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route.startsWith("/direct-command/") ||
                     isWeatherRoute ||
                     isClockRoute ||
+                    isMessagesRoute ||
                     isMetroRoute
                       ? "h-full overflow-hidden"
                       : "min-h-full"
@@ -1413,6 +1418,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route === "/weather" ||
                     tab.route.startsWith("/weather/") ||
                     isClockRoute ||
+                    isMessagesRoute ||
                     tab.route === "/html-writer" ||
                     tab.route.startsWith("/html-writer/") ||
                     tab.route === "/pc-settings" ||

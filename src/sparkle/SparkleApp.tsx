@@ -57,6 +57,9 @@ const Favorites = React.lazy(() =>
 const ImmersiveSearch = React.lazy(() =>
   import("./screens/ImmersiveSearch").then((m) => ({ default: m.ImmersiveSearch })),
 );
+const MessagesApp = React.lazy(() =>
+  import("./screens/MessagesApp").then((m) => ({ default: m.MessagesApp })),
+);
 const NotesApp = React.lazy(() =>
   import("./screens/NotesApp").then((m) => ({ default: m.NotesApp })),
 );
@@ -230,6 +233,7 @@ export function getRouteTitle(route: string, channel?: Channel): string {
   if (route.startsWith("/photos-metro")) return "Photos (Metro)";
   if (route.startsWith("/photos")) return "Photos";
   if (route.startsWith("/gallery")) return "Photos (Legacy)";
+  if (route === "/messages" || route.startsWith("/messages/")) return "Messages";
   if (route.startsWith("/notes") || route.startsWith("/write")) return "Notes";
   if (route.startsWith("/craftmine")) return "Craftmine";
   if (route.startsWith("/photopea")) return "Photopea";
@@ -3158,6 +3162,9 @@ export default function App() {
               }}
             />
           );
+
+        case "/messages":
+          return <MessagesApp />;
 
         case "/notes":
         case "/write":

@@ -54,6 +54,12 @@ export const START_APPS: readonly StartAppDef[] = [
     keywords: "gallery photos legacy media album anh",
     legacyHidden: true,
   },
+  {
+    id: "app-messages",
+    label: "Messages",
+    route: "/messages",
+    keywords: "messages imessage chat texting conversations tin nhan",
+  },
   { id: "app-notes", label: "Notes", route: "/notes", keywords: "notes notepad write ghi chu" },
   { id: "app-draws", label: "Ink Canvas", route: "/draws", keywords: "ink canvas draws paint ve" },
   {

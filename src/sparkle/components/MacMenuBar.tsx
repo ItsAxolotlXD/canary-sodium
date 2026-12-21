@@ -266,7 +266,7 @@ export function MacMenuBar({
         <div className="relative">
           <button
             type="button"
-            className="flex h-9 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+            className="sodium-glass-pill sodium-glass-pill--quiet flex h-9 items-center gap-2 rounded-full px-2.5 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
             aria-label="Direct Command menu"
             aria-haspopup="menu"
             aria-expanded={openMenu === "Direct Command"}
@@ -304,7 +304,7 @@ export function MacMenuBar({
             <div className="relative" key={menu.label}>
               <button
                 type="button"
-                className={`h-9 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10 ${openMenu === menu.label ? "bg-black/10 dark:bg-white/10" : ""}`}
+                className="sodium-glass-pill sodium-glass-pill--quiet h-9 rounded-full px-3 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
                 aria-haspopup="menu"
                 aria-expanded={openMenu === menu.label}
                 data-menu-label={menu.label}
@@ -331,7 +331,7 @@ export function MacMenuBar({
           setOpenMenu(null);
           window.dispatchEvent(new CustomEvent("vplay:focus-topbar-search"));
         }}
-        className="mac-menu-bar-search absolute left-1/2 flex h-8 w-36 -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-black/[0.045] px-3 text-left text-black/55 shadow-sm transition-colors hover:bg-black/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/65 dark:hover:bg-white/[0.13] sm:w-48 md:w-56"
+        className="mac-menu-bar-search sodium-glass-pill sodium-glass-pill--search absolute left-1/2 flex h-8 w-36 -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-black/[0.045] px-3 text-left text-black/55 shadow-sm transition-colors hover:bg-black/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/65 dark:hover:bg-white/[0.13] sm:w-48 md:w-56"
         aria-label="Open search"
         title="Search"
       >
@@ -354,7 +354,7 @@ export function MacMenuBar({
             setOpenMenu(null);
             window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
           }}
-          className="flex h-9 items-center gap-1.5 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          className="sodium-glass-pill sodium-glass-pill--quiet flex h-8 items-center gap-1.5 rounded-full px-2.5 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           aria-label="Open Control Center: Wi-Fi and battery"
           title="Control Center"
         >
@@ -367,7 +367,7 @@ export function MacMenuBar({
             setOpenMenu(null);
             window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
           }}
-          className="flex h-7 items-center gap-1 rounded px-1.5 tabular-nums hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          className="sodium-glass-pill sodium-glass-pill--quiet flex h-8 items-center gap-1 rounded-full px-2.5 tabular-nums hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           aria-label={`Open Control Center. Date and time: ${formattedDate}`}
           title={formattedDate}
         >

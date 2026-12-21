@@ -176,7 +176,7 @@ export const UnderConstructionModal: React.FC<UnderConstructionModalProps> = ({
                   type="button"
                   id="btn-under-construction-close"
                   onClick={onClose}
-                  className="px-4 h-8 rounded-[5px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 active:bg-black/15 text-[#111827] dark:text-white font-medium transition-colors border border-black/10 dark:border-white/10 flex items-center justify-center cursor-pointer text-[12.5px]"
+                  className="sodium-glass-pill sodium-glass-pill--secondary px-4 h-8 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 active:bg-black/15 text-[#111827] dark:text-white font-medium transition-colors border border-black/10 dark:border-white/10 flex items-center justify-center cursor-pointer text-[12.5px]"
                 >
                   <span>{buttonText}</span>
                 </button>

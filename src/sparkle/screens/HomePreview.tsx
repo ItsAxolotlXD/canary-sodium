@@ -243,7 +243,7 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
               type="button"
               id="btn-discover-close-app"
               onClick={handleCloseDiscoverApp}
-              className="h-9 px-5 rounded-[6px] bg-[#0078d4] hover:bg-[#106ebe] dark:bg-[#4cc2ff] dark:hover:bg-[#60cdff] text-white dark:text-[#0c141c] text-[13px] font-semibold inline-flex items-center justify-center transition-colors cursor-pointer border-0"
+              className="sodium-glass-pill sodium-glass-pill--primary h-9 px-5 rounded-full bg-[#0078d4] hover:bg-[#106ebe] dark:bg-[#4cc2ff] dark:hover:bg-[#60cdff] text-white dark:text-[#0c141c] text-[13px] font-semibold inline-flex items-center justify-center transition-colors cursor-pointer border-0"
             >
               Close app
             </button>
@@ -342,9 +342,9 @@ export const HomePreview: React.FC<HomePreviewProps> = ({
     "bg-white/70 hover:bg-white/95 dark:bg-white/[0.045] dark:hover:bg-white/[0.08] border border-black/[0.08] hover:border-black/[0.15] dark:border-white/[0.08] dark:hover:border-white/[0.16] transition-colors";
   const hairlineDividerClass = "divide-y divide-black/[0.06] dark:divide-white/[0.07]";
   const primaryButtonClass =
-    "h-9 px-4 rounded-[6px] bg-[#0078d4] hover:bg-[#106ebe] dark:bg-[#4cc2ff] dark:hover:bg-[#60cdff] text-white dark:text-[#0c141c] text-[13px] font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer border-0 whitespace-nowrap shrink-0";
+    "sodium-glass-pill sodium-glass-pill--primary h-9 px-4 rounded-full bg-[#0078d4] hover:bg-[#106ebe] dark:bg-[#4cc2ff] dark:hover:bg-[#60cdff] text-white dark:text-[#0c141c] text-[13px] font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer border-0 whitespace-nowrap shrink-0";
   const secondaryButtonClass =
-    "h-9 px-4 rounded-[6px] bg-white/80 hover:bg-white dark:bg-white/[0.08] dark:hover:bg-white/[0.13] border border-black/[0.1] dark:border-white/[0.12] text-[#111827] dark:text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0";
+    "sodium-glass-pill sodium-glass-pill--secondary h-9 px-4 rounded-full bg-white/80 hover:bg-white dark:bg-white/[0.08] dark:hover:bg-white/[0.13] border border-black/[0.1] dark:border-white/[0.12] text-[#111827] dark:text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0";
 
   const renderPagerFooter = () => {
     if (!prevItem && !nextItem) return null;

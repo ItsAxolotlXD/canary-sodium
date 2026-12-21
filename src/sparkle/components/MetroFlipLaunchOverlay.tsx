@@ -20,6 +20,7 @@ export const METRO_TILE_COLORS: Record<string, string> = {
   "app-feed": "#ac193d",
   "app-direct-command": "#0072c6",
   "app-notes": "#008299",
+  "app-messages": "#169c48",
   "app-project-odion": "#5133ab",
   "app-settings-uwp": "#5b2be0",
   "app-store": "#008a00",

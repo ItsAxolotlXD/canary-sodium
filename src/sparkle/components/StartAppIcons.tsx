@@ -7,6 +7,7 @@ import {
   Globe,
   Heart,
   Image as ImageIcon,
+  MessageCircle,
   MessageSquare,
   Monitor,
   ShoppingBag,
@@ -212,6 +213,18 @@ const RAW_START_APP_ICONS: Record<string, StartAppIconRenderer> = {
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-TnqrgXOfnDg1aPlJr3i2qlHcw75dZC.png",
     "Photos (Legacy)",
     (cls) => <Fluent3DGalleryIcon className={cls} />,
+  ),
+  "app-messages": (cls = "w-8 h-8") => (
+    <div
+      className={`fluent-3d-app-icon ${cls} rounded-[24%] bg-gradient-to-br from-[#61e277] via-[#24c455] to-[#118c3e] flex items-center justify-center text-white shadow-sm ring-1 ring-white/30 shrink-0`}
+    >
+      <MessageCircle
+        className="w-[62%] h-[62%]"
+        fill="currentColor"
+        strokeWidth={1.6}
+        aria-hidden="true"
+      />
+    </div>
   ),
   "app-notes": appImageIcon(
     "app-notes",
@@ -525,6 +538,9 @@ export function getStartAppIdForRoute(route: string): string {
   }
   if (cleanRoute.startsWith("/gallery")) {
     return "app-gallery";
+  }
+  if (cleanRoute === "/messages" || cleanRoute.startsWith("/messages/")) {
+    return "app-messages";
   }
   if (
     cleanRoute.startsWith("/notes") ||
