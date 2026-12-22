@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { SpeakerSettings24Regular } from "@fluentui/react-icons";
 import {
   Accessibility,
   Bluetooth,
@@ -1230,6 +1231,16 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
           },
           {
             kind: "item",
+            id: "odion-sounds",
+            label: "Sounds control panel",
+            icon: (
+              <SpeakerSettings24Regular className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+            ),
+            active: activeSection === "sounds",
+            onClick: () => selectOdionSection("sounds"),
+          },
+          {
+            kind: "item",
             id: "odion-network",
             label: "Network and connection",
             icon: (
@@ -1277,6 +1288,16 @@ export const WindowAppSidebar: React.FC<WindowAppSidebarProps> = ({
             ),
             active: activeSection === "datetime",
             onClick: () => selectOdionSection("datetime"),
+          },
+          {
+            kind: "item",
+            id: "odion-mouse-cursors",
+            label: "Mouse cursors",
+            icon: (
+              <MousePointerClick className="w-[18px] h-[18px] shrink-0 text-black dark:text-white" />
+            ),
+            active: activeSection === "mouse-cursors",
+            onClick: () => selectOdionSection("mouse-cursors"),
           },
           {
             kind: "item",

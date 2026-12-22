@@ -130,6 +130,7 @@ const SINGLE_INSTANCE_GROUPS = new Set([
   "html-writer-metro",
   "feedback-metro",
   "slateboard-metro",
+  "messages",
 ]);
 
 export function isSingleInstanceApp(route: string): boolean {

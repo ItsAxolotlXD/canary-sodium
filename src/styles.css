@@ -9377,6 +9377,41 @@ html.spatial-glass-dark-content #btn-floating-find-next svg {
   stroke: #000000 !important;
 }
 
+/* Liquid Glass highlight for the centered macOS menu-bar search capsule. */
+html:not(.no-shiny-outline) .mac-menu-bar-search {
+  isolation: isolate;
+  overflow: visible;
+}
+
+html:not(.no-shiny-outline) .mac-menu-bar-search::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  box-sizing: border-box;
+  border: 0.75px solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 12%,
+    rgba(255, 255, 255, 0.38) 48%,
+    rgba(255, 255, 255, 0.14) 88%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  box-shadow: 0 0 0 0.4px rgba(255, 255, 255, 0.05);
+  content: "";
+  pointer-events: none;
+}
+
+html:not(.no-shiny-outline) .mac-menu-bar-search > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* ==========================================================================
    SPATIAL GLASS FEATURE (BORDER TOGGLE)
    When Spatial Glass is disabled, removes borders around menu elements, buttons,
@@ -13734,4 +13769,437 @@ html.light-mode body #launchpad-dialog input {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* ==========================================================================
+   LIQUID GLASS PILL BUTTONS
+   A shared frosted-glass capsule treatment for action buttons, dialog
+   controls, the menu bar and dock. Text buttons remain readable in both
+   themes through the --lg-pill-* tokens below.
+   ========================================================================== */
+
+:root {
+  --lg-pill-text: #f5f5f7;
+  --lg-pill-bg: rgba(255, 255, 255, 0.1);
+  --lg-pill-bg-hover: rgba(255, 255, 255, 0.17);
+  --lg-pill-bg-active: rgba(255, 255, 255, 0.24);
+  --lg-pill-border: rgba(255, 255, 255, 0.22);
+  --lg-pill-highlight: rgba(255, 255, 255, 0.36);
+  --lg-pill-shade: rgba(0, 0, 0, 0.24);
+  --lg-pill-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  --lg-pill-shadow-hover: 0 12px 26px rgba(0, 0, 0, 0.3);
+  --lg-pill-secondary-bg: rgba(255, 255, 255, 0.08);
+  --lg-pill-secondary-bg-hover: rgba(255, 255, 255, 0.15);
+  --lg-pill-accent: #0a7cf0;
+  --lg-pill-accent-hover: #0b70d9;
+  --lg-pill-accent-active: #075fc4;
+  --lg-pill-accent-shadow: rgba(10, 124, 240, 0.36);
+  --lg-pill-focus: #73c3ff;
+}
+
+html.light-mode {
+  --lg-pill-text: #1c1d21;
+  --lg-pill-bg: rgba(255, 255, 255, 0.62);
+  --lg-pill-bg-hover: rgba(255, 255, 255, 0.88);
+  --lg-pill-bg-active: rgba(255, 255, 255, 0.96);
+  --lg-pill-border: rgba(255, 255, 255, 0.94);
+  --lg-pill-highlight: rgba(255, 255, 255, 0.98);
+  --lg-pill-shade: rgba(31, 41, 55, 0.08);
+  --lg-pill-shadow: 0 8px 22px rgba(31, 41, 55, 0.13);
+  --lg-pill-shadow-hover: 0 12px 28px rgba(31, 41, 55, 0.18);
+  --lg-pill-secondary-bg: rgba(255, 255, 255, 0.6);
+  --lg-pill-secondary-bg-hover: rgba(255, 255, 255, 0.9);
+  --lg-pill-accent: #0a6fe6;
+  --lg-pill-accent-hover: #075fd0;
+  --lg-pill-accent-active: #054eae;
+  --lg-pill-accent-shadow: rgba(10, 111, 230, 0.32);
+  --lg-pill-focus: #0866d8;
+}
+
+/* Base frosted capsule */
+
+.sodium-glass-pill,
+.btn-normal,
+.liquid-glass-control,
+.spatial-glass-control {
+  position: relative !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lg-pill-border) !important;
+  background-color: var(--lg-pill-bg) !important;
+  background-image: none !important;
+  color: var(--lg-pill-text) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease !important;
+}
+
+.sodium-glass-pill:hover,
+.btn-normal:hover,
+.liquid-glass-control:hover,
+.spatial-glass-control:hover {
+  background-color: var(--lg-pill-bg-hover) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow-hover) !important;
+  transform: translateY(-1px);
+}
+
+.sodium-glass-pill:active,
+.btn-normal:active,
+.liquid-glass-control:active,
+.spatial-glass-control:active {
+  background-color: var(--lg-pill-bg-active) !important;
+  transform: scale(0.965) !important;
+}
+
+.sodium-glass-pill:focus-visible,
+.btn-normal:focus-visible,
+.liquid-glass-control:focus-visible,
+.spatial-glass-control:focus-visible {
+  outline: 2px solid var(--lg-pill-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Quiet variant: blends into the menu bar until hovered or expanded */
+
+.sodium-glass-pill--quiet {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: inherit !important;
+}
+
+.sodium-glass-pill--quiet:hover,
+.sodium-glass-pill--quiet[aria-expanded="true"],
+.sodium-glass-pill--quiet:focus-visible {
+  border-color: var(--lg-pill-border) !important;
+  background-color: var(--lg-pill-bg) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  color: inherit !important;
+}
+
+.sodium-glass-pill--quiet:active {
+  background-color: var(--lg-pill-bg-active) !important;
+}
+
+/* Search capsule keeps its absolute centering inside the menu bar */
+
+.sodium-glass-pill--search {
+  position: absolute !important;
+  border-color: var(--lg-pill-border) !important;
+  background-color: var(--lg-pill-bg) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  color: var(--lg-pill-text) !important;
+}
+
+.sodium-glass-pill--search:hover {
+  background-color: var(--lg-pill-bg-hover) !important;
+}
+
+/* Tinted primary capsule (blue liquid glass) */
+
+.sodium-glass-pill--primary {
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  background-color: var(--lg-pill-accent) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 10px 24px var(--lg-pill-accent-shadow) !important;
+}
+
+.sodium-glass-pill--primary:hover {
+  background-color: var(--lg-pill-accent-hover) !important;
+  color: #ffffff !important;
+}
+
+.sodium-glass-pill--primary:active {
+  background-color: var(--lg-pill-accent-active) !important;
+}
+
+/* Keep the primary glass capsule stronger than legacy accent-colored button rules. */
+
+html body button.sodium-glass-pill.sodium-glass-pill--primary {
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  border-radius: 999px !important;
+  background-color: var(--lg-pill-accent) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 10px 24px var(--lg-pill-accent-shadow) !important;
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--primary:hover {
+  background-color: var(--lg-pill-accent-hover) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 12px 28px var(--lg-pill-accent-shadow) !important;
+  transform: translateY(-1px);
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--primary:active {
+  background-color: var(--lg-pill-accent-active) !important;
+  transform: scale(0.965) !important;
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--primary :is(span, svg, path) {
+  color: #ffffff !important;
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--secondary {
+  border: 1px solid var(--lg-pill-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--lg-pill-secondary-bg) !important;
+  background-image: none !important;
+  color: var(--lg-pill-text) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--secondary:hover {
+  background-color: var(--lg-pill-secondary-bg-hover) !important;
+  color: var(--lg-pill-text) !important;
+}
+
+html body button.sodium-glass-pill.sodium-glass-pill--secondary :is(span, svg, path) {
+  color: inherit !important;
+}
+
+.sodium-glass-pill--secondary {
+  background-color: var(--lg-pill-secondary-bg) !important;
+  color: var(--lg-pill-text) !important;
+}
+
+.sodium-glass-pill--secondary:hover {
+  background-color: var(--lg-pill-secondary-bg-hover) !important;
+}
+
+/* Fluent dialog buttons: primary + secondary glass pills */
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill]),
+html body button.fluent-btn-secondary:not([data-no-glass-pill]),
+html body button.btn-normal:not([data-no-glass-pill]) {
+  border-radius: 999px !important;
+  border: 1px solid var(--lg-pill-border) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease !important;
+}
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill]) {
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  background-color: var(--lg-pill-accent) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 8px 22px var(--lg-pill-accent-shadow) !important;
+}
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill]):hover {
+  background-color: var(--lg-pill-accent-hover) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 12px 28px var(--lg-pill-accent-shadow) !important;
+  transform: translateY(-1px);
+}
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill]):active {
+  background-color: var(--lg-pill-accent-active) !important;
+  color: #ffffff !important;
+  transform: scale(0.965) !important;
+}
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill])
+  :is(svg, span, path) {
+  color: #ffffff !important;
+}
+
+html body button.fluent-btn-secondary:not([data-no-glass-pill]),
+html body button.btn-normal:not([data-no-glass-pill]) {
+  border-color: var(--lg-pill-border) !important;
+  background-color: var(--lg-pill-secondary-bg) !important;
+  color: var(--lg-pill-text) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+}
+
+html body button.fluent-btn-secondary:not([data-no-glass-pill]):hover,
+html body button.btn-normal:not([data-no-glass-pill]):hover {
+  background-color: var(--lg-pill-secondary-bg-hover) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow-hover) !important;
+  transform: translateY(-1px);
+}
+
+html body button.fluent-btn-secondary:not([data-no-glass-pill]):active,
+html body button.btn-normal:not([data-no-glass-pill]):active {
+  background-color: var(--lg-pill-bg-active) !important;
+  transform: scale(0.965) !important;
+}
+
+html body button.fluent-btn-secondary:not([data-no-glass-pill]) :is(svg, span, path),
+html body button.btn-normal:not([data-no-glass-pill]) :is(svg, span, path) {
+  color: inherit !important;
+}
+
+html body button.fluent-btn-primary:not(.bg-\[\#5865F2\]):not([data-no-glass-pill]):focus-visible,
+html body button.fluent-btn-secondary:not([data-no-glass-pill]):focus-visible,
+html body button.btn-normal:not([data-no-glass-pill]):focus-visible {
+  outline: 2px solid var(--lg-pill-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Setup experience: its Fluent panel is light even when the system theme is dark. */
+
+#sparkle-oobe-root .sodium-glass-pill--secondary {
+  border-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: rgba(255, 255, 255, 0.56) !important;
+  color: #1b1c20 !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(31, 41, 55, 0.08),
+    0 8px 20px rgba(31, 41, 55, 0.14) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+}
+
+#sparkle-oobe-root .sodium-glass-pill--secondary:hover {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  color: #111216 !important;
+}
+
+#sparkle-oobe-root .sodium-glass-pill--primary {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background-color: #0875df !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 10px 24px rgba(8, 117, 223, 0.34) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+}
+
+#sparkle-oobe-root .sodium-glass-pill--primary:hover {
+  background-color: #0568cf !important;
+  color: #ffffff !important;
+}
+
+/* Aqua dock: glass capsules for Start, Launchpad, search, task view and app icons */
+
+#windows-taskbar .taskbar-press-btn {
+  border: 1px solid var(--lg-pill-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--lg-pill-bg) !important;
+  background-image: none !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    0 6px 16px rgba(0, 0, 0, 0.2) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.18s ease,
+    box-shadow 0.18s ease !important;
+}
+
+#windows-taskbar .taskbar-press-btn:hover {
+  background-color: var(--lg-pill-bg-hover) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow-hover) !important;
+  transform: translateY(-1px);
+}
+
+#windows-taskbar .taskbar-press-btn:active {
+  background-color: var(--lg-pill-bg-active) !important;
+  transform: scale(0.94);
+}
+
+#windows-taskbar .taskbar-press-btn[aria-expanded="true"] {
+  background-color: var(--lg-pill-bg-hover) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 3px color-mix(in srgb, var(--lg-pill-accent) 24%, transparent),
+    var(--lg-pill-shadow) !important;
+}
+
+#windows-taskbar #windows-taskbar-search-box {
+  border: 1px solid var(--lg-pill-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--lg-pill-bg) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    inset 0 -1px 0 var(--lg-pill-shade),
+    var(--lg-pill-shadow) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  overflow: hidden;
+}
+
+#windows-taskbar #windows-taskbar-search-box:focus-within {
+  background-color: var(--lg-pill-bg-hover) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-pill-highlight),
+    0 0 0 3px color-mix(in srgb, var(--lg-pill-accent) 24%, transparent),
+    var(--lg-pill-shadow) !important;
+}
+
+#windows-taskbar #windows-taskbar-search-box input {
+  background-color: transparent !important;
+  color: var(--lg-pill-text) !important;
+}
+
+#windows-taskbar #windows-taskbar-search-box input::placeholder {
+  color: color-mix(in srgb, var(--lg-pill-text) 58%, transparent) !important;
+}
+
+/* Primary buttons inside app screens (e.g. "Close app") also use rounded glass */
+
+html:not(.light-mode) button.bg-\[\#4cc2ff\]:not(.sodium-glass-pill):not([role="button"]),
+html.light-mode button.bg-\[\#4cc2ff\]:not(.sodium-glass-pill):not([role="button"]) {
+  border-radius: 999px !important;
 }

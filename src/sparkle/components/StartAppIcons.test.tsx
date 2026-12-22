@@ -14,6 +14,7 @@ const IMAGE_ICON_APP_IDS = new Set([
   "app-spotify",
   "app-eaglercraft",
   "app-google-workspace",
+  "app-finder",
 ]);
 
 describe("UpdatedFluentIcons in START_APP_ICONS", () => {

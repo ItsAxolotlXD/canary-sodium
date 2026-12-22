@@ -13,6 +13,11 @@ export interface ViveFeature extends ViveFeatureDefinition {
 
 const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
   {
+    key: "liquidGlass",
+    name: "Liquid Glass",
+    description: "Shiny glassy borders across UI elements",
+  },
+  {
     key: "tabbedSparkle",
     name: "Tabbed Sodium",
     description: "Transforms the top bar into a multi-tab bar like Sodium File Explorer.",
@@ -149,6 +154,7 @@ const VIVE_FEATURE_DEFS: ViveFeatureDefinition[] = [
 const VIVE_IDS_STORAGE_KEY = "sparkle_vive_feature_ids_v1";
 
 const FALLBACK_RANDOM_IDS: Record<string, string> = {
+  liquidGlass: "61927504",
   tabbedSparkle: "48291034",
   refreshedSearchIcon: "96642006",
   nativeKeyboard: "71840295",

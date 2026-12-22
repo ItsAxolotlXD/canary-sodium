@@ -4,13 +4,19 @@ import {
   Battery,
   Info,
   LockKeyhole,
+  Maximize2,
+  Minus,
   Moon,
   Power,
   RotateCcw,
+  Search,
   Settings2,
   Wifi,
+  X,
   AppWindow,
 } from "lucide-react";
+
+export const MAC_MENU_BAR_HEIGHT_PX = 32;
 
 type MenuItem = {
   label: string;
@@ -30,6 +36,8 @@ type MacMenuBarProps = {
   onFocusWindow: (tabId: string) => void;
   onCloseWindow: (tabId: string) => void;
   onMinimizeWindow: (tabId: string) => void;
+  onToggleMaximizeWindow?: (tabId: string) => void;
+  isActiveWindowMaximized?: boolean;
   onOpenHelp: () => void;
   onShutdown: () => void;
   onRestart: () => void;
@@ -45,6 +53,8 @@ export function MacMenuBar({
   onFocusWindow,
   onCloseWindow,
   onMinimizeWindow,
+  onToggleMaximizeWindow,
+  isActiveWindowMaximized = false,
   onOpenHelp,
   onShutdown,
   onRestart,
@@ -258,14 +268,54 @@ export function MacMenuBar({
   return (
     <div
       ref={rootRef}
-      className="fixed inset-x-0 top-0 z-[2147483600] flex h-[calc(2rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-black/10 bg-white/75 px-2 pt-[env(safe-area-inset-top,0px)] text-[13px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-4"
+      style={{
+        height: `calc(${MAC_MENU_BAR_HEIGHT_PX}px + env(safe-area-inset-top, 0px))`,
+      }}
+      className="fixed inset-x-0 top-0 z-[2147483600] flex items-center justify-between gap-2 border-b border-black/10 bg-white/75 px-2 pt-[env(safe-area-inset-top,0px)] text-[12.5px] text-[#202124] shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#17181b]/80 dark:text-[#f5f5f7] sm:px-3"
       aria-label="macOS-style menu bar"
     >
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <div
+          className="group/traffic flex shrink-0 items-center gap-[7px] pl-0.5 pr-1"
+          role="group"
+          aria-label="Current window controls"
+        >
+          <TrafficLightButton
+            tone="close"
+            label={activeTabId ? "Close current window" : "No window to close"}
+            disabled={!activeTabId}
+            onClick={() => activeTabId && onCloseWindow(activeTabId)}
+          >
+            <X className="h-2 w-2" strokeWidth={3.2} aria-hidden="true" />
+          </TrafficLightButton>
+          <TrafficLightButton
+            tone="minimize"
+            label={activeTabId ? "Minimize current window" : "No window to minimize"}
+            disabled={!activeTabId}
+            onClick={() => activeTabId && onMinimizeWindow(activeTabId)}
+          >
+            <Minus className="h-2 w-2" strokeWidth={3} aria-hidden="true" />
+          </TrafficLightButton>
+          <TrafficLightButton
+            tone="zoom"
+            label={
+              !activeTabId
+                ? "No window to maximize"
+                : isActiveWindowMaximized
+                  ? "Restore current window"
+                  : "Maximize current window"
+            }
+            disabled={!activeTabId || !onToggleMaximizeWindow}
+            onClick={() => activeTabId && onToggleMaximizeWindow?.(activeTabId)}
+          >
+            <Maximize2 className="h-2 w-2" strokeWidth={2.8} aria-hidden="true" />
+          </TrafficLightButton>
+        </div>
+        <span className="h-4 w-px bg-black/15 dark:bg-white/15" aria-hidden="true" />
         <div className="relative">
           <button
             type="button"
-            className="flex h-7 items-center gap-2 rounded px-2 font-semibold hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+            className="sodium-glass-pill sodium-glass-pill--quiet flex h-7 w-7 shrink-0 items-center justify-center rounded-full p-0 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
             aria-label="Direct Command menu"
             aria-haspopup="menu"
             aria-expanded={openMenu === "Direct Command"}
@@ -291,19 +341,34 @@ export function MacMenuBar({
             />
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            setOpenMenu(null);
+            window.dispatchEvent(new CustomEvent("vplay:focus-topbar-search"));
+          }}
+          className="mac-menu-bar-search sodium-glass-pill sodium-glass-pill--search flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-black/[0.045] p-0 text-black/60 shadow-sm transition-colors hover:bg-black/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.08] dark:text-white/70 dark:hover:bg-white/[0.14]"
+          aria-label="Open search"
+          title="Search"
+        >
+          <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </button>
         <span
-          className="mx-1 hidden h-4 w-px bg-black/15 dark:bg-white/15 sm:block"
+          className="mx-0.5 hidden h-4 w-px bg-black/15 dark:bg-white/15 sm:block"
           aria-hidden="true"
         />
-        <span className="max-w-28 truncate px-1 font-semibold sm:max-w-40" title={menuBarTitle}>
+        <span
+          className="hidden max-w-24 truncate pl-0.5 pr-1 text-[12.5px] font-semibold sm:block sm:max-w-36"
+          title={menuBarTitle}
+        >
           {menuBarTitle}
         </span>
-        <nav className="ml-1 flex items-center" aria-label="Application menus">
+        <nav className="flex items-center" aria-label="Application menus">
           {menus.slice(1).map((menu) => (
             <div className="relative" key={menu.label}>
               <button
                 type="button"
-                className={`h-7 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10 ${openMenu === menu.label ? "bg-black/10 dark:bg-white/10" : ""}`}
+                className="sodium-glass-pill sodium-glass-pill--quiet h-7 rounded-full px-2.5 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
                 aria-haspopup="menu"
                 aria-expanded={openMenu === menu.label}
                 data-menu-label={menu.label}
@@ -332,19 +397,19 @@ export function MacMenuBar({
           className="fixed inset-0 z-[2147483602] cursor-default bg-black/90"
         />
       )}
-      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         <button
           type="button"
           onClick={() => {
             setOpenMenu(null);
             window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
           }}
-          className="flex h-7 items-center gap-1.5 rounded px-2 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          className="sodium-glass-pill sodium-glass-pill--quiet flex h-7 items-center gap-1.5 rounded-full px-2.5 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           aria-label="Open Control Center: Wi-Fi and battery"
           title="Control Center"
         >
-          <Wifi className="h-4 w-4" aria-hidden="true" />
-          <Battery className="h-4 w-4" aria-hidden="true" />
+          <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
+          <Battery className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -352,7 +417,7 @@ export function MacMenuBar({
             setOpenMenu(null);
             window.dispatchEvent(new CustomEvent("sparkle:open-control-center"));
           }}
-          className="flex h-7 items-center gap-1 rounded px-1.5 tabular-nums hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
+          className="sodium-glass-pill sodium-glass-pill--quiet flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] tabular-nums hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-white/10"
           aria-label={`Open Control Center. Date and time: ${formattedDate}`}
           title={formattedDate}
         >
@@ -363,6 +428,45 @@ export function MacMenuBar({
         </button>
       </div>
     </div>
+  );
+}
+
+function TrafficLightButton({
+  tone,
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  tone: "close" | "minimize" | "zoom";
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const toneClass =
+    tone === "close"
+      ? "bg-[#ff5f57]"
+      : tone === "minimize"
+        ? "bg-[#febc2e]"
+        : "bg-[#28c840]";
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+      className={`flex h-3 w-3 shrink-0 items-center justify-center rounded-full border border-black/15 text-black/60 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.45),0_1px_1px_rgba(0,0,0,0.16)] transition-[filter,transform,opacity] hover:brightness-95 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default disabled:opacity-35 disabled:shadow-none ${toneClass}`}
+    >
+      <span className="flex items-center justify-center opacity-0 transition-opacity duration-100 group-hover/traffic:opacity-85 group-focus-within/traffic:opacity-85">
+        {children}
+      </span>
+    </button>
   );
 }
 

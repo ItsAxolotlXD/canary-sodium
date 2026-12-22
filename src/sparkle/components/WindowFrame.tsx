@@ -24,6 +24,7 @@ import {
   MOBILE_TASKBAR_HEIGHT_PX,
 } from "../hooks/useSettings";
 import { getWindowMainContentSurfaceStyle, getWindowSidebarSurfaceStyle } from "./WindowAppSidebar";
+import { MAC_MENU_BAR_HEIGHT_PX } from "./MacMenuBar";
 
 const METRO_APP_BASE_ROUTES = [
   "/settings-uwp",
@@ -50,8 +51,10 @@ export function isWindowSidebarExcludedRoute(route: string): boolean {
   if (base === "/settings-uwp2" || base.startsWith("/settings-uwp2/")) return true;
   if (base === "/file-explorer" || base.startsWith("/file-explorer/")) return true;
   if (base === "/files-new" || base.startsWith("/files-new/")) return true;
+  if (base === "/finder" || base.startsWith("/finder/")) return true;
   if (base === "/task-manager" || base.startsWith("/task-manager/")) return true;
   if (base === "/direct-command" || base.startsWith("/direct-command/")) return true;
+  if (base === "/messages" || base.startsWith("/messages/")) return true;
   if (base === "/notepad" || base.startsWith("/notepad/")) return true;
   if (
     base === "/notes" ||
@@ -289,12 +292,14 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
       : settings.windowsMode && taskbarLocation === "right"
         ? Math.min(baseDesktopMaxX, viewport.width - taskbarOffset)
         : baseDesktopMaxX;
+  const macMenuBarOffset =
+    settings.windowsMode && !isMobileMode && !isMetroFullscreen ? MAC_MENU_BAR_HEIGHT_PX : 0;
   const desktopMinY = isMetroFullscreen
     ? 0
     : isMobileMode
       ? MOBILE_TOP_BAR_HEIGHT_PX
-      : settings.windowsMode && taskbarLocation === "top"
-        ? taskbarOffset
+      : settings.windowsMode
+        ? macMenuBarOffset + (taskbarLocation === "top" ? taskbarOffset : 0)
         : 0;
   const desktopMaxY = isMetroFullscreen
     ? viewport.height
@@ -416,7 +421,9 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const [titleBarSlotEl, setTitleBarSlotEl] = useState<HTMLDivElement | null>(null);
   const [titleBarCenterSlotEl, setTitleBarCenterSlotEl] = useState<HTMLDivElement | null>(null);
   const titleBarRef = useRef<HTMLDivElement | null>(null);
+  const isFinderRoute = tab.route === "/finder" || tab.route.startsWith("/finder/");
   const hasMergedTabBar =
+    isFinderRoute ||
     tab.route === "/file-explorer" ||
     tab.route.startsWith("/file-explorer/") ||
     tab.route === "/notepad" ||
@@ -429,11 +436,13 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
   const effectiveTitleBarHeight =
     isMetroFullscreen || isTitleBarlessRoute
       ? 0
-      : isMobileMode
-        ? Math.max(titleBarHeight, 44)
-        : hasMergedTabBar
+      : isFinderRoute
+        ? 52
+        : isMobileMode
           ? Math.max(titleBarHeight, 44)
-          : titleBarHeight;
+          : hasMergedTabBar
+            ? Math.max(titleBarHeight, 44)
+            : titleBarHeight;
 
   const latestRef = useRef({
     windowState,
@@ -882,11 +891,13 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
 
   const isWeatherRoute = tab.route === "/weather" || tab.route.startsWith("/weather/");
   const isClockRoute = tab.route === "/clock" || tab.route.startsWith("/clock/");
+  const isMessagesRoute = tab.route === "/messages" || tab.route.startsWith("/messages/");
   const isProjectOdionRoute =
     tab.route === "/project-odion" || tab.route.startsWith("/project-odion/");
 
   const isEmbeddedOrFullWinRoute =
     isMetroRoute ||
+    isFinderRoute ||
     tab.route === "/craftmine" ||
     tab.route === "/photopea" ||
     tab.route === "/what-beats-rock" ||
@@ -929,6 +940,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
     isFeedbackRoute ||
     isWeatherRoute ||
     isClockRoute ||
+    isMessagesRoute ||
     isProjectOdionRoute;
 
   const baseWinRoute = (tab.route || "/").split(/[?#]/)[0].toLowerCase();
@@ -1215,16 +1227,24 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             ref={titleBarRef}
             style={{
               height: `${effectiveTitleBarHeight}px`,
-              ...getWindowSidebarSurfaceStyle(settings.theme),
+              ...(isFinderRoute ? {} : getWindowSidebarSurfaceStyle(settings.theme)),
             }}
-            className={`relative z-30 shrink-0 flex items-center justify-between pl-2.5 pr-0 select-none cursor-default ${
+            className={`relative z-30 shrink-0 flex items-center justify-between ${
+              isFinderRoute ? "pl-0 pr-0" : "pl-2.5 pr-0"
+            } select-none cursor-default ${
               isActive ? "text-[#111827] dark:text-white" : "text-[#6b7280] dark:text-[#9ca3af]"
             }`}
           >
             {/* Left: Hamburger (left edge) + optional Back + Merged Tab Bar OR App Icon + Title */}
             <div
-              className={`flex items-center gap-1.5 min-w-0 h-full pr-2 ${
-                isCompactWindow ? "shrink-0 max-w-[44%]" : "flex-1"
+              className={`flex items-center gap-1.5 min-w-0 h-full ${
+                isFinderRoute ? "pr-0" : "pr-2"
+              } ${
+                isFinderRoute
+                  ? "flex-1"
+                  : isCompactWindow
+                    ? "shrink-0 max-w-[44%]"
+                    : "flex-1"
               }`}
             >
               {showTitleBarHamburger && (
@@ -1277,7 +1297,11 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
               {hasMergedTabBar ? (
                 <div
                   ref={setTitleBarSlotEl}
-                  className="flex-1 min-w-0 h-full flex items-end pt-1"
+                  className={
+                    isFinderRoute
+                      ? "flex-1 min-w-0 h-full flex items-stretch"
+                      : "flex-1 min-w-0 h-full flex items-end pt-1"
+                  }
                 />
               ) : (
                 <>
@@ -1308,16 +1332,18 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
             )}
 
             {/* Right: Windows 11 Caption Controls (Mobile mode hides Minimize & Maximize/Restore) */}
-            <MacWindowControls
-              className="h-full"
-              title={tab.title}
-              isMobileMode={isMobileMode}
-              canMaximize={canMaximize}
-              isMaximized={effectiveIsMaximized}
-              onMinimize={onMinimize}
-              onToggleMaximize={onToggleMaximize}
-              onClose={onClose}
-            />
+            {!isFinderRoute && (
+              <MacWindowControls
+                className="h-full"
+                title={tab.title}
+                isMobileMode={isMobileMode}
+                canMaximize={canMaximize}
+                isMaximized={effectiveIsMaximized}
+                onMinimize={onMinimize}
+                onToggleMaximize={onToggleMaximize}
+                onClose={onClose}
+              />
+            )}
           </div>
         )}
 
@@ -1359,6 +1385,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                 tab.route.startsWith("/direct-command/") ||
                 isWeatherRoute ||
                 isClockRoute ||
+                isMessagesRoute ||
                 isMetroRoute
                   ? "overflow-hidden flex flex-col"
                   : "overflow-y-auto overflow-x-hidden"
@@ -1386,6 +1413,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route.startsWith("/direct-command/") ||
                     isWeatherRoute ||
                     isClockRoute ||
+                    isMessagesRoute ||
                     isMetroRoute
                       ? "h-full overflow-hidden"
                       : "min-h-full"
@@ -1413,6 +1441,7 @@ const WindowFrameInner: React.FC<WindowFrameProps> = ({
                     tab.route === "/weather" ||
                     tab.route.startsWith("/weather/") ||
                     isClockRoute ||
+                    isMessagesRoute ||
                     tab.route === "/html-writer" ||
                     tab.route.startsWith("/html-writer/") ||
                     tab.route === "/pc-settings" ||

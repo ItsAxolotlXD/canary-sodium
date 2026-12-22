@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectOdion } from "./ProjectOdion";
 import { ODION_STORAGE_KEY, PC_SETTINGS_STORAGE_KEY } from "../services/odionStorage";
+import { SYSTEM_SOUND_STORAGE_KEY } from "../utils/systemSounds";
 import { installAddOn, reloadAddOnStoresFromStorage, uninstallAddOn } from "../services/addOnStore";
 
 describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
@@ -31,6 +32,40 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     document.documentElement.classList.remove(
       "accessibility-high-contrast",
       "accessibility-grayscale",
+    );
+  });
+
+  it("migrates the old notification default to Funk and keeps other sound choices", () => {
+    localStorage.setItem(
+      "sodium_system_sounds_v1",
+      JSON.stringify({ Notification: "default", Alert: "classic" }),
+    );
+
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "sounds" }} />);
+
+    expect(screen.getByRole("combobox", { name: "Notification sound" })).toHaveValue("funk");
+    expect(screen.getByRole("combobox", { name: "Alert sound" })).toHaveValue("classic");
+    expect(JSON.parse(localStorage.getItem(SYSTEM_SOUND_STORAGE_KEY) || "{}").Notification).toBe(
+      "funk",
+    );
+  });
+
+  it("previews system sounds and persists the custom notification sound choice", () => {
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "sounds" }} />);
+
+    expect(screen.getByRole("heading", { name: "Sounds control panel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Play Hardware connected sound" }),
+    ).toBeInTheDocument();
+
+    const notificationSound = screen.getByRole("combobox", { name: "Notification sound" });
+    expect(notificationSound).toHaveValue("funk");
+    fireEvent.change(notificationSound, {
+      target: { value: "funk" },
+    });
+
+    expect(JSON.parse(localStorage.getItem(SYSTEM_SOUND_STORAGE_KEY) || "{}").Notification).toBe(
+      "funk",
     );
   });
 
@@ -75,6 +110,29 @@ describe("ProjectOdion Date & time, Accessibility & About Sodium tabs", () => {
     const saved = JSON.parse(localStorage.getItem(ODION_STORAGE_KEY) || "{}");
     expect(saved.grayscaleFilter).toBe(true);
     expect(saved.highContrast).toBe(true);
+  });
+
+  it("customizes and persists the Mouse cursors page settings", () => {
+    render(<ProjectOdion navigate={vi.fn()} routeState={{ appSection: "mouse-cursors" }} />);
+
+    expect(screen.getByRole("heading", { name: "Mouse cursors" })).toBeInTheDocument();
+    const cursorSwitch = screen.getByRole("switch", { name: "Use custom mouse cursor" });
+    fireEvent.click(cursorSwitch);
+    expect(cursorSwitch).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.change(screen.getByRole("slider", { name: "Cursor size" }), {
+      target: { value: "130" },
+    });
+    fireEvent.change(screen.getByLabelText("Custom cursor color"), {
+      target: { value: "#ff8800" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Outline cursor style/ }));
+
+    const saved = JSON.parse(localStorage.getItem("waves_system_settings") || "{}");
+    expect(saved.customMouseCursor).toBe(true);
+    expect(saved.customMouseCursorSize).toBe(130);
+    expect(saved.customMouseCursorColor).toBe("#ff8800");
+    expect(saved.customMouseCursorStyle).toBe("outline");
   });
 
   it("renders About Sodium specifications and supports inline PC rename", () => {
